@@ -26,7 +26,6 @@
 #include "libpad.h"
 #include "pad.h"
 #include "sub_draw.h"
-#include "include_asm.h"
 
 /* Numbers of files, sounds, effects and texts */
 enum
@@ -42,8 +41,6 @@ enum
     FILE_MSG_FONT = 0x4C0,
     FILE_MSG_ASCII = 0x4C1,
     FILE_MSG_TEX = 0x4C2,
-    STREAM_RESULT = 2,
-    STREAM_VOICE = 0x35,
     SE_LETTER = 12,
     SE_COUNT = 14,
     SE_WINDOW = 16,
@@ -108,12 +105,6 @@ enum
 };
 
 #define EXP_BAR_W 280.0f
-
-/* The arrow buttons */
-enum
-{
-    PAD_ARROWS = SCE_PADLup | SCE_PADLright | SCE_PADLdown | SCE_PADLleft
-};
 
 /* The columns of a row of TresureWEAPONData and TresureITEMData: what can be in a box, for one of the chances */
 enum
@@ -411,7 +402,7 @@ void cRoomResult::init()
     msgPos = MSG_POS_BOX;
     letterFade.isOn = 0;
     blackOut.state = SSBlackOut::STATE_START;
-    Adx.changeStream(cADX::PURPOSE_BGM, STREAM_RESULT, 0, 0, 0, 100, 100.0f, 0.0f);
+    Adx.changeStream(cADX::PURPOSE_BGM, cADX::STREAM_MENU, 0, 0, 0, 100, 100.0f, 0.0f);
 }
 
 /* The countries of this lord fall in two parts: only the one where the winner has a country goes to him. */
@@ -1190,7 +1181,7 @@ void cRoomResult::exit()
             moveStep = WINDOW_LEAVE;
             timer = 20;
             SndSE.seReq2D(Game.get_core0BankNo(), SE_OK, 0);
-            Adx.changeStream(cADX::PURPOSE_EVENT, STREAM_VOICE, 0, 0, 0, 100, 100.0f, 0.0f);
+            Adx.changeStream(cADX::PURPOSE_EVENT, cADX::STREAM_EVENT, 0, 0, 0, 100, 100.0f, 0.0f);
         }
         break;
     default: /* WINDOW_LEAVE */
@@ -2817,8 +2808,8 @@ void cRoomResult::ss_auto_repeat()
             stick = SCE_PADLleft;
             hold = SCE_PADLleft;
         }
-        hold |= pad.on & PAD_ARROWS;
-        if ((hold & PAD_ARROWS) == 0) {
+        hold |= pad.on & SS_PAD_ARROWS;
+        if ((hold & SS_PAD_ARROWS) == 0) {
             padRepeat = pad.trg;
             padRepeatTimer = 0;
             padRepeatStep = SS_REPEAT_START;
@@ -3456,18 +3447,18 @@ void cRoomResult::BlackOut()
             blackOut.alpha = 0;
             blackOut.speed = 16;
             if (Adx.getChannelByPurpose(cADX::PURPOSE_BGM) != cADX::CHANNEL_NONE) {
-                Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_BGM), cADX::FADE_OUT, 40, -1.0f);
-                blackOut.musicTimer = 45;
+                Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_BGM), cADX::FADE_OUT, SSBlackOut::MUSIC_FADE_TIME, -1.0f);
+                blackOut.musicTimer = SSBlackOut::MUSIC_TIME;
             }
             if (isAborted) {
                 if (Adx.getChannelByPurpose(cADX::PURPOSE_EVENT) != cADX::CHANNEL_NONE) {
-                    Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_EVENT), cADX::FADE_OUT, 40, -1.0f);
-                    blackOut.musicTimer = 45;
+                    Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_EVENT), cADX::FADE_OUT, SSBlackOut::MUSIC_FADE_TIME, -1.0f);
+                    blackOut.musicTimer = SSBlackOut::MUSIC_TIME;
                 }
             }
         } else {
             blackOut.timer = 0;
-            blackOut.alpha = 127;
+            blackOut.alpha = SSBlackOut::ALPHA_MAX;
             blackOut.speed = -4;
         }
         break;
@@ -3478,10 +3469,10 @@ void cRoomResult::BlackOut()
             if (--blackOut.timer <= 0) {
                 blackOut.timer = 1;
                 blackOut.alpha += blackOut.speed;
-                if (blackOut.alpha >= 127) {
+                if (blackOut.alpha >= SSBlackOut::ALPHA_MAX) {
                     blackOut.step++;
                     blackOut.timer = 15;
-                    blackOut.alpha = 127;
+                    blackOut.alpha = SSBlackOut::ALPHA_MAX;
                 }
             }
             break;

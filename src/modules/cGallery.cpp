@@ -41,8 +41,7 @@ enum
     TEX_ILLUST_0 = 0x328,
     TEX_ILLUST_1 = 0x329,
     TEX_ILLUST_2 = 0x32A,
-    TEX_ILLUST_3 = 0x32B,
-    BGM_GALLERY = 3
+    TEX_ILLUST_3 = 0x32B
 };
 
 /* The indices of the textures in grIdStrManager */
@@ -546,7 +545,7 @@ void cGallery::init()
     fadePoly->DrawOff();
     cVram_work.initIDMap();
     texManager.clear();
-    bgmNo = BGM_GALLERY;
+    bgmNo = cADX::STREAM_OPTION;
     musicNo = -1;
     isBgmRequest = 1;
     routine_1_old = R1_NONE;
@@ -685,16 +684,16 @@ void cGallery::get_Joy()
     else if (PadCheck.checkPad(cPadCheck::BUTTON_LEFT, cPadCheck::TIMING_HOLD))
         pad |= JOY_LEFT;
     if (pad) {
-        if (repeatTimer) {
-            repeatTimer--;
+        if (padRepeatTimer) {
+            padRepeatTimer--;
             pad = 0;
         } else {
-            repeatTimer = JOY_REPEAT_TIME;
+            padRepeatTimer = JOY_REPEAT_TIME;
             if (repeatNum < 3)
                 repeatNum++;
         }
     } else {
-        repeatTimer = 0;
+        padRepeatTimer = 0;
         repeatNum = 0;
     }
     if (PadCheck.checkPad(cPadCheck::BUTTON_CANCEL, cPadCheck::TIMING_PUSH))
@@ -710,7 +709,7 @@ void cGallery::get_Joy()
 /* A direction that is held counts again only after a delay. */
 void cGallery::set_JoyTime()
 {
-    repeatTimer = JOY_REPEAT_TIME;
+    padRepeatTimer = JOY_REPEAT_TIME;
     repeatNum = 0;
 }
 

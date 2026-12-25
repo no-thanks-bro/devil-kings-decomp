@@ -50,6 +50,13 @@ public:
         AFS_LINK_DATA_02 = 2, /* streams */
         AFS_NUM = 3
     };
+    enum /* changeStream(): the music that more than one file starts */
+    {
+        STREAM_MENU = 2, /* the results and the weapons */
+        STREAM_OPTION = 3,
+        STREAM_STAGE_SELECT = 6,
+        STREAM_EVENT = 0x35 /* the first one of the cutscenes; also at the start of a battle and after its results */
+    };
     enum
     {
         LINK_DATA_FILE_NUM = 6566,

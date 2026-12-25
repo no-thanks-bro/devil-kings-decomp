@@ -253,8 +253,6 @@ enum
     AUTO_LOAD_WAIT = 180
 };
 
-#define PAD_ARROW (SCE_PADLup | SCE_PADLright | SCE_PADLdown | SCE_PADLleft)
-
 static u8 *icon0 = NULL;
 static u8 *icon1 = NULL;
 static u8 *icon2 = NULL;
@@ -2334,8 +2332,8 @@ void cMemoryCard::ss_auto_repeat()
         stick = SCE_PADLleft;
         key = SCE_PADLleft;
     }
-    key |= my_joy.on & PAD_ARROW;
-    if (!(key & PAD_ARROW)) {
+    key |= my_joy.on & SS_PAD_ARROWS;
+    if (!(key & SS_PAD_ARROWS)) {
         padRepeatStep = SS_REPEAT_START;
         padRepeatTimer = 0;
         m_ss_key_buff = my_joy.trg;
@@ -3217,12 +3215,12 @@ void cMemoryCard::BlackOut()
             blackOut.alpha = 0;
             blackOut.speed = 16;
             if (Adx.getChannelByPurpose(cADX::PURPOSE_BGM) != cADX::CHANNEL_NONE) {
-                Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_BGM), cADX::FADE_OUT, 40, -1.0f);
-                blackOut.musicTimer = 45;
+                Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_BGM), cADX::FADE_OUT, SSBlackOut::MUSIC_FADE_TIME, -1.0f);
+                blackOut.musicTimer = SSBlackOut::MUSIC_TIME;
             }
         } else {
             blackOut.timer = 0;
-            blackOut.alpha = 127;
+            blackOut.alpha = SSBlackOut::ALPHA_MAX;
             blackOut.speed = -4;
         }
         break;
@@ -3233,9 +3231,9 @@ void cMemoryCard::BlackOut()
             if (--blackOut.timer <= 0) {
                 blackOut.timer = 1;
                 blackOut.alpha += blackOut.speed;
-                if (blackOut.alpha >= 127) {
+                if (blackOut.alpha >= SSBlackOut::ALPHA_MAX) {
                     blackOut.timer = 15;
-                    blackOut.alpha = 127;
+                    blackOut.alpha = SSBlackOut::ALPHA_MAX;
                     blackOut.step++;
                 }
             }

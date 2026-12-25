@@ -96,6 +96,9 @@ enum
     SS_REPEAT_NEXT = 8      /* and between further repeats */
 };
 
+/* The arrow buttons */
+#define SS_PAD_ARROWS (SCE_PADLup | SCE_PADLright | SCE_PADLdown | SCE_PADLleft)
+
 /* SSWk::action of an image of an item or a weapon, in addition to SS_ACTION */
 enum SS_ITEM_ACTION
 {
@@ -275,6 +278,12 @@ struct SSBlackOut
         STATE_END = 1,  /* completely black */
         STATE_START = 2 /* ready to fade in */
     };
+    enum
+    {
+        ALPHA_MAX = 127,      /* completely black */
+        MUSIC_FADE_TIME = 40, /* the music fades out */
+        MUSIC_TIME = 45       /* musicTimer */
+    };
 
     u8 step;       /* 0x00 */
     u8 kind;       /* 0x01 */
@@ -321,5 +330,28 @@ struct SSLetterFade
     s16 isAlpha; /* 0x2: 1 = alpha is changing; never read */
     f32 alpha;   /* 0x4 */
 };
+
+/* Requests the image of every part in work[] (init() of cPlayerSelect and cStageSelect). */
+#define SS_POLY_REQUEST() \
+    for (i = 0; i < WORK_MAX; i++) { \
+        if (work[i].use == 1) { \
+            switch (work[i].polyKind) { \
+            case SS_POLY_4F: \
+                poly4F[work[i].polyNo] = grIdDrawManager->ReqIdPoly4F(); \
+                break; \
+            case SS_POLY_4FT: \
+                poly4FT[work[i].polyNo] = grIdDrawManager->ReqIdPoly4FT(); \
+                break; \
+            case SS_POLY_4G: \
+                poly4G[work[i].polyNo] = grIdDrawManager->ReqIdPoly4G(); \
+                break; \
+            case SS_POLY_4GT: \
+                poly4GT[work[i].polyNo] = grIdDrawManager->ReqIdPoly4GT(); \
+                break; \
+            } \
+        } else { \
+            break; \
+        } \
+    }
 
 #endif

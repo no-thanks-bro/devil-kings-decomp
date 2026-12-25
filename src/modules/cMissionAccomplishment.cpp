@@ -38,7 +38,6 @@ enum
     FILE_MSG_TEX = 0x4CA,
     MOVIE_ENDING = 3,
     MOVIE_STAFF_ROLL = 30,
-    STREAM_RESULT = 2,
     STREAM_ENDING = 0xB1,
     SE_LETTER = 12,
     SE_MAP = 50,
@@ -91,7 +90,6 @@ enum
     FLASH_RUN = 1,
     FLASH_END = 2,
     FLASH_ENDLESS = 0x7FFF,  /* flashCount[] */
-    PAD_ARROWS = SCE_PADLup | SCE_PADLright | SCE_PADLdown | SCE_PADLleft,
     FRAME_SEC = 60,
     FRAME_MIN = 60 * FRAME_SEC,
     FRAME_HOUR = 60 * FRAME_MIN
@@ -521,7 +519,7 @@ void cMissionAccomplishment::move()
                 work[WORK_STATUS + i].action = SS_RELEASE;
             }
             effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
-            Adx.changeStream(cADX::PURPOSE_BGM, STREAM_RESULT, 0, 0, 0, 100, 100.0f, 0.0f);
+            Adx.changeStream(cADX::PURPOSE_BGM, cADX::STREAM_MENU, 0, 0, 0, 100, 100.0f, 0.0f);
         }
         break;
     }
@@ -2401,8 +2399,8 @@ void cMissionAccomplishment::ss_auto_repeat()
             stick = SCE_PADLleft;
             hold = SCE_PADLleft;
         }
-        hold |= pad.on & PAD_ARROWS;
-        if ((hold & PAD_ARROWS) == 0) {
+        hold |= pad.on & SS_PAD_ARROWS;
+        if ((hold & SS_PAD_ARROWS) == 0) {
             padRepeat = pad.trg;
             padRepeatTimer = 0;
             padRepeatStep = SS_REPEAT_START;
@@ -2639,18 +2637,18 @@ void cMissionAccomplishment::BlackOut()
             blackOut.alpha = 0;
             blackOut.speed = 16;
             if (Adx.getChannelByPurpose(cADX::PURPOSE_BGM) != cADX::CHANNEL_NONE) {
-                Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_BGM), cADX::FADE_OUT, 40, -1.0f);
-                blackOut.musicTimer = 45;
+                Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_BGM), cADX::FADE_OUT, SSBlackOut::MUSIC_FADE_TIME, -1.0f);
+                blackOut.musicTimer = SSBlackOut::MUSIC_TIME;
             }
             if (isAborted) {
                 if (Adx.getChannelByPurpose(cADX::PURPOSE_EVENT) != cADX::CHANNEL_NONE) {
-                    Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_EVENT), cADX::FADE_OUT, 40, -1.0f);
-                    blackOut.musicTimer = 45;
+                    Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_EVENT), cADX::FADE_OUT, SSBlackOut::MUSIC_FADE_TIME, -1.0f);
+                    blackOut.musicTimer = SSBlackOut::MUSIC_TIME;
                 }
             }
         } else {
             blackOut.timer = 0;
-            blackOut.alpha = 127;
+            blackOut.alpha = SSBlackOut::ALPHA_MAX;
             blackOut.speed = -4;
         }
         break;
@@ -2661,10 +2659,10 @@ void cMissionAccomplishment::BlackOut()
             if (--blackOut.timer <= 0) {
                 blackOut.timer = 1;
                 blackOut.alpha += blackOut.speed;
-                if (blackOut.alpha >= 127) {
+                if (blackOut.alpha >= SSBlackOut::ALPHA_MAX) {
                     blackOut.step++;
                     blackOut.timer = 15;
-                    blackOut.alpha = 127;
+                    blackOut.alpha = SSBlackOut::ALPHA_MAX;
                 }
             }
             break;

@@ -45,9 +45,6 @@ enum
     CLD_CBP1 = 5
 };
 
-/* The address in a DMA tag. */
-#define DMATAG_ADDR(address) ((u64)((u32)(address) & 0x0FFFFFFF) << 32)
-
 /* The parts of the second word of a packet. */
 #define PACKET_PRIM(code) ((code) & 0x7FF)
 #define PACKET_SIZE(code) ((code) >> 11 & 0x7FFF)
@@ -1051,10 +1048,10 @@ void ResetTex(QWORD *file)
 /* Lets image and clut end with a jump to the tag that returns to the drawing chain. */
 void SetEndTagVramInfo(VRAM_INFO *info)
 {
-    info->imageEnd->d[0] = DMATAG_ADDR(&info->callImage[1]) | DMATAG_NEXT;
+    info->imageEnd->d[0] = DMA_ADDR(&info->callImage[1]) | DMATAG_NEXT;
     info->imageEnd->w[2] = 0;
     info->imageEnd->w[3] = 0;
-    info->clutEnd->d[0] = DMATAG_ADDR(&info->callClut[1]) | DMATAG_NEXT;
+    info->clutEnd->d[0] = DMA_ADDR(&info->callClut[1]) | DMATAG_NEXT;
     info->clutEnd->w[2] = 0;
     info->clutEnd->w[3] = 0;
 }
@@ -1166,7 +1163,7 @@ void MappingT32(int fileNo, u32 kind, u32 no, u32 *file, u32 addr, u32 clutNo, u
 
     if (!(t32->num & T32_IS_MAPPED) || (flag & classVRAM::SEND_AGAIN)) {
         u32 base;
-        first->callImage[0].d[0] = DMATAG_ADDR(image) | DMATAG_NEXT;
+        first->callImage[0].d[0] = DMA_ADDR(image) | DMATAG_NEXT;
         first->callImage[0].w[2] = 0;
         first->callImage[0].w[3] = 0;
         base = (u32)image;
@@ -1179,7 +1176,7 @@ void MappingT32(int fileNo, u32 kind, u32 no, u32 *file, u32 addr, u32 clutNo, u
             gif->w[1] += addr;
             image++;
         }
-        image->d[0] = DMATAG_ADDR(&first->callImage[1]) | DMATAG_NEXT;
+        image->d[0] = DMA_ADDR(&first->callImage[1]) | DMATAG_NEXT;
         image->w[2] = 0;
         image->w[3] = 0;
         first->imageEnd = image;
@@ -1191,7 +1188,7 @@ void MappingT32(int fileNo, u32 kind, u32 no, u32 *file, u32 addr, u32 clutNo, u
         first->callImage[3].d[0] = 0xFF;
         first->callImage[3].d[1] = SCE_GS_TEXFLUSH;
 
-        first->callClut[0].d[0] = DMATAG_ADDR(clut) | DMATAG_NEXT;
+        first->callClut[0].d[0] = DMA_ADDR(clut) | DMATAG_NEXT;
         first->callClut[0].w[2] = 0;
         first->callClut[0].w[3] = 0;
         base = (u32)clut;
@@ -1203,7 +1200,7 @@ void MappingT32(int fileNo, u32 kind, u32 no, u32 *file, u32 addr, u32 clutNo, u
             *(u16 *)&gif->w[1] = Get_clut_addr(kind, clutNo + i);
             clut++;
         }
-        clut->d[0] = DMATAG_ADDR(&first->callClut[1]) | DMATAG_NEXT;
+        clut->d[0] = DMA_ADDR(&first->callClut[1]) | DMATAG_NEXT;
         clut->w[2] = 0;
         clut->w[3] = 0;
         first->clutEnd = clut;
@@ -1234,11 +1231,11 @@ void LoadImageT32s(u32 no)
 void OtSetImageT32s(VRAM_OT_SET_TAG *ot, u32 no)
 {
     VRAM_INFO *info = &Vinfo[no];
-    ot->tag[0].d[0] = DMATAG_ADDR(&info->callImage[0]) | DMATAG_CALL;
+    ot->tag[0].d[0] = DMA_ADDR(&info->callImage[0]) | DMATAG_CALL;
     ot->tag[0].d[1] = 0;
     ot->tag[1].d[0] = DMATAG_END;
     ot->tag[1].d[1] = 0;
-    ot->tag[2].d[0] = DMATAG_ADDR(&info->callClut[0]) | DMATAG_CALL;
+    ot->tag[2].d[0] = DMA_ADDR(&info->callClut[0]) | DMATAG_CALL;
     ot->tag[2].d[1] = 0;
     ot->tag[3].d[0] = DMATAG_END;
     ot->tag[3].d[1] = 0;

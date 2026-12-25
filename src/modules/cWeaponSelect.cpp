@@ -76,8 +76,6 @@ enum
     SE_LIST = 20, /* a list opens */
     SE_EQUIP = 22,
     TEX_NUMBER = 15,
-    STREAM_WEAPON_SELECT = 2,
-    STREAM_START = 0x35,
     EFFECT_CURSOR = 0x4B8 /* at the chosen line of a menu: one for each place in ws_eff_correct_data */
 };
 
@@ -313,7 +311,7 @@ int cWeaponSelect::execute()
             step = STEP_MAIN;
             for (int j = 0; j < 4; j++)
                 routine[j] = 0;
-            Adx.changeStream(cADX::PURPOSE_BGM, STREAM_WEAPON_SELECT, 0, 0, 0, 100, 100.0f, 0.0f);
+            Adx.changeStream(cADX::PURPOSE_BGM, cADX::STREAM_MENU, 0, 0, 0, 100, 100.0f, 0.0f);
             break;
         }
         break;
@@ -1682,7 +1680,7 @@ void cWeaponSelect::exit()
             PlCtrl.equip[i].value = Game.data.itemLevel[SELECT_PLAYER.item[i]]; /* of an empty place too: behind the end of the list */
         }
         Game.set_plWepSet((PL_DEF_WEP_SET *)PlSelWepTbl[Game.playerNo][Game.get_plWepNo()]);
-        Adx.changeStream(cADX::PURPOSE_EVENT, STREAM_START, 0, 0, 0, 100, 100.0f, 0.0f);
+        Adx.changeStream(cADX::PURPOSE_EVENT, cADX::STREAM_EVENT, 0, 0, 0, 100, 100.0f, 0.0f);
     } else {
         Game.set_routine_1_next(cGame::R1_ROOM_MAIN);
         step = STEP_RELEASE;
@@ -3345,11 +3343,6 @@ int cWeaponSelect::move_XY(SSWk *wk)
     return rest;
 }
 
-enum
-{
-    PAD_ARROWS = SCE_PADLup | SCE_PADLright | SCE_PADLdown | SCE_PADLleft
-};
-
 /* The buttons, with those that are held again and again. While the screen is dark only one works. */
 void cWeaponSelect::ss_auto_repeat()
 {
@@ -3384,8 +3377,8 @@ void cWeaponSelect::ss_auto_repeat()
             stick = SCE_PADLleft;
             on = SCE_PADLleft;
         }
-        on |= pad.on & PAD_ARROWS;
-        if (!(on & PAD_ARROWS)) {
+        on |= pad.on & SS_PAD_ARROWS;
+        if (!(on & SS_PAD_ARROWS)) {
             padRepeatTimer = 0;
             padRepeat = pad.trg;
             padRepeatStep = SS_REPEAT_START;
@@ -3682,12 +3675,6 @@ void cWeaponSelect::MovieControl()
 /* The screen gets dark or bright, with the music and, for toRelease(), the stream of the events. */
 void cWeaponSelect::BlackOut()
 {
-    enum
-    {
-        ALPHA_MAX = 127,
-        MUSIC_FADE_TIME = 40,
-        MUSIC_TIME = 45
-    };
     f32 pos[4][4];
 
     blackOut.isBusy = 1;
@@ -3702,18 +3689,18 @@ void cWeaponSelect::BlackOut()
             blackOut.alpha = 0;
             blackOut.speed = 16;
             if (Adx.getChannelByPurpose(cADX::PURPOSE_BGM) != cADX::CHANNEL_NONE) {
-                Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_BGM), cADX::FADE_OUT, MUSIC_FADE_TIME, -1.0f);
-                blackOut.musicTimer = MUSIC_TIME;
+                Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_BGM), cADX::FADE_OUT, SSBlackOut::MUSIC_FADE_TIME, -1.0f);
+                blackOut.musicTimer = SSBlackOut::MUSIC_TIME;
             }
             if (isStopEvent) {
                 if (Adx.getChannelByPurpose(cADX::PURPOSE_EVENT) != cADX::CHANNEL_NONE) {
-                    Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_EVENT), cADX::FADE_OUT, MUSIC_FADE_TIME, -1.0f);
-                    blackOut.musicTimer = MUSIC_TIME;
+                    Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_EVENT), cADX::FADE_OUT, SSBlackOut::MUSIC_FADE_TIME, -1.0f);
+                    blackOut.musicTimer = SSBlackOut::MUSIC_TIME;
                 }
             }
         } else {
             blackOut.timer = 0;
-            blackOut.alpha = ALPHA_MAX;
+            blackOut.alpha = SSBlackOut::ALPHA_MAX;
             blackOut.speed = -4;
         }
         break;
@@ -3725,9 +3712,9 @@ void cWeaponSelect::BlackOut()
             if (blackOut.timer <= 0) {
                 blackOut.timer = 1;
                 blackOut.alpha += blackOut.speed;
-                if (blackOut.alpha >= ALPHA_MAX) {
+                if (blackOut.alpha >= SSBlackOut::ALPHA_MAX) {
                     blackOut.timer = 15;
-                    blackOut.alpha = ALPHA_MAX;
+                    blackOut.alpha = SSBlackOut::ALPHA_MAX;
                     blackOut.step++;
                 }
             }

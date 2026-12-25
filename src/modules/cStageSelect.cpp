@@ -35,7 +35,6 @@ enum
     FILE_TITLE = 0x24D,      /* the one of the first stage: ControlAsyncLoad() loads the right one */
     FILE_MSG_TOP = 0x4AB,
     FILE_MSG_FONT = 0x4AF,
-    STREAM_STAGE_SELECT = 6,
     SE_MSG = 2,
     SE_TITLE = 0x26,
     SE_WARNING = 0x28,
@@ -420,28 +419,6 @@ void cStageSelect::DecideProcessing()
         work[WORK_GAUGE_LEVEL + i].w = gauge[i]; \
     }
 
-#define POLY_REQUEST() \
-    for (i = 0; i < WORK_MAX; i++) { \
-        if (work[i].use == 1) { \
-            switch (work[i].polyKind) { \
-            case SS_POLY_4F: \
-                poly4F[work[i].polyNo] = grIdDrawManager->ReqIdPoly4F(); \
-                break; \
-            case SS_POLY_4FT: \
-                poly4FT[work[i].polyNo] = grIdDrawManager->ReqIdPoly4FT(); \
-                break; \
-            case SS_POLY_4G: \
-                poly4G[work[i].polyNo] = grIdDrawManager->ReqIdPoly4G(); \
-                break; \
-            case SS_POLY_4GT: \
-                poly4GT[work[i].polyNo] = grIdDrawManager->ReqIdPoly4GT(); \
-                break; \
-            } \
-        } else { \
-            break; \
-        } \
-    }
-
 /* Builds the screen. Game.stageSelectStart tells with which step it begins. */
 void cStageSelect::init()
 {
@@ -470,7 +447,7 @@ void cStageSelect::init()
     ss_w_setup_init_data();
     cVram_work.initIDMap();
     texManager.clear();
-    POLY_REQUEST();
+    SS_POLY_REQUEST();
     if (loadId.load(FILE_STAGE_SELECT_ID)) {
         texManager.init(loadId.getTexHeader()->num);
         if (Game.selectPlayerNo != LORD_MASAMUNE) {
@@ -630,7 +607,7 @@ void cStageSelect::init()
     }
     blackOut.state = SSBlackOut::STATE_START;
     if (SELECT_PLAYER.extraStage == STAGE_NONE)
-        Adx.changeStream(cADX::PURPOSE_BGM, STREAM_STAGE_SELECT, 0, 0, 0, 100, 100.0f, 0.0f);
+        Adx.changeStream(cADX::PURPOSE_BGM, cADX::STREAM_STAGE_SELECT, 0, 0, 0, 100, 100.0f, 0.0f);
     if (Game.stageSelectStart != cGame::START_HONNOUJI_2) {
         for (i = 0; i < 2; i++) {
             auraWk[i].kind = i;
@@ -1481,7 +1458,7 @@ void cStageSelect::move()
         move_ss_work();
         loadWk.request = 1;
         Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_BGM), cADX::FADE_OUT, 150, -1.0f);
-        blackOut.musicTimer = 45;
+        blackOut.musicTimer = SSBlackOut::MUSIC_TIME;
     } else {
         select_EM();
         move_ss_work();
@@ -3472,10 +3449,6 @@ int cStageSelect::move_widthXY(SSWk *wk)
 /* The left stick counts as the arrow buttons; a button that is held repeats. */
 void cStageSelect::ss_auto_repeat()
 {
-    enum
-    {
-        PAD_ARROWS = SCE_PADLup | SCE_PADLdown | SCE_PADLleft | SCE_PADLright
-    };
     u32 on = 0;
     u16 stick = 0;
 
@@ -3494,8 +3467,8 @@ void cStageSelect::ss_auto_repeat()
         stick = SCE_PADLleft;
         on = SCE_PADLleft;
     }
-    on |= pad.on & PAD_ARROWS;
-    if (!(on & PAD_ARROWS)) {
+    on |= pad.on & SS_PAD_ARROWS;
+    if (!(on & SS_PAD_ARROWS)) {
         padRepeatStep = SS_REPEAT_START;
         padRepeatTimer = 0;
         padRepeat = pad.trg;
@@ -3869,12 +3842,6 @@ void cStageSelect::SetupMoveBG(u8)
 /* The whole screen gets bright at the start, and dark at the end together with the music. */
 void cStageSelect::BlackOut()
 {
-    enum
-    {
-        ALPHA_MAX = 127,
-        MUSIC_FADE_TIME = 40,
-        MUSIC_TIME = 45
-    };
     f32 pos[4][4];
 
     switch (blackOut.step) {
@@ -3887,16 +3854,16 @@ void cStageSelect::BlackOut()
             blackOut.alpha = 0;
             blackOut.speed = 16;
             if (Adx.getChannelByPurpose(cADX::PURPOSE_BGM) != cADX::CHANNEL_NONE) {
-                Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_BGM), cADX::FADE_OUT, MUSIC_FADE_TIME, -1.0f);
-                blackOut.musicTimer = MUSIC_TIME;
+                Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_BGM), cADX::FADE_OUT, SSBlackOut::MUSIC_FADE_TIME, -1.0f);
+                blackOut.musicTimer = SSBlackOut::MUSIC_TIME;
             }
             if (Adx.getChannelByPurpose(cADX::PURPOSE_EVENT) != cADX::CHANNEL_NONE) {
-                Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_EVENT), cADX::FADE_OUT, MUSIC_FADE_TIME, -1.0f);
-                blackOut.musicTimer = MUSIC_TIME;
+                Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_EVENT), cADX::FADE_OUT, SSBlackOut::MUSIC_FADE_TIME, -1.0f);
+                blackOut.musicTimer = SSBlackOut::MUSIC_TIME;
             }
         } else {
             blackOut.timer = 0;
-            blackOut.alpha = ALPHA_MAX;
+            blackOut.alpha = SSBlackOut::ALPHA_MAX;
             blackOut.speed = -4;
         }
         break;
@@ -3908,9 +3875,9 @@ void cStageSelect::BlackOut()
             if (blackOut.timer <= 0) {
                 blackOut.timer = 1;
                 blackOut.alpha += blackOut.speed;
-                if (blackOut.alpha >= ALPHA_MAX) {
+                if (blackOut.alpha >= SSBlackOut::ALPHA_MAX) {
                     blackOut.timer = 15;
-                    blackOut.alpha = ALPHA_MAX;
+                    blackOut.alpha = SSBlackOut::ALPHA_MAX;
                     blackOut.step++;
                 }
             }

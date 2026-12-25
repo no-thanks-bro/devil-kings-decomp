@@ -234,7 +234,7 @@ public:
     s8 repeatNum;                  /* 0x54B: how long a button is held, up to 3 */
     s8 musicNo;                    /* 0x54C: the row that plays, -1 = none */
     u16 pad;                       /* 0x54E: JOY */
-    u16 repeatTimer;               /* 0x550 */
+    u16 padRepeatTimer;            /* 0x550 */
     u16 cursorTimer;               /* 0x552 */
     u16 effectTimer;               /* 0x554 */
     s16 arrowTimer;                /* 0x556: frames until the arrows are dark again */

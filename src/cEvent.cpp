@@ -34,7 +34,6 @@ enum
 {
     FILE_VIB = 0x958,       /* the first file with vibrations */
     FILE_CINEMA_TEX = 0x11A,
-    STREAM_EVENT = 0x35,    /* the first music of a scene */
     LIGHT_CHR_NUM = 23,
     STREAM_WAIT_MAX = 600,  /* frames until a scene begins without its music */
     SE_DOOR = 207,          /* a sound of cEmCtrl::seBankNo */
@@ -926,7 +925,7 @@ int cEvent::evtMove(u32 move)
             no = sound[1];
             if (num) {
                 channel = cADX::CHANNEL_NUM;
-                channel = Adx.changeStream(cADX::PURPOSE_EVENT, no + STREAM_EVENT, 30, 0, cADX::FLAG_PAUSE, 100, 100.0f, 0.0f);
+                channel = Adx.changeStream(cADX::PURPOSE_EVENT, no + cADX::STREAM_EVENT, 30, 0, cADX::FLAG_PAUSE, 100, 100.0f, 0.0f);
             } else {
                 channel = cADX::CHANNEL_NONE;
             }

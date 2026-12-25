@@ -34,8 +34,6 @@ enum
     FILE_PL_PICTURE = 0x153, /* the big picture that both files name; ControlAsyncLoad() loads the right one instead */
     FILE_MSG_TOP = 0x4B0,
     FILE_MSG_FONT = 0x4B4,
-    STREAM_STORY = 2,
-    STREAM_FREE = 6,
     EFFECT_PL = 0x4BA,       /* on the big picture when the character changes */
     MSG_DIFFICULTY_NONE = 20, /* "Undecided"; the texts before it are the armies of the characters */
     MSG_DIFFICULTY = 21       /* "Easy", the others follow */
@@ -198,28 +196,6 @@ int cPlayerSelect::execute()
         work[WORK_GAUGE + i].w = gauge[i]; \
     }
 
-#define POLY_REQUEST() \
-    for (i = 0; i < WORK_MAX; i++) { \
-        if (work[i].use == 1) { \
-            switch (work[i].polyKind) { \
-            case SS_POLY_4F: \
-                poly4F[work[i].polyNo] = grIdDrawManager->ReqIdPoly4F(); \
-                break; \
-            case SS_POLY_4FT: \
-                poly4FT[work[i].polyNo] = grIdDrawManager->ReqIdPoly4FT(); \
-                break; \
-            case SS_POLY_4G: \
-                poly4G[work[i].polyNo] = grIdDrawManager->ReqIdPoly4G(); \
-                break; \
-            case SS_POLY_4GT: \
-                poly4GT[work[i].polyNo] = grIdDrawManager->ReqIdPoly4GT(); \
-                break; \
-            } \
-        } else { \
-            break; \
-        } \
-    }
-
 /* Builds the screen; then it waits for the first three big pictures. */
 void cPlayerSelect::init()
 {
@@ -236,11 +212,11 @@ void cPlayerSelect::init()
         if (Game.gameMode == cGame::GAME_MODE_STORY) {
             step = STEP_STORY;
             Game.mode = 0;
-            Adx.changeStream(cADX::PURPOSE_BGM, STREAM_STORY, 0, 0, 0, 100, 100.0f, 0.0f);
+            Adx.changeStream(cADX::PURPOSE_BGM, cADX::STREAM_MENU, 0, 0, 0, 100, 100.0f, 0.0f);
         } else {
             step = STEP_FREE;
             Game.mode = 1;
-            Adx.changeStream(cADX::PURPOSE_BGM, STREAM_FREE, 0, 0, 0, 100, 100.0f, 0.0f);
+            Adx.changeStream(cADX::PURPOSE_BGM, cADX::STREAM_STAGE_SELECT, 0, 0, 0, 100, 100.0f, 0.0f);
         }
         moveStep = MOVE_START;
         diffStep = DIFF_CONTINUE;
@@ -272,7 +248,7 @@ void cPlayerSelect::init()
             plNo = Game.playerId[0];
             Game.selectPlayerNo = plNo;
             cursor = 0;
-            POLY_REQUEST();
+            SS_POLY_REQUEST();
             if (loadId.load(FILE_PLAYER_SELECT_ID)) {
                 texManager.init(loadId.getTexHeader()->num);
                 loadId.setNoLoadTexture(FILE_PL_PICTURE);
@@ -329,7 +305,7 @@ void cPlayerSelect::init()
                 isAllStage = 1;
             else
                 isAllStage = 0;
-            POLY_REQUEST();
+            SS_POLY_REQUEST();
             if (loadId.load(FILE_FREE_SELECT_ID)) {
                 texManager.init(loadId.getTexHeader()->num);
                 loadId.setNoLoadTexture(FILE_PL_PICTURE);
@@ -2157,10 +2133,6 @@ int cPlayerSelect::Substitution_Tex(u8 no, u32 fileNo, u32 newFileNo)
 /* The left stick counts as the arrow buttons; a button that is held repeats. */
 void cPlayerSelect::ss_auto_repeat()
 {
-    enum
-    {
-        ARROWS = SCE_PADLup | SCE_PADLdown | SCE_PADLleft | SCE_PADLright
-    };
     u32 on = 0;
     u32 stick = 0;
 
@@ -2179,8 +2151,8 @@ void cPlayerSelect::ss_auto_repeat()
         stick = SCE_PADLleft;
         on = SCE_PADLleft;
     }
-    on |= pad.on & ARROWS;
-    if (!(on & ARROWS)) {
+    on |= pad.on & SS_PAD_ARROWS;
+    if (!(on & SS_PAD_ARROWS)) {
         padRepeatTimer = 0;
         padRepeat = pad.trg;
         padRepeatStep = SS_REPEAT_START;
@@ -2386,12 +2358,6 @@ void cPlayerSelect::BG_Control()
 /* The whole screen gets bright at the start, and dark at the end together with the music. */
 void cPlayerSelect::BlackOut()
 {
-    enum
-    {
-        ALPHA_MAX = 127,
-        MUSIC_FADE_TIME = 40,
-        MUSIC_TIME = 45
-    };
     f32 pos[4][4];
 
     switch (blackOut.step) {
@@ -2404,18 +2370,18 @@ void cPlayerSelect::BlackOut()
             blackOut.alpha = 0;
             blackOut.speed = 16;
             if (Adx.getChannelByPurpose(cADX::PURPOSE_BGM) != cADX::CHANNEL_NONE) {
-                Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_BGM), cADX::FADE_OUT, MUSIC_FADE_TIME, -1.0f);
-                blackOut.musicTimer = MUSIC_TIME;
+                Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_BGM), cADX::FADE_OUT, SSBlackOut::MUSIC_FADE_TIME, -1.0f);
+                blackOut.musicTimer = SSBlackOut::MUSIC_TIME;
             }
             if (isStopEvent) {
                 if (Adx.getChannelByPurpose(cADX::PURPOSE_EVENT) != cADX::CHANNEL_NONE) {
-                    Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_EVENT), cADX::FADE_OUT, MUSIC_FADE_TIME, -1.0f);
-                    blackOut.musicTimer = MUSIC_TIME;
+                    Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_EVENT), cADX::FADE_OUT, SSBlackOut::MUSIC_FADE_TIME, -1.0f);
+                    blackOut.musicTimer = SSBlackOut::MUSIC_TIME;
                 }
             }
         } else {
             blackOut.timer = 0;
-            blackOut.alpha = ALPHA_MAX;
+            blackOut.alpha = SSBlackOut::ALPHA_MAX;
             blackOut.speed = -4;
         }
         break;
@@ -2427,9 +2393,9 @@ void cPlayerSelect::BlackOut()
             if (blackOut.timer <= 0) {
                 blackOut.timer = 1;
                 blackOut.alpha += blackOut.speed;
-                if (blackOut.alpha >= ALPHA_MAX) {
+                if (blackOut.alpha >= SSBlackOut::ALPHA_MAX) {
                     blackOut.timer = 15;
-                    blackOut.alpha = ALPHA_MAX;
+                    blackOut.alpha = SSBlackOut::ALPHA_MAX;
                     blackOut.step++;
                 }
             }

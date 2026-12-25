@@ -17,9 +17,6 @@
 #include "global.h"
 #include "libpad.h"
 
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
-
 #define DRAW_OPTION_MSG(msg)                                                                                                   \
     msgManager.drawMsgID((msg)->msgNo, (msg)->x, (msg)->y, (msg)->scaleX, (msg)->scaleY, (msg)->rgba, cIdObject::CENTER_Y, 0,  \
                          cMsgManager::LINE_ALL)
@@ -35,7 +32,6 @@ enum
     FILE_OPTION_TEX = 0x4D0,
     TEX_SAMPLE_OPTION = 0x18E,     /* images of the two finished screens in Japanese; they are in the file, */
     TEX_SAMPLE_KEY_CONFIG = 0x2D3, /* but the game does not show them */
-    BGM_OPTION = 3,
     SE_CHANGE = 0x1A
 };
 
@@ -395,7 +391,7 @@ void cOption::init()
     optionList.init(OPTION_MAX, 0);
     keyConfigList.init(KEY_MAX, 0);
     confirmList.init(CONFIRM_MAX, 0);
-    Adx.changeStream(cADX::PURPOSE_BGM, BGM_OPTION, 0, 0, 0, 100, 100.0f, 0.0f);
+    Adx.changeStream(cADX::PURPOSE_BGM, cADX::STREAM_OPTION, 0, 0, 0, 100, 100.0f, 0.0f);
 }
 
 /* Assigns the images of the file to the groups. */
