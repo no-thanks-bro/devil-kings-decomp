@@ -14,10 +14,7 @@
 enum
 {
     MOT_L_ATTACK_2 = 37,
-    MOT_H_ATTACK_JUMP = 71,
-    MOT_H_ATTACK_JUMP_LOOP = 72,
-    MOT_L_ATTACK_JUMP = 73,
-    MOT_H_ATTACK_JUMP_LAND = 74
+    MOT_L_ATTACK_JUMP = 73
 };
 
 /* The effects */
@@ -224,7 +221,7 @@ void cPl17::r1_hAttackJump()
     plStatus |= PL_STATUS_ATTACK;
     switch (rno2) {
     case 0:
-        motion.setMotion(motionPtr, MOT_H_ATTACK_JUMP, NULL, 0, sequencePtr, MOT_H_ATTACK_JUMP, 0.0f, 10.0f, 0);
+        motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP, 0.0f, 10.0f, 0);
         resetWepMove();
         setAttackType(CPL_ATK_TYPE_JUMP_H);
         attackStep++;
@@ -246,7 +243,7 @@ void cPl17::r1_hAttackJump()
         break;
     case 2:
         rno2++;
-        motion.setMotion(motionPtr, MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, MOT_H_ATTACK_JUMP_LOOP, 0.0f, 0.0f,
+        motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LOOP, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP);
         plSeReq3D(PL_SE_BANK_PL, 45, pos);
         plSeReq3D(PL_SE_BANK_PL, 2, pos);
@@ -263,7 +260,7 @@ void cPl17::r1_hAttackJump()
         break;
     case 4:
         rno2++;
-        motion.setMotion(motionPtr, MOT_H_ATTACK_JUMP_LAND, NULL, 0, sequencePtr, MOT_H_ATTACK_JUMP_LAND, 0.0f, 0.0f,
+        motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LAND, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LAND, 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
         timer = 0;

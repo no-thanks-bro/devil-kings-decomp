@@ -70,18 +70,18 @@ public:
         if (bareHand)
             return no != MOT_BARE_JUMP_U;
         int ret = 1;
-        if (no == 2 || no == 3)
+        if (no == PL_MOT_JUMP_U || no == PL_MOT_JUMP_D)
             ret = 0;
         return ret;
     }
-    virtual int get_jumpD_motNo() { return bareHand ? MOT_BARE_JUMP_D : 3; }
-    virtual int get_jumpU_motNo() { return bareHand ? MOT_BARE_JUMP_U : 2; }
-    virtual int get_run_motNo() { return bareHand ? MOT_BARE_RUN : 1; }
-    virtual int get_wait_motNo() { return bareHand ? MOT_BARE_WAIT : 0; }
+    virtual int get_jumpD_motNo() { return bareHand ? MOT_BARE_JUMP_D : PL_MOT_JUMP_D; }
+    virtual int get_jumpU_motNo() { return bareHand ? MOT_BARE_JUMP_U : PL_MOT_JUMP_U; }
+    virtual int get_run_motNo() { return bareHand ? MOT_BARE_RUN : PL_MOT_RUN; }
+    virtual int get_wait_motNo() { return bareHand ? MOT_BARE_WAIT : PL_MOT_WAIT; }
 
     u8 frameCnt;          /* 0x16F0: counts the frames, up to 99 */
     u8 throwNum;          /* 0x16F1: how often the motion of style 5 has been played */
-    u8 throwSeCnt;        /* 0x16F2: every third ball makes a sound */
+    u8 throwSeCnt;        /* 0x16F2: every third snowman makes a sound */
     u8 bareHand;          /* 0x16F3: BARE_HAND_... */
     int bareHandCount;    /* 0x16F4: frames until it takes the weapon again */
     u8 field_0x16f8[0x4]; /* 0x16F8: not used */

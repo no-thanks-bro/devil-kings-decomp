@@ -18,10 +18,7 @@ enum
 {
     MOT_L_ATTACK_4 = 41,
     MOT_L_ATTACK_8 = 49,
-    MOT_H_ATTACK_JUMP = 71,
-    MOT_H_ATTACK_JUMP_LOOP = 72,
     MOT_L_ATTACK_JUMP = 73,
-    MOT_H_ATTACK_JUMP_LAND = 74,
     MOT_SP_COMBO = 110,
     MOT_RYUHA0 = 130,
     MOT_RYUHA0_END = 131,
@@ -39,7 +36,7 @@ enum
     MOT_BARE_H_ATTACK_JUMP_LAND = 165,
     MOT_RYUHA1_END = 166, /* it takes the weapon out again */
     MOT_FORGET = 167,     /* it looks for the weapon that it does not have */
-    MOT_168 = 168,
+    MOT_168 = 168,        /* r1_Attack_ryuha1() has an effect for it, but nothing starts it */
     MOT_RYUHA2 = 170,
     MOT_RYUHA4 = 180,
     MOT_RYUHA4_2 = 181,
@@ -286,6 +283,7 @@ void cPl08::r0_init()
     effect_sys.emi_set(PL_EFF_KAGE_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_SHIN_R)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
 }
 
+/* Eight blows, with the weapon or without it (bareHand); then the steps 5 to 7 have the same motion. */
 void cPl08::r1_lAttack()
 {
     ATK_CK_WORK work;
@@ -423,7 +421,7 @@ void cPl08::r1_lAttackBack()
     }
 }
 
-/* It throws a snowman. */
+/* It throws a snowball that rolls over the ground (cTobiBase::Pl08_snowball_move). */
 void cPl08::r1_l2Attack()
 {
     setAttackType(CPL_ATK_TYPE_L2);
@@ -466,6 +464,7 @@ void cPl08::r1_l2AttackBack()
     pl_to_normal();
 }
 
+/* A blow in the air; without the weapon it throws something small with each hand. */
 void cPl08::r1_lAttackJump()
 {
     ATK_CK_WORK work;
@@ -580,6 +579,7 @@ void cPl08::r1_lAttackJump()
     }
 }
 
+/* It jumps up a little more and comes down with a heavy blow; without the weapon it has the second one for it (wep1On). */
 void cPl08::r1_hAttackJump()
 {
     ATK_CK_WORK work;
@@ -592,7 +592,7 @@ void cPl08::r1_hAttackJump()
             effect_sys.emi_set(EFF_BARE_H_ATTACK_JUMP, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this,
                                0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         } else {
-            no = MOT_H_ATTACK_JUMP;
+            no = PL_MOT_H_ATTACK_JUMP;
         }
         motion.setMotion(motionPtr, no, NULL, 0, sequencePtr, no, 0.0f, 0.0f, 0);
         resetWepMove();
@@ -621,7 +621,7 @@ void cPl08::r1_hAttackJump()
             no = MOT_BARE_H_ATTACK_JUMP_LOOP;
             wep1On = 1;
         } else {
-            no = MOT_H_ATTACK_JUMP_LOOP;
+            no = PL_MOT_H_ATTACK_JUMP_LOOP;
         }
         motion.setMotion(motionPtr, no, NULL, 0, sequencePtr, no, 0.0f, 0.0f, _Motion::FLAG_LOOP);
         plSeReq3D(PL_SE_BANK_PL, 45, pos);
@@ -643,7 +643,7 @@ void cPl08::r1_hAttackJump()
         if (bareHand)
             no = MOT_BARE_H_ATTACK_JUMP_LAND;
         else
-            no = MOT_H_ATTACK_JUMP_LAND;
+            no = PL_MOT_H_ATTACK_JUMP_LAND;
         motion.setMotion(motionPtr, no, NULL, 0, sequencePtr, no, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
         timer = 0;
@@ -688,6 +688,7 @@ void cPl08::r1_hAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
+/* Some light blows; the last one, attackStep 2, throws the enemies away. */
 void cPl08::r1_Attack_ryuha0()
 {
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_ATTACK;
@@ -736,7 +737,7 @@ void cPl08::r1_Attack_ryuha0()
             checkPadChangeAction(&seq);
         }
         break;
-    case 4:
+    case 4: /* nothing leads here */
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
                 pl_to_normal();
@@ -821,6 +822,7 @@ void cPl08::sude_end_check()
     }
 }
 
+/* The snowball of r1_l2Attack(). */
 void cPl08::r1_Attack_ryuha2()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA2);
@@ -853,6 +855,7 @@ void cPl08::r1_Attack_ryuha2()
     }
 }
 
+/* A heavy blow: first it throws the enemies away, then those who are near fall on their seats (attackStep 2). */
 void cPl08::r1_Attack_ryuha3()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA3);
@@ -912,6 +915,7 @@ void cPl08::r1_Attack_ryuha3()
     }
 }
 
+/* A blow that throws the enemies up; then the ground shakes, and those who are near fall on their seats (attackStep 3). */
 void cPl08::r1_Attack_ryuha4()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA4);
@@ -968,7 +972,7 @@ void cPl08::r1_Attack_ryuha4()
     }
 }
 
-/* It throws one snowball after the other in all directions in front of it. */
+/* It lets one snowman after the other fly to somewhere in front of it, up to 320 away and 30 degrees to the side. */
 void cPl08::r1_Attack_ryuha5()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA5);
@@ -1058,6 +1062,8 @@ void cPl08::r1_Attack_ryuha5()
     }
 }
 
+/* It takes the weapon out again and strikes; the last blow, attackStep 2, throws the enemies away. Without a weapon for good
+   it only looks for it. */
 void cPl08::r1_spCombo()
 {
     setAttackType(CPL_ATK_TYPE_SP);
@@ -1168,6 +1174,7 @@ void cPl08::r1_Attack_forget()
     }
 }
 
+/* What each frame needs: the run without the weapon, what changes without it, which weapon is seen, and the effects on it. */
 void cPl08::plCk()
 {
     u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
@@ -1349,6 +1356,7 @@ void cPl08::plCk()
     frameCnt %= 100;
 }
 
+/* Nothing calls it. */
 int cPl08::cPl08_Keyck_ryuha1_0()
 {
     int ret = 0;

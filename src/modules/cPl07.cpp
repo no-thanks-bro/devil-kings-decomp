@@ -206,7 +206,7 @@ void cPl07::Initialize()
     jntNo[CPL_JNT_TBL_FOREARM_R] = PL_PARTS_FOREARM_R;
     jntNo[CPL_JNT_TBL_CHEST] = PL_PARTS_CHEST;
     jntNo[CPL_JNT_TBL_WAIST] = PL_PARTS_WAIST;
-    for (step = 0; step < 8; step++) {
+    for (step = 0; step < 8; step++) { /* a slip: the same two each time, step is not used */
         ryuhaHitSe[2][0].no = 54;
         ryuhaHitSe[2][1].no = 54;
     }
@@ -221,6 +221,8 @@ void cPl07::Release()
     commonRelease();
 }
 
+/* A blow that hits it, or the super combo, takes away the shot that it holds. When the second attack is over, the sound of
+   the drawn bow ends. (A slip: the style 0 sets CK_CHARGE_SE too, and loses it at once.) */
 void cPl07::plCk()
 {
     if ((nowDamage > 0 || rno1 == PL_RNO1_SP_PREPARE || rno1 == PL_RNO1_SP_COMBO) && !(plStatusOld & PL_STATUS_SP_COMBO)) {
@@ -235,6 +237,7 @@ void cPl07::plCk()
     }
 }
 
+/* The effect of the weapon is there as long as the player is seen; in a scene it is one of its own. */
 void cPl07::seqFreeChk(u32)
 {
     if (check_EmPl() && (emflg & EMFLG_DIE_EVENT)) {
@@ -264,6 +267,7 @@ void cPl07::seqFreeChk(u32)
     }
 }
 
+/* The effect of the weapons 2 and 4. bit: CK_WEP_EFF, or CK_WEP_EFF_EVENT in a scene. */
 void cPl07::AttrWepEffSet(u32 bit)
 {
     u8 group;
@@ -337,6 +341,7 @@ void cPl07::r0_init()
     effect_sys.emi_set(PL_EFF_KAGE_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_SHIN_R)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
 }
 
+/* Eight blows with the bow; the last one also shoots (frames 27 to 31). */
 void cPl07::r1_lAttack()
 {
     switch (rno2) {
@@ -414,6 +419,9 @@ void cPl07::r1_lAttackBack()
 
 static inline s16 getTimer(cPl *pl) { return pl->timer; }
 
+/* It draws the bow (0 to 2), holds it as long as the button is held (3, 4), and shoots (5, 6): one arrow at the level 0,
+   three at 1, five that go through everybody at 2. If the button is down again by then, it draws anew (back to 1), else it
+   stops (7, 8). This attack begins at the level 1. */
 void cPl07::r1_l2Attack()
 {
     setAttackType(CPL_ATK_TYPE_L2);
@@ -457,7 +465,7 @@ void cPl07::r1_l2Attack()
         } else {
             chargeTime++;
         }
-        s16 levelTbl[CHARGE_LEVEL_MAX * 2] = {0, 0, 60, 1, 120, 2};
+        s16 levelTbl[CHARGE_LEVEL_MAX * 2] = {0, 0, 60, 1, 120, 2}; /* from which time on which level */
         u8 level;
         for (u16 i = 0; i < CHARGE_LEVEL_MAX; i++) {
             u16 no = i * 2;
@@ -471,7 +479,7 @@ void cPl07::r1_l2Attack()
             if (chargeLevel != 2)
                 timer3 = 0;
             else
-                timer4 = 1;
+                timer4 = 1; /* nothing reads it */
             effect_sys.emi_set(EFF_CHARGE_UP, NULL, NULL, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             plSeReq3D(PL_SE_BANK_PL, 81, pos);
         }
@@ -566,6 +574,7 @@ void cPl07::r1_l2Attack()
                 }
                 effect_sys.emi_set(EFF_CHARGE_SHOT, NULL, NULL, getPartsPtr(PL_PARTS_FOREARM_R)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 effect_sys.emi_set(EFF_CHARGE_SHOT_2, NULL, NULL, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                /* a slip: they are of EFF_KIND_PL_ATTACK, so these two find nothing */
                 effect_sys.eff_del(EFF_CHARGE_0, cEFF_SYSTEM::EFF_KIND_0, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0);
                 effect_sys.eff_del(EFF_CHARGE, cEFF_SYSTEM::EFF_KIND_0, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0);
             }
@@ -591,6 +600,7 @@ void cPl07::r1_l2AttackBack()
     pl_to_normal();
 }
 
+/* A blow in the air; begun on the way down it lifts him a little. */
 void cPl07::r1_lAttackJump()
 {
     switch (rno2) {
@@ -635,6 +645,7 @@ void cPl07::r1_lAttackJump()
     }
 }
 
+/* It stops in the air, falls down with a heavy blow (2, 3) and lands (4, 5). */
 void cPl07::r1_hAttackJump()
 {
     switch (rno2) {
@@ -706,6 +717,7 @@ void cPl07::r1_hAttackJump()
     }
 }
 
+/* The same as r1_l2Attack from the level 0 on. */
 void cPl07::r1_Attack_ryuha0()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -750,7 +762,7 @@ void cPl07::r1_Attack_ryuha0()
         } else {
             chargeTime++;
         }
-        s16 levelTbl[CHARGE_LEVEL_MAX * 2] = {0, 0, 60, 1, 120, 2};
+        s16 levelTbl[CHARGE_LEVEL_MAX * 2] = {0, 0, 60, 1, 120, 2}; /* from which time on which level */
         u8 level;
         for (u16 i = 0; i < CHARGE_LEVEL_MAX; i++) {
             u16 no = i * 2;
@@ -764,7 +776,7 @@ void cPl07::r1_Attack_ryuha0()
             if (chargeLevel != 2)
                 timer3 = 0;
             else
-                timer4 = 1;
+                timer4 = 1; /* nothing reads it */
             effect_sys.emi_set(EFF_CHARGE_UP, NULL, NULL, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             plSeReq3D(PL_SE_BANK_USERYUHA, 1, pos);
         }
@@ -857,6 +869,7 @@ void cPl07::r1_Attack_ryuha0()
                 }
                 effect_sys.emi_set(EFF_CHARGE_SHOT, NULL, NULL, getPartsPtr(PL_PARTS_FOREARM_R)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 effect_sys.emi_set(EFF_CHARGE_SHOT_2, NULL, NULL, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                /* a slip: they are of EFF_KIND_PL_ATTACK, so these two find nothing */
                 effect_sys.eff_del(EFF_CHARGE_0, cEFF_SYSTEM::EFF_KIND_0, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0);
                 effect_sys.eff_del(EFF_CHARGE, cEFF_SYSTEM::EFF_KIND_0, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0);
             }
@@ -877,6 +890,7 @@ void cPl07::r1_Attack_ryuha0()
     checkPadChangeAction(&seq);
 }
 
+/* The bow is still held. */
 int cPl07::cPl07_Keyck_ryuha0_0()
 {
     if (padBit & PL_PAD_BIT_ATTACK_2)
@@ -884,6 +898,7 @@ int cPl07::cPl07_Keyck_ryuha0_0()
     return 0;
 }
 
+/* It is to be drawn again. */
 int cPl07::cPl07_Keyck_ryuha0_1()
 {
     if (padBit & PL_PAD_BIT_ATTACK_2)
@@ -891,6 +906,8 @@ int cPl07::cPl07_Keyck_ryuha0_1()
     return 0;
 }
 
+/* It hurts those in front of it and shoots (0, 1). If the button is pressed again, four shots at once follow, up to three
+   times, as long as the button is pressed each time (4 to 9). */
 void cPl07::r1_Attack_ryuha1()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1032,6 +1049,7 @@ int cPl07::cPl07_Keyck_ryuha1_0()
     return (padBitTrg & get_RyuhaBatton(1)) != 0;
 }
 
+/* An arrow; where it ends the lightning strikes (cTobiBase::Pl07_lightning_move). */
 void cPl07::r1_Attack_ryuha2()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1083,6 +1101,7 @@ void cPl07::r1_Attack_ryuha2()
     checkPadChangeAction(&seq);
 }
 
+/* The big arrow: while it is drawn it hurts those who come near; then four of them fly to the nearest enemies. */
 void cPl07::r1_Attack_ryuha3()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1156,7 +1175,7 @@ void cPl07::r1_Attack_ryuha3()
                     pl_AttackCk(&work, 20.0f, atkPos, oldPos, CPL_ATK_TYPE_RYUHA3, 1, 9);
                 }
             }
-            motFramePassCheck(50.0f);
+            motFramePassCheck(50.0f); /* nothing happens at this frame */
         }
         break;
     case 2:
@@ -1174,6 +1193,8 @@ void cPl07::r1_Attack_ryuha3()
     checkPadChangeAction(&seq);
 }
 
+/* It jumps up (0 to 2) and shoots from the air, up to six rounds as long as the button is pressed in each of them (3, 4);
+   then it falls down (5, 6). */
 void cPl07::r1_Attack_ryuha4()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1280,6 +1301,7 @@ int cPl07::cPl07_Keyck_ryuha4_0()
     return (padBitTrg & get_RyuhaBatton(4)) != 0;
 }
 
+/* The rain of arrows: it shoots twelve of them up (0, 1), waits until they have come down (2, 3), and stops (4, 5). */
 void cPl07::r1_spCombo()
 {
     plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;
