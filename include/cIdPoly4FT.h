@@ -4,7 +4,7 @@
 #include "cIdObject.h"
 #include "libgs.h"
 
-/* A square with a texture. */
+/* A textured quad. */
 class cIdPoly4FT : public cIdObject
 {
 public:
@@ -31,13 +31,13 @@ public:
     u8 field_0xb0[0x44]; /* 0xB0: not used */
     f32 uv[4];               /* 0xF4: left, top, right, bottom, 0 to 1 */
     VRAM_INFO *vramInfo;     /* 0x104 */
-    u32 texNo;               /* 0x108: counted by texManager */
-    int realTimeFlag;        /* 0x10C: 1 = the texture that is sent anew for each picture */
+    u32 texNo;               /* 0x108: index in texManager */
+    int realTimeFlag;        /* 0x10C: 1 = uses a texture that is sent again in every frame */
     cTexManager *texManager; /* 0x110 */
     /* size 0x120 */
 };
 
-/* The same with whole numbers: pixels of the screen and of the texture. */
+/* The same with integers: pixels of the screen and of the texture. */
 class cIdPoly4FTi : public cIdObject
 {
 public:
@@ -118,7 +118,7 @@ public:
             rect[3] = xywh[1] + h;
         }
     }
-    /* 0 or -1 leaves the value as it is */
+    /* 0 or -1 keeps the current value */
     void set_XYWHi(const int *xywh, const int *rgba, int priority, u32 center, int blendType)
     {
         if (center != 0xFFFFFFFF) {
@@ -147,8 +147,8 @@ public:
     IVEC posi[4];            /* 0x110: CORNER */
     IVEC rgbai;              /* 0x150 */
     VRAM_INFO *vramInfo;     /* 0x160 */
-    u32 texNo;               /* 0x164: counted by texManager */
-    int realTimeFlag;        /* 0x168: 1 = the texture that is sent anew for each picture */
+    u32 texNo;               /* 0x164: index in texManager */
+    int realTimeFlag;        /* 0x168: 1 = uses a texture that is sent again in every frame */
     cTexManager *texManager; /* 0x16C */
     /* size 0x170 */
 };

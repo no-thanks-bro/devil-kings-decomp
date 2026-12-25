@@ -20,7 +20,7 @@ class cEFF_SRP;
 class cEfm;
 class cObj;
 
-/* Around which axis an effect turns: EMI_DATA::sizeRandAxis, cEFF_COM::turnAxis */
+/* The axis that an effect rotates around: EMI_DATA::sizeRandAxis, cEFF_COM::turnAxis */
 enum EFF_AXIS
 {
     EFF_AXIS_X = 1,
@@ -29,28 +29,28 @@ enum EFF_AXIS
     EFF_AXIS_ALL = 4
 };
 
-/* The effects that more than one source file starts. */
+/* The effects that are started by more than one source file. */
 enum EFF_COM
 {
     EFF_COM_KAGE_SHINOBI = 0x27, /* the shadow of a ninja */
-    EFF_COM_KAGE = 0x28, /* and of the others */
-    EFF_COM_GUARD = 0x43, /* a blow is stopped */
-    EFF_COM_KABE = 0x5B, /* thrown against a wall */
-    EFF_COM_HIT = 0x85, /* a blow without fire, ice... */
+    EFF_COM_KAGE = 0x28, /* the shadow of all others */
+    EFF_COM_GUARD = 0x43, /* a hit is guarded */
+    EFF_COM_KABE = 0x5B, /* somebody is knocked against a wall */
+    EFF_COM_HIT = 0x85, /* a hit without an attribute (fire, ice...) */
     EFF_COM_ITEM_FLASH = 0x9E,
     EFF_COM_STEP_WATER = 0xA7,
     EFF_COM_FALL_WATER = 0xA8,
-    EFF_COM_LAND = 0xBE, /* the dust of a landing or of a heavy blow from the air */
+    EFF_COM_LAND = 0xBE, /* the dust of a landing or of a heavy attack from the air */
     EFF_COM_BAKUHATU = 0x109,
     EFF_COM_IWA_THROW = 0x17A,
     EFF_COM_IWA_DUST = 0x17B, /* GUESS: what falls from the next rock */
     EFF_COM_IWA_BROKEN = 0x17C,
-    EFF_COM_SP_COMBO_LOOP = 0x190, /* goes on while the super combo runs */
+    EFF_COM_SP_COMBO_LOOP = 0x190, /* runs during the super combo */
     EFF_COM_LAND_WATER = 0x1AB,
-    EFF_COM_UMA_JUMP = 0x1CB, /* the steps of a horse */
+    EFF_COM_UMA_JUMP = 0x1CB, /* the hooves of a horse */
     EFF_COM_UMA_FALL = 0x1CC,
-    EFF_COM_SP_COMBO_BODY = 0x1F6, /* around the body */
-    EFF_COM_SP_COMBO = 0x1F7, /* at its start */
+    EFF_COM_SP_COMBO_BODY = 0x1F6, /* a super combo, around the body */
+    EFF_COM_SP_COMBO = 0x1F7, /* the start of a super combo */
     EFF_COM_WARP = 0x1FB, /* the smoke in which somebody vanishes */
     EFF_COM_UMA_JUMP_WATER = 0x255,
     EFF_COM_UMA_FALL_WATER = 0x256,
@@ -58,13 +58,13 @@ enum EFF_COM
     EFF_COM_UMA_STEP_2 = 0x25C,
     EFF_COM_UMA_STEP_WATER = 0x25D,
     EFF_COM_UMA_STEP_2_WATER = 0x25E,
-    EFF_COM_PIYO = 0x367, /* it is dizzy */
-    EFF_COM_ATK_UP = 0x41F, /* it gathers its strength */
-    EFF_COM_DEVIL = 0x420, /* the devil mode or the fever begins */
-    EFF_COM_DM_REPEAT = 0x4E8 /* one blow hits it again and again */
+    EFF_COM_PIYO = 0x367, /* stunned */
+    EFF_COM_ATK_UP = 0x41F, /* charging up */
+    EFF_COM_DEVIL = 0x420, /* the start of the devil mode or the fever */
+    EFF_COM_DM_REPEAT = 0x4E8 /* a series of hits on the same target */
 };
 
-/* The shadows of a player, effects that are there from the beginning (r0_init, kageDispSet). */
+/* The shadows of a player, started in r0_init, kageDispSet. */
 enum PL_EFF
 {
     PL_EFF_KAGE_BODY = 10, /* on the root */
@@ -79,58 +79,58 @@ enum PL_EFF
 struct EMI_DATA
 {
     VEC spd;            /* 0x000 */
-    VEC spdRand;        /* 0x010: spd changes by up to so much */
-    VEC spdMul;         /* 0x020: the speed is multiplied by it in each frame */
-    VEC size;           /* 0x030: of a band: from the one edge to the other; else the angles it is turned by */
+    VEC spdRand;        /* 0x010: maximum random deviation of spd */
+    VEC spdMul;         /* 0x020: the speed is multiplied by it every frame */
+    VEC size;           /* 0x030: of a ribbon: the vector from one edge to the other; otherwise the rotation angles */
     VEC pos;            /* 0x040 */
-    VEC colorMul;       /* 0x050: the colour is multiplied by it in each frame */
+    VEC colorMul;       /* 0x050: the colour is multiplied by it every frame */
     u8 r;               /* 0x060: the colour */
     u8 g;               /* 0x061 */
     u8 b;               /* 0x062 */
     u8 a;               /* 0x063 */
-    f32 sizeSpd;        /* 0x064: it grows by so much in each frame */
-    f32 sizeSpdMul;     /* 0x068: the speeds of growing are multiplied by it in each frame */
-    u16 life;           /* 0x06C: in frames */
-    f32 shake;          /* 0x070: of a band: how far its links tremble, or half its width; else the scale */
+    f32 sizeSpd;        /* 0x064: growth per frame */
+    f32 sizeSpdMul;     /* 0x068: the growth is multiplied by it every frame */
+    u16 life;           /* 0x06C: duration in frames */
+    f32 shake;          /* 0x070: of a ribbon: how far its links shake, or half its width; otherwise the scale */
     f32 shakeRand;      /* 0x074 */
     f32 width;          /* 0x078 */
     f32 height;         /* 0x07C */
     f32 rotSpd;         /* 0x080 */
-    f32 sizeRand;       /* 0x084: size changes by up to so much, sizeRandAxis */
-    f32 gravity;        /* 0x088: added to the speed of the fall in each frame */
+    f32 sizeRand;       /* 0x084: maximum random deviation of size, sizeRandAxis */
+    f32 gravity;        /* 0x088: added to the falling speed every frame */
     int flag;           /* 0x08C: EFF_ON_SCREEN */
-    u8 growWait;        /* 0x090: frames until it begins to grow */
-    u8 followTime;      /* 0x091: so many frames with its parent, 255 = always */
+    u8 growWait;        /* 0x090: frames until it starts to grow */
+    u8 followTime;      /* 0x091: number of frames that it follows its parent, 255 = always */
     u8 fadeInTime;      /* 0x092 */
     s8 depthOfs;        /* 0x093 */
-    f32 posRandX;       /* 0x094: pos moves by up to so much */
+    f32 posRandX;       /* 0x094: maximum random deviation of pos */
     f32 posRandY;       /* 0x098 */
     f32 posRandZ;       /* 0x09C */
     u16 anmNo;          /* 0x0A0: cEFF_SYSTEM::anmTbl */
     u8 moveType;        /* 0x0A2 */
-    u8 patNo;           /* 0x0A3: the picture it begins with */
+    u8 patNo;           /* 0x0A3: the first frame of the animation */
     u8 drawType;        /* 0x0A4: EFF_DRAW_BAND ... */
     u8 alphaNo;         /* 0x0A5: alpha_tbl */
-    u8 linkNum;         /* 0x0A6: of a band: the length in links, times 8; the low bits are the palette */
+    u8 linkNum;         /* 0x0A6: of a ribbon: the length in links, times 8; the low bits are the palette */
     u8 sizeRandAxis;    /* 0x0A7: EFF_AXIS */
-    s8 screenShift;     /* 0x0A8: EFF_DRAW_POLY2D_SCREEN: so many hundredths the picture behind it is pulled together */
-    u8 patTime;         /* 0x0A9: frames for each picture */
-    u16 startTime;      /* 0x0AA: of an emitter: frames until it begins */
-    u8 interval;        /* 0x0AC: it makes new effects each time so many frames are over */
-    u8 setNum;          /* 0x0AD: so many at once */
-    u8 emitTime;        /* 0x0AE: and lasts so many frames, with emitTimeAdd; 0 = without an end */
-    u8 mdlNo;           /* 0x0AF: of an effect that is a model: cEFF_SYSTEM::efmMdlTbl */
-    f32 alphaMulIn;     /* 0x0B0: colorMul for the alpha while the effect fades in */
+    s8 screenShift;     /* 0x0A8: EFF_DRAW_POLY2D_SCREEN: how far the background is contracted, in hundredths */
+    u8 patTime;         /* 0x0A9: duration of each frame of the animation */
+    u16 startTime;      /* 0x0AA: of an emitter: frames until it starts */
+    u8 interval;        /* 0x0AC: frames between two emissions */
+    u8 setNum;          /* 0x0AD: number of effects per emission */
+    u8 emitTime;        /* 0x0AE: duration of the emitter in frames, with emitTimeAdd; 0 = endless */
+    u8 mdlNo;           /* 0x0AF: of an effect with a model: index in cEFF_SYSTEM::efmMdlTbl */
+    f32 alphaMulIn;     /* 0x0B0: colorMul for the alpha during the fade-in */
     f32 widthSpd;       /* 0x0B4 */
     f32 heightSpd;      /* 0x0B8 */
-    f32 farX;           /* 0x0BC: the far end of a band */
+    f32 farX;           /* 0x0BC: the far end of a ribbon */
     f32 farY;           /* 0x0C0 */
     f32 farZ;           /* 0x0C4 */
     f32 farRandX;       /* 0x0C8 */
     f32 farRandY;       /* 0x0CC */
     f32 farRandZ;       /* 0x0D0 */
-    u16 fallWait;       /* 0x0D4: frames until it begins to fall */
-    u16 lifeRand;       /* 0x0D6: life is longer by less than this */
+    u16 fallWait;       /* 0x0D4: frames until it starts to fall */
+    u16 lifeRand;       /* 0x0D6: random reduction of life, less than this value */
     f32 alphaMulRand;   /* 0x0D8 */
     u16 emitTimeAdd;    /* 0x0DC */
     u8 field_0xde[0x12]; /* 0x0DE: not used */
@@ -140,19 +140,19 @@ struct EMI_DATA
 /* EMI_DATA::flag */
 enum
 {
-    EFF_ON_SCREEN = 0x1,  /* its place is one on the screen, not in the world */
+    EFF_ON_SCREEN = 0x1,  /* its position is on the screen, not in the world */
     EFF_FADED_IN = 0x2    /* set in the effect when alphaMax is reached */
 };
 
-/* The file of an emitter begins with this. */
+/* The header of an emitter in its file. */
 struct EMI_HEAD
 {
-    u16 no;   /* 0x00: place in cEFF_SYSTEM::emiTbl */
+    u16 no;   /* 0x00: index in cEFF_SYSTEM::emiTbl */
     u16 flag; /* 0x02 */
-    u8 partsNo;  /* 0x04: the joint of obj that it goes with, EMI_PARTS_NONE */
-    u8 num;      /* 0x05: of data */
+    u8 partsNo;  /* 0x04: the joint of obj that it follows, EMI_PARTS_NONE */
+    u8 num;      /* 0x05: number of entries in data */
     u8 field_0x06[0x4]; /* 0x06: not used */
-    s8 mdlNo;    /* 0x0A: of a scene: the model it goes with */
+    s8 mdlNo;    /* 0x0A: the model of a cutscene that it follows */
     s8 mdlSubNo; /* 0x0B */
     u8 field_0x0c[0x4]; /* 0x0C: padding */
     EMI_DATA data[1]; /* 0x10 */
@@ -160,7 +160,7 @@ struct EMI_HEAD
 
 enum
 {
-    EMI_FILTER = 0x2, /* EMI_HEAD::flag: drawn over the picture */
+    EMI_FILTER = 0x2, /* EMI_HEAD::flag: drawn over the whole screen */
     EMI_PARTS_NONE = 0xFF
 };
 
@@ -179,21 +179,21 @@ struct EMI_FILE
     u32 ofs[1]; /* 0x10: num of them */
 };
 
-/* The pictures of an animated texture. */
+/* The frames of an animated texture. */
 struct ANM_HEAD
 {
     u16 flag;        /* 0x00 */
     u8 clutNum;      /* 0x02 */
     u8 patNum;       /* 0x03 */
-    u8 texNo;        /* 0x04: counted from the first texture of the effects */
-    f32 centerX;     /* 0x08: the place that lies at pos: 1 = the middle, 0 = the left edge */
+    u8 texNo;        /* 0x04: relative to the first texture of the effects */
+    f32 centerX;     /* 0x08: the point of the image that is placed at pos: 1 = the centre, 0 = the left edge */
     f32 centerY;     /* 0x0C */
 };
 
 enum
 {
-    ANM_LOOP = 0x1,    /* ANM_HEAD::flag: begins anew after the last picture */
-    ANM_STAY = 0x2,    /* the last picture stays; without both the effect ends */
+    ANM_LOOP = 0x1,    /* ANM_HEAD::flag: restarts after the last frame */
+    ANM_STAY = 0x2,    /* the last frame stays; without both flags the effect ends */
     ANM_CLUT_256 = 0x4 /* palettes of 256 colours, else of 16 */
 };
 
@@ -208,19 +208,19 @@ struct ANM_TBL
     ANM_PAT *pat;   /* 0x04 */
     u16 no;         /* 0x08 */
     u8 use;         /* 0x0A */
-    u8 texNo;       /* 0x0B: place in Vinfo */
+    u8 texNo;       /* 0x0B: index in Vinfo */
     u8 clutNo;      /* 0x0C */
-    u8 clutPage;    /* 0x0D: which 16 colours of the palette */
+    u8 clutPage;    /* 0x0D: which group of 16 colours of the palette */
     u32 texAddr;    /* 0x10 */
     u32 clutAddr;   /* 0x14 */
 };
 
-/* A file with such textures. */
+/* A file with animated textures. */
 struct ANM_FILE_ENTRY
 {
     u16 ofsLow;
     u16 ofsHigh;
-    u16 no; /* place in cEFF_SYSTEM::anmTbl */
+    u16 no; /* index in cEFF_SYSTEM::anmTbl */
 };
 
 struct ANM_FILE
@@ -230,7 +230,7 @@ struct ANM_FILE
     ANM_FILE_ENTRY entry[1]; /* num of them */
 };
 
-/* A model that effects use. */
+/* A model that is used by effects. */
 struct EFM_MDL_TBL
 {
     u16 mdbNo; /* 0x0 */
@@ -238,13 +238,13 @@ struct EFM_MDL_TBL
     u16 field_0x04; /* 0x04: not used */
 };
 
-/* The effects of a step, a fall and a third one on one kind of ground. */
+/* The effects on one kind of ground: a step, a fall and a third one. */
 struct LEG_EFF_TBL
 {
     u16 no[3];
 };
 
-/* The kinds of ground in the tables of them, one for each FLOOR_... */
+/* The kinds of ground in the effect tables, one for each FLOOR_... */
 enum
 {
     LEG_EFF_EARTH = 0,
@@ -259,21 +259,21 @@ enum
     LEG_EFF_SHORE = 9,
     LEG_EFF_MAX = 10
 };
-/* What replaces them in LEG_EFF_MUD: every room has its own mud. */
+/* The replacements for LEG_EFF_MUD: every room has its own mud. */
 struct NUKARUMI_TBL
 {
     LEG_EFF_TBL em;
     LEG_EFF_TBL pl;
 };
 
-/* An effect that lasts as long as it is asked for in every frame. */
+/* An effect that runs as long as it is requested in every frame. */
 struct EFF_KEEP
 {
     u32 no;    /* 0x00: cEFF_SYSTEM::KEEP_FREE */
     MTX *mat;  /* 0x04 */
     cObj *obj; /* 0x08 */
     int kind;  /* 0x0C */
-    u8 use;    /* 0x10: asked for in this frame */
+    u8 use;    /* 0x10: requested in this frame */
 };
 
 /* All effects: smoke, fire, sparks. */
@@ -285,16 +285,16 @@ public:
         EFF_KIND_0 = 0,
         EFF_KIND_1 = 1,
         EFF_KIND_2 = 2, /* the shadow of obj */
-        EFF_KIND_3 = 3, /* goes with a part of obj */
-        EFF_KIND_PIYO = 4, /* over the head of an enemy who is dizzy */
-        EFF_KIND_EVENT = 5, /* every effect with a number that is set during a scene */
-        EFF_KIND_HIT = 6, /* marks and dust of one who is hit */
-        EFF_KIND_PL_ATTACK = 99, /* blows, styles and weapons of a player; gets the place of another when none is free */
-        EFF_KIND_ROOM = 180 /* scenery, hidden during a scene */
+        EFF_KIND_3 = 3, /* follows a joint of obj */
+        EFF_KIND_PIYO = 4, /* above the head of a stunned enemy */
+        EFF_KIND_EVENT = 5, /* all numbered effects that start during a cutscene */
+        EFF_KIND_HIT = 6, /* hit marks and dust */
+        EFF_KIND_PL_ATTACK = 99, /* attacks and weapons of a player; replaces another effect when no slot is free */
+        EFF_KIND_ROOM = 180 /* scenery, hidden during a cutscene */
     };
     enum
     {
-        EFF_NONE = 0xFFF, /* in place of a number; eff_del() takes it as all */
+        EFF_NONE = 0xFFF, /* no effect; for eff_del(): all effects */
         ESP_MAX = 400,
         LINE_MAX = 340,
         SRP_MAX = 40,
@@ -305,7 +305,7 @@ public:
         BLUR_MAX = 2,
         SRP_TAG_MAX = 2,
         TND_TAG_MAX = 35,
-        GROUP_MAX = 3, /* the effects are in groups that stand still or are hidden together, STOP_EFF00 */
+        GROUP_MAX = 3, /* the effects are divided into groups that can be frozen or hidden together, STOP_EFF00 */
         ANM_MAX = 1280,
         ANM_NONE = 255, /* an entry without a file */
         EMI_TBL_MAX = 1280,
@@ -319,15 +319,15 @@ public:
     /* flag of emi_set() */
     enum
     {
-        EMI_SET_CTRL = 0x1, /* no is not a number of emiTbl, but the address of the EMI_DATA itself */
+        EMI_SET_CTRL = 0x1, /* no is the address of an EMI_DATA instead of a number in emiTbl */
         EMI_SET_KEEP = 0x2, /* EFF_KEEP */
-        EMI_SET_PARTS = 0x4, /* goes with the joint EMI_HEAD::partsNo of obj */
+        EMI_SET_PARTS = 0x4, /* follows the joint EMI_HEAD::partsNo of obj */
         EMI_SET_TND = 0x8,
-        EMI_SET_EVENT_MDL = 0x20 /* goes with the model EMI_HEAD::mdlNo of a scene (cEvent) */
+        EMI_SET_EVENT_MDL = 0x20 /* follows the model EMI_HEAD::mdlNo of a cutscene (cEvent) */
     };
 
     u32 plLefEffCall(u32 part, u32 floorFlag);
-    /* The effect of a step (part 0) or a fall (1) on this kind of ground, EFF_NONE = none. */
+    /* Returns the effect of a step (part 0) or a fall (1) on this kind of ground, EFF_NONE = none. */
     u32 emLefEffCall(u32 part, u32 floorFlag);
     void efm_load();
     void effCoreTexFree();
@@ -362,7 +362,7 @@ public:
     cEFF_EMI *emi_set(u32 no, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u16 coreFlg, EFF_KIND kind, u16 flag, u8 group);
     cEFF_EMI *emi_set_tnd(u32 no, f32 *pos, f32 *ang, MTX *mat, f32 *farPos, MTX *farMat, cObj *obj, u16 coreFlg, EFF_KIND kind, u16 flag,
                           u8 group);
-    /* The same for an effect of the menus and displays; pos is on the screen. */
+    /* The same for an effect of the menus and displays; pos is in screen coordinates. */
     cEFF_EMI *emi_set_cockpit(u32 no, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u32 priority, u16 coreFlg, EFF_KIND kind, u16 flag, u8 group);
     void srp_move();
     cEFF_SRP *srp_set(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u16 coreFlg, u16 kind, u16 group, f32 *farPos, MTX *farMat);
@@ -396,7 +396,7 @@ public:
     void srp_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 time);
     void par_del(u32 no, u32 kind, cObj *obj, s8 time);
     void emi_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 time);
-    /* time: they end after so many frames. */
+    /* time: frames until they end. */
     void eff_del(u32 no, u32 kind, MTX *mat, cObj *obj, s8 time);
     void eff_del_fire(u32 no, u32 kind, MTX *mat, cObj *obj);
     void eff_all_del();
@@ -433,7 +433,7 @@ public:
     virtual ~cEFF_SYSTEM() {}
 
     EFF_KEEP keep[KEEP_MAX];           /* 0x000 */
-    f32 farClip;                       /* 0x190: farther away nothing is drawn */
+    f32 farClip;                       /* 0x190: effects farther away are not drawn */
     int espNum;                        /* 0x194: counted by esp_move() */
     cEfm *efmMdl[EFM_MDL_MAX];         /* 0x198: one object for each model of efm_mdl_tbl */
     cListCtrl<cEfm> efmObjFree;        /* 0x1FC */
@@ -464,7 +464,7 @@ public:
     cListCtrl<cEFF_EMI> emiDatList[GROUP_MAX]; /* 0xB0F40 */
     cListCtrl<cEFF_EMI> emiCtrlList[GROUP_MAX]; /* 0xB0F70 */
     cListCtrl<cEFF_EMI> emiFree;       /* 0xB0FA0 */
-    cEFF_ESP *esp;                     /* 0xB0FB0: ESP_MAX of them, and so on */
+    cEFF_ESP *esp;                     /* 0xB0FB0: the free and used effects: ESP_MAX of this class */
     cEFF_LINE *line;                   /* 0xB0FB4 */
     cEFF_SRP *srp;                     /* 0xB0FB8 */
     cEFF_EMI *emi;                     /* 0xB0FBC */
@@ -472,8 +472,8 @@ public:
     cEFF_EFM *efm;                     /* 0xB0FC4 */
     cEFF_LIGHT *light;                 /* 0xB0FC8 */
     cEFF_BLUR *blur;                   /* 0xB0FCC */
-    u8 parPacket[2][PAR_PACKET_SIZE] __attribute__((aligned(128))); /* 0xB1000: one for each picture */
-    u32 texAddr;                       /* 0xC1000: where the next texture goes in the memory of the GS */
+    u8 parPacket[2][PAR_PACKET_SIZE] __attribute__((aligned(128))); /* 0xB1000: one for each frame buffer */
+    u32 texAddr;                       /* 0xC1000: address of the next texture in GS memory */
     u8 *texFile;                       /* 0xC1004 */
     u8 *anmFile;                       /* 0xC1008 */
     struct
@@ -482,7 +482,7 @@ public:
         u32 fileNo;                    /* EMI_FILE_NONE */
     } emiFile[EMI_FILE_MAX];           /* 0xC100C */
     u32 emiFileNum;                    /* 0xC10AC */
-    u8 texNo;                          /* 0xC10B0: place in Vinfo */
+    u8 texNo;                          /* 0xC10B0: index in Vinfo */
     u8 clutNo;                         /* 0xC10B1 */
     u16 efmMdlNum;                     /* 0xC10B2 */
     EFM_MDL_TBL *efmMdlTbl;            /* 0xC10B4 */

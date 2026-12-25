@@ -1,4 +1,4 @@
-/* The game's tasks: up to four threads that take turns, once per frame each. */
+/* The tasks of the game: up to four threads that run one after the other, once per frame each. */
 #ifndef MULTITASK_H
 #define MULTITASK_H
 
@@ -12,11 +12,11 @@ enum { TASK_MAX = 4 };
 enum
 {
     TASK_FREE = 0,
-    TASK_SLEEP = 1,     /* waits for TASK::wait turns */
-    TASK_START = 2,     /* its thread is made at the next turn */
-    TASK_WAKE = 4,      /* goes on at the next turn */
-    TASK_EXIT = 16,     /* its thread is removed at the next turn */
-    TASK_SUSPEND = 64,  /* bit: gets no turn */
+    TASK_SLEEP = 1,     /* waits for TASK::wait frames */
+    TASK_START = 2,     /* its thread is created in the next turn */
+    TASK_WAKE = 4,      /* continues in the next turn */
+    TASK_EXIT = 16,     /* its thread is deleted in the next turn */
+    TASK_SUSPEND = 64,  /* additional bit: the task is skipped */
     TASK_RUN = 127
 };
 

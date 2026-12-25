@@ -43,12 +43,12 @@ public:
     cEFF_EMI *prev; /* 0x170 */
     cEFF_EMI *next; /* 0x174 */
     EMI_HEAD *head;        /* 0x178 */
-    EMI_DATA *cur;         /* 0x17C: the one of head that is next, or its only one */
-    u32 otPriID;           /* 0x180: of an effect of the menus */
+    EMI_DATA *cur;         /* 0x17C: the next entry of head, or its only one */
+    u32 otPriID;           /* 0x180: drawing order of an effect of the menus */
     int timer;             /* 0x184 */
     u32 curNo;             /* 0x188 */
     int flag;              /* 0x18C: cEFF_SYSTEM::EMI_SET_CTRL and others */
-    MTX *farMat;           /* 0x190: the far end of a band goes with it */
+    MTX *farMat;           /* 0x190: the matrix that the far end of a ribbon follows */
     VEC farPos;            /* 0x1A0 */
     /* size 0x1B0 */
 };

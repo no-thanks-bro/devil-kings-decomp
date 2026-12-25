@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-/* The queue of requests that wait for the I/O processor. The kinds are those of eflSifRpc.h. */
+/* The queue of requests to the I/O processor. The kinds are those of eflSifRpc.h. */
 
 #ifdef __cplusplus
 extern "C" {

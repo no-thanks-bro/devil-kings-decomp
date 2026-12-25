@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-/* Nothing in the game uses it; only what the constructor sets is known. */
+/* Not used by the game; only the values set by the constructor are known. */
 class cLight
 {
 public:

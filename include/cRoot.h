@@ -4,10 +4,10 @@
 #include "libc.h"
 #include "types.h"
 
-/* A net of points on the ground, with links between them; the shortest way from one point to another is looked for with
-   the method of Dijkstra. The file has the offsets of its tables, RootOffsetToPhysicalAddress() makes addresses of them. */
+/* A graph of points on the ground; the shortest route between two points is found with Dijkstra's algorithm. The file
+   contains offsets to its tables, RootOffsetToPhysicalAddress() turns them into addresses. */
 
-/* A point from which another block of the stage is reached. */
+/* A point from which a neighbouring block of the stage can be reached. */
 struct BlockJump
 {
     u8 direction; /* 0x00: cRoot::DIR_.., one bit each */
@@ -20,12 +20,12 @@ struct RootPoint
     u16 z;            /* 0x02 */
     u8 linkNum;       /* 0x04 */
     u8 field_0x05;    /* 0x05: only set to 0 */
-    u16 linkTop;      /* 0x06: number of its first link */
+    u16 linkTop;      /* 0x06: index of its first link */
 };
 
 struct RootLink
 {
-    u8 pointNo;       /* 0x00: where it leads */
+    u8 pointNo;       /* 0x00: the point that the link leads to */
     u8 field_0x01;    /* 0x01: only set to 0 */
     u16 distance;     /* 0x02 */
 };
@@ -36,13 +36,13 @@ struct RootHeader
     f32 version;          /* 0x04 */
     u8 pointNum;          /* 0x08 */
     u8 blockJumpNum;      /* 0x09 */
-    u16 linkNum;          /* 0x0A: of all points together; no function reads it */
-    BlockJump *blockJump; /* 0x0C: these three are offsets in the file */
+    u16 linkNum;          /* 0x0A: number of links of all points; never read */
+    BlockJump *blockJump; /* 0x0C: this and the next two members are offsets in the file */
     RootPoint *point;     /* 0x10 */
     RootLink *link;       /* 0x14 */
 };
 
-/* Several of them in one file. */
+/* A file that contains several graphs. */
 struct RootPack
 {
     char id[4];          /* 0x00: "pkrt" */
@@ -58,8 +58,8 @@ struct RootWork
 
 struct Dijkstra_Node
 {
-    u16 distance;  /* 0x00: from the start, as far as it is known */
-    u8 prevNo;     /* 0x02: the point before it on the way */
+    u16 distance;  /* 0x00: the shortest known distance from the start */
+    u8 prevNo;     /* 0x02: the previous point on the route */
     int isFixed;   /* 0x04: distance is final */
 };
 
@@ -67,8 +67,8 @@ struct Dijkstra_Work
 {
     u8 num;              /* 0x00 */
     u8 fixedNum;         /* 0x01 */
-    Dijkstra_Node *node; /* 0x04: one for each point */
-    u8 *fixedNo;         /* 0x08: the points that are final, in the order in which they became it */
+    Dijkstra_Node *node; /* 0x04: one entry for each point */
+    u8 *fixedNo;         /* 0x08: the points with a final distance, in the order in which they were finished */
 };
 
 class cRoot
@@ -79,7 +79,7 @@ public:
         POINT_MAX = 0xFF,
         NO_POINT = 0xFF
     };
-    enum /* from one block of the stage to its neighbour; up = the row before */
+    enum /* the direction from one block of the stage to its neighbour; up = the previous row */
     {
         DIR_NONE = 0,
         DIR_UP = 1 << 0,
@@ -112,7 +112,7 @@ public:
     int getBlockJump(u8 no, BlockJump *jump);
     int getPoint(u8 no, RootPoint *point);
     int getPointFromBlockJump(u8 no, RootPoint *point, u8 *pointNo);
-    /* The number of the point goes to pointNo; returns 0 if there is none. */
+    /* Stores the number of the point in pointNo; returns 0 if there is none. */
     u8 getPointFromNearPos(RootPoint *point, f32 *pos, u8 *pointNo);
     int getLink(u8 no, u8 linkNo, RootLink *link);
     u8 getBlockDirection(u8 from, u8 to);
@@ -128,8 +128,8 @@ public:
     u8 startNo;           /* 0x020 */
     u8 endNo;             /* 0x021 */
     u8 rootStepNum;       /* 0x022 */
-    u8 rootStep[POINT_MAX]; /* 0x023: the points of the way, from the end to the start */
-    u8 blockNumX;         /* 0x122: blocks of the stage in a row */
+    u8 rootStep[POINT_MAX]; /* 0x023: the points of the route, from the end to the start */
+    u8 blockNumX;         /* 0x122: number of blocks in a row of the stage */
     u8 blockNumZ;         /* 0x123 */
     f32 blockSize;        /* 0x124 */
 };
@@ -149,7 +149,7 @@ void pkRootOffsetToPhysicalAddress(void *data);
 RootPack *GetRootInfoFromPackage(void *data);
 void *GetRootDataFromPackage(void *data, u32 no);
 
-/* GUESS: nothing calls it, but its text stands in every file that includes this header. */
+/* GUESS: never called, but its string is contained in every file that includes this header. */
 inline int isRootPackMark(const char *mark) { return strncmp(mark, "pkrt", 4) == 0; }
 
 #endif

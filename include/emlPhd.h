@@ -3,8 +3,8 @@
 
 #include "types.h"
 
-/* The header of a sound bank (PHD): programs -> splits (ranges of notes) -> samples -> sound data.
-   The sound data (BD) itself is a file of its own. */
+/* The header of a sound bank (PHD): programs -> splits (note ranges) -> samples -> sound data. The sound data (BD) is
+   a separate file. */
 enum
 {
     PHD_ID_HEAD = 0x64616548, /* "Head" */
@@ -16,7 +16,7 @@ enum
 typedef struct PHD_HEAD
 {
     u32 id;          /* PHD_ID_HEAD */
-    u32 size;        /* 0x04: of this chunk */
+    u32 size;        /* 0x04: size of this chunk */
     u32 version;     /* 0x08 */
     u32 file_size;   /* 0x0C */
     u32 bd_size;     /* 0x10 */
@@ -51,7 +51,7 @@ typedef struct PHD_PROG
     PHD_SPLIT split[0]; /* 0x8 */
 } PHD_PROG;
 
-/* In the following chunks `max` is the number of the last entry. */
+/* In the following chunks `max` is the index of the last entry. */
 typedef struct PHD_PROG_CHUNK
 {
     u32 id;         /* PHD_ID_PROG */
@@ -66,7 +66,7 @@ typedef struct PHD_SMPL
     u16 adsr1; /* 0x0 */
     u16 adsr2; /* 0x2 */
     u8 field_0x4; /* 0x4: not used */
-    u8 note;     /* 0x5: the note it was recorded with */
+    u8 note;     /* 0x5: the note at which it was recorded */
     s8 vol;      /* 0x6 */
     s8 pan;      /* 0x7 */
     s8 semitone; /* 0x8 */
@@ -99,7 +99,7 @@ typedef struct PHD_VAGI_CHUNK
     PHD_VAGI vagi[0]; /* 0x10 */
 } PHD_VAGI_CHUNK;
 
-/* What belongs to one split */
+/* The parameters of one split */
 typedef struct PHD_PARAM
 {
     PHD_PROG *prog;
@@ -108,26 +108,26 @@ typedef struct PHD_PARAM
     PHD_VAGI *vagi;
 } PHD_PARAM;
 
-/* What the I/O processor needs of it to start a voice */
+/* The parameters that the I/O processor needs to start a voice */
 typedef struct PHD_VOICE
 {
     u8 vol;      /* 0x00 */
     u8 pan;      /* 0x01 */
-    s16 pitch;   /* 0x02: 100 = a semitone */
+    s16 pitch;   /* 0x02: in cents: 100 = a semitone */
     u16 adsr[4]; /* 0x04 */
     u32 rate;    /* 0x0C */
     u32 addr;    /* 0x10 */
 } PHD_VOICE;
 
-/* What the functions return */
+/* Return values of the functions */
 enum
 {
-    PHD_ERR_NOTE = -1, /* the note does not belong to the split */
-    PHD_ERR_HEAD = -1, /* chunks */
+    PHD_ERR_NOTE = -1, /* the note is outside of the range of the split */
+    PHD_ERR_HEAD = -1, /* a chunk is invalid */
     PHD_ERR_PROG = -2,
     PHD_ERR_SMPL = -3,
     PHD_ERR_VAGI = -4,
-    PHD_ERR_NO_PROG = -11 /* no such program */
+    PHD_ERR_NO_PROG = -11 /* the program does not exist */
 };
 
 #ifdef __cplusplus

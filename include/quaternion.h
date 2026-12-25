@@ -3,7 +3,7 @@
 
 #include "vec.h"
 
-/* A rotation as four numbers: the axis times the sine of half the angle, and its cosine. */
+/* A rotation as a quaternion: the axis times the sine of half the angle, and the cosine. */
 class cQUATERNION
 {
 public:

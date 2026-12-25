@@ -1,7 +1,7 @@
 #ifndef KDEBUG_H
 #define KDEBUG_H
 
-/* GUESS: only the size is known, nothing uses it. */
+/* GUESS: only the size is known; not used. */
 struct KDEBUG
 {
     int field_0x00[2]; /* 0x00: not used */

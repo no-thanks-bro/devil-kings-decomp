@@ -4,12 +4,12 @@
 #include "types.h"
 #include "cPl.h"
 
-/* One entry of a list of what the computer does with a player. */
+/* One entry of an action list for a player character controlled by the AI. */
 struct EMPL_ACTION
 {
     enum EMPL_ACT
     {
-        EMPL_ACT_L_ATTACK, /* 0 to 7: until so many steps are done */
+        EMPL_ACT_L_ATTACK, /* 0 to 7: until this number of steps is done */
         EMPL_ACT_L_ATTACK_LAST = 7,
         EMPL_ACT_RYUHA0 = 8,
         EMPL_ACT_RYUHA1 = 9,
@@ -28,7 +28,7 @@ struct EMPL_ACTION
         EMPL_ACT_ENDIF = 0x16,
         EMPL_ACT_TAME = 0x17,
         EMPL_ACT_FEVER = 0x18, /* PLFLG_FEVER_2 */
-        EMPL_ACT_NEXT = 0x19,  /* another list; num: 0 = of atkTbl, 1 = atkTbl2, 2 = kaihiTbl, 3 = flyKaihiTbl */
+        EMPL_ACT_NEXT = 0x19,  /* switches to another list; num: 0 = atkTbl, 1 = atkTbl2, 2 = kaihiTbl, 3 = flyKaihiTbl */
         EMPL_ACT_END = 0xFF
     };
     enum EMPL_IF
@@ -44,8 +44,8 @@ struct EMPL_ACTION
     int num;    /* 0x04: frames, percent... */
     f32 range;  /* 0x08: a distance or an angle in degrees */
     u16 nextNo; /* 0x0C */
-    u16 ifKind; /* 0x0E: what the condition asks for */
-    u16 ifNo;   /* 0x10: which if, else and endif belong together */
+    u16 ifKind; /* 0x0E: the kind of condition */
+    u16 ifNo;   /* 0x10: number that links an if with its else and endif */
 }; /* size 0x14 */
 
 extern EMPL_ACTION kaihi_act1[2];
@@ -57,9 +57,9 @@ extern EMPL_ACTION *kaihi_tbl[6];
 extern u8 kaihi_rand_tbl[13];
 extern u8 kaihi_rate_tbl[13];
 extern u8 fly_kaihi_rate_tbl[13];
-extern u16 PlSelWepTbl[22][6][2]; /* the files of each weapon of a character: eEmId, 0xFFFF = none */
+extern u16 PlSelWepTbl[22][6][2]; /* the weapons of each character: eEmId, 0xFFFF = none */
 
-/* Did an animation that runs backwards pass the frame in this step? */
+/* Returns whether an animation that plays backwards passed the frame in this update. */
 template <class T> u32 isStepOverRv(T old, T now, T frame)
 {
     if (now <= frame && frame < old)
@@ -67,7 +67,7 @@ template <class T> u32 isStepOverRv(T old, T now, T frame)
     return 0;
 }
 
-/* The same for one that runs forwards. */
+/* The same for an animation that plays forwards. */
 template <class T> u32 isStepOverFw(T old, T now, T frame)
 {
     if (old < frame && frame <= now)

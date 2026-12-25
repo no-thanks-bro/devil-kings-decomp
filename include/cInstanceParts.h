@@ -7,7 +7,7 @@ struct G_MATS;
 class cObj;
 class cOriginParts;
 
-/* A piece of a model that is to be drawn: the piece as the file has it, and the model that wears it. */
+/* A piece of a model to be drawn: the data from the file and the model that uses it. */
 class cInstanceParts
 {
 public:
@@ -22,7 +22,7 @@ public:
     /* size 0x8 */
 };
 
-/* Where a palette lies among 16: in the order in which the drawing hardware counts them. */
+/* The position of each of 16 palettes, in the block order of the GS. */
 extern s8 clutOffset[16];
 
 #endif

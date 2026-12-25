@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-/* The sound as a whole: its mode, volumes and fades. A volume goes from 0 to 127. */
+/* The global sound settings: mode, volumes and fades. Volumes range from 0 to 127. */
 
 #ifdef __cplusplus
 extern "C" {

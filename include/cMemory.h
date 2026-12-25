@@ -4,40 +4,40 @@
 #include <new>
 #include "types.h"
 
-/* The heaps of the game. One area after the other behind the program: each stage and the menus set their own sizes. The
+/* The heaps of the game. They follow each other behind the program; each stage and the menus set their own sizes. The
    default heap at the end of the memory is Sony's (sceHiMem). */
 class cMemory
 {
 public:
     enum HEAP_KIND
     {
-        HEAP_ROOM = 0, /* what a room or a menu loads; it is emptied as a whole */
+        HEAP_ROOM = 0, /* data loaded by a room or a menu; freed as a whole */
         HEAP_TEXTURE = 1,
         HEAP_MOTION = 2, /* motions and sequences (cObjLoad) */
-        HEAP_PARTS = 3, /* cParts, in places of the same size */
-        HEAP_ENEMY = 4, /* the same for enemies */
-        HEAP_ENEMY_WEAPON = 5, /* and for what they carry */
+        HEAP_PARTS = 3, /* cParts, in blocks of equal size */
+        HEAP_ENEMY = 4, /* the same for cEnemy objects */
+        HEAP_ENEMY_WEAPON = 5, /* the same for their weapons */
         HEAP_PLAYER = 6, /* the players, with their weapons and cloth */
-        HEAP_EM_PLAYER = 7, /* the same for the characters that are there as an enemy or a friend */
+        HEAP_EM_PLAYER = 7, /* the same for player characters that appear as an enemy or an ally */
         HEAP_EFFECT = 8,
         HEAP_SOUND = 9, /* the headers and tables of the sound banks (cSndSE) */
         HEAP_MOVIE = 10,
-        HEAP_11 = 11, /* this one and the next: nothing uses them */
+        HEAP_11 = 11, /* this and the next heap are not used */
         HEAP_12 = 12,
-        HEAP_USER_NUM = 13, /* the ones up to here follow each other */
-        HEAP_FIXED = 13, /* always at the same place, below the default heap */
+        HEAP_USER_NUM = 13, /* the heaps before this one follow each other in memory */
+        HEAP_FIXED = 13, /* at a fixed address, below the default heap */
         HEAP_DEFAULT = 14, /* what the plain operators new and delete use */
         HEAP_NUM = 15,
         HEAP_MAX = 0x7fffffff
     };
 
-    /* in front of each piece of memory */
+    /* in front of each allocated block */
     struct MEMORY_HEADER
     {
-        MEMORY_HEADER *next; /* 0x00: 0 = this place is free */
+        MEMORY_HEADER *next; /* 0x00: 0 = this block is free */
         MEMORY_HEADER *prev; /* 0x04 */
         HEAP_KIND kind; /* 0x08 */
-        u8 field_0x0c[0xC]; /* 0x0C: not used, GUESS: once size, file and line, which chainMemoryList() is still given */
+        u8 field_0x0c[0xC]; /* 0x0C: not used, GUESS: once size, file and line, which chainMemoryList() still takes as arguments */
         u8 no; /* 0x18 */
         u8 field_0x19[0x67]; /* 0x19: not used */
         /* size 0x80 */
@@ -46,9 +46,9 @@ public:
     struct MEMORY_WORK
     {
         u8 *start; /* 0x00 */
-        u8 *now; /* 0x04: the next piece begins here */
+        u8 *now; /* 0x04: address of the next block */
         u32 size; /* 0x08 */
-        MEMORY_HEADER list; /* 0x0C: ring of the pieces in use */
+        MEMORY_HEADER list; /* 0x0C: list of the allocated blocks */
         /* size 0x8C */
     };
 
@@ -70,9 +70,9 @@ public:
     MEMORY_WORK work[HEAP_NUM]; /* 0x000 */
     u32 heap_size[HEAP_NUM]; /* 0x834 */
     int initialized; /* 0x870 */
-    u32 heap_kind_check; /* 0x874: 0 = freeHeap() takes the kind from the piece itself */
+    u32 heap_kind_check; /* 0x874: 0 = freeHeap() takes the heap from the block itself */
     u32 program_size; /* 0x878 */
-    u32 program_rest; /* 0x87C: left free behind the program */
+    u32 program_rest; /* 0x87C: free bytes behind the program */
     u32 stack_size; /* 0x880 */
     u32 other_size; /* 0x884 */
     u32 total_size; /* 0x888 */
@@ -86,7 +86,7 @@ public:
 
 extern cMemory Memory;
 
-/* Says when something is freed that did not come from this heap. */
+/* Reports a block that is freed but does not come from this heap. */
 #define DELETE_CHECKED(p, kind, line)                            \
     {                                                            \
         Memory.set_heapKindCheckFlag(1);                         \

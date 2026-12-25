@@ -9,7 +9,7 @@ class cObj;
 class cParts;
 struct _Motion;
 
-/* A model can play two motions at once: the first moves the whole body, the second one the parts that it has data for. */
+/* A model can play two motions at once: the first moves the whole body, the second one only the joints that it has data for. */
 enum MOTION_HALF
 {
     MOTION_HALF_0,
@@ -17,7 +17,7 @@ enum MOTION_HALF
     MOTION_HALF_MAX
 };
 
-/* The value of one part at one frame: a place or three angles. */
+/* A key of one joint: a position or three angles. */
 struct MtnPartsFrameData
 {
     f32 x; /* 0x00 */
@@ -25,29 +25,29 @@ struct MtnPartsFrameData
     f32 z; /* 0x08 */
 }; /* size 0x0C */
 
-/* The motion of one part as it lies in the file; the offsets become addresses when it is loaded. */
+/* The motion of one joint, as stored in the file; the offsets become addresses when it is loaded. */
 struct MtnJoint
 {
     u8 field_0x00[4];       /* 0x00: not used */
-    u16 posNum;             /* 0x04: number of places */
-    u16 angNum;             /* 0x06: number of angles */
-    u16 *posTime;           /* 0x08: the frame of each place */
+    u16 posNum;             /* 0x04: number of position keys */
+    u16 angNum;             /* 0x06: number of angle keys */
+    u16 *posTime;           /* 0x08: the frame of each position key */
     MtnPartsFrameData *pos; /* 0x0C */
-    u16 *angTime;           /* 0x10: the frame of each angle */
+    u16 *angTime;           /* 0x10: the frame of each angle key */
     MtnPartsFrameData *ang; /* 0x14 */
 }; /* size 0x18 */
 
-/* A motion as it lies in the file */
+/* A motion, as stored in the file */
 struct MtnHeader
 {
     s8 id[4];           /* 0x00 */
-    u8 jointNum;        /* 0x04: the root is counted as well */
+    u8 jointNum;        /* 0x04: including the root */
     u8 field_0x05;      /* 0x05: padding */
     u16 frameNum;       /* 0x06: number of the last frame */
     MtnJoint *joint[1]; /* 0x08: jointNum entries, the root first */
 };
 
-/* Several motions in one file */
+/* A file with several motions */
 struct MtnPackage
 {
     s8 id[4];             /* 0x00 */
@@ -56,7 +56,7 @@ struct MtnPackage
     MtnHeader *motion[1]; /* 0x08: num entries, NULL = none */
 };
 
-/* Where the data of a motion is */
+/* The data of a motion */
 struct _MotionBody
 {
     void *data;           /* 0x00: NULL = no motion */
@@ -73,43 +73,43 @@ struct _MotionBody
     }
 }; /* size 0x14 */
 
-/* A motion that is being played */
+/* A motion that is playing */
 struct _Motion
 {
     enum
     {
         STATE_PLAY = 0,
-        STATE_LOOP = 1,        /* begins again at the first frame */
-        STATE_LOOP_REVERSE = 2, /* begins again at the last one */
+        STATE_LOOP = 1,        /* restarts at the first frame */
+        STATE_LOOP_REVERSE = 2, /* restarts at the last frame */
         STATE_END = 4,
         STATE_END_REVERSE = 8
     };
 
     enum
     {
-        FLAG_ROOT_MOVE = 0x1, /* the motion moves the model itself */
+        FLAG_ROOT_MOVE = 0x1, /* the root of the motion moves the model */
         FLAG_REVERSE = 0x2,   /* played backwards */
         FLAG_LOOP = 0x4,
-        FLAG_STOP = 0x8,      /* stays at its first frame */
-        FLAG_MIRROR = 0x10,   /* left and right exchanged */
-        FLAG_NO_UPDATE = 0x20 /* the parts are not moved */
+        FLAG_STOP = 0x8,      /* stays at the first frame */
+        FLAG_MIRROR = 0x10,   /* left and right are swapped */
+        FLAG_NO_UPDATE = 0x20 /* the joints are not updated */
     };
 
     _MotionBody body; /* 0x00 */
     f32 frame;        /* 0x14 */
     f32 oldFrame;     /* 0x18 */
-    f32 speed;        /* 0x1C: frames for each call; negative when played backwards */
+    f32 speed;        /* 0x1C: frames per call; negative when played backwards */
     u32 state;        /* 0x20: STATE_... */
     int flag;         /* 0x24: FLAG_... */
-    int loopNum;      /* 0x28: how often it began again */
-    f32 blendFrame;   /* 0x2C: so many frames long it is mixed with the motion before */
+    int loopNum;      /* 0x28: number of restarts */
+    f32 blendFrame;   /* 0x2C: duration of the blend with the previous motion, in frames */
     f32 startFrame;   /* 0x30 */
-    u16 se;           /* 0x34: from the sequence */
-    u32 seqFlag;      /* 0x38: the same */
+    u16 se;           /* 0x34: sound number from the sequence */
+    u32 seqFlag;      /* 0x38: flags from the sequence */
     u32 oldSeqFlag;   /* 0x3C */
-    u32 seqNo;        /* 0x40: the entry of the sequence that comes next */
-    u32 partsBit;     /* 0x44: the parts that the motion has data for */
-    int motionNo;     /* 0x48: number in its package */
+    u32 seqNo;        /* 0x40: index of the next entry of the sequence */
+    u32 partsBit;     /* 0x44: the joints that the motion has data for, one bit each */
+    int motionNo;     /* 0x48: index in its package */
 
     bool isMoveParts(int no)
     {
@@ -118,7 +118,7 @@ struct _Motion
     }
 }; /* size 0x4C */
 
-/* Plays the motions of a model: moves its parts and the model itself, frame by frame. */
+/* Plays the motions of a model: updates its joints and moves the model, frame by frame. */
 class cMotion2
 {
 public:
@@ -173,11 +173,11 @@ public:
     int getMotionNo(MOTION_HALF half) { return motion[half].motionNo; }
     u32 getState(MOTION_HALF half) { return motion[half].state; }
     u32 getSeqFlag(MOTION_HALF half) { return motion[half].seqFlag; }
-    /* The frame that is shown now. */
+    /* The current frame. */
     f32 getFrame(MOTION_HALF half) { return motion[half].frame; }
     /* The number of the last frame. */
     u32 getFrameNum(MOTION_HALF half) { return motion[half].body.header->frameNum; }
-    /* The number of parts, with the root, of the longer one of both motions. */
+    /* The number of joints, including the root, of the motion that has more of them. */
     int getJointNum()
     {
         if (motion[MOTION_HALF_1].body.data == NULL)
@@ -189,24 +189,24 @@ public:
 
     cSequence sequence[MOTION_HALF_MAX]; /* 0x000 */
     s8 partsNum;                         /* 0x030 */
-    cParts *topParts;                    /* 0x034: the first part of the model */
-    u16 posKey[32];                      /* 0x038: the place in the data that each part has reached */
+    cParts *topParts;                    /* 0x034: the first joint of the model */
+    u16 posKey[32];                      /* 0x038: the current key of each joint */
     u16 angKey[32];                      /* 0x078 */
     cParts *rootParts;                   /* 0x0B8: the model itself */
     u16 rootPosKey;                      /* 0x0BC */
     u16 rootAngKey;                      /* 0x0BE */
-    int *mirrorTbl;                      /* 0x0C0: for each part the one on the other side */
+    int *mirrorTbl;                      /* 0x0C0: for each joint the index of its counterpart on the other side */
     _Motion motion[MOTION_HALF_MAX];     /* 0x0C4 */
-    VEC rootMove;                        /* 0x160: how far the model moves in this frame */
+    VEC rootMove;                        /* 0x160: movement of the model in this frame */
     VEC rootTurn;                        /* 0x170 */
-    VEC rootPos;                         /* 0x180: where the motion has the model */
+    VEC rootPos;                         /* 0x180: position of the model in the motion */
     VEC rootAng;                         /* 0x190 */
-    VEC lastMove;                        /* 0x1A0: added when the motion begins again */
+    VEC lastMove;                        /* 0x1A0: added when the motion restarts */
     cObj *obj;                           /* 0x1B0 */
-    cParts *restParts;                   /* 0x1B4: the first part that the motion has no data for */
+    cParts *restParts;                   /* 0x1B4: the first joint that the motion has no data for */
     u32 restPartsNum;                    /* 0x1B8 */
-    VEC waistPos;                        /* 0x1C0: where the first motion has part 9 or 14; the second one takes it for the waist */
-    int isBlend;                         /* 0x1D0: the parts are mixed with the motion before */
+    VEC waistPos;                        /* 0x1C0: position of joint 9 or 14 in the first motion; the second motion uses it for the waist */
+    int isBlend;                         /* 0x1D0: the joints are blended with the previous motion */
 }; /* size 0x1E0 */
 
 void MtnJointElementOffsetToPhysicalAddress(void *joint);

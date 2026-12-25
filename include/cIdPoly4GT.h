@@ -4,7 +4,7 @@
 #include "cIdObject.h"
 #include "libgs.h"
 
-/* A square with a texture and a colour for each corner: rgba is left top. */
+/* A textured quad with a colour for each vertex: rgba is the upper left one. */
 class cIdPoly4GT : public cIdObject
 {
 public:
@@ -31,10 +31,10 @@ public:
 
     u8 field_0xb0[0x50]; /* 0xB0: not used */
     f32 uv[4];               /* 0x100: left, top, right, bottom, 0 to 1 */
-    VEC rgba1;               /* 0x110: right bottom */
-    VEC rgba2;               /* 0x120: right top */
-    VEC rgba3;               /* 0x130: left bottom */
-    u32 texNo;               /* 0x140: counted by texManager */
+    VEC rgba1;               /* 0x110: lower right */
+    VEC rgba2;               /* 0x120: upper right */
+    VEC rgba3;               /* 0x130: lower left */
+    u32 texNo;               /* 0x140: index in texManager */
     cTexManager *texManager; /* 0x144 */
     VRAM_INFO *vramInfo;     /* 0x148 */
     /* size 0x150 */

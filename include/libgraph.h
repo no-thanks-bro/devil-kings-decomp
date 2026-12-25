@@ -1,10 +1,10 @@
-/* The graphics synthesizer (Sony's libgraph). */
+/* The Graphics Synthesizer (Sony's libgraph). */
 #ifndef LIBGRAPH_H
 #define LIBGRAPH_H
 
 #include "types.h"
 
-/* Formats of pixels. */
+/* Pixel formats. */
 enum
 {
     SCE_GS_PSMCT32 = 0,
@@ -22,7 +22,7 @@ enum
     SCE_GS_PSMZ16S = 58
 };
 
-/* What sceGsResetGraph() switches the picture to. */
+/* The video modes of sceGsResetGraph(). */
 enum
 {
     SCE_GS_NOINTERLACE = 0,
@@ -39,18 +39,18 @@ enum
     SCE_GS_FRAME = 1
 };
 
-/* The left upper corner of the picture, as the GS counts: 512 x 224 points around 2048, 2048. */
+/* The upper left corner of the screen in GS coordinates: 512 x 224 pixels around 2048, 2048. */
 #define SCREEN_LEFT 1792
 #define SCREEN_TOP 1936
 
-/* Numbers of registers, as a GIF packet names them. */
+/* GS register numbers, as used in GIF packets. */
 enum
 {
     SCE_GS_PRIM = 0x00,
     SCE_GS_RGBAQ = 0x01,
     SCE_GS_UV = 0x03,
-    SCE_GS_XYZ2 = 0x05,  /* a corner that ends a figure */
-    SCE_GS_XYZ3 = 0x0D,  /* one that does not */
+    SCE_GS_XYZ2 = 0x05,  /* a vertex that completes a primitive */
+    SCE_GS_XYZ3 = 0x0D,  /* a vertex that does not draw */
     SCE_GS_XYOFFSET_2 = 0x19,
     SCE_GS_TEXA = 0x3B,
     SCE_GS_SCISSOR_2 = 0x41,
@@ -109,14 +109,14 @@ typedef struct sceGsTex1
     u64 pad44 : 20;
 } sceGsTex1;
 
-/* A register and its value in a GIF packet (address + data). */
+/* A register number and its value in a GIF packet (address + data). */
 typedef struct sceGifPackAd
 {
     u64 DATA;
     u64 ADDR;
 } sceGifPackAd;
 
-/* The registers that a GIF tag names, one digit for each; the first one is the lowest. */
+/* The register descriptors of a GIF tag, one hexadecimal digit each; the first one is the lowest. */
 enum
 {
     SCE_GIF_REG_PRIM = 0x0,
@@ -129,7 +129,7 @@ enum
     SCE_GIF_REG_AD = 0xE
 };
 
-/* What is drawn: the field PRIM of the register PRIM. */
+/* The type of the primitive: the field PRIM of the register PRIM. */
 enum
 {
     SCE_GS_PRIM_POINT = 0,
@@ -143,15 +143,15 @@ enum
 /* The fields A to D of the register ALPHA: colour = (A - B) * C + D. */
 enum
 {
-    SCE_GS_ALPHA_CS = 0, /* A, B, D: the colour that is drawn, the one that is there, or 0 */
+    SCE_GS_ALPHA_CS = 0, /* A, B, D: the source colour, the colour in the frame buffer, or 0 */
     SCE_GS_ALPHA_CD = 1,
     SCE_GS_ALPHA_ZERO = 2,
-    SCE_GS_ALPHA_AS = 0, /* C: the alpha that is drawn, the one that is there, or the field FIX (0x80 = 1) */
+    SCE_GS_ALPHA_AS = 0, /* C: the source alpha, the alpha in the frame buffer, or the field FIX (0x80 = 1) */
     SCE_GS_ALPHA_AD = 1,
     SCE_GS_ALPHA_FIX = 2
 };
 
-/* The fields ATST and ZTST of the register TEST: which alpha and which depth is drawn. */
+/* The fields ATST and ZTST of the register TEST: the alpha test and the depth test. */
 enum
 {
     SCE_GS_ALPHA_NEVER = 0,
@@ -166,7 +166,7 @@ enum
     SCE_GS_DEPTH_GREATER = 3
 };
 
-/* The fields WMS and WMT of the register CLAMP: what is taken from beside a texture. */
+/* The fields WMS and WMT of the register CLAMP: what happens outside of the texture. */
 enum
 {
     SCE_GS_REPEAT = 0,
@@ -184,7 +184,7 @@ enum
     SCE_GS_LINEAR_MIPMAP_LINEAR = 5   /* or from the two nearest ones, mixed */
 };
 
-/* The field TFX of the register TEX0: the texture times the colour of the figure, or the texture alone. */
+/* The field TFX of the register TEX0: the texture multiplied by the vertex colour, or the texture alone. */
 enum
 {
     SCE_GS_MODULATE = 0,
@@ -192,20 +192,20 @@ enum
 };
 
 /* Values of the registers. */
-/* The second half of a tag: the registers of one loop, SCE_GIF_REG_.., four bits each, the first one on the right. */
+/* The second half of a GIF tag: the registers of one loop, SCE_GIF_REG_.., four bits each, starting with the lowest bits. */
 #define GIF_REGS_AD2 0xEE
 #define GIF_REGS_AD3 0xEEE
 #define GIF_REGS_AD4 0xEEEE
 #define GIF_REGS_AD7 0xEEEEEEE
 #define GIF_REGS_AD8 0xEEEEEEEE
-#define GIF_REGS_F1 0x41 /* corners in one colour: colour, place */
+#define GIF_REGS_F1 0x41 /* vertices in one colour: colour, position */
 #define GIF_REGS_F2 0x4141
 #define GIF_REGS_F3 0x414141
 #define GIF_REGS_F4 0x41414141
-#define GIF_REGS_FT2 0x412412           /* two corners with a texture: s and t, colour, place */
-#define GIF_REGS_FT4 0x412412412412L    /* four corners with a texture: s and t, colour, place */
-#define GIF_REGS_FT4_UV 0x413413413413L /* the same with the place in the texture in pixels */
-#define GIF_REGS_FT_FAN6 0x42424242412412L /* a fan of six corners with a texture; the last four keep the colour */
+#define GIF_REGS_FT2 0x412412           /* two textured vertices: s and t, colour, position */
+#define GIF_REGS_FT4 0x412412412412L    /* four textured vertices: s and t, colour, position */
+#define GIF_REGS_FT4_UV 0x413413413413L /* the same with texture coordinates in pixels */
+#define GIF_REGS_FT_FAN6 0x42424242412412L /* a textured fan of six vertices; the last four keep the colour */
 #define SCE_GIF_SET_TAG(nloop, eop, pre, prim, flg, nreg)                                                        \
     ((u64)(nloop) | ((u64)(eop) << 15) | ((u64)(pre) << 46) | ((u64)(prim) << 47) | ((u64)(flg) << 58) | \
      ((u64)(nreg) << 60))
@@ -270,7 +270,7 @@ typedef struct sceGsRgbaq
     f32 Q;
 } sceGsRgbaq;
 
-/* What the screen shows, and how. */
+/* The display settings of the GS. */
 typedef struct sceGsPmode
 {
     u64 EN1 : 1;
@@ -331,7 +331,7 @@ typedef struct sceGsDispEnv
     sceGsBgcolor bgcolor; /* 0x20 */
 } sceGsDispEnv;
 
-/* Where the GS draws: registers with their numbers, as a packet has them. */
+/* The drawing environment: registers with their numbers, in the layout of a packet. */
 typedef struct sceGsFrame
 {
     u64 FBP : 9;
@@ -373,7 +373,7 @@ typedef struct sceGsDrawEnv1
     u64 test1addr;     /* 0x78 */
 } __attribute__((aligned(16))) sceGsDrawEnv1;
 
-/* The same for the second set of registers. */
+/* The same for the second drawing context. */
 typedef struct sceGsDrawEnv2
 {
     sceGsFrame frame2; /* 0x00 */
@@ -394,7 +394,7 @@ typedef struct sceGsDrawEnv2
     u64 test2addr;     /* 0x78 */
 } __attribute__((aligned(16))) sceGsDrawEnv2;
 
-/* Clears the picture: a rectangle over all of it. */
+/* Clears the frame: a rectangle over the whole frame buffer. */
 typedef struct sceGsClear
 {
     u64 testa;        /* 0x00 */
@@ -411,7 +411,7 @@ typedef struct sceGsClear
     u64 testbaddr;    /* 0x58 */
 } __attribute__((aligned(16))) sceGsClear;
 
-/* Two pictures, one is drawn while the other is shown. */
+/* Double buffering: one frame is drawn while the other is shown. */
 typedef struct sceGsDBuffDc
 {
     sceGsDispEnv disp[2]; /* 0x000 */
@@ -425,7 +425,7 @@ typedef struct sceGsDBuffDc
     sceGsClear clear1;    /* 0x2D0 */
 } __attribute__((aligned(16))) sceGsDBuffDc;
 
-/* Packets that move a picture to the GS and back. */
+/* The packets that transfer an image to the GS and back. */
 typedef struct sceGsLoadImage
 {
     u32 packet[24];

@@ -3,19 +3,19 @@
 
 #include "types.h"
 
-/* Four floats that the vector unit loads at once: a position, a direction, a colour. The names of the game's functions
-   show it as an array: a VEC & (RA3_f), an f32 * (Pf) or an f32 (*)[4] (PA3_f). */
+/* Four floats that the vector unit loads at once: a position, a direction, a colour. In the names of the game's
+   functions it appears as an array: a VEC & (RA3_f), an f32 * (Pf) or an f32 (*)[4] (PA3_f). */
 typedef f32 VEC[4] __attribute__((aligned(16)));
-/* Four of them: a matrix, the place in the last row. */
+/* A 4x4 matrix, with the translation in the last row. */
 typedef f32 MTX[4][4] __attribute__((aligned(16)));
 
 #define PI 3.1415927f
 #define RAD_TO_DEG (180.0f / PI)
 
-/* The same with whole numbers. */
+/* The same with integers. */
 typedef int IVEC[4] __attribute__((aligned(16)));
 
-/* Copies all four at once. */
+/* Copies all four components at once. */
 #define copyVec(to, from) (*(u128 *)(to) = *(const u128 *)(from))
 /* The same for a matrix. */
 #define copyMtx(to, from)           \
@@ -53,12 +53,13 @@ void sceVu0RotMatrix(f32 (*out)[4], f32 (*m)[4], f32 *angle);
 void sceVu0RotMatrixX(f32 (*out)[4], f32 (*m)[4], f32 angle);
 void sceVu0RotMatrixY(f32 (*out)[4], f32 (*m)[4], f32 angle);
 void sceVu0RotMatrixZ(f32 (*out)[4], f32 (*m)[4], f32 angle);
-/* The matrices of three lights: their directions, their colours with the ambient colour in the last row. */
+/* The matrices of three lights: one of their directions, one of their colours with the ambient colour in the last row. */
 void sceVu0NormalLightMatrix(f32 (*out)[4], f32 *dir0, f32 *dir1, f32 *dir2);
 void sceVu0LightColorMatrix(f32 (*out)[4], f32 *color0, f32 *color1, f32 *color2, f32 *ambient);
 /* From the world to a camera at pos that looks along view. */
 void sceVu0CameraMatrix(f32 (*out)[4], f32 *pos, f32 *view, f32 *up);
-/* From the camera to the screen: its distance, the scale and the centre in both directions, the depths and the distances they stand for. */
+/* From the camera to the screen: distance of the screen, scale and centre in x and y, range of the depth values and
+   the near and far distances they stand for. */
 void sceVu0ViewScreenMatrix(f32 (*out)[4], f32 scrZ, f32 scaleX, f32 scaleY, f32 centerX, f32 centerY, f32 zMin, f32 zMax,
                             f32 nearZ, f32 farZ);
 }

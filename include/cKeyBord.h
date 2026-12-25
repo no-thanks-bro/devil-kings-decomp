@@ -5,7 +5,7 @@
 #include <new>
 #include "types.h"
 
-/* The keys without a character. KEYBD_DATA has a button for each of them. */
+/* The keys without a character. KEYBD_DATA has an entry for each of them. */
 enum KEYBORD_CODE
 {
     KEYCODE_ENTER,
@@ -34,15 +34,15 @@ enum KEYBORD_CODE
     KEYCODE_NONE = 0xff
 };
 
-enum { KEYBORD_KEY_MAX = 3 }; /* keys held at the same time that are looked at */
+enum { KEYBORD_KEY_MAX = 3 }; /* number of simultaneously held keys that are evaluated */
 
 /* The state of a key that is used as a button. */
 enum
 {
     KEYJOY_ON = 1,      /* it is held */
-    KEYJOY_TRG = 2,     /* it was pressed now */
+    KEYJOY_TRG = 2,     /* pressed in this frame */
     KEYJOY_REP = 4,     /* repeats while it is held */
-    KEYJOY_SLOWREP = 8  /* the same, half as often */
+    KEYJOY_SLOWREP = 8  /* the same, at half the rate */
 };
 
 struct KEYBD_DATA

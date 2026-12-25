@@ -12,25 +12,25 @@ struct PARTS_TAGS;
 class cEnemy;
 class cOriginParts;
 
-/* The name under which the inline functions know this file: cEnemy.h asks for it as "cobj.h". */
+/* The name of this file in the asserts of the inline functions; cEnemy.h needs "cobj.h". */
 #ifndef COBJ_H_NAME
 #define COBJ_H_NAME "D:/muhon/prog/cObj.h"
 #endif
 
 enum eObjId
 {
-    OBJ_ID_SCROLL = 1, /* a block of the ground */
+    OBJ_ID_SCROLL = 1, /* a block of the ground scenery */
     OBJ_ID_EFM = 2,    /* cEfm */
     OBJ_ID_MAX = 0x7fffffff
 };
 
-/* A model: a tree of parts that is drawn. */
+/* A model: a tree of joints that is drawn. */
 class cObj : public cParts
 {
 public:
     enum /* state */
     {
-        OBJ_ACTIVE = 1 << 0, /* taken away by Release(), and from an enemy that is too far away to be drawn */
+        OBJ_ACTIVE = 1 << 0, /* cleared by Release(), and for an enemy that is too far away to be drawn */
         OBJ_SIGNAL = 1 << 1, /* it moves */
         OBJ_SHOW = 1 << 2
     };
@@ -38,7 +38,7 @@ public:
     {
         PARENT_ATTACHED = 1 << 0
     };
-    enum /* cameraHitState: a model that stands in front of the camera becomes transparent */
+    enum /* cameraHitState: a model between the camera and the player becomes transparent */
     {
         CAMERA_HIT_NONE = 0,
         CAMERA_HIT_FADED = 1,
@@ -49,11 +49,11 @@ public:
     {
         ORIGIN_PARTS_MAX = 40,
         ALPHA_OPAQUE = 0x80,
-        ALPHA_CAMERA_HIT = 0x20, /* CameraHitAlphaMove(): how transparent a model becomes */
+        ALPHA_CAMERA_HIT = 0x20, /* CameraHitAlphaMove(): the alpha of such a model */
         ALPHA_CAMERA_HIT_STEP = 6,
-        OTZ_MIN = 40, /* how far a model may be sorted to the front and to the back */
+        OTZ_MIN = 40, /* the limits of the drawing order */
         OTZ_MAX = 1000,
-        OTZ_ALPHA = 39 /* a transparent one: in front of all others */
+        OTZ_ALPHA = 39 /* a transparent model: in front of all others */
     };
 
     cObj();
@@ -84,7 +84,7 @@ public:
     virtual void setupModel_T32TScroll(int texFileNo, u32 data, u32 texFile, u32 addr, u32 clutNo, int kind);
     virtual void setupModel_T32T_NoLoad(int texFileNo, u32 data, u32 texFile, u32 addr, u32 clutNo, int kind);
     virtual int GetAlphaState();
-    /* The part no, counted from the first one. */
+    /* Returns joint no, counted from the first one. */
     cParts *getPartsPtr(int no)
     {
         cParts *parts = child;
@@ -102,7 +102,7 @@ public:
     enum /* alphaType */
     {
         ALPHA_TYPE_NORMAL = 0,
-        ALPHA_TYPE_SUB = 1 /* its colour is taken away from what is behind it */
+        ALPHA_TYPE_SUB = 1 /* its colour is subtracted from the background */
     };
     virtual void SetAlphaType(int type) { alphaType = type; }
     virtual int GetAlphaType() { return alphaType; }
@@ -138,7 +138,7 @@ public:
         parentFlag |= PARENT_ATTACHED;
     }
     void detachParent() { parentFlag &= ~PARENT_ATTACHED; }
-    /* What obj hangs on, NULL if on nothing. */
+    /* The object that obj is attached to, NULL if there is none. */
     static cObj *get_pParentObj(cObj *obj)
     {
         if (obj->parentFlag & PARENT_ATTACHED)
@@ -188,18 +188,18 @@ public:
 
     int numParts;               /* 0x210 */
     u32 parentFlag;             /* 0x214 */
-    MTX *lightDirMat;           /* 0x218: these two are filled by CalcWorldLight() */
+    MTX *lightDirMat;           /* 0x218: this and the next matrix are filled by CalcWorldLight() */
     MTX *lightColorMat;         /* 0x21C */
     MTX *worldScreenMat;        /* 0x220: from the model to the screen */
     MTX *worldClipMat;          /* 0x224: the same for T_Wc */
     cMdb mdb;                   /* 0x228 */
     u32 mdbData;                /* 0x230: the file of the model */
     u32 state;                  /* 0x234 */
-    int variant;                /* 0x238: which form of its kind an enemy is, each class has its own; a cObjScroll: its number in the file */
+    int variant;                /* 0x238: variant of an enemy, defined by each class; for a cObjScroll its number in the file */
     int field_0x23c;            /* 0x23C: only set to 0 */
     u8 field_0x240[0x4];        /* 0x240: not used */
-    u8 *atariData;              /* 0x244: its polygons for cAtariData */
-    int atariCheckNo;           /* 0x248: the last check that looked at it */
+    u8 *atariData;              /* 0x244: its collision polygons for cAtariData */
+    int atariCheckNo;           /* 0x248: number of the last check that tested it */
     int clutNo;                 /* 0x24C */
     int clutChange;             /* 0x250 */
     int useMaterialNo;          /* 0x254 */
@@ -210,7 +210,7 @@ public:
     u8 alphaSort;               /* 0x265 */
     u8 field_0x266[0x2];        /* 0x266: padding */
     cObj *parentObj;            /* 0x268 */
-    u8 parentPartsNo;           /* 0x26C: the joint it hangs on, 0 = the first */
+    u8 parentPartsNo;           /* 0x26C: the joint of the parent it is attached to, 0 = the first */
     u8 field_0x26d[0x3];        /* 0x26D: padding */
     void *motionPtr;            /* 0x270 */
     void *sequencePtr;          /* 0x274 */
@@ -220,13 +220,13 @@ public:
     cOriginParts *originParts[ORIGIN_PARTS_MAX]; /* 0x28C */
     u32 numOriginParts;         /* 0x32C */
     u32 uniqueId;               /* 0x330 */
-    int otZ;                    /* 0x334: the place in the order of drawing */
+    int otZ;                    /* 0x334: position in the drawing order */
     u8 field_0x338[0x8];        /* 0x338: padding */
     /* size 0x340 or more */
 };
 
-extern MTX T_Wc; /* 0x583F10: from the world to the box that is cut */
-extern MTX T_Iwc; /* 0x583F50: from there to the screen */
+extern MTX T_Wc; /* 0x583F10: from the world to the clipping box */
+extern MTX T_Iwc; /* 0x583F50: from the clipping box to the screen */
 
 void Trans_Clipmatrix_set();
 

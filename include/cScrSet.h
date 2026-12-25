@@ -14,17 +14,17 @@ class cScrSetMdl;
 class cScrSetMdlST;
 class cScrSetMdlWait;
 
-/* The file of a room with its models (SCR_FILE_MODEL). In memory its offsets become addresses. */
+/* The model file of a room (SCR_FILE_MODEL). Its offsets are converted to addresses in memory. */
 struct SCR_MODEL
 {
     u32 mdb;       /* 0x00 */
-    u32 atari;     /* 0x04: its polygons for cAtariData, 0 = none */
+    u32 atari;     /* 0x04: collision polygons for cAtariData, 0 = none */
     u32 motion;    /* 0x08 */
     u32 field_0x0c; /* 0x0C: not used */
     u8 hasJoints;  /* 0x10 */
-    u8 useCommonMotion; /* 0x11: cScrSet::motionFile instead of motion */
+    u8 useCommonMotion; /* 0x11: 1 = uses cScrSet::motionFile instead of motion */
     u8 field_0x12[0xA]; /* 0x12: not used */
-    int mdbPtr;    /* 0x1C: what cObjLoad knows it by */
+    int mdbPtr;    /* 0x1C: the number of the model in cObjLoad */
 };
 
 struct SCR_MODEL_FILE
@@ -34,7 +34,7 @@ struct SCR_MODEL_FILE
     SCR_MODEL model[1]; /* 0x10: num of them */
 };
 
-/* The file that says where the models stand (SCR_FILE_SET). */
+/* The file with the positions of the models (SCR_FILE_SET). */
 struct SCR_SET_DATA
 {
     u32 modelNo;  /* 0x00: SCR_MODEL_FILE::model */
@@ -60,7 +60,7 @@ enum
     SCR_NO_NUMBER = 0xFFFF
 };
 
-/* The numbers of the files, each counted on by the number of the room or the stage. */
+/* The first file numbers; the number of the room or stage is added. */
 enum
 {
     SCR_FILE_COMMON_MOTION = 0x14F0,
@@ -69,7 +69,7 @@ enum
     SCR_FILE_SET = 0x151A
 };
 
-/* The textures of the models from first to last move. */
+/* Texture scrolling of the models from first to last. */
 struct SCR_UV_SCROLL
 {
     int first;
@@ -88,7 +88,7 @@ struct SCR_UV_SCROLL_TBL
     SCR_UV_SCROLL data[UV_SCROLL_MAX];
 };
 
-/* The wind of the stage: it moves the grass and the banners, and blows harder when something calls it. */
+/* The wind of the stage: it moves grass and banners; gusts can be started. */
 struct SCR_WIND
 {
     enum STATE
@@ -106,21 +106,21 @@ struct SCR_WIND
 
     VEC dir;         /* 0x00 */
     VEC now;         /* 0x10 */
-    VEC base;        /* 0x20: from which a gust swings */
+    VEC base;        /* 0x20: the direction around which a gust swings */
     int state;       /* 0x30 */
     u8 field_0x34[0x4]; /* 0x34: not used */
     f32 power;       /* 0x38 */
     int speed;       /* 0x3C */
-    f32 step;        /* 0x40: degrees for each unit of phase */
+    f32 step;        /* 0x40: degrees per unit of phase */
     int phase;       /* 0x44 */
-    int count;       /* 0x48: swings of the gust */
-    f32 field_0x4c;  /* 0x4C: only set to 3.5, when a gust begins */
-    f32 stagePower;  /* 0x50: windState */
+    int count;       /* 0x48: number of swings of the gust */
+    f32 field_0x4c;  /* 0x4C: only set to 3.5, when a gust starts */
+    f32 stagePower;  /* 0x50: strength from windState */
     f32 stageSpeed;  /* 0x54 */
     /* size 0x60 */
 };
 
-/* GUESS: what it is for; nothing uses it. */
+/* GUESS: the purpose; not used. */
 struct SCR_BLOCK_DATA
 {
     int field_0x00[0x130 / 4]; /* 0x00: not used */
@@ -135,8 +135,8 @@ public:
         MDL_MAX = 200,
         ORIGIN_PARTS_MAX = 0x600,
         PARTS_TAGS_MAX = 0xC00,
-        BLOCK_NUM = 60, /* squares on each side */
-        DRAW_BLOCK_MAX = 27 /* squares near the camera */
+        BLOCK_NUM = 60, /* grid cells on each side */
+        DRAW_BLOCK_MAX = 27 /* grid cells near the camera */
     };
     enum FAR_MDL
     {
@@ -174,7 +174,7 @@ public:
     void scrMdlTagSetTest();
     void scrMdlTrans();
     void scrMdlTransTest();
-    /* Only hides the models of the square no. */
+    /* Only hides the models of grid cell no. */
     void scrMdlTrans(u32 no);
     void scrMdlWorkRelease(u32 no);
     void scrMdlTagRelease();
@@ -189,16 +189,16 @@ public:
 
     SCR_BLOCK_DATA blockData;                /* 0x000 */
     cBlock<cScrSetMdl> block;                /* 0x130 */
-    cScrSetMdl *uvMdl[MDL_MAX];              /* 0x150: the models whose texture moves, by their number */
-    cScrSetMdl *mdl[MDL_MAX];                /* 0x470: the models that the room moves or hides, by their number */
-    vector<cScrSetMdl *> waitMdl;            /* 0x790: the ones with joints */
+    cScrSetMdl *uvMdl[MDL_MAX];              /* 0x150: the models with a scrolling texture, by number */
+    cScrSetMdl *mdl[MDL_MAX];                /* 0x470: the models that the room moves or hides, by number */
+    vector<cScrSetMdl *> waitMdl;            /* 0x790: the models with joints */
     SCR_MODEL *modelTbl;                     /* 0x7A0 */
     u8 field_0x7a4[0x4];                     /* 0x7A4: not used */
     int texture;                             /* 0x7A8: cRoom::scrTex[1] */
-    u32 modelNum;                            /* 0x7AC: of modelTbl */
+    u32 modelNum;                            /* 0x7AC: number of entries in modelTbl */
     SCR_MODEL_FILE *modelFile;               /* 0x7B0 */
-    u32 uvMdlNum;                            /* 0x7B4: how many of uvMdl[] the room has */
-    u32 mdlNum;                              /* 0x7B8: how many of mdl[] the room has */
+    u32 uvMdlNum;                            /* 0x7B4: number of entries used in uvMdl */
+    u32 mdlNum;                              /* 0x7B8: number of entries used in mdl */
     SCR_UV_SCROLL_TBL uvScroll;              /* 0x7BC */
     u8 field_0xadc[0x4];                     /* 0xADC: not used */
     f32 uvU;                                 /* 0xAE0 */
@@ -206,14 +206,14 @@ public:
     int field_0xae8;                         /* 0xAE8: only set to 0 */
     int field_0xaec;                         /* 0xAEC: only set to 0 */
     int field_0xaf0;                         /* 0xAF0: only set to 0 */
-    void *motionFile;                        /* 0xAF4: the motions that all rooms share */
-    f32 alphaFogRate;                        /* 0xAF8: these two as in cScroll, but for the models */
+    void *motionFile;                        /* 0xAF4: the motions shared by all rooms */
+    f32 alphaFogRate;                        /* 0xAF8: this and the next member as in cScroll, but for the models */
     f32 alphaFogZ;                           /* 0xAFC */
     cScrSetMdl *farMdl[FAR_MDL_MAX];         /* 0xB00: FAR_MDL */
     cOriginParts *originParts[ORIGIN_PARTS_MAX]; /* 0xB28 */
     PARTS_TAGS *partsTags[PARTS_TAGS_MAX];   /* 0x2328 */
     int farMdlDisp;                          /* 0x5328 */
-    int envNo;                               /* 0x532C: the entry of envTags that is filled next */
+    int envNo;                               /* 0x532C: the next free entry of envTags */
     SCR_WIND wind;                           /* 0x5330 */
     /* 0x5390: virtual table */
     /* size 0x53A0 */
@@ -228,10 +228,10 @@ enum
     SCR_ENV_MAX = 300
 };
 
-extern int uvsLoadTbl[SCR_STAGE_MAX]; /* the file with the SCR_UV_SCROLL_TBL of each stage, -1 = none */
-extern f32 windState[SCR_STAGE_MAX + 1][2]; /* power and speed of the wind in each stage */
-extern vector<cOriginParts *> originPartsListTbl[SCR_MODEL_MAX]; /* the parts of each model of cScrSet::modelTbl */
-extern PARTS_ENV_NC_TAGS envTags[2][SCR_ENV_MAX]; /* for each of the two pictures */
+extern int uvsLoadTbl[SCR_STAGE_MAX]; /* the SCR_UV_SCROLL_TBL file of each stage, -1 = none */
+extern f32 windState[SCR_STAGE_MAX + 1][2]; /* strength and speed of the wind in each stage */
+extern vector<cOriginParts *> originPartsListTbl[SCR_MODEL_MAX]; /* the pieces of each model in cScrSet::modelTbl */
+extern PARTS_ENV_NC_TAGS envTags[2][SCR_ENV_MAX]; /* for each frame buffer */
 
 #include "cScrSetMdl.h"
 

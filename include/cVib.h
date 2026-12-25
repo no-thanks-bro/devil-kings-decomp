@@ -4,14 +4,14 @@
 #include <new>
 #include "types.h"
 
-/* One step of a vibration, as it stands in the data of a scene. */
+/* One step of a vibration, as stored in the data of a cutscene. */
 struct VIB_STEP
 {
-    u32 fade;  /* 0x00: 0 = the small motor, else the large one with changing power */
+    u32 fade;  /* 0x00: 0 = the small motor, otherwise the large one with changing power */
     u32 time;  /* 0x04 */
     u32 delay; /* 0x08 */
-    u32 from;  /* 0x0C: power at the start */
-    u32 to;    /* 0x10: power at the end */
+    u32 from;  /* 0x0C: initial power */
+    u32 to;    /* 0x10: final power */
 };
 
 struct VIB_DATA
@@ -28,7 +28,7 @@ public:
     cVib();
     virtual ~cVib();
     void setVibData(u8 *data);
-    /* The small motor; the large one; both; the large one from one power to another. */
+    /* The small motor; the large one; both; the large one with changing power. */
     void setVib0(u32 time, u32 delay);
     void setVib1(u32 time, u32 power, u32 delay);
     void setVib2(u32 time, u32 power, u32 delay);
@@ -38,7 +38,7 @@ public:
     int getVibOnOff();
 
 private:
-    int on; /* 0x00: the player's choice in the options */
+    int on; /* 0x00: the setting in the options */
 };
 
 extern cVib Vib;

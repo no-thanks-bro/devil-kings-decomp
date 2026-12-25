@@ -1,4 +1,4 @@
-/* Sony's library for the disc. */
+/* The disc drive (Sony's libcdvd). */
 #ifndef LIBCDVD_H
 #define LIBCDVD_H
 
@@ -19,7 +19,7 @@ typedef struct
 
 /* sceCdInit() */
 enum { SCECdINIT = 0 };
-/* sceCdMmode(): what kind of disc the game is on */
+/* sceCdMmode(): the type of the game disc */
 enum { SCECdCD = 1, SCECdDVD = 2 };
 
 #ifdef __cplusplus

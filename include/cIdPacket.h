@@ -1,4 +1,4 @@
-/* The packets of the pictures of the menus, one class of picture = one form of packet. */
+/* The GS packets of the menu images, one packet layout for each class of image. */
 #ifndef CIDPACKET_H
 #define CIDPACKET_H
 
@@ -7,14 +7,14 @@
 #include "libgs.h"
 #include "vec.h"
 
-/* The left upper corner of the screen in the coordinates of the GS. Each of the two fields has half the lines. */
+/* The upper left corner of the screen in GS coordinates. Each of the two fields has half the lines. */
 #define ID_FIELD_SCALE 0.5f
 
-/* Three or four corners in one colour or in a colour each */
+/* Three or four vertices with one colour, or a colour for each */
 template <int VERTEX_NUM>
 struct ID_PACKET
 {
-    QWORD dmaTag; /* 0x00: the second half is for the vector unit's interface */
+    QWORD dmaTag; /* 0x00: the second half contains commands for the VIF */
     u64 regTag[2]; /* 0x10 */
     sceGifPackAd zbuf; /* 0x20 */
     sceGifPackAd clamp; /* 0x30 */

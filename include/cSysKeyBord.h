@@ -6,12 +6,12 @@
 #include "sif.h"
 #include "cKeyBord.h"
 
-/* The bytes of the answer to "which keyboards are there". */
+/* The bytes of the reply that lists the connected keyboards. */
 enum
 {
     USBKEYBD_INFO_MAX_CONNECT,
     USBKEYBD_INFO_NOW_CONNECT,
-    USBKEYBD_INFO_STATUS /* one for each, not 0: connected */
+    USBKEYBD_INFO_STATUS /* one for each keyboard, not 0: connected */
 };
 
 class cSysKeyBord : public cKeyBord

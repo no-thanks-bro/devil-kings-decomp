@@ -4,7 +4,7 @@
 #include "cMemory.h"
 #include "cri_adx.h"
 
-/* The files of the disc, and the sound streams. */
+/* File access on the disc, and sound streams. */
 class cADX
 {
 public:
@@ -13,7 +13,7 @@ public:
         PURPOSE_NONE = 0,
         PURPOSE_BGM = 1,
         PURPOSE_EVENT = 2,
-        PURPOSE_FADE_OUT = 3 /* it ends soon: its channel can be taken */
+        PURPOSE_FADE_OUT = 3 /* it ends soon: its channel can be reused */
     };
     enum ADXT_CHANNEL
     {
@@ -35,17 +35,17 @@ public:
         STATUS_DECEND = 4,
         STATUS_PLAYEND = 5,
         STATUS_ERROR = 6,
-        STATUS_DEAD = 7, /* nothing was started on the channel */
+        STATUS_DEAD = 7, /* nothing was started on this channel */
         STATUS_PAUSE = 8
     };
     enum ADXT_FLAG
     {
-        FLAG_PAUSE = 1, /* starts with a pause */
-        FLAG_VOICE = 2 /* a voice: the player sets its volume apart from the music */
+        FLAG_PAUSE = 1, /* starts paused */
+        FLAG_VOICE = 2 /* a voice: has its own volume setting, separate from the music */
     };
     enum AFS_PAT_ID
     {
-        AFS_LINK_DATA = 0, /* everything that is loaded as a whole */
+        AFS_LINK_DATA = 0, /* all files that are loaded completely */
         AFS_LINK_DATA_01 = 1, /* movies */
         AFS_LINK_DATA_02 = 2, /* streams */
         AFS_NUM = 3
@@ -58,25 +58,25 @@ public:
         STREAM_WORK_SIZE = 0x3D9E4
     };
 
-    /* a stream; the volumes are in percent */
+    /* a sound stream; the volumes are in percent */
     struct ADXT_WORK
     {
         ADXT adxt; /* 0x00: ADXT_DEAD or the handle */
         ADXT handle; /* 0x04 */
         u32 fileNo; /* 0x08 */
         int volumeRate; /* 0x0C */
-        int defaultVolumeRate; /* 0x10: of the file */
+        int defaultVolumeRate; /* 0x10: volume defined for the file */
         ADXT_WORK_PURPOSE purpose; /* 0x14 */
         u32 flag; /* 0x18: ADXT_FLAG */
         ADXT_FADE_KIND fadeKind; /* 0x1C */
         u32 fadeTime; /* 0x20 */
-        f32 fadeRate; /* 0x24: now */
+        f32 fadeRate; /* 0x24: current value */
         f32 fadeStartRate; /* 0x28 */
         u8 buffer[STREAM_WORK_SIZE]; /* 0x2C */
         /* size 0x3DA10 */
     };
 
-    /* an archive of files */
+    /* an AFS archive */
     struct AFS_WORK
     {
         u8 loaded; /* 0x00 */
@@ -106,7 +106,7 @@ public:
     void stopStreamSetPurpose(ADXT_WORK_PURPOSE purpose);
     void pauseStream(ADXT_CHANNEL channel, u32 on);
     void pauseStreamSetPurpose(ADXT_WORK_PURPOSE purpose, u32 on);
-    /* rate: where the volume begins, -1 = at the end where a fade of that kind begins */
+    /* rate: initial volume, -1 = the default for this kind of fade */
     void fadeSetStream(ADXT_CHANNEL channel, ADXT_FADE_KIND kind, u32 time, f32 rate);
     void stopAllStream();
     int getStreamStatus(ADXT_CHANNEL channel);
@@ -127,19 +127,19 @@ public:
     int getADXOutputMono();
     ADXT_CHANNEL getChannelByPurpose(ADXT_WORK_PURPOSE purpose);
     ADXT_WORK_PURPOSE getPurposeByChannel(ADXT_CHANNEL channel);
-    /* -1 = it does not fade */
+    /* -1 = not fading */
     f32 getFadeVolumeRate(ADXT_CHANNEL channel);
     void dispDebugInfo();
 
     ADXT_WORK stream[CHANNEL_NUM]; /* 0x00000 */
     AFS_WORK afs[AFS_NUM]; /* 0xB8E30 */
-    int moduleId; /* 0xB8E60: of the library's program on the IOP */
+    int moduleId; /* 0xB8E60: IOP module id of the library */
     int masterVolumeRate; /* 0xB8E64 */
     int userVolumeRate; /* 0xB8E68 */
     int userVoiceRate; /* 0xB8E6C */
-    int nowVolumeRate[CHANNEL_NUM]; /* 0xB8E70: all rates together */
+    int nowVolumeRate[CHANNEL_NUM]; /* 0xB8E70: product of all volume rates */
     u32 outputMono; /* 0xB8E7C */
-    int asyncId; /* 0xB8E80: counts the files that were read in the background */
+    int asyncId; /* 0xB8E80: number of files read in the background */
     u32 asyncFlag; /* 0xB8E84: ASYNC_READING */
     ADXF asyncFile; /* 0xB8E88 */
     int asyncSize; /* 0xB8E8C */

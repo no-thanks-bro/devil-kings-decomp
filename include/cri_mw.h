@@ -23,7 +23,7 @@ struct MWPLY_OBJ
     MWPLY_VTBL *vtbl;
 };
 
-/* What GetStat() returns */
+/* Return values of GetStat() */
 enum
 {
     MWE_PLY_STAT_STOP,
@@ -38,17 +38,17 @@ enum
 #define mwPlyPause(ply, sw) ((ply)->vtbl->Pause((ply), (sw)))
 #define mwPlySetOutVol(ply, vol) ((ply)->vtbl->SetOutVol((ply), (vol)))
 
-/* The set-up of the library */
+/* The parameters for initialising the library */
 struct MwsfdInitPrm
 {
-    float vhz;       /* pictures of the screen in a second */
+    float vhz;       /* vertical frequency of the display in Hz */
     int disp_cycle;  /* 0x4 */
     int disp_latency; /* 0x8 */
     int dec_svr;     /* 0xC */
     int rsv[4];
 };
 
-/* A player */
+/* The parameters for creating a player */
 struct MwsfdCrePrm
 {
     int ftype;
@@ -63,7 +63,7 @@ struct MwsfdCrePrm
     int rsv[3];
 };
 
-/* The start of a movie file */
+/* The header of a movie file */
 struct MwsfdHdrInf
 {
     int playable;
@@ -73,7 +73,7 @@ struct MwsfdHdrInf
     int rsv[8];
 };
 
-/* A picture */
+/* A frame of a movie */
 struct MwsfdFrmObj
 {
     void *bufadr;

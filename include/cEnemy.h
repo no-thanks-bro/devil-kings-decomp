@@ -17,13 +17,13 @@ class cEnemyHuman;
 
 enum eEmId
 {
-    /* The soldiers: EM_ID_ZAKO_NUM for each army; the first ones of them in the order of EM_TYPE */
+    /* The soldiers: EM_ID_ZAKO_NUM for each army; the first of them are in the order of EM_TYPE */
     EM_ID_ZAKO_TOP = 0x16,
     EM_ID_ZAKO_NUM = 42,
     /* The horses */
     EM_ID_UMA00 = 0x255,
     EM_ID_UMA01,
-    EM_ID_PL_TOP = 0x257, /* the 22 characters that the player can be too */
+    EM_ID_PL_TOP = 0x257, /* the 22 characters that are also playable */
     EM_ID_PL_NUM = 22,
     EM_ID_PL_LAST = EM_ID_PL_TOP + EM_ID_PL_NUM - 1,
     /* the first weapon of each character */
@@ -44,33 +44,33 @@ enum eEmId
     EM_ID_WEP_PL09_BUNSHIN = 0x2F0, /* cPlWep0905: a double of cPl09 */
     EM_ID_WEP_PL09_07 = 0x2F2,      /* cPlWep0907 */
     EM_ID_WEP_PL10 = 0x2F5,
-    EM_ID_WEP_PL10_ARMOR = 0x2FA, /* cPlWep1005: the five pieces of armor */
+    EM_ID_WEP_PL10_ARMOR = 0x2FA, /* cPlWep1005: the five pieces of armour */
     EM_ID_WEP_PL11 = 0x300,
-    EM_ID_WEP_PL11_ARMOR = 0x307, /* the five pieces of armor */
+    EM_ID_WEP_PL11_ARMOR = 0x307, /* the five pieces of armour */
     EM_ID_WEP_PL11_RYUHA1 = 0x308,
     EM_ID_WEP_PL11_SP = 0x309,
     EM_ID_WEP_PL12 = 0x30B,
-    EM_ID_WEP_PL12_JAR = 0x311, /* a jar that cPl12 has in the other hand at times */
+    EM_ID_WEP_PL12_JAR = 0x311, /* a jar that cPl12 sometimes holds in the other hand */
     EM_ID_WEP_PL13 = 0x316,
-    EM_ID_WEP_PL13_MODE = 0x31B,   /* the other three are cPlWep1300 too */
+    EM_ID_WEP_PL13_MODE = 0x31B,   /* the other three also use cPlWep1300 */
     EM_ID_WEP_PL13_SHIELD = 0x31D,
     EM_ID_WEP_PL13_SP = 0x31E,
     EM_ID_WEP_PL14 = 0x321,
     EM_ID_WEP_PL15 = 0x32E,
     EM_ID_WEP_PL15_KAGE = 0x338,  /* cPlWep1505: a double of cPl15 */
-    EM_ID_WEP_PL15_ARMOR = 0x339, /* cPlWep1500: a piece of its armor */
+    EM_ID_WEP_PL15_ARMOR = 0x339, /* cPlWep1500: a piece of its armour */
     EM_ID_WEP_PL15_07 = 0x33A,    /* cPlWep1507 */
     EM_ID_WEP_PL16 = 0x33D,
     EM_ID_WEP_PL17 = 0x348,
     EM_ID_WEP_PL18 = 0x355,
     EM_ID_WEP_PL19 = 0x360,
     EM_ID_WEP_PL20 = 0x36B,
-    /* The weapons of the enemies; cEmCtrl::EnemyInit() says who has which:
+    /* The weapons of the enemies; cEmCtrl::EnemyInit() assigns them:
        000 sword, 001 spear, 002 bow, 003 rock (EM_TYPE_IWA), 004 blade of a ninja, 005 gun, 006 horn,
-       007 what EM_TYPE_NIGE has on his back, 009 pole of EM_TYPE_TOSSHIN, 010 bomb, 011 shield,
+       007 the load on the back of EM_TYPE_NIGE, 009 pole of EM_TYPE_TOSSHIN, 010 bomb, 011 shield,
        012 what EM_TYPE_FIRE has in his hands (EM_ID_KAWARIMI has the same model), 013 kite of a ninja, 015 club of EM_TYPE_HAMMER, 016 sword of EM_TYPE_BUSYOU_5,
        056 and 057 sword and spear of a general.
-       cEmCtrl::get_WepeID() gives an army its own ones in their place: 008 and 014 ARMY_ITSUKI,
+       cEmCtrl::get_WepeID() replaces them with the special weapons of an army: 008 and 014 ARMY_ITSUKI,
        017 to 024 ARMY_ODA, 025 to 035 ARMY_HOUJO, 036 to 046 ARMY_AKECHI, 047 to 055 ARMY_MAEDA, 058 to 065 the generals
        of the others. */
     EM_ID_WEP000 = 0x378,
@@ -139,11 +139,11 @@ enum eEmId
     EM_ID_WEP063,
     EM_ID_WEP064,
     EM_ID_WEP065,
-    EM_ID_TAMA_TOP = 0x3BA,    /* what is shot and thrown, and the like: cTobiBase::Init() says how it flies */
+    EM_ID_TAMA_TOP = 0x3BA,    /* projectiles and similar objects: cTobiBase::Init() defines how they move */
     EM_ID_TAMA_PL11 = 0x3C0,
     EM_ID_TAMA_PL11_RYUHA2 = 0x3C1,
     EM_ID_TAMA_PL11_SP = 0x3CF,
-    EM_ID_EVENT_ARROW = 0x3BA, /* the arrow over the place where the event is */
+    EM_ID_EVENT_ARROW = 0x3BA, /* the arrow above the location of an event */
     EM_ID_TAMA_YUMI = 0x3BA,
     EM_ID_TAMA_TEPPOU,
     EM_ID_TAMA_IWA,
@@ -152,7 +152,7 @@ enum eEmId
     EM_ID_TAMA_PL14_HAWK,
     EM_ID_TAMA_TAIHO,
     EM_ID_TAMA_XAVI,
-    EM_ID_TAMA_PL00,           /* what cPl00 shoots */
+    EM_ID_TAMA_PL00,           /* the projectile of cPl00 */
     EM_ID_TAMA_PL07_ARROW,
     EM_ID_TAMA_SENKO,
     EM_ID_TAMA_PL07_LIGHTNING,
@@ -160,12 +160,12 @@ enum eEmId
     EM_ID_TAMA_PL07_RYUHA4,
     EM_ID_TAMA_PL07_ARROW_CHARGE,
     EM_ID_TAMA_PL07_RYUHA1,
-    EM_ID_KAWARIMI,            /* what a ninja leaves in its place */
+    EM_ID_KAWARIMI,            /* the puppet that a ninja leaves in his place */
     EM_ID_TAMA_DENJIN,
-    EM_ID_FLY_SHOT,            /* what a ninja throws from the air, the bombs of a cEm24 */
+    EM_ID_FLY_SHOT,            /* the projectile that a ninja throws in the air; the bombs of a cEm24 */
     EM_ID_TAMA_19,
-    EM_ID_TAMA_PL07_L_ATTACK,  /* it starts from the weapon */
-    EM_ID_TAMA_TAIKI,          /* a blow that stays in one place */
+    EM_ID_TAMA_PL07_L_ATTACK,  /* starts from the weapon */
+    EM_ID_TAMA_TAIKI,          /* an attack that stays in one place */
     EM_ID_TAMA_YUMI_FIRE,
     EM_ID_TAMA_PL08_SNOWBALL,
     EM_ID_TAMA_SENKO_2,
@@ -186,44 +186,44 @@ enum eEmId
 /* cEnemy::emflg */
 enum EM_FLAG
 {
-    EMFLG_PL = 0x3,                /* the player (one bit for each of two) */
+    EMFLG_PL = 0x3,                /* the player (one bit for each of the next two) */
     EMFLG_PL_SELF = 0x1,           /* the player himself */
-    EMFLG_PL_WEP = 0x2,            /* his weapons and his horse */
-    EMFLG_FRIEND = 0x4,            /* on the player's side, the player too */
+    EMFLG_PL_WEP = 0x2,            /* the player's weapons and horse */
+    EMFLG_FRIEND = 0x4,            /* on the player's side, including the player */
     EMFLG_ENEMY = 0x8,
-    EMFLG_10 = 0x10,               /* counts as an enemy for cTobiCtrl; nothing sets it */
-    EMFLG_HAJIKI = 0x40,           /* its blow was turned away */
-    EMFLG_NO_HIT = 0x80,           /* no blow hits it: it is hidden, or a horse without a rider */
-    EMFLG_DIE_EVENT = 0x100,       /* it has no life left (setEmDie) */
-    EMFLG_KAGE = 0x1000,           /* it has a shadow */
+    EMFLG_10 = 0x10,               /* treated as an enemy by cTobiCtrl; nothing sets it */
+    EMFLG_HAJIKI = 0x40,           /* its attack was deflected */
+    EMFLG_NO_HIT = 0x80,           /* cannot be hit: hidden, or a horse without a rider */
+    EMFLG_DIE_EVENT = 0x100,       /* its health is 0 (setEmDie) */
+    EMFLG_KAGE = 0x1000,           /* has a shadow */
     EMFLG_DIE = 0x2000,
-    EMFLG_NO_TARGET = 0x4000,      /* a thing or a horse: nobody goes for it */
-    EMFLG_MOVED = 0x8000,          /* cEmCtrl::EmMoveCore() has moved it in this frame */
-    EMFLG_ALWAYS_MOVE = 0x10000,   /* it moves even where the camera does not see it (cEmCtrl::em_clip_ck) */
-    EMFLG_OBJECT = 0x20000,        /* a thing, no soldier (cEm25) */
-    EMFLG_EMPL = 0x40000,          /* one of the characters that the player can be too */
-    EMFLG_EMPL_WEP = 0x80000,      /* the weapons of these */
+    EMFLG_NO_TARGET = 0x4000,      /* an object or a horse: never a target */
+    EMFLG_MOVED = 0x8000,          /* already moved in this frame by cEmCtrl::EmMoveCore() */
+    EMFLG_ALWAYS_MOVE = 0x10000,   /* updated even if the camera does not see it (cEmCtrl::em_clip_ck) */
+    EMFLG_OBJECT = 0x20000,        /* an object, not a soldier (cEm25) */
+    EMFLG_EMPL = 0x40000,          /* a playable character controlled by the AI */
+    EMFLG_EMPL_WEP = 0x80000,      /* the weapons of such a character */
     EMFLG_UMA = 0x100000,          /* a horse (cEm35) */
-    EMFLG_DROP_ITEM = 0x200000,    /* it leaves an item when it dies */
-    EMFLG_NO_PIYO = 0x400000,      /* cannot get dizzy */
-    EMFLG_EVENT_WAIT = 0x1000000,  /* its event is still to come */
-    EMFLG_NO_GAUGE = 0x2000000,    /* its life is not shown (cEm25), or in a way of its own (cEm24) */
-    EMFLG_CAMERA_ALPHA_OUT = 0x4000000 /* it fades away in front of the camera */
+    EMFLG_DROP_ITEM = 0x200000,    /* drops an item when it dies */
+    EMFLG_NO_PIYO = 0x400000,      /* cannot be stunned */
+    EMFLG_EVENT_WAIT = 0x1000000,  /* its event has not happened yet */
+    EMFLG_NO_GAUGE = 0x2000000,    /* has no normal health bar: none at all (cEm25), or a special one (cEm24) */
+    EMFLG_CAMERA_ALPHA_OUT = 0x4000000 /* fades out in front of the camera */
 };
 
 /* cEnemy::emType */
 enum EM_TYPE
 {
     EM_TYPE_SWORD = 0,       /* a soldier with a sword, */
-    EM_TYPE_SPEAR = 1,       /* and one with a spear; a cEm16 that has lost its shield becomes one too */
+    EM_TYPE_SPEAR = 1,       /* a soldier with a spear; also a cEm16 that has lost its shield */
     EM_TYPE_YUMI = 2,        /* an archer */
-    EM_TYPE_YUMI_RENSYA = 3, /* an archer who shoots several times in a row */
+    EM_TYPE_YUMI_RENSYA = 3, /* an archer who shoots several arrows in a row */
     EM_TYPE_TEPPOU = 4,      /* a soldier with a gun */
-    EM_TYPE_BUSYOU_5 = 5,    /* a general with a long sword of his own (EM_ID_WEP016): cEmBase::busyouCk() takes him for one;
-                                in the battles only as the leader of a unit, with a name */
+    EM_TYPE_BUSYOU_5 = 5,    /* a general with a long sword of his own (EM_ID_WEP016): cEmBase::busyouCk() treats him as one;
+                                he appears in battles only as a named leader of a unit */
     EM_TYPE_SHINOBI = 6,     /* a ninja */
-    EM_TYPE_SHINOBI_2 = 7,   /* one that can vanish and leave a thing in its place (cEm06::check_Kawarimi) */
-    EM_TYPE_BUSYOU = 8,      /* generals: 8 to 15; the even ones have a sword, the odd ones a spear */
+    EM_TYPE_SHINOBI_2 = 7,   /* a ninja who can vanish and leave a puppet in his place (cEm06::check_Kawarimi) */
+    EM_TYPE_BUSYOU = 8,      /* generals: 8 to 15; even types have a sword, odd types a spear */
     EM_TYPE_BUSYOU_9 = 9,
     EM_TYPE_BUSYOU_10 = 10,
     EM_TYPE_BUSYOU_11 = 11,
@@ -231,33 +231,33 @@ enum EM_TYPE
     EM_TYPE_BUSYOU_13 = 13,
     EM_TYPE_BUSYOU_14 = 14,
     EM_TYPE_BUSYOU_15 = 15,
-    EM_TYPE_SHIELD = 16,     /* one with a shield (cEm16) */
-    EM_TYPE_HORN = 17,       /* one with a horn who calls others, or a messenger (cEm17) */
-    EM_TYPE_IWA = 18,        /* four large ones (cEm20): one that throws rocks, */
+    EM_TYPE_SHIELD = 16,     /* a soldier with a shield (cEm16) */
+    EM_TYPE_HORN = 17,       /* a soldier who calls others with a horn, or a messenger (cEm17) */
+    EM_TYPE_IWA = 18,        /* four large soldiers (cEm20): one who throws rocks, */
     EM_TYPE_HAMMER = 19,     /* with a hammer, */
-    EM_TYPE_TOSSHIN = 20,    /* one that throws itself at its target, */
-    EM_TYPE_FIRE = 21,       /* and one with fire from its weapon */
-    EM_TYPE_BOMB = 22,       /* he runs at his target with a bomb or with poison (cEm17) */
-    EM_TYPE_NIGE = 23,       /* he runs away (cEm17) */
+    EM_TYPE_TOSSHIN = 20,    /* one who charges at his target, */
+    EM_TYPE_FIRE = 21,       /* and one whose weapon throws fire */
+    EM_TYPE_BOMB = 22,       /* runs at his target with a bomb or with poison (cEm17) */
+    EM_TYPE_NIGE = 23,       /* a fleeing soldier (cEm17) */
     EM_TYPE_MACHINE = 24,    /* the war machine on four legs (cEm24) */
-    EM_TYPE_OBJECT = 25,     /* a thing that can be broken (cEm25) */
+    EM_TYPE_OBJECT = 25,     /* a breakable object (cEm25) */
     EM_TYPE_KIBA = 26,       /* a soldier on a horse (cEm26) */
     EM_TYPE_DEMOLITION = 27, /* only in the tables of the armies: the demolition man of r002 and his men, an EM_TYPE_BOMB, */
     EM_TYPE_DENREI = 28,     /* and the three messengers of r000, an EM_TYPE_HORN */
     EM_TYPE_UMA = 35,        /* the horses */
-    EM_TYPE_EMPL = 36,       /* characters that the player can be too, and their weapons */
-    EM_TYPE_PL = 42          /* the player and his weapons */
+    EM_TYPE_EMPL = 36,       /* playable characters controlled by the AI, and their weapons */
+    EM_TYPE_PL = 42          /* the player and the player's weapons */
 };
 
-/* cEnemy::workType: what becomes of its memory when it is gone */
+/* cEnemy::workType: how its memory is reused after its death */
 enum WORK_TYPE
 {
     WORK_TYPE_NONE = -1,
-    WORK_TYPE_ZAKO = 0, /* cEmGroupInfo::stock keeps it for the next soldier */
-    WORK_TYPE_WEP = 2   /* the same for a weapon, cEmGroupInfo::stockWep */
+    WORK_TYPE_ZAKO = 0, /* kept in cEmGroupInfo::stock for the next soldier */
+    WORK_TYPE_WEP = 2   /* the same for a weapon, in cEmGroupInfo::stockWep */
 };
 
-/* cEnemy::attrEff: ATK_CK_WORK::ATK_ATTR of the fire, ice... that is on it, ATK_ATTR_NONE = nothing */
+/* cEnemy::attrEff: the ATK_CK_WORK::ATK_ATTR of the current attribute effect (fire, ice...), ATK_ATTR_NONE = none */
 
 class cObjMove : public cObj
 {
@@ -271,34 +271,34 @@ public:
     virtual void CalcWorldLight() { cObj::CalcWorldLight(); }
 
     cMotion2 motion;  /* 0x340 */
-    VEC oldPos;       /* 0x520: the place in the last frame */
-    VEC oldAng;       /* 0x530: its angles then */
+    VEC oldPos;       /* 0x520: position in the previous frame */
+    VEC oldAng;       /* 0x530: rotation in the previous frame */
     /* size 0x540 or more */
 };
 
-/* Everything that lives: enemies, friends, players. */
+/* The base class of everything that can be hit or can attack: enemies, allies, players, their weapons and projectiles. */
 class cEnemy : public cObjMove
 {
 public:
     enum
     {
-        CK_ID = 0xFFF1 /* ckId of every object that was made */
+        CK_ID = 0xFFF1 /* ckId of every constructed object */
     };
 
     virtual void CalcWorldLight();
     void lifeDownSet(int down);
-    /* Whether it was hit; asks only once for each blow. */
+    /* Returns whether it was hit; returns true only once for each hit. */
     int isDamaged();
     void setDmCnt(s16 cnt);
     void moveDmCnt();
     cEnemyHuman *getAtkHitEmPtr(int no);
     void setAtkHitEmPtr(int no, cEnemy *em);
-    /* A ball at a part where a blow can hit it. */
+    /* Adds a sphere at a joint where attacks can hit it. */
     void createYarareAtWork(u16 partsNo, u16 flag, f32 radius, f32 x, f32 y, f32 z);
     void freeYarareAtWork();
     void ckBlockNoTblMake();
     int seqCallfreeChk(u32, u32);
-    /* What the blow in dm does to it: ATK_PARAM, or what is usual for its kind. */
+    /* Applies the effect of the hit in dm: ATK_PARAM, or the default for its kind. */
     void setDamageParamDmCnt();
     void setDamageParamFlyParam();
     void setDamageParamBlockTime();
@@ -306,14 +306,14 @@ public:
     void setDamageParamAngY();
     void motStopMotMove();
     void conboGaugeSet(int, u32);
-    /* The combo of the player grows by num; at 100, 200 ... blows an item appears. */
+    /* Adds num to the combo of the player; at 100, 200 ... hits an item appears. */
     void conboCountSet(int damage, u32 num);
-    /* The damage of the blow in dm. */
+    /* Calculates the damage of the hit in dm. */
     int dmCalc(u32 defence);
     void loadClothData(u32 fileNo);
     void releaseClothData();
     void stopCloth(u32 no);
-    /* The part that can be hit and is nearest to from; 0 = it has no more than one. */
+    /* Finds the joint closest to from that can be hit; 0 = there is at most one. */
     int get_HitYarare(f32 *from, u16 &partsNo);
     virtual void setId(eEmId id_) { id = id_; }
     virtual int getId() const { return id; }
@@ -418,35 +418,35 @@ public:
         rno2 = 0;
     }
 
-    cYarare *yarare;          /* 0x540: where a blow can hit it, a list */
-    int mdbNo;                /* 0x544: the numbers of its files: FILE_MDB_TOP... */
+    cYarare *yarare;          /* 0x540: list of the spheres where it can be hit */
+    int mdbNo;                /* 0x544: numbers of its files: FILE_MDB_TOP... */
     int t32No;                /* 0x548 */
     int pkmNo;                /* 0x54C */
     int pksNo;                /* 0x550 */
-    u8 rno0;                  /* 0x554: what it does: the steps of its functions */
+    u8 rno0;                  /* 0x554: this and the next members are the states of its functions */
     u8 rno1;                  /* 0x555 */
     u8 rno2;                  /* 0x556 */
     u8 rno3;                  /* 0x557 */
     u8 field_0x558[0x8];      /* 0x558: padding */
-    DAMAGE_WORK dm;           /* 0x560: the last blow it took */
-    u32 defMotFlg;            /* 0x5C0: the flags that its motions start with */
+    DAMAGE_WORK dm;           /* 0x560: the last hit it received */
+    u32 defMotFlg;            /* 0x5C0: the default flags of its motions */
     u32 emflg;                /* 0x5C4: EM_FLAG */
-    u32 emflgOld;             /* 0x5C8: the same in the last frame */
+    u32 emflgOld;             /* 0x5C8: emflg in the previous frame */
     int hp;                   /* 0x5CC */
     int oldHp;                /* 0x5D0 */
-    int initHp;               /* 0x5D4: the full life */
+    int initHp;               /* 0x5D4: maximum health */
     f32 oldAngY;              /* 0x5D8: ang[1] at the start of the frame; never read */
     s16 blockNo;              /* 0x5DC */
     s16 blockNoOld;           /* 0x5DE */
     f32 scale;                /* 0x5E0 */
     u8 field_0x5e4[0x1];      /* 0x5E4: not used */
-    s8 fireKill;              /* 0x5E5: the fire on it can take its last life */
-    s16 basaraUpTime;         /* 0x5E6: so long blows do more damage and count more for the combo */
-    f32 kageY;                /* 0x5E8: the height of its shadow */
-    s16 battleWait;           /* 0x5EC: frames until it may attack again */
+    s8 fireKill;              /* 0x5E5: 1 = the fire effect can kill it */
+    s16 basaraUpTime;         /* 0x5E6: frames in which its attacks do more damage and count more for the combo */
+    f32 kageY;                /* 0x5E8: height of its shadow */
+    s16 battleWait;           /* 0x5EC: frames until it can attack again */
     u8 emType;                /* 0x5EE: EM_TYPE */
-    u8 attrEff;               /* 0x5EF: ATK_CK_WORK::ATK_ATTR of the fire, ice... on it */
-    s16 dmCnt;                /* 0x5F0: frames in which nothing can hit it */
+    u8 attrEff;               /* 0x5EF: ATK_CK_WORK::ATK_ATTR of the current attribute effect (fire, ice...) */
+    s16 dmCnt;                /* 0x5F0: frames in which it cannot be hit */
     u16 motStopTimer;         /* 0x5F2 */
     f32 dmFlySpeedY;          /* 0x5F4 */
     f32 dmFlyAddY;            /* 0x5F8 */
@@ -459,7 +459,7 @@ public:
     u16 ckId;                 /* 0x60E: always CK_ID */
     CLOTH_INFO *clothInfoTbl; /* 0x610 */
     CLOTH_FILE *clothDataPtr; /* 0x614 */
-    cEnemy *atkHitEm[cDamage::ATK_HIT_MAX];    /* 0x618: whom its blow has hit */
+    cEnemy *atkHitEm[cDamage::ATK_HIT_MAX];    /* 0x618: the targets hit by its attack */
     s8 atkHitEmNum;           /* 0x638 */
     s8 workType;              /* 0x639: WORK_TYPE */
     u16 workId;               /* 0x63A */
@@ -467,7 +467,7 @@ public:
     /* size 0x640 or more */
 };
 
-/* speed is positive for a motion that is played backwards too. */
+/* speed is positive, even for a motion that is played backwards. */
 inline void setHalfSpeed(cMotion2 *motion, MOTION_HALF half, f32 speed)
 {
     motion->motion[half].speed = (motion->motion[half].flag & _Motion::FLAG_REVERSE) ? -speed : speed;

@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-/* One entry of a sequence: what happens at one frame of a motion. */
+/* One entry of a sequence: what happens at a certain frame of a motion. */
 struct SeqKey
 {
     enum
@@ -12,21 +12,21 @@ struct SeqKey
     };
 
     u16 frame; /* 0x00: in 1/64 of a frame */
-    u16 se;    /* 0x02: GUESS: number of a sound, NO_SE = none; nothing plays it */
+    u16 se;    /* 0x02: GUESS: sound number, NO_SE = none; never played */
     u32 flag;  /* 0x04 */
 };
 
-/* A sequence as it lies in the file; its entries follow, sorted by their frame. */
+/* A sequence, as stored in the file; its entries follow, sorted by frame. */
 struct SeqInfo
 {
     u16 num;           /* 0x00: number of entries */
     f32 startFrame;    /* 0x04 */
     f32 endFrame;      /* 0x08 */
-    f32 interval;      /* 0x0C: two entries this far apart belong together */
+    f32 interval;      /* 0x0C: entries closer together than this are treated as one */
     SeqKey key[1];     /* 0x10: num entries */
 };
 
-/* Several sequences in one file ("pkSq") */
+/* A file with several sequences ("pkSq") */
 struct SeqPackage
 {
     s8 id[4];       /* 0x00: "pkSq" */
@@ -34,13 +34,13 @@ struct SeqPackage
     SeqInfo *seq[1]; /* 0x08: num entries; offsets in the file, NULL = none */
 };
 
-/* A frame number with six bits behind the point. */
+/* Converts a frame number with six fractional bits. */
 inline f32 SeqFrameToFloat(u16 frame)
 {
     return (frame >> 6) + (frame & 0x3F) * (1.0f / 64.0f);
 }
 
-/* The sequence that belongs to a motion: flags and sounds at certain frames. */
+/* The sequence of a motion: flags and sounds at certain frames. */
 class cSequence
 {
 public:

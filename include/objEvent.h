@@ -3,7 +3,7 @@
 
 #include "cObj.h"
 
-/* A model that only an event shows. */
+/* A model that exists only during an event. */
 class objEvent : public cObj
 {
 public:

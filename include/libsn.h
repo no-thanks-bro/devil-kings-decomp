@@ -1,4 +1,4 @@
-/* The library for loadable modules (SN Systems). */
+/* Loadable modules (SN Systems' libsn). */
 #ifndef LIBSN_H
 #define LIBSN_H
 

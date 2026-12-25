@@ -5,9 +5,9 @@
 
 class cObj;
 
-/* Makes the joints of a model from its file (mdb, see cMdb.h). num = how many, 0 = as many as the file says. */
+/* Creates the joints of a model from its file (mdb, see cMdb.h). num = number of joints, 0 = all joints of the file. */
 void createPartsList_Mdb(cObj *obj, u32 mdb, int num);
-/* Puts the joints that are there into the pose of the file. */
+/* Resets the existing joints to the pose in the file. */
 void copyPartsList_Mdb(cObj *obj, u32 mdb);
 
 #endif

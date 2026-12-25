@@ -7,20 +7,20 @@
 
 class cIdObject;
 
-/* What a room says of its picture: the file "FL". */
+/* The screen effects of a room: the file "FL". */
 struct FILTER_PARAM
 {
-    u8 blurAlpha;         /* 0x00: how much of the last picture stays; 0 = no blur */
+    u8 blurAlpha;         /* 0x00: the alpha of the previous frame; 0 = no blur */
     u8 blurType;          /* 0x01: cFILTER::BLUR_TYPE_... */
     u8 glareType;         /* 0x02: cFILTER::GLARE_TYPE_... */
     u8 field_0x03;        /* 0x03: not used */
-    u8 glareR;            /* 0x04: the glare around what is bright */
+    u8 glareR;            /* 0x04: colour of the glare around bright areas */
     u8 glareG;            /* 0x05 */
     u8 glareB;            /* 0x06 */
     u8 glareA;            /* 0x07: 0 = no glare */
-    u8 glareStart;        /* 0x08: what is darker than this gets none */
-    u8 glareEnd;          /* 0x09: from here on all get the same */
-    u8 behindOt;          /* 0x0A: 1 = in front of all others in the order of drawing: end_set() */
+    u8 glareStart;        /* 0x08: darker pixels have no glare */
+    u8 glareEnd;          /* 0x09: brighter pixels all have the same glare */
+    u8 behindOt;          /* 0x0A: 1 = drawn early, behind most of the models: end_set() */
     u8 field_0x0b[0x15];  /* 0x0B: not used */
     u8 fogColor[4];       /* 0x20: the colour in the middle of clut_fog */
     u8 zmapOn;            /* 0x24 */
@@ -28,7 +28,7 @@ struct FILTER_PARAM
     /* size 0x28 */
 };
 
-/* Effects over the whole picture. */
+/* Effects over the whole screen. */
 class cFILTER
 {
 public:
@@ -54,12 +54,12 @@ public:
     };
     enum /* FILTER_PARAM::blurType */
     {
-        BLUR_TYPE_MIX = 0, /* the last picture is mixed with the new one */
-        BLUR_TYPE_ADD = 1  /* it is added to it */
+        BLUR_TYPE_MIX = 0, /* the previous frame is blended with the new one */
+        BLUR_TYPE_ADD = 1  /* the previous frame is added to the new one */
     };
-    enum /* FILTER_PARAM::glareType: any other value than this one adds the glare to the picture */
+    enum /* FILTER_PARAM::glareType: any other value adds the glare to the frame */
     {
-        GLARE_TYPE_BLACK = 1 /* it is mixed with it */
+        GLARE_TYPE_BLACK = 1 /* the glare is blended with the frame */
     };
     enum
     {
@@ -109,41 +109,41 @@ public:
     virtual ~cFILTER() {}
 
     FILTER_PARAM param;             /* 0x000 */
-    int blurOn;                     /* 0x028: an effect with a blur runs */
+    int blurOn;                     /* 0x028: an effect with a blur is running */
     int blurKind;                   /* 0x02C: BLUR_KIND */
-    int blurDir;                    /* 0x030: BLUR_DIR: how the last picture is moved when it is laid over the new one */
-    int dirX1;                      /* 0x034: SetBlurDirType(): by so much each of its edges is moved */
+    int blurDir;                    /* 0x030: BLUR_DIR: how the previous frame is shifted when it is drawn over the new one */
+    int dirX1;                      /* 0x034: SetBlurDirType(): the shift of each edge */
     int dirY1;                      /* 0x038 */
     int dirX2;                      /* 0x03C */
     int dirY2;                      /* 0x040 */
-    int uvOfsX1;                    /* 0x044: blur(): by so much the part of the last picture that is taken is moved; always 0 */
+    int uvOfsX1;                    /* 0x044: blur(): the shift of the area that is read from the previous frame; always 0 */
     int uvOfsY1;                    /* 0x048: always 0 */
     int uvOfsX2;                    /* 0x04C: always 0 */
     int uvOfsY2;                    /* 0x050: always 0 */
     int blurAlpha;                  /* 0x054: SetBlurParamCommon() */
     int blurSize;                   /* 0x058 */
-    int blurTime;                   /* 0x05C: in frames, -1 = without an end */
-    int linesReady;                 /* 0x060: the lines have been made */
+    int blurTime;                   /* 0x05C: in frames, -1 = endless */
+    int linesReady;                 /* 0x060: the lines have been created */
     int lineNum;                    /* 0x064 */
-    int radiusX;                    /* 0x068: the lines end so far from the middle */
+    int radiusX;                    /* 0x068: distance of the inner end of the lines from the centre */
     int radiusY;                    /* 0x06C */
-    int ofsX;                       /* 0x070: the middle is so far beside the target of the camera */
+    int ofsX;                       /* 0x070: offset of the centre from the target of the camera */
     int ofsY;                       /* 0x074 */
     int lineWidth;                  /* 0x078 */
     int lineWidthRand;              /* 0x07C */
     VEC lineColor;                  /* 0x080 */
-    int startAngle;                 /* 0x090: the part of the circle where the lines are, in degrees */
+    int startAngle;                 /* 0x090: the sector of the circle that contains the lines, in degrees */
     int angleRange;                 /* 0x094 */
-    int linesDisp;                  /* 0x098: 1 = they are drawn */
-    int linesMove;                  /* 0x09C: 1 = they are set anew in each frame */
+    int linesDisp;                  /* 0x098: 1 = the lines are drawn */
+    int linesMove;                  /* 0x09C: 1 = the lines are recalculated in every frame */
     vector<cIdObject *> lines;      /* 0x0A0 */
-    int on;                         /* 0x0B0: 0 = main() makes nothing */
+    int on;                         /* 0x0B0: 0 = main() draws nothing */
     u8 field_0xb4[0x4C];            /* 0x0B4: not used */
     u8 packet[0x10000];             /* 0x100 */
-    u32 *packetTop;                 /* 0x10100: the first word of the packet that is built */
-    u64 *packetPos;                 /* 0x10104: where it goes on */
-    u64 *gifTag;                    /* 0x10108: gif_tag_start() */
-    u32 gifNum;                     /* 0x1010C: registers since then */
+    u32 *packetTop;                 /* 0x10100: start of the packet that is being built */
+    u64 *packetPos;                 /* 0x10104: write position in the packet */
+    u64 *gifTag;                    /* 0x10108: the tag that gif_tag_start() has begun */
+    u32 gifNum;                     /* 0x1010C: number of registers since gifTag */
     u16 gifEop;                     /* 0x10110 */
     u64 gifReg;                     /* 0x10118 */
     /* 0x10120: virtual table */

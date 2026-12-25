@@ -10,15 +10,15 @@
 #include "cIdPolyChar.h"
 #include "vector.h"
 
-/* Lends the pictures of the menus out and draws them. */
+/* Hands out the images of the menus and draws them. */
 class cIdDrawManager
 {
 public:
     enum
     {
-        BUFFER_NUM = 2,            /* one is written while the other is drawn */
+        BUFFER_NUM = 2,            /* one buffer is written while the other is drawn */
         GAME_BUFFER_SIZE = 0x4000, /* in words */
-        ID_BUFFER_SIZE = 0xBFFC,   /* the menus have more room, in Sys.work */
+        ID_BUFFER_SIZE = 0xBFFC,   /* the menus have a larger buffer, in Sys.work */
         ID_BUFFER_STEP = 0xC004,
         POLY_4FTM_MAX = 2,
         POLY_4FTI_MAX = 3
@@ -33,7 +33,7 @@ public:
     void Release();
     void Reset();
     void ReleaseWork();
-    /* These give 0 when the last but one is lent out. */
+    /* These functions return 0 when only one object is left. */
     cIdPoly3F *ReqIdPoly3F();
     cIdPoly4F *ReqIdPoly4F();
     cIdPoly4G *ReqIdPoly4G();
@@ -45,7 +45,7 @@ public:
     void ReturnIdObject(cIdObject *object);
     void Trans();
     void SetOT();
-    /* Empties the lists and gives them room for everything that can be lent out. */
+    /* Empties the lists and reserves memory for all images. */
     void InitVector()
     {
         drawList.clear();
@@ -54,13 +54,13 @@ public:
         charList.reserve(maxChar);
     }
 
-    vector<cIdObject *> drawList; /* 0x00: everything that is lent out but the characters, which cIdStrManager draws */
-    vector<cIdObject *> charList; /* 0x10: nothing is ever put into it */
+    vector<cIdObject *> drawList; /* 0x00: all images in use except the characters, which cIdStrManager draws */
+    vector<cIdObject *> charList; /* 0x10: always empty */
     u32 gameBuffer[BUFFER_NUM][GAME_BUFFER_SIZE] __attribute__((aligned(128))); /* 0x80 */
     u32 *bufferTop[BUFFER_NUM];   /* 0x20080 */
     u32 *bufferNow[BUFFER_NUM];   /* 0x20088 */
     u32 *bufferEnd[BUFFER_NUM];   /* 0x20090 */
-    int num3F;                    /* 0x20098: lent out */
+    int num3F;                    /* 0x20098: number in use */
     int num4F;                    /* 0x2009C */
     int num4G;                    /* 0x200A0 */
     int num4FT;                   /* 0x200A4 */

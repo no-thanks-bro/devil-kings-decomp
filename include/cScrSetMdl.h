@@ -5,37 +5,37 @@
 #include "cObj.h"
 #include "cScrSet.h"
 
-/* How a model is mixed with the picture: the register ALPHA of the GS, the fixed value in the upper half. */
+/* How a model is blended with the background: values of the GS register ALPHA, with the fixed alpha in the upper half. */
 #define SCR_ALPHA_NORMAL 0x8000000044UL                      /* by the alpha of the texture */
-#define SCR_ALPHA_ADD 0x8000000048UL                         /* added to the picture */
-#define SCR_ALPHA_SUB 0x4000000042UL                         /* taken away from it */
-#define SCR_ALPHA_FIX(alpha) ((u64)(alpha) << 32 | 0x64)     /* the whole model by one value */
+#define SCR_ALPHA_ADD 0x8000000048UL                         /* added to the background */
+#define SCR_ALPHA_SUB 0x4000000042UL                         /* subtracted from the background */
+#define SCR_ALPHA_FIX(alpha) ((u64)(alpha) << 32 | 0x64)     /* the whole model with a fixed alpha */
 
 class cScrSet;
 
-/* A model of the scenery that stands on its own: a gate, a bridge, a wheel. */
+/* A single scenery model: a gate, a bridge, a wheel. */
 class cScrSetMdl : public cObj
 {
 public:
-    enum /* flag, from the file of the room */
+    enum /* flag from the room file */
     {
-        FLAG_SKY = 1 << 1,        /* goes along with the camera and turns slowly */
-        FLAG_FAR_VIEW = 1 << 2,   /* goes along with the camera */
-        FLAG_UV_SCROLL = 1 << 3,  /* its texture moves (cScrSetMdlST) */
+        FLAG_SKY = 1 << 1,        /* follows the camera and rotates slowly */
+        FLAG_FAR_VIEW = 1 << 2,   /* follows the camera */
+        FLAG_UV_SCROLL = 1 << 3,  /* has a scrolling texture (cScrSetMdlST) */
         FLAG_JOINTS = 1 << 4,     /* has joints and a motion (cScrSetMdlWait) */
-        FLAG_NUMBERED = 1 << 5,   /* the room knows it by its number (cScrSet::mdl) */
+        FLAG_NUMBERED = 1 << 5,   /* the room refers to it by number (cScrSet::mdl) */
         FLAG_NO_FOG = 1 << 6,
         FLAG_ALPHA_SUB = 1 << 7
     };
-    enum /* mdlType: which program of the vector unit draws it */
+    enum /* mdlType: the vector unit program that draws it */
     {
         TYPE_NORMAL = 0,
-        TYPE_W2 = 1, /* with weights and colours */
+        TYPE_W2 = 1, /* with vertex weights and colours */
         TYPE_JOINTS = 2
     };
     enum
     {
-        ALPHA_CAMERA_HIT = 0x30, /* so transparent in front of the camera */
+        ALPHA_CAMERA_HIT = 0x30, /* the alpha of a model that is in front of the camera */
         ALPHA_STEP = 6
     };
 
@@ -110,20 +110,20 @@ public:
     int GetScrMdlType() { return mdlType; }
 
     u32 flag;         /* 0x340 */
-    u16 blockNo;      /* 0x344: its place in the list of its square */
-    u16 modelNo;      /* 0x346: cScrSet::modelTbl */
+    u16 blockNo;      /* 0x344: index of its grid cell */
+    u16 modelNo;      /* 0x346: index in cScrSet::modelTbl */
     int field_0x348;  /* 0x348: only set to 0 */
-    int inSight;      /* 0x34C: the camera sees it */
+    int inSight;      /* 0x34C: 1 = visible to the camera */
     int alphaFog;     /* 0x350 */
-    cScrSetMdl *next; /* 0x354: in the same square */
+    cScrSetMdl *next; /* 0x354: the next model in the same grid cell */
     cScrSetMdl *prev; /* 0x358 */
     int mdlType;      /* 0x35C */
-    int forcedHide;   /* 0x360: not drawn, whatever else is said */
+    int forcedHide;   /* 0x360: 1 = never drawn, regardless of the other flags */
     u64 attr;         /* 0x368: SCR_ALPHA_... */
     /* size 0x370 */
 };
 
-/* One with joints and a motion. */
+/* A scenery model with joints and a motion. */
 class cScrSetMdlWait : public cScrSetMdl
 {
 public:
@@ -140,7 +140,7 @@ public:
     /* size 0x550 */
 };
 
-/* One whose texture moves: water, clouds. */
+/* A scenery model with a scrolling texture: water, clouds. */
 class cScrSetMdlST : public cScrSetMdl
 {
 public:

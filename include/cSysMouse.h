@@ -6,12 +6,12 @@
 #include "sif.h"
 #include "cMouse.h"
 
-/* The bytes of the answer to "which mice are there". */
+/* The bytes of the reply that lists the connected mice. */
 enum
 {
     USBMOUSE_INFO_MAX_CONNECT,
     USBMOUSE_INFO_NOW_CONNECT,
-    USBMOUSE_INFO_STATUS /* one for each, not 0: connected */
+    USBMOUSE_INFO_STATUS /* one for each mouse, not 0: connected */
 };
 
 class cSysMouse : public cMouse

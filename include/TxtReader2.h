@@ -7,8 +7,8 @@
 #include "stdio.h"
 #include "types.h"
 
-/* Reads a text file of the developers' PC word by word. Nothing in the game uses it: only its strings are left.
-   GUESS: the members and what the functions do are concluded from the strings; none of their code is in the game. */
+/* Reads a text file on the developers' PC word by word. Not used by the game: only its strings remain. GUESS: the
+   members and the behaviour of the functions are derived from the strings; none of their code is in the game. */
 class TxtReader2
 {
 public:
@@ -19,13 +19,13 @@ public:
     };
 
     char *text;           /* the whole file */
-    char *next;           /* the rest that is not read yet */
-    char word[WORD_SIZE]; /* the last word */
+    char *next;           /* the part that is not read yet */
+    char word[WORD_SIZE]; /* the current word */
 
-    /* No word was left. */
+    /* True if there are no more words. */
     bool isEnd() { return strcmp(word, "") == 0; }
 
-    /* A number, also a hexadecimal one with 0x in front */
+    /* Converts a decimal number, or a hexadecimal one with the prefix 0x */
     static int toNumber(const char *str)
     {
         if (strncmp(str, "0x", 2) == 0)
@@ -55,7 +55,7 @@ public:
 
     static bool isSeparator(char c) { return c != '\0' && strrchr(" ,\t\n\r", c) != NULL; }
 
-    /* The next word, or an empty one at the end of the file */
+    /* Reads the next word; it is empty at the end of the file */
     char *readWord()
     {
         while (isSeparator(*next))

@@ -9,64 +9,64 @@ struct WEAPON_LEVEL_DATA;
 struct _PLEM_BANK_DATA;
 class cPl;
 
-/* What the player wears (cPlCtrl::ckPlEquipBit). */
+/* The equipment of the player (cPlCtrl::ckPlEquipBit). */
 enum PL_EQUIP
 {
     PL_EQUIP_EXP = 0, /* more experience */
     /* more damage to one kind of enemy (cEmBase::Pl_Item_Kouka) */
     PL_EQUIP_ANTI_SOLDIER = 1,
-    PL_EQUIP_ANTI_YUMI = 2,     /* archers and guns */
+    PL_EQUIP_ANTI_YUMI = 2,     /* against archers and guns */
     PL_EQUIP_ANTI_BOMB = 3,
     PL_EQUIP_ANTI_SHINOBI = 4,
     PL_EQUIP_ANTI_HAMMER = 5,
-    PL_EQUIP_ANTI_TOSSHIN = 6,  /* and those with fire */
+    PL_EQUIP_ANTI_TOSSHIN = 6,  /* also against those with fire */
     PL_EQUIP_ANTI_MACHINE = 7,
-    PL_EQUIP_ANTI_NAME = 8,     /* those with a name */
-    PL_EQUIP_UMA_SPEED = 9,     /* a horse runs faster */
+    PL_EQUIP_ANTI_NAME = 8,     /* against named enemies */
+    PL_EQUIP_UMA_SPEED = 9,     /* the horse is faster */
     PL_EQUIP_SHINGEN = 10,
-    PL_EQUIP_SPEED = 11, /* it runs faster */
+    PL_EQUIP_SPEED = 11, /* runs faster */
     PL_EQUIP_NO_FIRE = 12,
     PL_EQUIP_NO_THUNDER = 13,
     PL_EQUIP_NO_ICE = 14,
     PL_EQUIP_NO_DARK = 15,
     PL_EQUIP_GAUGE_RATE = 16, /* the gauge fills faster */
-    PL_EQUIP_HAJIKI_DOUBLE = 17, /* the blow of a good guard is twice as strong */
+    PL_EQUIP_HAJIKI_DOUBLE = 17, /* the deflecting attack of a perfect guard is twice as strong */
     PL_EQUIP_FREE_GAUGE = 18,
-    PL_EQUIP_SHIELD_BREAK = 19, /* a blow breaks a shield at once */
+    PL_EQUIP_SHIELD_BREAK = 19, /* an attack breaks a shield at once */
     PL_EQUIP_L2_STRONG = 20,    /* PL_EQUIPFLG_L2_STRONG */
-    PL_EQUIP_COMBO_FRIEND = 21, /* blows at friends count for the combo too, but do them no harm */
-    PL_EQUIP_DM_GAUGE = 22,     /* a blow taken fills the gauge faster */
-    PL_EQUIP_BLOW_AWAY = 23,    /* enemies fly three times as far */
-    PL_EQUIP_EMPL_POWER = 24,   /* characters with a name are weaker, others stronger */
+    PL_EQUIP_COMBO_FRIEND = 21, /* hits on allies also count for the combo, but do not harm them */
+    PL_EQUIP_DM_GAUGE = 22,     /* the gauge fills faster when the player is hit */
+    PL_EQUIP_BLOW_AWAY = 23,    /* enemies are knocked away three times as far */
+    PL_EQUIP_EMPL_POWER = 24,   /* named characters are weaker, others stronger */
     PL_EQUIP_NO_PIYO = 25,
     PL_EQUIP_RARE_ITEM = 26,    /* cComboRewardCtrl::rareLv */
-    PL_EQUIP_PIYO = 27,         /* fewer blows make an enemy dizzy */
-    PL_EQUIP_HP_ADD = 28,       /* the life comes back slowly */
+    PL_EQUIP_PIYO = 27,         /* fewer hits stun an enemy */
+    PL_EQUIP_HP_ADD = 28,       /* health regenerates slowly */
     PL_EQUIP_BIG_FIRE_SHOT = 29,
-    PL_EQUIP_OWN_BGM = 32,    /* a music of its own, which the room does not change */
+    PL_EQUIP_OWN_BGM = 32,    /* special music, which the room does not change */
     PL_EQUIP_COMBO_TIME = 33,
-    /* a stronger attack for a price: the life runs out, more damage, no life from items, no guard */
+    /* a stronger attack with a drawback: health drains, more damage taken, no health from items, no guard */
     PL_EQUIP_ATK_HP_SUB = 34,
     PL_EQUIP_ATK_DM = 35,
     PL_EQUIP_ATK_NO_HP_ADD = 36,
     PL_EQUIP_NO_HP_ADD = 37,
     PL_EQUIP_ATK_NO_GUARD = 38,
     PL_EQUIP_NO_GUARD = 39,
-    PL_EQUIP_ONE_HIT = 41,   /* every blow is deadly (both) */
+    PL_EQUIP_ONE_HIT = 41,   /* every hit is deadly, for both sides */
     PL_EQUIP_ONE_HIT_2 = 42,
     PL_EQUIP_HP_GAUGE = 43,
-    PL_EQUIP_TIME_LIMIT = 44, /* a battle against the clock */
-    PL_EQUIP_RANDOM_VOICE = 45, /* the messages come from somebody else each time */
+    PL_EQUIP_TIME_LIMIT = 44, /* a battle with a time limit */
+    PL_EQUIP_RANDOM_VOICE = 45, /* each message is spoken by a random character */
     PL_EQUIP_MITUHIDE = 46,
-    PL_EQUIP_BARE_HAND = 47,  /* cPl08 fights without his weapon; a message at the start tells of it */
-    PL_EQUIP_CRITICAL = 48,   /* every blow can be a critical one */
-    PL_EQUIP_GUARD_BREAK = 49, /* the third blow at a guard breaks it */
+    PL_EQUIP_BARE_HAND = 47,  /* cPl08 fights without his weapon; a message at the start mentions it */
+    PL_EQUIP_CRITICAL = 48,   /* every hit can be critical */
+    PL_EQUIP_GUARD_BREAK = 49, /* the third hit on a guard breaks it */
     PL_EQUIP_RESURRECT = 50,
-    PL_EQUIP_FULL_GAUGE = 51, /* the battle begins with a full gauge */
+    PL_EQUIP_FULL_GAUGE = 51, /* the battle starts with a full gauge */
     PL_EQUIP_COMBO_DOUBLE = 52
 };
 
-/* The banks of sounds of a character that the computer moves. */
+/* The sound banks of a character controlled by the AI. */
 struct _PLEM_BANK_DATA
 {
     int plKind;    /* 0x0 */
@@ -74,24 +74,24 @@ struct _PLEM_BANK_DATA
     u32 wepBankNo; /* 0x8 */
 };
 
-/* The banks of sounds of the player (GUESS: the name of the type). */
+/* The sound banks of the player (GUESS: the name of the type). */
 struct _PL_BANK_DATA
 {
     u32 coreBankNo;     /* 0x0 */
-    u32 ryuhaBankNo[2]; /* 0x4: of his skills */
+    u32 ryuhaBankNo[2]; /* 0x4: of the special attacks */
     u32 wepBankNo;      /* 0xC */
 };
 
-/* An item that the player wears. */
+/* An equipped item. */
 struct PL_EQUIP_WORK
 {
-    s16 no;       /* 0x0: the number of the item, -1 = none */
-    u8 value;     /* 0x2: how much it adds */
-    s8 priceFlag; /* 0x3: 1 = price is a reward for it, -1 = it is what the item costs, 0 = nothing */
+    s16 no;       /* 0x0: number of the item, -1 = none */
+    u8 value;     /* 0x2: size of its bonus */
+    s8 priceFlag; /* 0x3: 1 = price is a reward for the item, -1 = its cost, 0 = none */
     int price;    /* 0x4: in experience */
 };
 
-/* The player of this battle, with weapon, items and experience. */
+/* The state of the player in this battle: weapon, items and experience. */
 class cPlCtrl
 {
 public:
@@ -102,7 +102,7 @@ public:
         EXP_MAX = 999999
     };
 
-    /* What get_PlEquipUpData() works out. */
+    /* The values that get_PlEquipUpData() can calculate. */
     enum PLUS_KIND
     {
         PLUS_LIFE = 0,
@@ -132,7 +132,7 @@ public:
     int ckPlEquipBit(u32 no);
     void setPlEquipBit(u32 no);
     void clrPlEquipBit(u32 no);
-    /* How much the equipment adds to life, attack or defence. */
+    /* Returns the bonus of the equipment for health, attack or defence. */
     int get_PlEquipUpData(s8 kind, u8 no);
     int ck_PlMoribund();
     void set_plBaseData_ID(u8 id, int *attr, PL_LEVEL_DATA *data);
@@ -186,7 +186,7 @@ public:
     u32 equipBit[2];      /* 0x0A0: PL_EQUIP */
     int eqAddItemNum;     /* 0x0A8 */
     int eqAddItemRareNum; /* 0x0AC */
-    int eqAddExp;         /* 0x0B0: comes on top each time he gets experience */
+    int eqAddExp;         /* 0x0B0: bonus for every gain of experience */
     u32 plLevel;          /* 0x0B4 */
     int specialMission;   /* 0x0B8 */
     int getItemNum;       /* 0x0BC */
@@ -195,8 +195,8 @@ public:
     int KONum;            /* 0x0C8 */
     int KOBossNum;        /* 0x0CC */
     int expEnemy;         /* 0x0D0: experience from enemies */
-    int prevExpEnemy;     /* 0x0D4: the same in the last frame */
-    int addExpEnemyNum;   /* 0x0D8: what this frame adds */
+    int prevExpEnemy;     /* 0x0D4: expEnemy in the previous frame */
+    int addExpEnemyNum;   /* 0x0D8: experience gained in this frame */
     int expEvent;         /* 0x0DC: experience from events */
     int prevExpEvent;     /* 0x0E0 */
     int addExpEventNum;   /* 0x0E4 */

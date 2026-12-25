@@ -1,13 +1,13 @@
-/* Text on the screen for the developers. */
+/* Debug text on the screen. */
 #ifndef EPRINTF_H
 #define EPRINTF_H
 
 #include "types.h"
 
-/* The developers' text is sorted into pages, and one of them is shown. */
+/* The debug text is divided into pages, of which one is shown. */
 enum
 {
-    PAGE_COMMON = 0, /* shown with each page */
+    PAGE_COMMON = 0, /* shown together with every page */
     PAGE_SYS = 1,
     PAGE_VVIEW = 2,
     PAGE_EFF = 3,
@@ -28,7 +28,7 @@ enum
 extern const char *pPrintPageName[];
 extern int Print_page;
 
-/* color: one of 8, and 8 for the text behind the other text. */
+/* color: one of 8 colours, plus 8 for text behind other text. */
 void eprintf(int x, int y, int color, int page, const char *format, ...);
 void eprintf(int x, int y, int color, int page, int depth, const char *format, ...);
 void Moji_env_set();

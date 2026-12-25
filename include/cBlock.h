@@ -3,7 +3,7 @@
 
 #include "cMemory.h"
 
-/* The room cut into squares seen from above, with the objects that stand in each. */
+/* The room divided into grid cells, each with a list of the objects in it. */
 template <class T>
 class cBlock
 {
@@ -39,7 +39,7 @@ public:
         size = 0;
     }
     u32 getNum() { return num; }
-    /* Puts an object at the end of the list of a square. */
+    /* Appends an object to the list of a grid cell. */
     void add(T *obj, int no)
     {
         T *end = last[no];
@@ -82,13 +82,13 @@ public:
         }
     }
 
-    T **first;                    /* 0x00: the list of each square */
-    T **last;                     /* 0x04: and its end */
+    T **first;                    /* 0x00: the first object of each grid cell */
+    T **last;                     /* 0x04: the last object of each grid cell */
     cMemory::HEAP_KIND heapKind;  /* 0x08 */
     int numX;                     /* 0x0C */
     int numZ;                     /* 0x10 */
     u32 num;                      /* 0x14: numX * numZ */
-    f32 size;                     /* 0x18: of a square */
+    f32 size;                     /* 0x18: size of a grid cell */
     /* 0x1C: virtual table */
 };
 

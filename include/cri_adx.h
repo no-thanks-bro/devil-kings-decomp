@@ -14,7 +14,7 @@ struct ADXPS2_SPRM_DVD
     int field_0x10; /* 0x10: only set to 0 */
 };
 
-/* The cache of the list of files */
+/* The cache of the file list */
 struct ADXPS2_FCACHE
 {
     const char *fname;
@@ -29,7 +29,7 @@ typedef void *ADXF;
 /* A stream */
 typedef void *ADXT;
 
-/* What ADXF_GetStat() and ADXF_GetPtStat() return */
+/* Return values of ADXF_GetStat() and ADXF_GetPtStat() */
 enum
 {
     ADXF_STAT_STOP = 1,
@@ -38,7 +38,7 @@ enum
     ADXF_STAT_ERROR = 4
 };
 
-/* What ADXT_GetStat() returns */
+/* Return values of ADXT_GetStat() */
 enum
 {
     ADXT_STAT_STOP,
@@ -52,7 +52,7 @@ enum
 
 #define ADXF_SECTOR_SIZE 2048
 
-/* The memory for the information about an AFS file with that many files in it */
+/* The size of the buffer for the file table of an AFS archive with num files */
 #define ADXF_CALC_PTINFO_LONG_SIZE(num) ((num) * 4 + 0x120)
 
 extern "C" {

@@ -3,8 +3,8 @@
 
 #include "types.h"
 
-/* Writes the picture to a file on the developers' PC. The screen shows two halves, the even lines and the odd ones, one after the
-   other: both are written, and the two together. */
+/* Writes a screenshot to a file on the developers' PC. The screen shows the even and the odd lines alternately, as
+   two fields: both fields are written, and the combined image. */
 class cCaptureManager
 {
 public:
@@ -16,7 +16,7 @@ public:
     enum CAPMAN_STATE
     {
         CAPMAN_IDLE = 0,
-        CAPMAN_STOP = 1, /* everything stands still from now on */
+        CAPMAN_STOP = 1, /* the game is frozen from now on */
         CAPMAN_EVEN = 2,
         CAPMAN_ODD = 3,
         CAPMAN_END = 4
@@ -34,8 +34,8 @@ public:
     void set_oddEven(u32 oddEven_) { oddEven = oddEven_; }
 
     int state;     /* 0x0: CAPMAN_STATE */
-    int request;   /* 0x4: 1 = a picture is wanted */
-    u32 oddEven;   /* 0x8: which half the screen shows */
+    int request;   /* 0x4: 1 = a screenshot is requested */
+    u32 oddEven;   /* 0x8: the field that the screen shows */
     /* 0xC: virtual table */
     /* size 0x10 */
 };

@@ -1,4 +1,4 @@
-/* Files of the I/O processor (Sony's libkernel). */
+/* File access through the I/O processor (Sony's libkernel). */
 #ifndef SIFDEV_H
 #define SIFDEV_H
 
@@ -7,7 +7,7 @@
 enum { SCE_RDONLY = 1, SCE_WRONLY = 2, SCE_RDWR = 3, SCE_APPEND = 0x100, SCE_CREAT = 0x200, SCE_TRUNC = 0x400 };
 enum { SCE_SEEK_SET = 0, SCE_SEEK_CUR = 1, SCE_SEEK_END = 2 };
 
-/* What sceDread() says of a file */
+/* The information that sceDread() returns about a file */
 struct sceIoStat
 {
     u32 st_mode;

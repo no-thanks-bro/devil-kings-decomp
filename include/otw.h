@@ -4,7 +4,7 @@
 #include <new>
 #include "types.h"
 
-/* One tag of a chain for the DMA controller. */
+/* A DMA tag of a chain. */
 struct tagVec
 {
     u64 tag;
@@ -19,7 +19,7 @@ enum
     OTID_FILTER_NUM = 4
 };
 
-/* The order in which the packets of one picture are drawn. */
+/* The ordering table: the packets of one frame, sorted by depth. */
 struct OT_WORK
 {
     tagVec ot[OT_NUM];
@@ -35,7 +35,7 @@ struct OTID_WORK
     tagVec end;
 };
 
-/* The tables, each one twice: one is drawn while the other is filled. */
+/* The ordering tables, two of each: one is drawn while the other is filled. */
 class classOTW_TAG
 {
 public:

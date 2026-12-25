@@ -1,4 +1,4 @@
-/* Sony's library for the controllers. */
+/* The controllers (Sony's libpad). */
 #ifndef LIBPAD_H
 #define LIBPAD_H
 
@@ -8,26 +8,26 @@ enum
 {
     scePadDmaBufferMax = 256, /* in bytes */
 
-    /* scePadGetState */
+    /* Return values of scePadGetState */
     scePadStateDiscon = 0,
     scePadStateFindCTP1 = 2,
     scePadStateStable = 6,
 
-    /* scePadGetReqState */
+    /* Return values of scePadGetReqState */
     scePadReqStateComplete = 0,
     scePadReqStateFaild = 1,
 
-    /* scePadInfoMode */
+    /* Arguments of scePadInfoMode */
     InfoModeCurID = 1,
     InfoModeCurExID = 2,
     InfoModeIdTable = 4,
 
-    /* scePadSetMainMode */
+    /* Arguments of scePadSetMainMode */
     scePadModeAnalog = 1,
     scePadModeLock = 3
 };
 
-/* The buttons, a bit each. */
+/* The buttons, one bit each. */
 enum
 {
     SCE_PADL2 = 0x0001,

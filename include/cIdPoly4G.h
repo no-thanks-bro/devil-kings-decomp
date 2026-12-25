@@ -3,7 +3,7 @@
 
 #include "cIdObject.h"
 
-/* A square with a colour for each corner: rgba is left top. */
+/* A quad with a colour for each vertex: rgba is the upper left one. */
 class cIdPoly4G : public cIdObject
 {
 public:
@@ -19,9 +19,9 @@ public:
     virtual void setPoly(const PolyData *data);
 
     u8 field_0xb0[0x40]; /* 0xB0: not used */
-    VEC rgba1; /* 0x0F0: right bottom */
-    VEC rgba2; /* 0x100: right top */
-    VEC rgba3; /* 0x110: left bottom */
+    VEC rgba1; /* 0x0F0: lower right */
+    VEC rgba2; /* 0x100: upper right */
+    VEC rgba3; /* 0x110: lower left */
     /* size 0x120 */
 };
 

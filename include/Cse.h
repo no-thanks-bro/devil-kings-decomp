@@ -10,7 +10,7 @@ enum CSE_SD_MODE
     CSE_SD_SURROUND
 };
 
-/* The sound library as a class. A volume goes from 0 to 127. */
+/* Wrapper class for the sound library. Volumes range from 0 to 127. */
 class CCse
 {
 public:

@@ -4,11 +4,11 @@
 #include "cIdPoly4FTM.h"
 #include "cri_mw.h"
 
-/* Plays a movie: on the whole screen, or into a texture. */
+/* Plays a movie: on the full screen, or into a texture. */
 class cMovie
 {
 public:
-    /* What getStatus() returns */
+    /* Return values of getStatus() */
     enum STATUS
     {
         STATUS_NONE = 0,
@@ -22,7 +22,7 @@ public:
     enum FLAG
     {
         FLAG_LOOP = 1 << 0,
-        FLAG_POLY = 1 << 1 /* with a square of its own that shows it */
+        FLAG_POLY = 1 << 1 /* shown with a quad of its own */
     };
     enum MODE
     {
@@ -31,7 +31,7 @@ public:
     };
     enum
     {
-        TEXTURE_ADDR = 0x3200 /* its place in the memory of the GS */
+        TEXTURE_ADDR = 0x3200 /* address in GS memory */
     };
 
     cMovie();
@@ -65,8 +65,8 @@ public:
     u32 textureAddr; /* 0xB0 */
     int stopping; /* 0xB4 */
     int requested; /* 0xB8 */
-    u32 reqFileNo; /* 0xBC: what plays next */
-    u32 reqTextureAddr; /* 0xC0: 0 = on the whole screen */
+    u32 reqFileNo; /* 0xBC: the movie that plays next */
+    u32 reqTextureAddr; /* 0xC0: 0 = full screen */
     u32 reqFlag; /* 0xC4 */
     cIdPoly4FTM *poly; /* 0xC8 */
     /* 0xCC: virtual table */

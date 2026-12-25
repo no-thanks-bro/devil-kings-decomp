@@ -13,19 +13,19 @@ enum PAD_NUMBER
     PAD_2 = 1
 };
 
-/* What is known of a controller (PAD_PORT::flag). */
+/* The capabilities of a controller (PAD_PORT::flag). */
 enum PAD_FLAG
 {
     PAD_READY = 0x01,
     PAD_FOUND = 0x02,
-    PAD_ANALOG = 0x04,    /* it has sticks and they are on */
+    PAD_ANALOG = 0x04,    /* its analog sticks are switched on */
     PAD_EX_ID = 0x08,
     PAD_MODE_SET = 0x10,
-    PAD_ACT_ALIGN = 0x20, /* the motors can be used */
-    PAD_PRESS = 0x40      /* the buttons tell how hard they are pressed */
+    PAD_ACT_ALIGN = 0x20, /* the vibration motors can be used */
+    PAD_PRESS = 0x40      /* its buttons are pressure sensitive */
 };
 
-/* The steps from a controller that was just plugged in to one that is ready. */
+/* The steps from plugging in a controller until it is ready. */
 enum PAD_STEP
 {
     PAD_STEP_ID = 0,
@@ -40,12 +40,12 @@ enum PAD_STEP
     PAD_STEP_READY = 9
 };
 
-/* What scePadRead writes. */
+/* The data written by scePadRead. */
 struct PAD_DATA
 {
     u8 status;         /* 0x00 */
     u8 id;             /* 0x01 */
-    u16 button;        /* 0x02: high byte second */
+    u16 button;        /* 0x02: the high byte is the second one */
     u32 stick;         /* 0x04: right x, right y, left x, left y */
     u8 press[12];      /* 0x08 */
     u8 field_0x14[12]; /* 0x14: not used */
@@ -57,21 +57,21 @@ struct PAD_PORT
     u16 id;              /* 0x02 */
     u8 field_0x04[8];    /* 0x04: not used */
     int flag;            /* 0x0C: PAD_FLAG */
-    u8 actAlign[6];      /* 0x10: which byte of actDirect moves which motor */
+    u8 actAlign[6];      /* 0x10: the motor controlled by each byte of actDirect */
 };
 
-/* One vibration that runs or waits. */
+/* One vibration, running or waiting. */
 struct PAD_ACT
 {
     u8 kind;     /* 0x00: PAD_ACT_KIND, 0 = free */
-    u8 power;    /* 0x01: of the large motor */
+    u8 power;    /* 0x01: power of the large motor */
     u8 from;     /* 0x02 */
     u8 to;       /* 0x03 */
-    u16 delay;   /* 0x04: frames until it begins */
-    u16 time;    /* 0x06: frames */
+    u16 delay;   /* 0x04: frames until it starts */
+    u16 time;    /* 0x06: duration in frames */
     u8 field_0x08[2]; /* 0x08: not used */
-    s16 speed;   /* 0x0A: change of the power in a frame, in 1/16 */
-    s16 change;  /* 0x0C: of the power up to now */
+    s16 speed;   /* 0x0A: change of the power per frame, in 1/16 */
+    s16 change;  /* 0x0C: total change of the power so far */
     u8 field_0x0e[2]; /* 0x0E: not used */
 };
 
@@ -101,13 +101,13 @@ private:
     int state[2];                                             /* 0x120 */
     PAD_PORT port1;                                           /* 0x128 */
     PAD_ACT act[PAD_ACT_MAX];                                 /* 0x140 */
-    u8 actDirect[6];                                          /* 0x340: small motor on, power of the large one */
+    u8 actDirect[6];                                          /* 0x340: [0]: small motor on, [1]: power of the large motor */
     u8 dma2[scePadDmaBufferMax] __attribute__((aligned(64))); /* 0x380 */
     PAD_DATA data2;                                           /* 0x480 */
     PAD_PORT port2;                                           /* 0x4A0 */
 };
 
-/* The buttons by what they do, not by their place. */
+/* The buttons by function, not by position. */
 class cPadCheck
 {
 public:
@@ -119,8 +119,8 @@ public:
         BUTTON_RIGHT = 3,
         BUTTON_OK = 4,
         BUTTON_CANCEL = 5,
-        BUTTON_MENU_LEFT = 6, /* square */
-        BUTTON_SKIP = 7,      /* start: ends a scene, a panel or the pause */
+        BUTTON_MENU_LEFT = 6, /* the square button */
+        BUTTON_SKIP = 7,      /* the start button: skips a cutscene, closes a panel or pauses */
         BUTTON_ATTACK = 8,
         BUTTON_ATTACK_2 = 9,
         BUTTON_SPECIAL = 10,
@@ -141,7 +141,7 @@ public:
     };
     enum
     {
-        SETTING_MAX = 4 /* buttons with the same meaning */
+        SETTING_MAX = 4 /* buttons with the same function */
     };
 
     cPadCheck();

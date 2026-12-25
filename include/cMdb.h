@@ -14,12 +14,12 @@ struct _VECTOR3
 /* MDB_HEADER::flag */
 enum MDB_FLAG
 {
-    MDB_TWO_WEIGHTS = 0x100,     /* two joints can move a vertex, else three */
-    MDB_NO_WEIGHT_BIT = 9,       /* number of the bit: the vertices have no weights */
-    MDB_NO_VERTEX_COLOR_BIT = 10 /* number of the bit */
+    MDB_TWO_WEIGHTS = 0x100,     /* a vertex is moved by up to two joints, otherwise three */
+    MDB_NO_WEIGHT_BIT = 9,       /* bit number: the vertices have no weights */
+    MDB_NO_VERTEX_COLOR_BIT = 10 /* bit number: the vertices have no colours */
 };
 
-/* The start of the file of a model. Its offsets are counted from here. */
+/* The header of a model file. Its offsets are relative to the header. */
 struct MDB_HEADER
 {
     u32 field_0x00;  /* 0x00: not used */
@@ -35,7 +35,7 @@ struct MDB_HEADER
     u32 strip[1];    /* 0x20: stripNum of them: MDB_STRIP */
 };
 
-/* A model that is put together from pieces of clothes and armour (pPartsMdlTbl), one of each kind. */
+/* A model that is assembled from pieces of clothes and armour (pPartsMdlTbl), one of each kind. */
 struct MDB_COMBINATION
 {
     enum
@@ -45,8 +45,8 @@ struct MDB_COMBINATION
     };
 
     u8 field_0x000[0x204];    /* 0x000: not used */
-    s8 partsNo[32];           /* 0x204: which one of each kind */
-    s8 clutNo[32];            /* 0x224: its palette */
+    s8 partsNo[32];           /* 0x204: the piece of each kind */
+    s8 clutNo[32];            /* 0x224: the palette of each kind */
     _VECTOR3 transOffset[32]; /* 0x244 */
     _VECTOR3 rotFactor[32];   /* 0x3C4 */
 };
@@ -57,7 +57,7 @@ inline MDB_COMBINATION *getCombination(const MDB_HEADER *mdb)
     return (MDB_COMBINATION *)(mdb->combination + (u32)mdb);
 }
 
-/* The start of the file of such a piece. */
+/* The header of the file of such a piece. */
 struct PMDL_HEADER
 {
     u32 field_0x00;     /* 0x00: not used */
@@ -76,14 +76,14 @@ struct PMDL_REF_BONE
     u8 no[1];
 };
 
-/* A joint as the file of a model has it. */
+/* A joint, as stored in the model file. */
 struct MDB_PARTS
 {
     f32 pos[3];
-    int parentNo; /* 0x0C: counted from 0; below 0 = the model itself */
+    int parentNo; /* 0x0C: counted from 0; negative = the model itself */
 };
 
-/* A strip of triangles. Its offsets are counted from its own start. */
+/* A strip of triangles. Its offsets are relative to its own start. */
 struct MDB_STRIP
 {
     u32 vertex;    /* 0x00 */
@@ -96,10 +96,10 @@ struct MDB_STRIP
     u8 refMeshNo;  /* 0x17: MDB_MESH_TBL::mesh */
 };
 
-/* The joints that move each strip. boneNo is counted from the start of the table. */
+/* The joints that move each strip. boneNo is relative to the start of the table. */
 struct MDB_MESH_TBL
 {
-    u32 num; /* of the entries in mesh */
+    u32 num; /* number of entries in mesh */
     struct
     {
         u32 boneNo;
@@ -107,7 +107,7 @@ struct MDB_MESH_TBL
     } mesh[1];
 };
 
-/* GUESS: the name. What reads a strip. */
+/* GUESS: the name. Reads a strip. */
 class cMdbStrip
 {
 public:
@@ -121,7 +121,7 @@ public:
     u32 getVertexNum() const { return strip->vertexNum; }
     int getTextureNo() const { return strip->textureNo; }
     int getRefMeshNo() const { return strip->refMeshNo; }
-    /* How many tags send a part of it. */
+    /* The number of DMA tags that send one part of the strip. */
     int getPacketSize() const
     {
         int size = 3;

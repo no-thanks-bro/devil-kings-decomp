@@ -1,7 +1,61 @@
 # One style in all files: what is left
 
+**The words of the comments** (left: what stands in many comments; right: the word to use). Decide each place by itself, never replace blindly.
+
+| instead of | write |
+| --- | --- |
+| picture (time) | frame |
+| picture (on the screen) | image; the whole of it: the screen; in a file: texture |
+| sheet | layer, or texture page |
+| square (drawn) | quad |
+| square (of the stage) | cell of the grid |
+| band | strip (triangles), ribbon (a trail in the air), bar (behind a text) |
+| matrix / place of a joint, `parts` | joint |
+| blow | attack (who strikes), hit (who is struck) |
+| strikes | attacks |
+| row (of blows) | combo; row stays for tables |
+| beaten | defeated; of a stage: cleared |
+| life | health |
+| sucks the life out | drains the health |
+| style (`ryuha`) | special attack |
+| gathers strength (`tame`) | charges up (`charges at` is an attack: running at the target) |
+| gets out of the way (`kaihi`) | dodges |
+| throws a blow back (`hajiki`) | parries, deflects; `hajikare`: is deflected |
+| reels | flinches |
+| dazed, dizzy (`piyo`) | stunned |
+| thrown far away (`huttobi`) | knocked away |
+| pulled near (`hikiyose`) | pulled in |
+| something thrown or shot (`tobi`) | projectile |
+| friends | allies |
+| the computer | the AI |
+| lord, officer, commander, leader | as they are: ruler of a territory, named captain, head of a unit or group |
+| country | territory |
+| way (that is followed) | route |
+| scene | cutscene; `event`: scripted event |
+| anew, in each frame | again, every frame |
+| place | position (in space), index (in a table), slot (that is free or taken) |
+| a bit for each X | bit mask, one bit per X |
+| how far / long / many / fast | distance, range / length, duration / number / speed |
+| hangs on | is attached to |
+| stands, lies (data) | is stored, is |
+| step (of a function's state) | state; step (of an attack) stays |
+| has begun, is over | started, finished |
+| it, he, the one, this and the next | name the thing: the player, the enemy, the first two |
+| lets X do | makes X do |
+
+Kept: colour, defence (British spelling), packet, DMA tag, palette, super combo, gauge, scenery, room, stage, group, unit, flag.
+
 Look again with `python3 process/notes/style.py form | words | consts | values | local | members`; whole words get another name with
 `process/notes/rename.py`. The order of the includes is not free (it decides the order of the inline functions).
+
+**How far the comments are read (headers)**
+- Done: all headers of the engine, menus' base (SSCommon, SSWk, cId*, cMsgManager), cockpit base (cCockpit, cCockpitParts), sound, libraries, effects, scenery, rooms' base (RoomBase,
+  cRoom, cEvent), cGame, cEnemy, cEnemyHuman, cEmBase, cPl, cPlCtrl, cPlMain, cTobiBase, cTobiCtrl.
+- Open: cEmCtrl.h, cEmGroupInfo.h, cEmWep*.h, cEm02 to cEm35; cPl00 to cPl20, cEPl*, cPlWep*; r000 to r012; CockpitParts_*.h; the screens (cStageSelect, cRoomResult,
+  cWeaponSelect, cMissionAccomplishment, cPlayerSelect, cOption, cGallery, cMemoryCard, cTitle, cLogo, cBootPadCheck, cComboReward*); emlMemMap.h, move.h, db*.h.
+- Names that are the wrong word (not changed): `cOriginParts::texEachPicture` (each frame), `SSWk::pictureW` (width of the image), `beatenLordFlag` (defeated),
+  `cFILTER::behindOt` is right, but its values are "1 = drawn early".
+- Not clear, not changed in meaning: `PLAYER_STATUS::stageRest`; `cWorldLight` fog2; `SEQ`/`EMI_DATA::sizeRandAxis` ("size changes by up to so much, sizeRandAxis").
 
 **Forms that hold everywhere**
 - A slip of the original programmers: `/* a slip: what is wrong */`, at the head of a comment `A slip: ...`. Not "mistake of the game", "was meant", "forgotten".

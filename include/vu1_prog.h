@@ -1,5 +1,5 @@
-/* The programs of the vector unit 1, as cOriginParts::InitDMATag() takes them: from Vu1_x to Vu1_x_e. They follow each
-   other without a gap: the end of one is the start of the next. */
+/* The programs for the vector unit VU1, as cOriginParts::InitDMATag() uses them: from Vu1_x to Vu1_x_e. They follow
+   each other without a gap: the end of one is the start of the next. */
 #ifndef VU1_PROG_H
 #define VU1_PROG_H
 

@@ -4,7 +4,7 @@
 #include <new>
 #include "libgs.h"
 
-/* A place on the screen in the units of the drawing hardware: four bits behind the point. */
+/* A rectangle on the screen in GS units, with four fractional bits. */
 struct RECT
 {
     u16 x;
@@ -13,16 +13,16 @@ struct RECT
     u16 h;
 };
 
-/* One colour over the whole picture that changes slowly into another one. */
+/* A full-screen colour that fades slowly to another one. */
 class classFADE
 {
 public:
     enum FLAG
     {
         FLAG_ACTIVE = 1,
-        FLAG_KEEP = 2, /* the last colour stays */
-        FLAG_END = 4,  /* the last colour is reached */
-        FLAG_NO_Z = 8  /* over everything that was drawn before */
+        FLAG_KEEP = 2, /* the final colour stays */
+        FLAG_END = 4,  /* the final colour is reached */
+        FLAG_NO_Z = 8  /* drawn over everything that was drawn before */
     };
     enum KIND
     {
@@ -53,10 +53,10 @@ public:
         u32 to;        /* 0x5C */
         u8 toRgba[4];
     };
-    u16 time;          /* 0x60: frames */
+    u16 time;          /* 0x60: duration in frames */
     u16 count;         /* 0x62 */
     u8 flag;           /* 0x64: FLAG */
-    u8 pri;            /* 0x65: 0 = the nearest */
+    u8 pri;            /* 0x65: 0 = in front */
 };
 
 extern classFADE Fade;

@@ -1,7 +1,7 @@
 #ifndef CLISTCTRL_H
 #define CLISTCTRL_H
 
-/* A list of objects that carry the links themselves (their members next and prev). */
+/* A linked list of objects that contain the links themselves (members next and prev). */
 template <class T>
 class cListCtrl
 {
@@ -36,7 +36,7 @@ public:
         }
         num++;
     }
-    /* Puts obj in front of pos. */
+    /* Inserts obj before pos. */
     void insert(T *pos, T *obj)
     {
         if (!pos->prev) {

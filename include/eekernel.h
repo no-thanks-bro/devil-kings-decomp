@@ -30,7 +30,7 @@ typedef struct ThreadParam
     int wakeupCount;
 } ThreadParam;
 
-/* Causes of interrupts. */
+/* Interrupt causes. */
 enum
 {
     INTC_TIM0 = 9

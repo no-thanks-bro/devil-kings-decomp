@@ -16,36 +16,36 @@ struct PARTS_TRANS_TAGS;
 class cObj;
 class cOriginParts;
 
-/* The matrices of a piece of a model, and registers of the drawing hardware, as they lie in the packet. */
+/* The matrices of a piece of a model, and GS registers, in the layout of the packet. */
 struct G_MATS
 {
     MTX worldScreen; /* 0x000 */
     MTX worldClip;   /* 0x040 */
     MTX lightDir;    /* 0x080 */
     MTX lightColor;  /* 0x0C0 */
-    QWORD reg[5];    /* 0x100: a tag, how to blend, what SetClutTag() writes */
+    QWORD reg[5];    /* 0x100: a GIF tag, the blending, the data of SetClutTag() */
     /* size 0x150 */
 };
 
-/* The matrices of a model of the scenery, as the program of the vector unit reads them. */
+/* The matrices of a scenery model, as the program of the vector unit reads them. */
 struct G_MATS_SCROLL
 {
     MTX worldScreen; /* 0x000: from the model to the screen */
-    MTX worldClip;   /* 0x040: from the model to the box that is cut */
-    MTX lightDir;    /* 0x080: only used where the texture moves: PrepareTransScrollBlockST() puts its way here */
-    MTX lightColor;  /* 0x0C0: only the ambient colour, the last row, is used */
-    MTX clipScreen;  /* 0x100: from the box that is cut to the screen */
-    VEC wind;        /* 0x140: seen from the model */
-    f32 field_0x150; /* 0x150: not used, by the vector unit either */
-    f32 alphaFogRate; /* 0x154: these two are the ones of cScroll or of cScrSet */
+    MTX worldClip;   /* 0x040: from the model to the clipping box */
+    MTX lightDir;    /* 0x080: only used for a scrolling texture: PrepareTransScrollBlockST() stores its offset here */
+    MTX lightColor;  /* 0x0C0: only the last row, the ambient colour, is used */
+    MTX clipScreen;  /* 0x100: from the clipping box to the screen */
+    VEC wind;        /* 0x140: in the space of the model */
+    f32 field_0x150; /* 0x150: not used, not even by the vector unit */
+    f32 alphaFogRate; /* 0x154: this and the next member are copied from cScroll or cScrSet */
     f32 alphaFogZ;    /* 0x158 */
     /* size 0x160 or more */
 };
 
-/* So many quadwords are taken for a G_MATS_SCROLL and the tag in front of it. */
+/* Size of G_MATS_SCROLL and the tag in front of it, in quadwords. */
 enum { G_MATS_SCROLL_QWC = 23 };
 
-/* The registers of the GS for a part. dmaTag calls the strips and comes back to retTag. */
+/* The GS registers of a piece. dmaTag calls the strips, which return to retTag. */
 struct PARTS_ENV_NC_TAGS
 {
     QWORD dmaTag;        /* 0x00 */
@@ -60,7 +60,7 @@ struct PARTS_ENV_NC_TAGS
     /* size 0x90 */
 } __attribute__((aligned(16)));
 
-/* The same with a palette that can be chosen. */
+/* The same with a selectable palette. */
 struct PARTS_ENV_TAGS
 {
     QWORD dmaTag;          /* 0x00 */
@@ -76,7 +76,7 @@ struct PARTS_ENV_TAGS
     /* size 0xA0 */
 };
 
-/* The tags of the drawing chain for one picture. */
+/* The DMA tags for one frame buffer. */
 struct PARTS_TRANS_TAGS
 {
     QWORD tag[6];
@@ -85,24 +85,24 @@ struct PARTS_TRANS_TAGS
 
 struct PARTS_TAGS
 {
-    PARTS_TRANS_TAGS trans[2]; /* 0x000: one for each of the two pictures */
-    QWORD *matrix[2];          /* 0x0C0: the matrices in a packet of their own (G_MATS, G_MATS_SCROLL behind the first tag) */
+    PARTS_TRANS_TAGS trans[2]; /* 0x000: one for each frame buffer */
+    QWORD *matrix[2];          /* 0x0C0: the packet with the matrices (G_MATS, or a tag followed by G_MATS_SCROLL) */
     /* size 0xD0 */
 } __attribute__((aligned(16)));
 
-/* The start of the strips of a part. */
+/* The header of the strips of a piece. */
 struct PARTS_PRIM_HEAD
 {
     QWORD dmaTag;      /* 0x00 */
-    int field_0x10;    /* 0x10: always 1; the programs of the vector unit load it, but do nothing with it */
-    int id;            /* 0x14: counts the parts */
-    int field_0x18[2]; /* 0x18: padding, goes to the vector unit */
-    VEC fogA;          /* 0x20: only the last one is set: cWorldLight::fogA */
-    VEC fogB;          /* 0x30: the same */
+    int field_0x10;    /* 0x10: always 1; the programs of the vector unit load it, but do not use it */
+    int id;            /* 0x14: number of the piece */
+    int field_0x18[2]; /* 0x18: padding, also sent to the vector unit */
+    VEC fogA;          /* 0x20: only the last component is set: cWorldLight::fogA */
+    VEC fogB;          /* 0x30: only the last component is set: cWorldLight::fogB */
     /* size 0x40 */
 };
 
-/* A block of the memory for the strips of the scenery. A part that needs more takes several blocks in a row. */
+/* A block of the memory for the strips of the scenery. A piece that needs more takes several consecutive blocks. */
 class PRIM_MEMORY_INFO
 {
 public:
@@ -110,7 +110,7 @@ public:
     int GetUsePrimMemorySizeScrollBlock();
     int GetUsePrimMemorySizeScrollObj();
 
-    /* The place behind the size units that were just filled. */
+    /* Advances prim by size units and returns it. */
     QWORD *AddPrim(int size)
     {
         QWORD *next = prim;
@@ -120,13 +120,13 @@ public:
         return next;
     }
 
-    QWORD *primStart[2]; /* 0x00: one for each of the two pictures */
-    QWORD *prim;         /* 0x08: where the next packet goes */
+    QWORD *primStart[2]; /* 0x00: one for each frame buffer */
+    QWORD *prim;         /* 0x08: write position for the next packet */
     int isCreated[2];    /* 0x0C */
     int isUsed;          /* 0x14 */
     int useSize[2];      /* 0x18: in units of 16 bytes */
-    int isFollowing;     /* 0x20: not the first block of its part */
-    int followingNum;    /* 0x24: in the first block of a part */
+    int isFollowing;     /* 0x20: 1 = not the first block of its piece */
+    int followingNum;    /* 0x24: in the first block of a piece: number of blocks that follow */
     cOriginParts *parts; /* 0x28 */
     /* size 0x2C */
 };
@@ -221,7 +221,7 @@ public:
             data = prim[no];
         return data;
     }
-    /* The place behind the size units that were just filled. */
+    /* Advances the position by size units and returns it. */
     static QWORD *AddPrimObj(int size)
     {
         QWORD *next = m_pstPrimObj;
@@ -273,15 +273,15 @@ public:
     static int m_numUseSObjPrimInfo;
     static int m_numUseSBlkPrimInfo;
 
-    int isSet;                  /* 0x000: SetData() was called */
-    u32 *mdb;                   /* 0x004: the file of the model */
+    int isSet;                  /* 0x000: 1 = SetData() was called */
+    u32 *mdb;                   /* 0x004: the model file */
     int stripNo;                /* 0x008 */
     u32 *texFile;               /* 0x00C */
-    u32 vramNo;                 /* 0x010: what cVram gave for the texture */
-    u8 textureNo;               /* 0x014: counted from vramNo */
+    u32 vramNo;                 /* 0x010: the texture index returned by cVram */
+    u8 textureNo;               /* 0x014: relative to vramNo */
     int texFileNo;              /* 0x018: number of the texture file on the disc */
     QWORD *env;                 /* 0x01C: PARTS_ENV_TAGS or PARTS_ENV_NC_TAGS */
-    QWORD *prim[2];             /* 0x020: the strips, for each of the two pictures */
+    QWORD *prim[2];             /* 0x020: the strips, for each frame buffer */
     PARTS_TAGS *partsTag[PARTS_TAG_MAX];      /* 0x028 */
     u32 numPartsTag;            /* 0x08C */
     PARTS_TAGS *partsTagAlpha[PARTS_TAG_MAX]; /* 0x090 */
@@ -292,40 +292,40 @@ public:
     u32 normalPtr;              /* 0x160 */
     u32 stPtr;                  /* 0x164 */
     u32 weightPtr;              /* 0x168 */
-    u32 colorPtr;               /* 0x16C: 0 = one colour */
+    u32 colorPtr;               /* 0x16C: 0 = a single colour */
     int numStrip;               /* 0x170 */
     int numRefBone;             /* 0x174 */
-    int managerNo;              /* 0x178: its place in cPartsManager::originParts */
-    int drawSwitch;             /* 0x17C: 1 = it is drawn; 0 when there was no memory left for its strips */
+    int managerNo;              /* 0x178: index in cPartsManager::originParts */
+    int drawSwitch;             /* 0x17C: 1 = it is drawn; 0 if there was no memory left for its strips */
     u8 refMeshNo;               /* 0x180: MDB_MESH_TBL::mesh, NO_REF_MESH */
-    u8 inDrawList[2];           /* 0x181: for each of the two pictures */
+    u8 inDrawList[2];           /* 0x181: one for each frame buffer */
     u8 refBoneNo[33];           /* 0x183: the joints that move it; at most 23 in the files (GUESS: the size) */
     int isWeighted;             /* 0x1A4 */
-    u8 numRefWeight;            /* 0x1A8: how many joints can move a vertex */
+    u8 numRefWeight;            /* 0x1A8: number of joints that can move a vertex */
     PRIM_MEMORY_INFO *primInfo; /* 0x1AC */
-    int primSize;               /* 0x1B0: of all its strips, in units of 16 bytes */
-    int texEachPicture;         /* 0x1B4: the texture is loaded for each picture anew */
+    int primSize;               /* 0x1B0: size of all strips, in units of 16 bytes */
+    int texEachPicture;         /* 0x1B4: 1 = the texture is loaded again in every frame */
     int field_0x1b8;            /* 0x1B8: only set, to the fourth argument of CreateDmaData() */
     u8 clutNo;                  /* 0x1BC */
     int drawPriorityOffset;     /* 0x1C0 */
-    s8 partsKind;               /* 0x1C4: which part of a combined model it is */
-    cOriginParts *next[2];      /* 0x1C8: in the list of what is drawn, for each of the two pictures */
+    s8 partsKind;               /* 0x1C4: its kind in a combined model */
+    cOriginParts *next[2];      /* 0x1C8: the next one in the drawing list, for each frame buffer */
     /* size 0x1D0 */
 };
 
 enum
 {
-    SOBJ_PRIM_MAX = 440,  /* blocks for the scenery with joints */
+    SOBJ_PRIM_MAX = 440,  /* blocks for the scenery models with joints */
     SOBJ_PRIM_SIZE = 20,  /* units of 16 bytes in each */
-    SBLK_PRIM_MAX = 1024, /* blocks for the scenery without */
+    SBLK_PRIM_MAX = 1024, /* blocks for the scenery models without joints */
     SBLK_PRIM_SIZE = 8
 };
 
-extern int Obj_id; /* counts the packets */
+extern int Obj_id; /* packet counter */
 extern u8 Test_id_;
 extern vector<cOriginParts *> g_originPartsPointerTblScrBlk[2]; /* not used */
 extern vector<cOriginParts *> g_originPartsPointerTblScrObj[2];
-extern cOriginParts g_originPartsListTopScrBlk; /* only its member next is used */
+extern cOriginParts g_originPartsListTopScrBlk; /* only its member next is used, as the head of a list */
 extern cOriginParts g_originPartsListTopScrObj;
 extern PRIM_MEMORY_INFO gPrimMemoryInfoSObj[SOBJ_PRIM_MAX];
 extern PRIM_MEMORY_INFO gPrimMemoryInfoSBlk[SBLK_PRIM_MAX];

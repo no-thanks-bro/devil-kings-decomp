@@ -1,7 +1,7 @@
 #ifndef CSOUNDMANAGER_H
 #define CSOUNDMANAGER_H
 
-/* What the player has chosen for the sound: how it comes out of the speakers. */
+/* The sound output mode selected by the player. */
 class cSoundManager
 {
 public:

@@ -5,7 +5,7 @@
 #include "types.h"
 #include "vec.h"
 
-/* The effect (reverb) of one half of the sound chip */
+/* The effect (reverb) of one of the two cores of the sound chip (SPU2) */
 struct SndEffectAttr
 {
     u8 core;   /* 0x0 */
@@ -13,7 +13,7 @@ struct SndEffectAttr
     s16 depth; /* 0x2 */
 };
 
-/* A sound that is started again and again */
+/* A sound that is repeated */
 struct SELOOPREQ
 {
     enum KIND
@@ -23,8 +23,8 @@ struct SELOOPREQ
     };
 
     s8 kind;      /* 0x00 */
-    s16 interval; /* 0x02: frames */
-    s16 count;    /* 0x04: how often still; 0 = the place is free, below 0 = without end */
+    s16 interval; /* 0x02: frames between two repetitions */
+    s16 count;    /* 0x04: remaining repetitions; 0 = free slot, negative = endless */
     f32 timer;    /* 0x08 */
     u32 bank;     /* 0x0C */
     u32 no;       /* 0x10 */
@@ -33,12 +33,12 @@ struct SELOOPREQ
     u32 id2;      /* 0x1C */
     union
     {
-        f32 pos[4] __attribute__((aligned(16))); /* 0x20: 3D */
-        f32 pan;                                 /* 0x20: 2D */
+        f32 pos[4] __attribute__((aligned(16))); /* 0x20: of a 3D sound */
+        f32 pan;                                 /* 0x20: of a 2D sound */
     };
 };
 
-/* Where the sounds are heard */
+/* The position from which the sounds are heard */
 struct LISTENER
 {
     VEC pos;      /* 0x00 */
@@ -61,7 +61,7 @@ struct LISTENER
     }
 };
 
-/* The sounds of the game: where they are heard, how loud, and the ones that repeat. */
+/* The sounds of the game: 3D position, volume and repeated sounds. */
 class CCseDmc : public CCse
 {
 public:
@@ -109,7 +109,7 @@ public:
 
 private:
     SELOOPREQ loop_req[SELOOPREQ_MAX]; /* 0x010 */
-    LISTENER listener;                 /* 0x190: only written, SeReq3D() takes the matrix */
+    LISTENER listener;                 /* 0x190: only written, SeReq3D() uses the matrix */
     MTX listener_matrix;               /* 0x1D0: from the world to the listener */
     const void *spu_map;               /* 0x210 */
     const void *tsb[BANK_NUM];         /* 0x214 */

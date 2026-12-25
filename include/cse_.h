@@ -6,9 +6,9 @@
 #include "emlTsb.h"
 #include "types.h"
 
-/* The sound library, as the game calls it */
+/* The interface of the sound library */
 
-/* The kinds of values that a caller of cseTsbRequest() can add to those of the table: the members of TSB_REQUEST */
+/* The values that a caller of cseTsbRequest() can add to those of the table: the members of TSB_REQUEST */
 enum
 {
     TSB_ARG_PROG,
@@ -21,18 +21,18 @@ enum
     TSB_ARG_PITCH,
     TSB_ARG_PLAY_TIME,
     TSB_ARG_VOICE_MAX,
-    TSB_ARG_VOL_RATE, /* percent */
+    TSB_ARG_VOL_RATE, /* in percent */
     TSB_ARG_ATTR,
     TSB_ARG_MAX
 };
 
-/* What cseCheckVTransStatus() tells: 0 = nothing to do, else TRANS_BUSY and what is still to do */
+/* Return value of cseCheckVTransStatus(): 0 = nothing to do, otherwise TRANS_BUSY and the pending work */
 enum
 {
     TRANS_QUEUED = 0x1,     /* not sent yet */
-    TRANS_RECEIVED = 0x10,  /* the I/O processor has it, */
+    TRANS_RECEIVED = 0x10,  /* the I/O processor has received it, */
     TRANS_WAITING = 0x100,
-    TRANS_SENDING = 0x1000, /* and copies it */
+    TRANS_SENDING = 0x1000, /* and is copying it */
     TRANS_BUSY = 0x80000000
 };
 

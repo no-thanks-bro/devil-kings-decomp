@@ -1,4 +1,4 @@
-/* Functions of the C library that the game calls. */
+/* The functions of the C library that the game uses. */
 #ifndef LIBC_H
 #define LIBC_H
 

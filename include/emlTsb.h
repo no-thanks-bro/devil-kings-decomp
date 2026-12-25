@@ -4,7 +4,7 @@
 #include "emlSe.h"
 #include "types.h"
 
-/* A table of sounds (TSB): which program and note, and how. A sound can have a next one. */
+/* A table of sounds (TSB): program, note and playback parameters. A sound can be linked to a next one. */
 enum
 {
     TSB_NONE,
@@ -35,12 +35,12 @@ typedef struct TSB_DATA
     union
     {
         u16 lfo[4]; /* TSB_LFO */
-        struct /* TSB_KEY_ON; mlTsbRequest() does the last one, the function of mlTsbRegistExtraFunc() the others */
+        struct /* TSB_KEY_ON; mlTsbRequest() handles the last one, the callback of mlTsbRegistExtraFunc() the others */
         {
-            u16 pitch_random; /* 0x18: how much the pitch may differ, */
-            u16 vol_random;   /* 0x1A: and the volume */
-            u16 att_no;       /* 0x1C: how the volume falls with the distance */
-            u16 effect;       /* 0x1E: GUESS: not 0 = with the effect of the room */
+            u16 pitch_random; /* 0x18: maximum random deviation of the pitch, */
+            u16 vol_random;   /* 0x1A: and of the volume */
+            u16 att_no;       /* 0x1C: distance attenuation of the volume */
+            u16 effect;       /* 0x1E: GUESS: not 0 = uses the effect of the room */
         } se;
     } param;
 } TSB_DATA;
@@ -52,7 +52,7 @@ typedef struct TSB_HEAD
     TSB_DATA data[1]; /* 0x10 */
 } TSB_HEAD;
 
-/* What the caller adds to the values of the table */
+/* The values that the caller adds to those of the table */
 typedef struct TSB_REQUEST
 {
     int prog;       /* 0x00 */
@@ -65,11 +65,11 @@ typedef struct TSB_REQUEST
     int pitch;      /* 0x1C */
     int play_time;  /* 0x20 */
     int voice_max;  /* 0x24 */
-    int vol_rate;   /* 0x28: percent */
+    int vol_rate;   /* 0x28: in percent */
     int attr;       /* 0x2C */
 } TSB_REQUEST;
 
-/* Called before a sound starts; may change it */
+/* Called before a sound starts; can change its parameters */
 typedef void (*TSB_EXTRA_FUNC)(SE_PARAM *se, TSB_DATA *data);
 
 #ifdef __cplusplus

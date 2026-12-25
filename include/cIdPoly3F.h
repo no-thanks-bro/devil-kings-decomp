@@ -3,7 +3,7 @@
 
 #include "cIdObject.h"
 
-/* A triangle in one colour: the corners 0 to 2 of pos. */
+/* A triangle in one colour, with vertices 0 to 2 of pos. */
 class cIdPoly3F : public cIdObject
 {
 public:

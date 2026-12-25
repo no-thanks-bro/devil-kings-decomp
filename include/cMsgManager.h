@@ -6,7 +6,7 @@
 #include "vec.h"
 #include "vector.h"
 
-/* The language of the console, in the numbers of its settings. */
+/* The language of the console, numbered as in its settings. */
 enum LanguageFlag
 {
     LANGUAGE_JAPANESE = 0,
@@ -17,8 +17,8 @@ enum LanguageFlag
     LANGUAGE_SPANISH = 5
 };
 
-/* A text is a list of s16: a letter as its number in the font, or below 0 a code with its parameters behind it. From MSG_REPLACE_TOP
-   downwards it is the number of another text that stands in its place. */
+/* A text is an array of s16: a letter is its number in the font; a negative value is a code, followed by its
+   parameters. Codes from MSG_REPLACE_TOP downwards insert another text with that number. */
 enum MSG_CODE
 {
     MSG_END = -1,
@@ -28,58 +28,58 @@ enum MSG_CODE
     MSG_REPLACE_TOP = -10000
 };
 
-/* The codes without their sign, as push() and getMsgCodeParamNum() take them. The code behind each decoration ends it. */
+/* The codes without their sign, as push() and getMsgCodeParamNum() take them. Each decoration code is followed by the code that ends it. */
 enum MSG_TAG
 {
     MSG_TAG_END = 1,
     MSG_TAG_NEW_LINE = 2,
     MSG_TAG_NEW_PAGE = 3,
     MSG_TAG_PRIORITY = 5,
-    MSG_TAG_TIME = 6,           /* how long the page stays */
-    MSG_TAG_COLOR = 110,        /* a number of f_vColorTable */
+    MSG_TAG_TIME = 6,           /* duration of the page */
+    MSG_TAG_COLOR = 110,        /* index in f_vColorTable */
     MSG_TAG_COLOR_END = 111,
-    MSG_TAG_SCALE = 112,        /* in percent, like the next two */
+    MSG_TAG_SCALE = 112,        /* in percent, as the next two codes */
     MSG_TAG_SCALE_END = 113,
     MSG_TAG_SCALE_X = 114,
     MSG_TAG_SCALE_X_END = 115,
     MSG_TAG_SCALE_Y = 116,
     MSG_TAG_SCALE_Y_END = 117,
-    MSG_TAG_TYPE_4 = 302,       /* what kind of message it is: MsgType */
+    MSG_TAG_TYPE_4 = 302,       /* the type of the message: MsgType */
     MSG_TAG_TYPE_0 = 1001,
     MSG_TAG_TYPE_1 = 1002,
-    MSG_TAG_EXTERNAL_CHAR = 1005, /* a sign that is not in the font: cMsgManager::externalChar */
+    MSG_TAG_EXTERNAL_CHAR = 1005, /* a character that is not in the font: cMsgManager::externalChar */
     MSG_TAG_TYPE_3 = 1006
 };
 
 bool isMsgChar(s16 code);
 bool isMsgCode(s16 code);
 bool isMsgReplaceCode(s16 code);
-/* These take the code without its sign. */
+/* These functions take the code without its sign. */
 bool isCharDecorateMsgCode(s16 code);
 bool isMsgCloseCode(s16 code);
 int getMsgCodeParamNum(s16 code);
 
-/* A letter in the textures of the font. */
+/* A letter in the font textures. */
 struct FontCode
 {
-    u16 texNo;  /* 0x0: from bit 9 on the texture, bit 8 its palette; the rest is not read */
+    u16 texNo;  /* 0x0: bits 9 and up: the texture, bit 8: its palette; the other bits are never read */
     u16 u;      /* 0x2 */
     u16 v;      /* 0x4 */
     u16 width;  /* 0x6 */
 };
 
-/* The file with the places of the letters. */
+/* The file with the positions of the letters. */
 class cLoadFontCode
 {
 public:
     struct HEADER
     {
         u8 field_0x00[4]; /* 0x00: not used */
-        u16 num;    /* 0x4: letters */
-        u16 height; /* 0x6: of all of them */
-        u16 width;  /* 0x8: of the widest */
+        u16 num;    /* 0x4: number of letters */
+        u16 height; /* 0x6: height of every letter */
+        u16 width;  /* 0x8: width of the widest letter */
         u8 field_0x0a[6]; /* 0x0A: not used */
-        /* size 0x10; the letters are behind it */
+        /* size 0x10; the letters follow */
     };
 
     cLoadFontCode();
@@ -93,17 +93,17 @@ public:
     void *file;     /* 0x0 */
     HEADER *header; /* 0x4 */
     FontCode *code; /* 0x8 */
-    int isShared;   /* 0xC: file belongs to someone else, unload() leaves it alone */
+    int isShared;   /* 0xC: 1 = file is owned by somebody else, unload() does not free it */
 };
 
-/* The file that says which letter of the font an ASCII character is. */
+/* The file that maps ASCII characters to letters of the font. */
 class cLoadAsciiTable
 {
 public:
     struct HEADER
     {
         u8 field_0x00[8]; /* 0x00: not used */
-        /* size 0x8; the numbers are behind it */
+        /* size 0x8; the numbers follow */
     };
 
     cLoadAsciiTable();
@@ -120,21 +120,21 @@ public:
     int isShared;   /* 0xC */
 };
 
-/* A file with texts. */
+/* A file of texts. */
 class cLoadMsgDat
 {
 public:
     struct HEADER
     {
         u8 field_0x00[4]; /* 0x00: not used */
-        u32 msgNum;     /* 0x04: s16 of all texts */
-        u32 lineNum;    /* 0x08: texts */
-        u32 offsetInfo; /* 0x0C: places in the file */
+        u32 msgNum;     /* 0x04: total number of s16 in all texts */
+        u32 lineNum;    /* 0x08: number of texts */
+        u32 offsetInfo; /* 0x0C: offsets in the file */
         u32 msg;        /* 0x10 */
     };
     struct OFFSET_INFO
     {
-        u32 offset; /* 0x0: the first s16 of the text */
+        u32 offset; /* 0x0: index of the first s16 of the text */
         u32 length; /* 0x4 */
     };
 
@@ -146,7 +146,7 @@ public:
     HEADER *getHeader();
     OFFSET_INFO *getOffsetInfo(u16 line);
     s16 getMsg(u16 no);
-    /* length may be 0. */
+    /* length may be NULL. */
     s16 *getMsgLine(u16 line, u32 *length);
 
     void *file;              /* 0x00 */
@@ -156,7 +156,7 @@ public:
     int isShared;            /* 0x10 */
 };
 
-/* The decorations that are open at a place of the text, and what they add up to. */
+/* The decorations that are active at a position in the text, and their combined result. */
 class cMsgTagStack
 {
 public:
@@ -173,7 +173,7 @@ public:
     };
     struct EFFECT
     {
-        VEC rgba;   /* 0x00: 128 = the colour as it is */
+        VEC rgba;   /* 0x00: 128 = unchanged colour */
         f32 scaleX; /* 0x10 */
         f32 scaleY; /* 0x14 */
         /* size 0x20 */
@@ -182,7 +182,7 @@ public:
     cMsgTagStack();
     ~cMsgTagStack();
     void init();
-    /* Takes the last one with this code out. */
+    /* Removes the last decoration with this code. */
     int pop(s16 code);
     /* Reads the code at msg[no] and returns its length in s16. */
     int push(s16 *msg, u32 no);
@@ -214,18 +214,18 @@ struct MsgType4
     s16 param[2];
 };
 
-/* The code at the beginning of a text. */
+/* The type code at the start of a text. */
 struct MsgType
 {
-    /* kind: the number in the name of its MSG_TAG_TYPE_ */
+    /* kind: the number in the name MSG_TAG_TYPE_ */
     enum
     {
         KIND_NONE = -1,
-        KIND_TALK = 0,      /* somebody speaks: cCockpit_CharactorMessage */
+        KIND_TALK = 0,      /* dialogue: cCockpit_CharactorMessage */
         KIND_TACTICS = 1,   /* cCockpit_TacticsMessage */
-        KIND_TACTICS_2 = 2, /* shown in the same way, but no text has it */
+        KIND_TACTICS_2 = 2, /* displayed the same way, but no text uses it */
         KIND_3 = 3,
-        KIND_VOICE = 4      /* only a voice */
+        KIND_VOICE = 4      /* voice only */
     };
 
     MsgType()
@@ -268,9 +268,9 @@ struct MsgPageInfo
 
     s16 lineNum;       /* 0x00 */
     s16 charNum;       /* 0x02 */
-    s16 start;         /* 0x04: its first s16 */
+    s16 start;         /* 0x04: index of the first s16 */
     s16 time;          /* 0x06: in frames */
-    int isTimeSet;     /* 0x08: the text itself says it */
+    int isTimeSet;     /* 0x08: 1 = the duration is set by the text itself */
     MsgType4 type4;    /* 0x0C */
     MsgType0 type0;    /* 0x10 */
     /* size 0x18 */
@@ -292,15 +292,15 @@ struct MsgInfo
     /* size 0x1C */
 };
 
-/* The texts of one screen, with their letters. */
+/* The texts of one screen, with their font. */
 class cMsgManager
 {
 public:
-    /* A sign from the texture of the screen itself. */
+    /* A character from a texture of the screen itself. */
     struct EXTERNAL_CHAR
     {
         VEC uv;
-        VEC rgba; /* no function reads it (GUESS: the name) */
+        VEC rgba; /* never read (GUESS: the name) */
     };
     struct POS
     {
@@ -328,13 +328,13 @@ public:
     enum
     {
         EXTERNAL_CHAR_MAX = 32,
-        /* loadMsgPack(): the parts of the file */
+        /* loadMsgPack(): the entries of the file */
         PACK_MSG = 0,
         PACK_REPLACE = 1,
         PACK_FONT = 2,
         PACK_ASCII = 3,
         PACK_TEX_TOP = 4, /* the first texture */
-        LINE_ALL = 0xFFFF /* lineEnd: to the end */
+        LINE_ALL = 0xFFFF /* for lineEnd: all lines to the end */
     };
     enum
     {
@@ -343,7 +343,7 @@ public:
 
     cMsgManager();
     ~cMsgManager();
-    /* texNo: its first place in grIdStrManager; there is the texture with the external signs, behind it are those of the font. */
+    /* texNo: the first texture number in grIdStrManager; it holds the texture of the external characters, followed by the font textures. */
     void init(u32 texNo);
     void initExternalChar();
     void release();
@@ -351,7 +351,7 @@ public:
     int loadMsgData(u32 msgFile, u32 replaceFile, u32 fontFile, u32 asciiFile);
     void loadExternalFont(LanguageFlag language);
     int loadMsgPack(u32 fileNo);
-    /* The letters up to the end of the page. length: s16 with the end code, may be 0. Returns 0 at the end of the text. */
+    /* Counts the letters up to the end of the page. length: number of s16 including the end code, may be NULL. Returns 0 at the end of the text. */
     int countMsgPageChar(s16 *msg, u32 *charNum, u32 *length);
     void setupMsgInfo();
     void startMsg();
@@ -363,19 +363,19 @@ public:
     int getMsgLineNum(u32 no);
     SIZE _getMsgDrawSize(u32 no, u32 pageNo, f32 scaleX, f32 scaleY, cLoadMsgDat *dat, bool isReplace);
     SIZE getMsgDrawSize(u32 no, u32 pageNo, f32 scaleX, f32 scaleY);
-    /* Draws the lines from lineTop to lineEnd and returns the place behind the last letter. rgba: 128 = as it is, may be 0. alpha:
-       below 0 = that of rgba. rate: how much of the height of the letters is shown. */
+    /* Draws the lines from lineTop to lineEnd and returns the position after the last letter. rgba: 128 = unchanged,
+       may be NULL. alpha: negative = the alpha of rgba. rate: the visible fraction of the letter height. */
     POS _drawMsg(u32 no, u32 pageNo, u32 lineTop, u32 lineEnd, f32 x, f32 y, u32 unused, f32 scaleX, f32 scaleY, f32 *rgba, f32 alpha,
                  f32 rate, cLoadMsgDat *dat, u32 center, bool isReplace);
     POS drawMsg(u32 no, u32 pageNo, f32 x, f32 y, u32 unused, f32 scaleX, f32 scaleY, f32 alpha, f32 rate, u32 center);
     POS _drawMsgID(u32 no, f32 x, f32 y, f32 scaleX, f32 scaleY, f32 *rgba, cLoadMsgDat *dat, u32 center, u32 lineTop, u32 lineEnd);
     POS drawMsgID(u32 no, f32 x, f32 y, f32 scaleX, f32 scaleY, f32 *rgba, u32 center, u32 lineTop, u32 lineEnd);
-    /* These return the width. */
+    /* These functions return the width. */
     f32 drawChar(FontCode *code, f32 x, f32 y, f32 scaleX, f32 scaleY, f32 *rgba, u32 center);
     f32 drawChar(char c, f32 x, f32 y, f32 scaleX, f32 scaleY, f32 *rgba, u32 center);
-    /* digits: filled up with 0 to so many. */
+    /* digits: minimum number of digits, padded with 0. */
     f32 getValueW_int(int value, f32 scale, int digits);
-    /* digits: behind the point. */
+    /* digits: number of digits after the decimal point. */
     f32 getValueW_float(f32 value, f32 scale, u32 digits);
     f32 drawInt(int value, f32 x, f32 y, f32 scaleX, f32 scaleY, f32 *rgba, bool isRight, int digits, u32 center);
     f32 drawFloat(f32 value, f32 x, f32 y, f32 scaleX, f32 scaleY, f32 *rgba, u32 digits, bool isRight, u32 center);
@@ -386,23 +386,23 @@ public:
     cMsgTagStack tagStack;       /* 0x000 */
     cLoadFontCode fontCode;      /* 0x060 */
     cLoadMsgDat msgDat;          /* 0x070 */
-    cLoadMsgDat replaceDat;      /* 0x084: what stands in place of the codes from MSG_REPLACE_TOP on */
+    cLoadMsgDat replaceDat;      /* 0x084: the texts inserted by the codes from MSG_REPLACE_TOP on */
     cLoadAsciiTable asciiTable;  /* 0x098 */
     cLoadPack pack;              /* 0x0A8 */
-    int isPack;                  /* 0x0BC: loadMsgPack() was called; no function reads it */
+    int isPack;                  /* 0x0BC: 1 = loadMsgPack() was called; never read */
     u32 texNo;                   /* 0x0C0 */
-    u32 texNum;                  /* 0x0C4: textures of the font */
+    u32 texNum;                  /* 0x0C4: number of font textures */
     int priority;                /* 0x0C8 */
-    f32 marginX;                 /* 0x0CC: between two letters */
-    f32 marginY;                 /* 0x0D0: between two lines */
-    int isProportional;          /* 0x0D4: 0 = each letter takes the width of the widest */
+    f32 marginX;                 /* 0x0CC: space between two letters */
+    f32 marginY;                 /* 0x0D0: space between two lines */
+    int isProportional;          /* 0x0D4: 0 = every letter takes the width of the widest one */
     vector<MsgInfo> msgInfo;     /* 0x0D8 */
     vector<MsgInfo> replaceInfo; /* 0x0E8 */
     EXTERNAL_CHAR externalChar[EXTERNAL_CHAR_MAX]; /* 0x100 */
     /* size 0x500 */
 };
 
-/* The distance of the letters and of the lines. */
+/* Sets the spacing between letters and between lines. */
 inline void setMsgMargin(cMsgManager *msgManager, f32 x, f32 y)
 {
     msgManager->marginX = x;

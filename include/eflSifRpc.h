@@ -3,10 +3,10 @@
 
 #include "types.h"
 
-/* The first two words of everything that is sent to the I/O processor */
+/* The first two words of every request to the I/O processor */
 typedef struct RPC_HEAD
 {
-    u32 command; /* 0x0: what the I/O processor is asked to do */
+    u32 command; /* 0x0: the command for the I/O processor */
     u32 guid;    /* 0x4 */
 } RPC_HEAD;
 
@@ -32,7 +32,7 @@ enum
     SEND_BD = 0x30000000
 };
 
-/* The request SEND_BD: copies the sounds of a bank into the memory of the sound chip */
+/* The request SEND_BD: copies the sound data of a bank to the memory of the sound chip */
 typedef struct TRANSFER_REQUEST
 {
     RPC_HEAD head;

@@ -3,60 +3,60 @@
 
 #include "types.h"
 
-/* The screens of the menus are made of parts: pictures, numbers and texts that one table describes.
-   Each part has a type, the function ss_w_prog_type..() of its screen that moves it.
+/* The menu screens consist of parts: images, numbers and texts, described by one table. Each part has a type;
+   the function ss_w_prog_type..() of the screen updates the parts of that type.
 
    Each screen is a class of its own with a copy of the same functions:
-     move_ss_work()          moves the parts of orderNow[] and writes into orderNext[] those that go on
-     ss_w_setup_init_data()  makes the parts from the table of the screen
+     move_ss_work()          updates the parts of orderNow[] and adds those that continue to orderNext[]
+     ss_w_setup_init_data()  creates the parts from the table of the screen
      ss_w_transcation()      calls the function for the type of a part
-     ss_w_...(polyKind, polyNo), ss_w_get_..., ss_w_set_...   do one thing with the picture of a part, whatever its SS_POLY_KIND
-     FadeOut_Alpha(), SetupDark()    set the alpha or the brightness of a picture
-     move_XY(), move_widthXY(), BGmove_XY()   a step of a part to its place or its size, of a sheet to its place
-     BG_Control()            the pause (SS_PAUSE_ACTION), then the sheets (BGWk)
-     ss_auto_repeat()        reads the controller; the arrow buttons count again and again while they are held
+     ss_w_...(polyKind, polyNo), ss_w_get_..., ss_w_set_...   one operation on the image of a part, for every SS_POLY_KIND
+     FadeOut_Alpha(), SetupDark()    set the alpha or the brightness of an image
+     move_XY(), move_widthXY(), BGmove_XY()   move a part, resize a part, move a layer by one step
+     BG_Control()            handles the pause (SS_PAUSE_ACTION), then the layers (BGWk)
+     ss_auto_repeat()        reads the controller; the arrow buttons repeat while they are held
      PickupPadData()         the arrow button of this frame
      BlackOut()              see SSBlackOut */
 
-/* The screens have the same tables and sheets; what they keep of a part, SSWk, is not the same in all of them:
-   SSWk.h, and SSWkMemoryCard.h for cMemoryCard. */
+/* The screens use the same tables and layers, but not the same SSWk, the state of a part: SSWk.h, and
+   SSWkMemoryCard.h for cMemoryCard. */
 struct SSWk;
 
-/* What a part is: a picture (which of the lists of the screen) or a text that is drawn with cMsgManager. */
+/* The kind of a part: an image (from which list of the screen) or a text drawn with cMsgManager. */
 enum SS_POLY_KIND
 {
     SS_POLY_4F = 0,
     SS_POLY_4FT = 1,
     SS_POLY_4G = 2,
     SS_POLY_4GT = 3,
-    SS_POLY_MSG = 4, /* 4 to 6 have no picture */
+    SS_POLY_MSG = 4, /* 4 to 6 have no image */
     SS_POLY_MSG_2 = 5,
     SS_POLY_MSG_3 = 6,
-    SS_POLY_END = 0xFF /* ends the table */
+    SS_POLY_END = 0xFF /* end of the table */
 };
 
-/* What a part is asked to do, SSWk::action */
+/* The request to a part, SSWk::action */
 enum SS_ACTION
 {
     SS_OFF = 0,
     SS_ON = 1,
     SS_FADE_OUT = 2,
     SS_FADE_IN = 3,
-    SS_RELEASE = 4 /* it is not needed any more */
+    SS_RELEASE = 4 /* the part is no longer needed */
 };
 
-/* SSWk::step of the parts that need no steps of their own */
+/* SSWk::step of the parts without states of their own */
 enum SS_STEP
 {
-    SS_STEP_OFF = 0,      /* waits until it is asked for */
+    SS_STEP_OFF = 0,      /* waits for a request */
     SS_STEP_ON = 1,
-    SS_STEP_MOVE = 2,     /* on its way */
-    SS_STEP_FADE_OUT = 2, /* of a part that gets dark and bright by turns */
+    SS_STEP_MOVE = 2,     /* moving */
+    SS_STEP_FADE_OUT = 2, /* of a blinking part */
     SS_STEP_FADE_IN = 3,
-    SS_STEP_END = 99      /* nothing more happens */
+    SS_STEP_END = 99      /* finished */
 };
 
-/* SSWk::step of a light round a cursor, a copy of it that grows again and again */
+/* SSWk::step of the light around a cursor, a copy of the cursor that grows repeatedly */
 enum SS_LIGHT_STEP
 {
     SS_LIGHT_OFF = 0,
@@ -64,7 +64,7 @@ enum SS_LIGHT_STEP
     SS_LIGHT_GROW = 2
 };
 
-/* What a button does that is held */
+/* The states of a button that repeats while it is held */
 enum SS_REPEAT_STEP
 {
     SS_REPEAT_START = 0,
@@ -74,29 +74,29 @@ enum SS_REPEAT_STEP
 /* ss_auto_repeat() */
 enum
 {
-    SS_STICK_MIN = 100,     /* beyond it the left stick counts as an arrow button */
-    SS_REPEAT_FIRST = 40,   /* frames until a held button counts again, */
-    SS_REPEAT_NEXT = 8      /* and from then on */
+    SS_STICK_MIN = 100,     /* above this value the left stick counts as an arrow button */
+    SS_REPEAT_FIRST = 40,   /* frames until the first repeat, */
+    SS_REPEAT_NEXT = 8      /* and between further repeats */
 };
 
-/* SSWk::action of a picture of an item or a weapon, besides SS_ACTION */
+/* SSWk::action of an image of an item or a weapon, in addition to SS_ACTION */
 enum SS_ITEM_ACTION
 {
-    SS_ITEM_SET = 2,  /* show the item SSWk::arg */
-    SS_WEAPON_SET = 3 /* and the weapon */
+    SS_ITEM_SET = 2,  /* shows the item SSWk::arg */
+    SS_WEAPON_SET = 3 /* shows the weapon SSWk::arg */
 };
 
 /* SSWk::flag */
 enum SS_FLAG
 {
-    SS_FLAG_DARK = 1 << 0,  /* gets dark while the screen is paused */
-    SS_FLAG_BRIGHT = 1 << 3 /* gets its full brightness back behind a pause */
+    SS_FLAG_DARK = 1 << 0,  /* darkened while the screen is paused */
+    SS_FLAG_BRIGHT = 1 << 3 /* back to full brightness after a pause */
 };
 
-/* SSWk::kind of the parts that only appear and fade */
+/* SSWk::kind of the parts that only fade in and out */
 enum SS_KIND
 {
-    SS_KIND_SOUND = 99 /* a sound is heard when it appears */
+    SS_KIND_SOUND = 99 /* plays a sound when it appears */
 };
 
 /* A row of the table with the parts of a screen. */
@@ -106,14 +106,14 @@ struct SS_W_DATA
     u8 type;      /* 0x1: which ss_w_prog_type..() */
     u8 kind;      /* 0x2: which one of its type */
     u16 timer;    /* 0x4: frames until its action begins */
-    u32 dataNo;   /* 0x8: its PolyData in the file with the pictures */
+    u32 dataNo;   /* 0x8: index of its PolyData in the texture file */
     u8 bgNo;      /* 0xC */
     u8 flag;      /* 0xD: SS_FLAG */
     /* size 0x10 */
 };
 typedef SS_W_DATA SSPolyData;
 
-/* A place or a speed, copied as one. */
+/* A position or a speed, copied as one unit. */
 struct SS_XY
 {
     f32 x;
@@ -126,7 +126,7 @@ enum BG_STEP
     BG_STEP_NONE = 0, /* it has not moved yet */
     BG_STEP_STOP = 1,
     BG_STEP_MOVE = 2,
-    BG_STEP_PAD = 99 /* moved with the arrow buttons; nothing asks for it */
+    BG_STEP_PAD = 99 /* moved with the arrow buttons; never requested */
 };
 
 /* BGWk::action */
@@ -135,14 +135,14 @@ enum BG_ACTION
     BG_ACTION_MOVE = 1
 };
 
-/* BGWk::kind, the rows of the table with the speeds: a sheet goes to the left and comes back; not in cStageSelect */
+/* BGWk::kind, the rows of the speed table: a layer slides out to the left and back in; not in cStageSelect */
 enum BG_SLIDE
 {
-    BG_SLIDE_OUT = 0,     /* by 300 dots */
+    BG_SLIDE_OUT = 0,     /* by 300 pixels */
     BG_SLIDE_IN = 1,
-    BG_SLIDE_TAB_OUT = 2, /* by 67: a row of a list */
+    BG_SLIDE_TAB_OUT = 2, /* by 67 pixels: a row of a list */
     BG_SLIDE_TAB_IN = 3,
-    BG_SLIDE_WIDE_TAB_OUT = 4, /* by 90 */
+    BG_SLIDE_WIDE_TAB_OUT = 4, /* by 90 pixels */
     BG_SLIDE_WIDE_TAB_IN = 5
 };
 
@@ -153,26 +153,26 @@ enum MOVE_BG
     MOVE_BG_IN = 1
 };
 
-/* A sheet that the parts of a screen lie on and move with. */
+/* A layer: the parts of a screen that are attached to it move with it. */
 struct BGWk
 {
     u8 step;            /* 0x00: BG_STEP */
     u8 field_0x01;      /* 0x01: not used */
     u8 isMoving;        /* 0x02 */
-    u8 kind;            /* 0x03: which row of the table with the speeds */
+    u8 kind;            /* 0x03: row of the speed table */
     u8 request;         /* 0x04 */
     u8 action;          /* 0x05: BG_ACTION */
     u8 field_0x06[2];   /* 0x06: not used */
-    s16 timer;          /* 0x08: frames until it begins */
+    s16 timer;          /* 0x08: frames until it starts */
     union
     {
         struct
         {
             f32 x;           /* 0x0C */
             f32 y;           /* 0x10 */
-            f32 oldXY[3][2]; /* 0x14: in the last three frames, the newest first */
+            f32 oldXY[3][2]; /* 0x14: positions in the last three frames, the newest first */
         };
-        SS_XY pos[4];        /* 0x0C: the same as one list */
+        SS_XY pos[4];        /* 0x0C: the positions above as one array */
     };
     f32 speedX;         /* 0x2C */
     f32 speedY;         /* 0x30 */
@@ -185,7 +185,7 @@ struct BGWk
     /* size 0x5C */
 };
 
-/* How a part or a sheet moves to its place. */
+/* The movement of a part or a layer to its target position. */
 struct SSMoveData
 {
     f32 targetX; /* 0x00 */
@@ -196,48 +196,48 @@ struct SSMoveData
     f32 addY;    /* 0x14 */
 };
 
-/* Where a text stands. */
+/* The position and style of a text. */
 struct SSLetterData
 {
     f32 x;      /* 0x00 */
     f32 y;      /* 0x04 */
     f32 scaleX; /* 0x08 */
     f32 scaleY; /* 0x0C */
-    u8 color;   /* 0x10: its row in the table with the colours */
+    u8 color;   /* 0x10: row of the colour table */
 };
 
-/* Where a number stands. */
+/* The position and style of a number. */
 struct SSNumberData
 {
     f32 x;       /* 0x00 */
     f32 y;       /* 0x04 */
     f32 scaleX;  /* 0x08 */
     f32 scaleY;  /* 0x0C */
-    u8 color;    /* 0x10: its row in the table with the colours */
-    bool isRight; /* 0x14: it ends at x */
-    int digits;  /* 0x18: filled up with 0 to so many */
+    u8 color;    /* 0x10: row of the colour table */
+    bool isRight; /* 0x14: 1 = x is the right end */
+    int digits;  /* 0x18: minimum number of digits, padded with 0 */
     u32 center;  /* 0x1C */
     int pri;     /* 0x20 */
-    u16 polyNum; /* 0x24: pictures it can take */
+    u16 polyNum; /* 0x24: maximum number of images */
 };
 
-/* One picture of an animation inside of the texture. */
+/* One frame of a texture animation. */
 struct SSUVData
 {
     int field_0x0; /* 0x0: not used, 3 in most rows */
-    int u;     /* 0x4: its place, in pictures */
+    int u;     /* 0x4: column of the frame */
     int v;     /* 0x8 */
-    s16 timer; /* 0xC: frames that it stays */
+    s16 timer; /* 0xC: duration in frames */
 };
 
 /* A bar in one colour. */
 struct SSBarData
 {
-    f32 pos[3]; /* 0x0: GUESS: a place and a depth as the GS counts them; nothing reads it, and no bar is seen there */
+    f32 pos[3]; /* 0x0: GUESS: a position and a depth in GS coordinates; never read, and no bar is visible there */
     u32 color; /* 0xC */
 };
 
-/* The whole screen gets dark at its end and bright at its start, the music with it. */
+/* The fade from and to black at the start and end of a screen, together with the music. */
 struct SSBlackOut
 {
     enum
@@ -256,33 +256,33 @@ struct SSBlackOut
     enum
     {
         STATE_WAIT = 0,
-        STATE_END = 1,  /* it is dark */
-        STATE_START = 2 /* now it may get bright */
+        STATE_END = 1,  /* completely black */
+        STATE_START = 2 /* ready to fade in */
     };
 
     u8 step;       /* 0x00 */
     u8 kind;       /* 0x01 */
     u8 state;      /* 0x02 */
     u8 isBusy;     /* 0x03 */
-    u8 field_0x04; /* 0x04: 0 or 1, set with step at some fades; no function reads it */
+    u8 field_0x04; /* 0x04: 0 or 1, set together with step at some fades; never read */
     s16 timer;     /* 0x06 */
-    s16 musicTimer; /* 0x08: until the music is silent */
+    s16 musicTimer; /* 0x08: frames until the music is silent */
     int alpha;     /* 0x0C */
     int speed;     /* 0x10 */
 };
 
-/* While something lies over the screen, all its parts are dark. */
+/* All parts of a screen are darkened while something covers it. */
 enum SS_PAUSE_ACTION
 {
     SS_PAUSE_NONE = 0,
     SS_PAUSE_DARK = 1,
     SS_PAUSE_BRIGHT = 2,
-    SS_PAUSE_BRIGHT_PICTURE = 4, /* the texts stay away */
-    SS_PAUSE_BRIGHT_NO_PAD = 8,  /* and the buttons do nothing */
-    SS_PAUSE_STAY = 0x80         /* it is dark and stays so */
+    SS_PAUSE_BRIGHT_PICTURE = 4, /* the texts stay hidden */
+    SS_PAUSE_BRIGHT_NO_PAD = 8,  /* the buttons are ignored */
+    SS_PAUSE_STAY = 0x80         /* dark, without a fade */
 };
 
-/* pauseStep of the screens, for each SS_PAUSE_ACTION */
+/* pauseStep of the screens: the state for each SS_PAUSE_ACTION */
 enum SS_PAUSE_STEP
 {
     SS_PAUSE_START = 0,
@@ -290,7 +290,7 @@ enum SS_PAUSE_STEP
     SS_PAUSE_FADE_END = 2
 };
 
-/* The texts of a screen appear and go together. */
+/* All texts of a screen fade in and out together. */
 struct SSLetterFade
 {
     enum
@@ -301,8 +301,8 @@ struct SSLetterFade
     };
 
     u8 action;   /* 0x0 */
-    s8 isOn;     /* 0x1: the texts take alpha */
-    s16 isAlpha; /* 0x2: 1 = alpha changes; no function reads it */
+    s8 isOn;     /* 0x1: 1 = the texts use alpha */
+    s16 isAlpha; /* 0x2: 1 = alpha is changing; never read */
     f32 alpha;   /* 0x4 */
 };
 

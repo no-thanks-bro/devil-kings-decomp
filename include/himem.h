@@ -1,4 +1,4 @@
-/* Sony's allocator for the end of the memory. */
+/* Sony's allocator for the end of main memory. */
 #ifndef HIMEM_H
 #define HIMEM_H
 

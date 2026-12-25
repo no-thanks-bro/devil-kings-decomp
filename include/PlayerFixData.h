@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-/* The files of one of the characters that the player can be. */
+/* The files of a playable character. */
 struct PLAYER_FIX_DATA
 {
     u32 mdbNo; /* 0x00 */
@@ -14,9 +14,9 @@ struct PLAYER_FIX_DATA
 };
 
 extern PLAYER_FIX_DATA PlayerFixData[22];   /* the player */
-extern PLAYER_FIX_DATA EmPlayerFixData[22]; /* the same characters as enemies and friends */
+extern PLAYER_FIX_DATA EmPlayerFixData[22]; /* the same characters as enemies and allies */
 extern u32 PlayerDLLFilecodeTbl[];   /* the module of each character */
-extern u32 EmPlayerDLLFilecodeTbl[]; /* and the one with him as an enemy */
+extern u32 EmPlayerDLLFilecodeTbl[]; /* the module of each character as an enemy */
 extern int PlayerArmyTbl[];    /* eArmyId of each character */
 
 #endif

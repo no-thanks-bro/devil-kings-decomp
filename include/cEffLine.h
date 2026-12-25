@@ -8,7 +8,7 @@
 struct EMI_DATA;
 class cObj;
 
-/* A thin line behind something that flies: a spark, a drop. */
+/* A thin trail behind a flying particle: a spark, a drop. */
 class cEFF_LINE : public cEFF_COM
 {
 public:
@@ -16,8 +16,8 @@ public:
     enum
     {
         MOVE_COMMON = 0,
-        MOVE_GATHER = 1, /* goes to its emitter */
-        MOVE_FREE = 2    /* follows nothing and touches no ground */
+        MOVE_GATHER = 1, /* moves towards its emitter */
+        MOVE_FREE = 2    /* follows nothing and ignores the ground */
     };
     enum
     {
@@ -42,13 +42,13 @@ public:
 
     cEFF_LINE *prev;        /* 0x160 */
     cEFF_LINE *next;        /* 0x164 */
-    VEC trail[TRAIL_MAX];   /* 0x170: where it was in the last frames, trailNo is the newest */
-    VEC basePos;            /* 0x1B0: where its emitter is */
+    VEC trail[TRAIL_MAX];   /* 0x170: positions in the last frames, trailNo is the newest */
+    VEC basePos;            /* 0x1B0: position of the emitter */
     u8 trailNo;             /* 0x1C0 */
-    u8 pointNum;            /* 0x1C1: so many places of trail are drawn */
-    u16 boundNum;           /* 0x1C2: how often it has touched the ground */
+    u8 pointNum;            /* 0x1C1: number of positions in trail that are drawn */
+    u16 boundNum;           /* 0x1C2: number of contacts with the ground */
     int flag;               /* 0x1C4: EFF_ON_SCREEN */
-    u8 followTime;          /* 0x1C8: so many frames it goes with parentMat, FOLLOW_ALWAYS */
+    u8 followTime;          /* 0x1C8: number of frames that it follows parentMat, FOLLOW_ALWAYS */
     EFF_LINE_TAG *tagPtr;   /* 0x1CC */
     /* size 0x1D0 */
 };

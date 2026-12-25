@@ -6,7 +6,7 @@
 class SET_YARARE;
 class cEnemy;
 
-/* A ball around a joint of a model where a blow can hit it. */
+/* A sphere around a joint of a model where an attack can hit it. */
 class cYarare
 {
 public:
@@ -23,13 +23,13 @@ public:
         YARARE_USED = 1
     };
 
-    VEC pos;        /* 0x00: seen from the joint */
+    VEC pos;        /* 0x00: in the space of the joint */
     u32 flag;       /* 0x10 */
     u16 partsNo;    /* 0x14 */
-    u16 kind;       /* 0x16: always 0; nothing reads it */
+    u16 kind;       /* 0x16: always 0; never read */
     f32 radius;     /* 0x18 */
     f32 radiusSq;   /* 0x1C */
-    cYarare *next;  /* 0x20: list of its owner */
+    cYarare *next;  /* 0x20: the next one in the list of its owner */
     /* 0x24: virtual table */
     /* size 0x30 */
 };

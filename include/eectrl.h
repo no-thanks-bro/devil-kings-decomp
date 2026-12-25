@@ -3,20 +3,20 @@
 
 #include "types.h"
 
-/* The end of an interrupt handler: interrupts are allowed again. */
+/* Ends an interrupt handler: enables interrupts again. */
 inline void ExitHandler()
 {
     __asm__ volatile("sync\n"
                      "ei");
 }
 
-/* Stops the program, for the debugger. */
+/* Halts the program for the debugger. */
 inline void breakpoint()
 {
     __asm__ volatile("break 0");
 }
 
-/* Keeps the address of the stack in *save and takes another one. */
+/* Saves the stack pointer in *save and switches to another stack. */
 inline void changeStack(void **save, void *stack)
 {
     __asm__ volatile("move $8, %0\n"

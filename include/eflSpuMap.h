@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-/* The memory of the sound chip, divided into banks. A map has several divisions (pages). */
+/* The memory of the sound chip, divided into banks. A map can have several divisions (pages). */
 
 #ifdef __cplusplus
 extern "C" {

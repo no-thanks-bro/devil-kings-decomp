@@ -27,17 +27,17 @@ public:
     /* moveType */
     enum
     {
-        MOVE_SMOOTH = 0,      /* the trace of a place, made round */
+        MOVE_SMOOTH = 0,      /* the smoothed trail of a moving point */
         MOVE_TRACE = 1,
-        MOVE_TURN = 2,        /* turns around its centre */
-        MOVE_SHAKE = 3,       /* the trace trembles */
-        MOVE_STRETCH = 4,     /* between two places, trembling */
-        MOVE_STRETCH_FAR = 5  /* the same, the far end with a matrix of its own */
+        MOVE_TURN = 2,        /* rotates around its centre */
+        MOVE_SHAKE = 3,       /* a shaking trail */
+        MOVE_STRETCH = 4,     /* stretched between two points, shaking */
+        MOVE_STRETCH_FAR = 5  /* the same, the far end follows a matrix of its own */
     };
     enum
     {
         LINK_MAX = 32,
-        CALM = 16 /* a band that trembles has a second trace from this link on: as it would be if it was calm */
+        CALM = 16 /* from this link on, a shaking ribbon also stores its trail without the shaking */
     };
 
     cEFF_SRP *srpSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u16 coreFlg, u16 kind, u8 group, f32 *farPos, MTX *farMat);
@@ -94,34 +94,34 @@ public:
     void clearTag() { srpTag = NULL; }
 
     ANM_TBL *anm;          /* 0x160 */
-    u8 patNo;              /* 0x164: which picture of anm */
-    u8 patTimer;           /* 0x165: until the next one */
+    u8 patNo;              /* 0x164: current frame of anm */
+    u8 patTimer;           /* 0x165: frames until the next one */
     u8 patTime;            /* 0x166 */
     union
     {
-        VEC link[LINK_MAX][2]; /* the two edges of the band at each link, newest at linkNo */
-        VEC line[LINK_MAX * 2]; /* EFF_DRAW_LINE_BAND: the middle of the band */
+        VEC link[LINK_MAX][2]; /* the two edges of the ribbon at each link, newest at linkNo */
+        VEC line[LINK_MAX * 2]; /* EFF_DRAW_LINE_BAND: the centre line of the ribbon */
     } trace;               /* 0x170 */
-    VEC farPos;            /* 0x570: the other end of a band that is stretched between two places */
+    VEC farPos;            /* 0x570: the far end of a ribbon that is stretched between two points */
     VEC farPos2;           /* 0x580: its second edge */
-    VEC farStartPos;       /* 0x590: the same before the matrix of the parent */
+    VEC farStartPos;       /* 0x590: the same before the parent matrix is applied */
     VEC farStartPos2;      /* 0x5A0 */
     VEC pos2;              /* 0x5B0: the second edge, pos is the first */
-    EFF_UV uv[(LINK_MAX + 1) * 4]; /* 0x5C0: four corners for each link */
-    VEC startPos2;         /* 0x9E0: the second edge at startPos */
+    EFF_UV uv[(LINK_MAX + 1) * 4]; /* 0x5C0: four vertices for each link */
+    VEC startPos2;         /* 0x9E0: the initial position of the second edge, startPos is the first */
     cEFF_SRP *prev; /* 0x9F0 */
     cEFF_SRP *next; /* 0x9F4 */
     int flag;              /* 0x9F8: EFF_ON_SCREEN, EFF_FADED_IN */
-    int timer;             /* 0x9FC: frames since the beginning */
+    int timer;             /* 0x9FC: frames since the start */
     int linkNo;            /* 0xA00: the newest link */
     int field_0xa04;       /* 0xA04: only set to 0 */
-    u8 followTime;         /* 0xA08: so many frames it goes with parentMat, FOLLOW_ALWAYS */
+    u8 followTime;         /* 0xA08: number of frames that it follows parentMat, FOLLOW_ALWAYS */
     u8 linkNum;            /* 0xA09 */
-    u8 linkMask;           /* 0xA0A: linkNo begins anew after it */
+    u8 linkMask;           /* 0xA0A: linkNo wraps around after this value */
     u8 field_0xa0b[0x1];   /* 0xA0B: padding */
-    MTX *farMat;           /* 0xA0C: farStartPos goes with it, or NULL */
-    f32 shakeSize;         /* 0xA10: how far it trembles; EFF_DRAW_LINE_BAND: half its width */
-    u8 linkMax;            /* 0xA14: how many links its packet has room for */
+    MTX *farMat;           /* 0xA0C: the matrix that farStartPos follows, or NULL */
+    f32 shakeSize;         /* 0xA10: amplitude of the shaking; EFF_DRAW_LINE_BAND: half its width */
+    u8 linkMax;            /* 0xA14: number of links that fit in its packet */
     u8 tagKind;            /* 0xA15: TAG_KIND */
     u8 field_0xa16[0x2];   /* 0xA16: padding */
     union
@@ -130,7 +130,7 @@ public:
         EFF_TND_TAG *tndTag;
     };                     /* 0xA18 */
     u8 field_0xa1c[0x4];   /* 0xA1C: padding */
-    VEC center;            /* 0xA20: what it turns around */
+    VEC center;            /* 0xA20: centre of the rotation */
     /* size 0xA30 */
 };
 

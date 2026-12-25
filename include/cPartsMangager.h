@@ -10,21 +10,21 @@ union QWORD;
 struct _PLAYER_PARAM;
 class cObj;
 
-/* A texture that is sent anew for each picture: who sends it. */
+/* A texture that is sent to the GS again in every frame, and the piece that sends it. */
 struct PRTS_INFO
 {
-    int partsNo; /* 0x0: in cPartsManager::originParts */
+    int partsNo; /* 0x0: index in cPartsManager::originParts */
     int vramNo;  /* 0x4 */
 };
 
-/* Which file has the texture of a piece, for pieces that share one. */
+/* The file with the texture of a piece, for pieces that share one. */
 struct PARTS_TEX_NO
 {
     int kind;  /* 0x0 */
     int texNo; /* 0x4 */
 };
 
-/* All pieces of the models. A combined model is put together from pieces of up to 32 kinds: clothes, arms, head... */
+/* All pieces of the models. A combined model is assembled from pieces of up to 32 kinds: clothes, arms, head... */
 class cPartsManager
 {
 public:
@@ -33,11 +33,11 @@ public:
         PARTS_TAG_MAX = 512,
         ORIGIN_PARTS_MAX = 384,
         INSTANCE_MAX = 3102,
-        DRAW_MAX = 30, /* models that wear the same piece */
+        DRAW_MAX = 30, /* models that use the same piece */
         PRTS_MAX = 16,
         PARTS_KIND_MAX = 32,
-        PARTS_KIND_NUM = 20, /* those that have files */
-        PARTS_KIND_UNIQ = 12, /* from here on no textures are shared: other00 to other07 */
+        PARTS_KIND_NUM = 20, /* the kinds that have files */
+        PARTS_KIND_UNIQ = 12, /* from this kind on textures are not shared: other00 to other07 */
         PARTS_FILE_MAX = 100
     };
 
@@ -70,7 +70,7 @@ public:
     void SetGlobalMatrix2DMA(u8, u8, QWORD *, PARTS_TRANS_TAGS *);
     void PrepareTrans();
     void SetOT();
-    /* Forgets who shows the parts. */
+    /* Clears the lists of the pieces to draw. */
     void InitVector()
     {
         for (int i = 0; i < ORIGIN_PARTS_MAX; i++) {
@@ -86,19 +86,19 @@ public:
     void RetBGEvent();
 
     PARTS_TAGS partsTag[PARTS_TAG_MAX];             /* 0x00000 */
-    cOriginParts *originParts[ORIGIN_PARTS_MAX];    /* 0x1A000: the pieces of all models that are in memory */
-    cInstanceParts instanceParts[INSTANCE_MAX];     /* 0x1A600: what is drawn in this picture */
-    cInstanceParts *drawList[ORIGIN_PARTS_MAX][DRAW_MAX];      /* 0x206F0: the same, for each piece */
+    cOriginParts *originParts[ORIGIN_PARTS_MAX];    /* 0x1A000: the pieces of all loaded models */
+    cInstanceParts instanceParts[INSTANCE_MAX];     /* 0x1A600: the pieces drawn in this frame */
+    cInstanceParts *drawList[ORIGIN_PARTS_MAX][DRAW_MAX];      /* 0x206F0: the same, sorted by piece */
     int numDraw[ORIGIN_PARTS_MAX];                  /* 0x2BAF0 */
     cInstanceParts *drawListAlpha[ORIGIN_PARTS_MAX][DRAW_MAX]; /* 0x2C0F0: the transparent ones */
     int numDrawAlpha[ORIGIN_PARTS_MAX];             /* 0x374F0 */
     PRTS_INFO prtsInfo[PRTS_MAX];                   /* 0x37AF0 */
     int numPrtsInfo;                                /* 0x37B70 */
-    u8 *realTimeSendFlag;                           /* 0x37B74: for each of originParts: it sends its texture */
+    u8 *realTimeSendFlag;                           /* 0x37B74: for each entry of originParts: 1 = it sends its texture */
     int numOriginParts;                             /* 0x37B78 */
     int numInstanceParts;                           /* 0x37B7C */
-    int sentVramNo;                                 /* 0x37B80: the last texture that is sent anew for this picture */
-    int *texUniqList;                               /* 0x37B84: which textures are the same; at its start the offset of each kind */
+    int sentVramNo;                                 /* 0x37B80: the last texture that was sent again in this frame */
+    int *texUniqList;                               /* 0x37B84: which textures are identical; it starts with the offset of each kind */
     /* size 0x37B90 */
 };
 
@@ -111,11 +111,11 @@ extern int g_numDrawCObj;
 extern int g_numDrawEfm;
 extern cOriginParts gOriginParts[cPartsManager::ORIGIN_PARTS_MAX];
 extern cPartsManager gPartsManager;
-/* The files of the pieces that are loaded, by kind and number. */
+/* The loaded files of the pieces, by kind and number. */
 extern u32 *pPartsMdlTbl[cPartsManager::PARTS_KIND_MAX][cPartsManager::PARTS_FILE_MAX];
 extern u32 *pPartsTexTbl[cPartsManager::PARTS_KIND_MAX][cPartsManager::PARTS_FILE_MAX];
 
-/* Matrices on the scratchpad, and behind the last one of it in the main memory. */
+/* Frees all matrices on the scratchpad; when they are used up, further ones are taken from main memory. */
 void ResetSpramMat();
 MTX *GetSpramMat();
 MTX *GetSpramMat(int no);

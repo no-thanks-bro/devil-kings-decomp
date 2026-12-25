@@ -12,32 +12,32 @@ class cObj;
 class cObjScroll;
 class cOriginParts;
 
-/* How long the side of a square of the stage is. */
+/* The side length of a grid cell of the stage. */
 #define BLOCK_SIZE 200.0f
 
-/* The file with the ground of a room. */
+/* The ground file of a room. */
 struct SCR_FILE
 {
     char id[4];    /* 0x00: "scd" */
     int field_0x04[2]; /* 0x04: not used, 0 in every file */
     int modelNum;  /* 0x0C */
     int field_0x10; /* 0x10: not used, 0 in every file */
-    u32 modelOfs;  /* 0x14: of SCR_FILE_GROUND [modelNum], from the start of the file */
+    u32 modelOfs;  /* 0x14: offset of SCR_FILE_GROUND [modelNum] from the start of the file */
 };
 
 struct SCR_FILE_GROUND
 {
     f32 pos[3];  /* 0x00 */
     f32 ang[3];  /* 0x0C */
-    f32 scale[3]; /* 0x18: the game takes the first one for all three */
-    int no;      /* 0x24: counts them */
+    f32 scale[3]; /* 0x18: the game uses the first value for all three axes */
+    int no;      /* 0x24: index of the entry */
     u8 field_0x28[0x20]; /* 0x28: not used, 0 in every file */
-    u32 mdbOfs;  /* 0x48: from the start of the file */
+    u32 mdbOfs;  /* 0x48: offset from the start of the file */
     u8 field_0x4c[4]; /* 0x4C: not used, never filled: 0xCC in every file */
     /* size 0x50 */
 };
 
-/* Squares that an event leaves out. */
+/* Grid cells that are not drawn during an event. */
 struct CLIP_DATA
 {
     int x;
@@ -50,7 +50,7 @@ struct CLIP_TABLE
     CLIP_DATA data[1]; /* num of them */
 };
 
-/* The ground of a room, in blocks that are drawn near the camera. */
+/* The ground of a room, divided into blocks that are drawn near the camera. */
 class cScroll
 {
 public:
@@ -58,7 +58,7 @@ public:
     {
         BLOCK_NUM_X = 60,
         BLOCK_NUM_Z = 60,
-        DRAW_BLOCK_NUM = 27, /* so many squares are drawn */
+        DRAW_BLOCK_NUM = 27, /* number of blocks that are drawn */
         CLIP_TABLE_MAX = 8,
         OBJ_MAX = 0x1324
     };
@@ -89,32 +89,32 @@ public:
     void TransTest();
     int IsDrawPosition(f32 *pos); /* 1 = the square with this place is NOT drawn */
     void db_ScrTrans();
-    /* Empties the list and gives it room for all models. */
+    /* Empties the list and reserves memory for all models. */
     void InitVector()
     {
         objList.clear();
         objList.reserve(OBJ_MAX);
     }
 
-    int drawDir;  /* 0x00: which eighth of the circle the camera looks into */
-    int drawSide; /* 0x04: the quarter of its square in which the camera stands */
+    int drawDir;  /* 0x00: the direction of the camera, in eighths of a circle */
+    int drawSide; /* 0x04: the quarter of the grid cell that contains the camera */
     int field_0x08; /* 0x08: only set to 0 */
     int field_0x0c; /* 0x0C: only set to 0 */
     int field_0x10; /* 0x10: only set to 0 */
     int field_0x14; /* 0x14: only set to 0 */
     int field_0x18; /* 0x18: only set to 0 */
-    int clipGame;  /* 0x1C: 0 while an event has its own distance of view */
-    /* What is far away becomes transparent: from the depth alphaFogZ on, by alphaFogRate (of 128) for each unit of depth.
-       The depth is the one on the screen: it gets smaller with the distance. */
-    f32 alphaFogOfs;  /* 0x20: is added to alphaFogZ */
+    int clipGame;  /* 0x1C: 0 while an event uses its own draw distance */
+    /* Distant objects become transparent: from the depth alphaFogZ on, by alphaFogRate (of 128) per unit of depth.
+       This is the depth on the screen, which decreases with the distance. */
+    f32 alphaFogOfs;  /* 0x20: added to alphaFogZ */
     f32 alphaFogZ;    /* 0x24 */
     f32 alphaFogRate; /* 0x28 */
-    f32 clipDist;  /* 0x2C: how far the models of the scenery are seen */
-    f32 clipDistST; /* 0x30: the same for those whose texture moves */
-    cObjScroll *block[BLOCK_NUM_Z * BLOCK_NUM_X]; /* 0x34: the ground of each square */
+    f32 clipDist;  /* 0x2C: draw distance of the scenery models */
+    f32 clipDistST; /* 0x30: the same for models with a scrolling texture */
+    cObjScroll *block[BLOCK_NUM_Z * BLOCK_NUM_X]; /* 0x34: the ground block of each grid cell */
     vector<cObjScroll *> objList;                 /* 0x3874 */
     CLIP_TABLE *clipTable[CLIP_TABLE_MAX];        /* 0x3884 */
-    int clipNo;                                   /* 0x38A4: the one that holds now, -1 = none */
+    int clipNo;                                   /* 0x38A4: the current entry, -1 = none */
     /* size 0x38A8 */
 };
 

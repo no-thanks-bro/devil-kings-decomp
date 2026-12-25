@@ -5,7 +5,7 @@
 #include "libgraph.h"
 #include "vec.h"
 
-/* The flags that the program sets for itself, by the names of its flag editor; 12, 13 and 15 have no name there. */
+/* Flags of the running program, named as in its flag editor; 12, 13 and 15 have no name there. */
 enum SYS_FLAG
 {
     SYS_GAME = 0,
@@ -20,15 +20,15 @@ enum SYS_FLAG
     SYS_LOADING = 9,
     SYS_MOT_EVENT = 10,
     SYS_STAGE = 11,
-    SYS_EVENT_WAIT = 12, /* from the request of an event or a mission panel to its last frame: no pause now */
-    SYS_EVENT_PLAY = 13, /* a scene is shown */
+    SYS_EVENT_WAIT = 12, /* from the request of an event or a mission panel to its last frame: the game cannot be paused */
+    SYS_EVENT_PLAY = 13, /* a cutscene is shown */
     SYS_PAD_DISCONNECT = 14,
-    SYS_EVENT = 15,      /* RoomBase::check_Event() has begun an event of the room */
+    SYS_EVENT = 15,      /* RoomBase::check_Event() has started an event of the room */
     SYS_SOFT_RESET_NG = 16,
     SYS_PAL = 17
 };
 
-/* Switches for the developers. */
+/* Debug switches of the developers. */
 enum DEBUG_FLAG
 {
     DBG_EXEPTION_DISP = 0,
@@ -119,7 +119,7 @@ enum DEBUG_FLAG
     DBG_COMPLETE_DATA = 85
 };
 
-/* What stands still, and what is not drawn (.._DISP). */
+/* What is frozen, and what is not drawn (.._DISP). */
 enum STOP_FLAG
 {
     STOP_PLAYER = 0,
@@ -166,25 +166,25 @@ enum
     JOY_BUTTON_MAX = 16
 };
 
-/* One controller as the game sees it. The buttons are bits (SCE_PAD.. of libpad.h). */
+/* One controller, as the game reads it. The buttons are bits (SCE_PAD.. of libpad.h). */
 struct JOY_WORK
 {
     u16 on;                          /* 0x00: held */
     u16 old;                         /* 0x02: held in the last frame */
     u16 trg;                         /* 0x04: pressed in this frame */
-    u16 off;                         /* 0x06: let go in this frame */
+    u16 off;                         /* 0x06: released in this frame */
     u8 field_0x08[4];                /* 0x08: not used */
-    u32 analog2Digital;              /* 0x0C: the left stick counts as the arrow buttons too */
+    u32 analog2Digital;              /* 0x0C: the left stick also counts as the arrow buttons */
     u8 field_0x10[2];                /* 0x10: not used */
-    u16 repeat;                      /* 0x12: pressed, and again and again while it is held */
+    u16 repeat;                      /* 0x12: pressed, and repeatedly while it is held */
     u16 repeatSlow;                  /* 0x14 */
-    s8 repeatTime[JOY_BUTTON_MAX];     /* 0x16: frames until the next time */
+    s8 repeatTime[JOY_BUTTON_MAX];     /* 0x16: frames until the next repeat */
     s8 repeatSlowTime[JOY_BUTTON_MAX]; /* 0x26 */
-    u8 rawRightX;                    /* 0x36: the sticks, 255 = left and up */
+    u8 rawRightX;                    /* 0x36: the raw values of the sticks, 255 = left and up */
     u8 rawRightY;                    /* 0x37 */
     u8 rawLeftX;                     /* 0x38 */
     u8 rawLeftY;                     /* 0x39 */
-    u8 pressUp;                      /* 0x3A: how hard, 0 to 255 */
+    u8 pressUp;                      /* 0x3A: pressure of each button, 0 to 255 */
     u8 pressDown;                    /* 0x3B */
     u8 pressLeft;                    /* 0x3C */
     u8 pressRight;                   /* 0x3D */
@@ -201,36 +201,36 @@ struct JOY_WORK
     s8 rightX;                       /* 0x48 */
     s8 rightY;                       /* 0x49 */
     f32 angle;                       /* 0x4C: of the left stick or the arrow buttons */
-    f32 worldAngle;                  /* 0x50: the same, seen from the camera */
+    f32 worldAngle;                  /* 0x50: the same, relative to the camera */
 };
 
-/* What the screen shows of the memory of the GS, as its registers want it. */
+/* The display registers of the GS: which part of its memory is shown. */
 struct capGsDispEnv
 {
-    sceGsDispEnv env; /* 0x00: the circuit that shows the picture */
+    sceGsDispEnv env; /* 0x00: the circuit that shows the frame */
     u64 dispfb1;      /* 0x28: a second circuit, see MainSetRect() */
     u64 display1;     /* 0x30 */
 };
 
-/* The registers of the GS for the two pictures (Sony's sceGsDBuffDc, changed by Capcom). */
+/* The registers of the GS for the two frame buffers (Sony's sceGsDBuffDc, changed by Capcom). */
 struct capGsDBuffDc
 {
     capGsDispEnv disp[2]; /* 0x000 */
-    sceGifTag giftag0;    /* 0x070: a packet for each picture; it ends before the clearing or behind it */
+    sceGifTag giftag0;    /* 0x070: a packet for each frame buffer; it ends before or after the clearing */
     sceGsDrawEnv1 draw01; /* 0x080 */
     sceGsDrawEnv2 draw02; /* 0x100 */
-    sceGsClear clear0;    /* 0x180: the colour that the picture is cleared with */
+    sceGsClear clear0;    /* 0x180: the colour that the frame is cleared with */
     sceGifTag giftag1;    /* 0x1E0 */
     sceGsDrawEnv1 draw11; /* 0x1F0 */
     sceGsDrawEnv2 draw12; /* 0x270 */
     sceGsClear clear1;    /* 0x2F0 */
-    sceGifTag giftag2;    /* 0x350: the second place, see MainSetRect(); without a depth */
+    sceGifTag giftag2;    /* 0x350: the second buffer, see MainSetRect(); without a depth buffer */
     sceGsDrawEnv1 draw21; /* 0x360 */
     sceGsDrawEnv2 draw22; /* 0x3E0 */
     sceGsClear clear2;    /* 0x460 */
 };
 
-/* How many depths the chains of the packets have. */
+/* The number of depths in each group of drawing chains. */
 enum
 {
     SYS_OT_NUM = 0x100,
@@ -242,39 +242,40 @@ enum
 struct SYSTEM_WORK
 {
     JOY_WORK pad[2];         /* 0x000 */
-    u32 frame;               /* 0x0A8: counts on */
-    u32 bufferNo;            /* 0x0AC: the picture that is drawn now, 0 or 1 */
-    u32 nextBufferNo;        /* 0x0B0: the one that the vertical blank shows while something is loaded */
-    u32 oddField;            /* 0x0B4: which half of the picture the screen shows */
-    u32 vsyncCount;          /* 0x0B8: Main_Get_Vsync() counts it, also in a pause */
+    u32 frame;               /* 0x0A8: frame counter */
+    u32 bufferNo;            /* 0x0AC: the frame buffer that is drawn now, 0 or 1 */
+    u32 nextBufferNo;        /* 0x0B0: the frame buffer that the vertical blank shows during loading */
+    u32 oddField;            /* 0x0B4: the field that the screen shows */
+    u32 vsyncCount;          /* 0x0B8: counted by Main_Get_Vsync(), also during a pause */
     capGsDBuffDc dbuff;      /* 0x0C0 */
-    sceGsDispEnv plainDisp[4]; /* 0x580: GUESS: the name; nothing reads them. For VRAM_FRAME0, then VRAM_STENCIL, each with a second one 0x40 pages behind it */
+    sceGsDispEnv plainDisp[4]; /* 0x580: GUESS: the name; never read. For VRAM_FRAME0, then VRAM_STENCIL, each with a
+                                  second one 0x40 pages behind it */
     u8 field_0x620[4];       /* 0x620: not used */
-    capGsDispEnv *dispNow;   /* 0x624: of the picture that is drawn now */
+    capGsDispEnv *dispNow;   /* 0x624: of the frame that is drawn now */
     sceGsDrawEnv1 *draw1Now; /* 0x628 */
     sceGsDrawEnv2 *draw2Now; /* 0x62C */
-    void *work;              /* 0x630: memory of the packets, from the default heap */
+    void *work;              /* 0x630: memory for the packets, from the default heap */
     void *workNow;           /* 0x634 */
-    u16 startRoomNo;         /* 0x638: these two are what cGame begins with; nothing sets them */
+    u16 startRoomNo;         /* 0x638: this and the next member are the first room of cGame; nothing sets them */
     u16 startPlayerNo;       /* 0x63A */
     u8 field_0x63c[8];       /* 0x63C: not used */
     u16 scratchNo;           /* 0x644: the half of the scratchpad that DrawOt fills next */
-    u8 bgMode;               /* 0x646: 1 = the picture is cleared with a colour; Set_bg_mode() */
-    u8 bgModeOld;            /* 0x647: for Reset_bg_mode() */
+    u8 bgMode;               /* 0x646: 1 = the frame is cleared with a colour; Set_bg_mode() */
+    u8 bgModeOld;            /* 0x647: the value that Reset_bg_mode() restores */
     u8 bgROld;               /* 0x648 */
     u8 bgGOld;               /* 0x649 */
     u8 bgBOld;               /* 0x64A */
-    u32 ot[SYS_OT_NUM];          /* 0x64C: chains of the packets, cleared by Main_draw_clear() */
+    u32 ot[SYS_OT_NUM];          /* 0x64C: drawing chains, cleared by Main_draw_clear() */
     u32 otFront[SYS_OT_FRONT_NUM]; /* 0xA4C: drawn last, with SYS_RECT_OUT only */
     u32 otBack[SYS_OT_BACK_NUM]; /* 0xACC: GUESS: the name; cleared, but never drawn */
-    u32 mojiOt[SYS_OT_MOJI_NUM]; /* 0xB4C: the chains of the text for the developers, 1 is in front */
+    u32 mojiOt[SYS_OT_MOJI_NUM]; /* 0xB4C: the drawing chains of the debug text, 1 is in front */
     u32 sysFlag[1];          /* 0xB54: SYS_FLAG */
     u32 sysFlagOld[1];       /* 0xB58: in the last frame */
     u32 debugFlag[3];        /* 0xB5C: DEBUG_FLAG */
     u32 stopFlag[2];         /* 0xB68: STOP_FLAG */
     u32 stopFlagOld[2];      /* 0xB70 */
     u8 field_0xb78[8];       /* 0xB78: not used */
-    u32 roomFlag[8];         /* 0xB80: events of a room, ROOM_FLAG */
+    u32 roomFlag[8];         /* 0xB80: progress of the events of a room, ROOM_FLAG */
     u8 field_0xba0[0x10];    /* 0xBA0: not used */
 };
 
@@ -285,7 +286,7 @@ inline void Flg_on(u32 *flag, u32 no) { flag[no >> 5] |= 0x80000000 >> (no & 31)
 inline void Flg_off(u32 *flag, u32 no) { flag[no >> 5] &= ~(0x80000000 >> (no & 31)); }
 inline int Flg_ck(u32 *flag, u32 no) { return (flag[no >> 5] & (0x80000000 >> (no & 31))) != 0; }
 
-/* Where the random numbers begin. */
+/* The state of the random number generator. */
 extern int Rnd_base;
 extern int GameRndBase;
 extern f32 GameRndBaseF;

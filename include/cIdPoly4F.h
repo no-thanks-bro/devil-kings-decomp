@@ -3,7 +3,7 @@
 
 #include "cIdObject.h"
 
-/* A square in one colour. */
+/* A quad in one colour. */
 class cIdPoly4F : public cIdObject
 {
 public:

@@ -9,11 +9,11 @@
 
 struct TOBI_ATTACK_DATA;
 
-/* Something that is shot or thrown. */
+/* A projectile. */
 class cTobiBase : public cEnemy
 {
 public:
-    /* Effects that cTobiCtrl ends too */
+    /* Effects that are also ended by cTobiCtrl */
     enum
     {
         EFF_BIGARROW_TAME = 0x157,
@@ -22,8 +22,8 @@ public:
     };
     enum STATE
     {
-        STATE_STANDBY, /* its owner holds it */
-        STATE_SHOT,    /* it has been let go in this frame */
+        STATE_STANDBY, /* held by its owner */
+        STATE_SHOT,    /* fired in this frame */
         STATE_FLY
     };
     /* moveKind */
@@ -31,20 +31,20 @@ public:
     {
         MOVE_PARABOLA,
         MOVE_STRAIGHT,
-        MOVE_TAIKI,          /* it stays in one place and hits */
+        MOVE_TAIKI,          /* stays in one place and hits */
         MOVE_PL07_BIGARROW,
         MOVE_PL07_LIGHTNING,
         MOVE_IWA,            /* a rock */
-        MOVE_HOMING,         /* nothing uses it */
-        MOVE_KANTSU,         /* goes through everybody */
+        MOVE_HOMING,         /* not used */
+        MOVE_KANTSU,         /* passes through its targets */
         MOVE_DROP,           /* the KAWARIMI */
-        MOVE_TAIHO,          /* sinks and explodes */
+        MOVE_TAIHO,          /* falls and explodes */
         MOVE_XAVI,           /* walks over the ground */
         MOVE_DENJIN,         /* a ball of lightning */
         MOVE_BOMB_DROP,      /* a bomb */
-        MOVE_SENKO,          /* a flash */
+        MOVE_SENKO,          /* a flash of light */
         MOVE_ARROWRAIN,
-        MOVE_NINBOMB,        /* nothing uses it */
+        MOVE_NINBOMB,        /* not used */
         MOVE_PL08_SNOWBALL,
         MOVE_HADOUKEN,
         MOVE_OFFENCE,
@@ -54,45 +54,45 @@ public:
         MOVE_PL14_HAWK_2,
         MOVE_SENBON,
         MOVE_PL01_L2ATK,
-        MOVE_NONE /* it stays where it is */
+        MOVE_NONE /* does not move */
     };
-    /* wallKind: what stops it */
+    /* wallKind: the obstacles that stop it */
     enum WALL
     {
         WALL_SHOT,      /* ATARI_SHOT */
         WALL_GROUND,    /* ATARI_GROUND */
-        WALL_GROUND_PL, /* ATARI_GROUND_PL; nothing has it */
+        WALL_GROUND_PL, /* ATARI_GROUND_PL; not used */
         WALL_NONE
     };
-    /* moveStep, for each way to move */
+    /* moveStep, the states of each MOVE */
     enum MOVE_STEP
     {
         IWA_START = 0,
         IWA_FLY = 1,
-        IWA_BROKEN = 2, /* unseen, until its effect is over */
+        IWA_BROKEN = 2, /* invisible until its effect has ended */
 
         BIGARROW_FLY = 0,
-        BIGARROW_HIT = 1, /* it has exploded: unseen, still hits */
+        BIGARROW_HIT = 1, /* exploded: invisible, but can still hit */
 
         LIGHTNING_FLY = 0,
-        LIGHTNING_GROUND = 1, /* lightning at the place where it ended */
+        LIGHTNING_GROUND = 1, /* lightning at the end position */
 
         TAIHO_FLY = 0,
-        TAIHO_HIT = 1, /* it has exploded: unseen, still hits */
+        TAIHO_HIT = 1, /* exploded: invisible, but can still hit */
 
         XAVI_WALK = 0,
-        XAVI_STAND = 1, /* a wall has stopped it */
+        XAVI_STAND = 1, /* stopped by a wall */
         XAVI_TURN = 2,
-        XAVI_HIT = 3, /* it has exploded: unseen, still hits */
+        XAVI_HIT = 3, /* exploded: invisible, but can still hit */
 
         DENJIN_FLY = 0,
-        DENJIN_STAND = 1, /* something has stopped it */
+        DENJIN_STAND = 1, /* stopped by an obstacle */
 
-        SENKO_ATTACK_1 = 0, /* the blow of step 1 */
-        SENKO_ATTACK_2 = 1, /* the blow of step 2 */
+        SENKO_ATTACK_1 = 0, /* the attack of step 1 */
+        SENKO_ATTACK_2 = 1, /* the attack of step 2 */
 
         ARROWRAIN_UP = 0,
-        ARROWRAIN_WAIT = 1, /* unseen */
+        ARROWRAIN_WAIT = 1, /* invisible */
         ARROWRAIN_DOWN_START = 2,
         ARROWRAIN_DOWN = 3,
 
@@ -104,7 +104,7 @@ public:
         SNOWBALL_END = 5,
 
         OFFENCE_FLY = 0,
-        OFFENCE_HIT = 1, /* it has exploded: unseen, still hits */
+        OFFENCE_HIT = 1, /* exploded: invisible, but can still hit */
 
         JSB_FLY = 0,
         JSB_WAIT = 1,
@@ -119,16 +119,16 @@ public:
 
         HAWK_START = 0,
         HAWK_DIVE = 1,
-        HAWK_MOTION = 2, /* close to the ground; the motion for this */
-        HAWK_MOTION_END = 3, /* back to the first motion */
-        HAWK_GLIDE = 4, /* and on */
+        HAWK_MOTION = 2, /* close to the ground; plays the motion for it */
+        HAWK_MOTION_END = 3, /* returns to the first motion */
+        HAWK_GLIDE = 4, /* continues to glide */
         HAWK_RISE = 5,
         HAWK_LEAVE = 6,
-        HAWK_WALL = 7, /* a wall has stopped it */
-        HAWK_WALL_LEAVE = 8, /* upwards */
+        HAWK_WALL = 7, /* stopped by a wall */
+        HAWK_WALL_LEAVE = 8, /* flies upwards */
 
         SENBON_FLY = 0,
-        SENBON_HIT = 1, /* until its effect is over */
+        SENBON_HIT = 1, /* until its effect has ended */
 
         L2ATK_MOVE = 0,
         L2ATK_END = 1
@@ -211,43 +211,43 @@ public:
     void set_Syosoku(f32 syosoku_) { syosoku = syosoku_; }
     void set_Gravity(f32 gravity_) { gravity = gravity_; }
 
-    cEnemy *owner;           /* 0x640: who shoots it, NULL = nobody */
+    cEnemy *owner;           /* 0x640: the character who fires it, NULL = none */
     VEC startPos;            /* 0x650 */
     u32 state;               /* 0x660: STATE */
-    cEnemy *target;          /* 0x664: the one it is aimed at */
+    cEnemy *target;          /* 0x664: its target */
     u8 wallKind;             /* 0x668: WALL */
-    u8 hitWall;              /* 0x669: the stage has stopped it in this frame */
-    u8 hasTarget;            /* 0x66A: targetPos counts */
+    u8 hitWall;              /* 0x669: 1 = stopped by the stage in this frame */
+    u8 hasTarget;            /* 0x66A: 1 = targetPos is used */
     union                    /* 0x66B */
     {
-        u8 hawkEffNo;        /* a hawk: which of two sets of effects */
-        u8 isHitNow;         /* a snowball: it hit somebody in this frame; only set */
+        u8 hawkEffNo;        /* a hawk: selects one of two sets of effects */
+        u8 isHitNow;         /* a snowball: 1 = it hit somebody in this frame; only set */
     };
-    u32 hitFlag;             /* 0x66C: of the wall that it hit */
-    f32 syosoku;             /* 0x670: how far it flies in a frame */
+    u32 hitFlag;             /* 0x66C: flags of the wall that it hit */
+    f32 syosoku;             /* 0x670: distance per frame */
     f32 atkRange;            /* 0x674 */
-    f32 speedY;              /* 0x678: for one that flies in a curve; a snowball: how high it is above the ground */
+    f32 speedY;              /* 0x678: of a projectile with a curved path; of a snowball: its height above the ground */
     f32 speedXZ;             /* 0x67C */
     f32 gravity;             /* 0x680 */
-    f32 maxDist;             /* 0x684: how far it gets */
+    f32 maxDist;             /* 0x684: range */
     s16 timer;               /* 0x688 */
     s16 effTimer;            /* 0x68A */
-    s16 count;               /* 0x68C: frames, for a second purpose of the way it moves */
+    s16 count;               /* 0x68C: frame counter for a second purpose, depending on MOVE */
     union                    /* 0x68E */
     {
         s16 ryuhaIdx;        /* MOVE_XAVI: cPl::useryuhaIdx of its owner */
-        s16 effCount;        /* a hawk, MOVE_PL01_L2ATK: frames, for the effects that come again and again */
+        s16 effCount;        /* a hawk, MOVE_PL01_L2ATK: frame counter for the repeated effects */
     };
     ATK_CK_WORK atk;         /* 0x690 */
-    VEC move;                /* 0x6D0: for each frame, of one that flies in a curve */
-    VEC targetPos;           /* 0x6E0: also where one falls to or falls from; MOVE_TAIHO: x = degrees that it sinks in a frame */
+    VEC move;                /* 0x6D0: movement per frame on a curved path */
+    VEC targetPos;           /* 0x6E0: also the start or end point of a fall; MOVE_TAIHO: x = degrees that it turns downwards per frame */
     u8 moveStep;             /* 0x6F0: MOVE_STEP */
-    u8 isHoming;             /* 0x6F1: it follows target, else it goes to targetPos */
+    u8 isHoming;             /* 0x6F1: 1 = follows target, otherwise flies to targetPos */
     u8 moveKind;             /* 0x6F2: MOVE */
-    u8 shotKind;             /* 0x6F3: which one of several of its kind: direction, speed or effect */
+    u8 shotKind;             /* 0x6F3: variant within its kind: direction, speed or effect */
     /* size 0x700 */
 };
 
-extern cTobiBase TB; /* 0x618410: nothing uses it */
+extern cTobiBase TB; /* 0x618410: not used */
 
 #endif

@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-/* The loadable modules that are in memory: rooms, menus, players, weapons. */
+/* The loaded modules: rooms, menus, players, weapons. */
 class cDLLManager
 {
 public:
@@ -14,18 +14,18 @@ public:
 
     struct DLL
     {
-        void *data; /* 0x0: NULL = a free place */
+        void *data; /* 0x0: NULL = free slot */
         u32 fileNo; /* 0x4 */
     };
 
     cDLLManager();
     virtual ~cDLLManager();
     void init();
-    /* Loads the module fileNo if it is not there yet. */
+    /* Loads the module fileNo if it is not loaded yet. */
     void loadDLL(u32 fileNo);
     void unloadDLL(u32 fileNo);
 
-    int num;          /* 0x00: how many are loaded */
+    int num;          /* 0x00: number of loaded modules */
     DLL dll[DLL_MAX]; /* 0x04 */
     /* 0xA4: virtual table */
     /* size 0xA8 */

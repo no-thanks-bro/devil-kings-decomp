@@ -6,7 +6,7 @@
 
 class cIdPoly4FT;
 
-/* The glow of a menu's cursor: the picture grows and fades away, again and again. */
+/* The glow of a menu cursor: a copy of the image that repeatedly grows and fades out. */
 class MovePolygon
 {
 public:
@@ -14,9 +14,9 @@ public:
     void move_Poly();
     void end_Poly();
 
-    VEC xywh;         /* 0x00: the picture as it was, for the end: its place and size */
+    VEC xywh;         /* 0x00: original position and size of the image, restored at the end */
     VEC rgba;         /* 0x10 */
-    int wait;         /* 0x20: pictures until it grows again */
+    int wait;         /* 0x20: frames until it grows again */
     cIdPoly4FT *poly; /* 0x24 */
     /* size 0x30 */
 };

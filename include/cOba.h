@@ -8,21 +8,21 @@ struct OBA_SUB;
 class cEnemy;
 class cEnemyHuman;
 
-/* The space that a body takes up: others are pushed out of it. */
+/* The cylinder that a body occupies: other bodies are pushed out of it. */
 class cOba
 {
 public:
     enum /* cOba::flag */
     {
-        OBA_HIT = 1 << 0,   /* it touched another one in this frame */
+        OBA_HIT = 1 << 0,   /* touched another body in this frame */
         OBA_OFF = 1 << 1,
-        OBA_HEAVY = 1 << 2, /* only others of this kind push it */
-        OBA_ALONE = 1 << 3  /* only the player pushes it */
+        OBA_HEAVY = 1 << 2, /* only pushed by others of this kind */
+        OBA_ALONE = 1 << 3  /* only pushed by the player */
     };
     enum /* OBA_SUB::flag */
     {
         OBA_SUB_OFF = 1 << 0,
-        OBA_SUB_NO_HIT = 1 << 1 /* it pushes others, but does not count as touched */
+        OBA_SUB_NO_HIT = 1 << 1 /* pushes others, but does not count as touched */
     };
     enum
     {
@@ -50,10 +50,10 @@ public:
     f32 *emPos;               /* 0x0C: cEnemy::pos */
     f32 *emAng;               /* 0x10: cEnemy::ang */
     u8 field_0x14[0xC];       /* 0x14: padding */
-    VEC push;                 /* 0x20: where the others push it */
+    VEC push;                 /* 0x20: how far the others push it */
     u8 isInit;                /* 0x30 */
     u8 field_0x31;            /* 0x31: only set to 0 */
-    u8 hitNum;                /* 0x32: how many bodies it touches */
+    u8 hitNum;                /* 0x32: number of bodies that it touches */
     u8 isHitPl;               /* 0x33: it touches the player */
     cEnemyHuman *hitEm[HIT_EM_MAX]; /* 0x34 */
     /* 0x3C: virtual table */

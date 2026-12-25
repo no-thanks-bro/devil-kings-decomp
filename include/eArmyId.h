@@ -1,7 +1,7 @@
 #ifndef EARMYID_H
 #define EARMYID_H
 
-/* The armies, by the lords of PlayerArmyTbl; the soldiers of each: ARMY_EM_ID() */
+/* The armies, named after the lords of PlayerArmyTbl; the soldiers of each: ARMY_EM_ID() */
 enum eArmyId
 {
     ARMY_ODA = 0,

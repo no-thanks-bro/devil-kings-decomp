@@ -4,13 +4,13 @@
 #include "types.h"
 #include "vec.h"
 
-/* In place of a number in Vinfo: no texture. */
+/* Used instead of a number in Vinfo: no texture. */
 enum
 {
     VINFO_NO_NONE = 0xFFFFFFFF
 };
 
-/* A texture and the part of it that is shown. */
+/* A texture and the visible part of it. */
 struct TEX
 {
     VEC uv;    /* 0x00: left, top, right, bottom, 0 to 1 */
@@ -18,24 +18,24 @@ struct TEX
     /* size 0x20 */
 };
 
-/* How a picture of the menus looks: what the screens fill in and hand to setPoly(). The kinds need different parts of it. */
+/* The properties of an image in the menus, which the screens fill in and pass to setPoly(). Each kind uses only some of them. */
 struct PolyData
 {
     enum POLY_KIND
     {
-        KIND_F = 1,  /* one colour */
-        KIND_G = 2,  /* a colour for each corner */
+        KIND_F = 1,  /* a single colour */
+        KIND_G = 2,  /* a colour for each vertex */
         KIND_FT = 3, /* the same two with a texture */
         KIND_GT = 4
     };
 
-    VEC xywh;     /* 0x00: its place, seen from the parent; center says what x and y mean */
+    VEC xywh;     /* 0x00: position and size, relative to the parent; center defines the origin */
     VEC rot;      /* 0x10 */
     int priority; /* 0x20: 1 (in front) to 31 (behind) */
     u32 center;   /* 0x24: cIdObject::CENTER */
     int blendType; /* 0x28: cIdObject::BLEND */
     u8 kind;      /* 0x2C: POLY_KIND */
-    VEC rgba;     /* 0x30: 128 = the colour as it is */
+    VEC rgba;     /* 0x30: 128 = unchanged colour */
     union
     {
         TEX ft;         /* 0x40 */
@@ -44,26 +44,26 @@ struct PolyData
             VEC rgba1;  /* 0x40 */
             VEC rgba2;  /* 0x50 */
             VEC rgba3;  /* 0x60 */
-            TEX tex;    /* 0x70: only with a texture */
+            TEX tex;    /* 0x70: only for the kinds with a texture */
         } g;
     };
     /* size 0x90 */
 };
 
-/* The first values: 50 x 50 at the upper left, white, behind all others; all of the texture 0. */
+/* Sets the defaults: 50 x 50 at the upper left, white, behind everything else; all values of the texture are 0. */
 void initPolyF(PolyData *data);
 void initPolyFT(PolyData *data);
 void initPolyG(PolyData *data);
 void initPolyGT(PolyData *data);
 
-/* center: cIdObject::CENTER. They return out. */
+/* center: cIdObject::CENTER. Both functions return out. */
 f32 *RectToXYWH(f32 *out, const f32 *rect, u32 center);
 f32 *XYWHToRect(f32 *out, const f32 *xywh, u32 center);
-/* Moves xywh by add and returns it: to the right and down when it is centred, the other way when it is fixed to the right or
-   lower edge, not at all without a flag. */
+/* Moves xywh by add and returns it: right and down if it is centred, in the opposite direction if it is aligned to
+   the right or lower edge, not at all without a flag. */
 f32 *addXYWH_XY_dir(f32 *xywh, f32 *add, u32 center);
 
-/* A picture of the menus and of the displays during the fight. */
+/* An image of the menus or of the display during a battle. */
 class cIdObject
 {
 public:
@@ -79,14 +79,14 @@ public:
         KIND_CHAR = 7
     };
 
-    /* What set() and setPoly() take over. */
+    /* Which properties set() and setPoly() copy. */
     enum UPDATE_FLAG
     {
         UPDATE_XYWH = 0x01,
         UPDATE_RGBA = 0x02,
         UPDATE_ROT = 0x04,
         UPDATE_UV = 0x08,
-        UPDATE_RGBA_EX = 0x10 /* the colours of the other corners */
+        UPDATE_RGBA_EX = 0x10 /* the colours of the other vertices */
     };
 
     enum BLEND
@@ -95,7 +95,7 @@ public:
         BLEND_ADD = 1
     };
 
-    /* Which point of the picture x and y are; without a flag the left or the upper edge. */
+    /* The reference point of x and y; without a flag the left or upper edge. */
     enum CENTER
     {
         CENTER_X = 0x01,
@@ -111,21 +111,21 @@ public:
         PRIORITY_NUM = 32
     };
 
-    /* The chain in which it is drawn. */
+    /* The drawing chain. */
     enum OT_TYPE
     {
-        OT_TYPE_ID = 0,  /* the one of the menus */
-        OT_TYPE_GAME = 1 /* the one of the fight; the program tests only for "not 0" */
+        OT_TYPE_ID = 0,  /* the chain of the menus */
+        OT_TYPE_GAME = 1 /* the chain of the battle; tested only as "not 0" */
     };
 
-    /* When a pixel is drawn. */
+    /* The depth test. */
     enum Z_TEST
     {
         Z_TEST_ALWAYS = 1,
-        Z_TEST_GEQUAL = 2 /* not behind what is there already */
+        Z_TEST_GEQUAL = 2 /* drawn unless something nearer is already there */
     };
 
-    /* The corners in pos. */
+    /* The vertices in pos. */
     enum CORNER
     {
         LEFT_TOP = 0,
@@ -135,7 +135,7 @@ public:
     };
 
     cIdObject();
-    cIdObject(f32 left, f32 top, f32 right, f32 bottom, f32 *rgba, f32 *uv, f32 *rot); /* takes none of them over */
+    cIdObject(f32 left, f32 top, f32 right, f32 bottom, f32 *rgba, f32 *uv, f32 *rot); /* ignores all its arguments */
     void SetPriority(int priority);
     void SetPriorityNoCheck(int priority);
     int IsUnderUse() const;
@@ -177,9 +177,9 @@ public:
     virtual ~cIdObject() {}
     virtual void PrepareUse();
     virtual void Reset();
-    /* Writes its packet to packet and returns the size in bytes, 0 when it does not fit in front of end. */
+    /* Writes the GS packet to packet and returns its size in bytes, 0 if it does not fit before end. */
     virtual int Trans(u32 *packet, u32 *end) = 0;
-    /* Puts the packet into the chain. */
+    /* Adds the packet to the drawing chain. */
     virtual int SetOT() = 0;
     virtual void getPoly(PolyData *data) const = 0;
     virtual void setPoly(const PolyData *data) = 0;
@@ -206,30 +206,30 @@ public:
     u16 subUpdateFlag(u16 flag) { return updateFlag &= ~flag; }
     u16 setUpdateFlag(u16 flag) { return updateFlag = flag; }
 
-    VEC pos[4];       /* 0x00: CORNER; on a screen of 512 x 448 */
-    VEC rgba;         /* 0x40: 128 = the colour as it is */
+    VEC pos[4];       /* 0x00: CORNER; in screen coordinates of 512 x 448 */
+    VEC rgba;         /* 0x40: 128 = unchanged colour */
     VEC rot;          /* 0x50 */
-    int underUse;     /* 0x60: lent out by cIdDrawManager */
+    int underUse;     /* 0x60: 1 = in use, handed out by cIdDrawManager */
     int draw;         /* 0x64 */
-    int drawKeep;     /* 0x68: draw as it was before hide() */
-    int dmaMemory;    /* 0x6C: there is room for its packet */
+    int drawKeep;     /* 0x68: value of draw before hide() */
+    int dmaMemory;    /* 0x6C: 1 = there is enough memory for its packet */
     int blendType;    /* 0x70: BLEND */
-    u64 alpha;        /* 0x78: the GS register ALPHA for it */
+    u64 alpha;        /* 0x78: the value of the GS register ALPHA for blendType */
     int priority;     /* 0x80: 1 (in front) to 31 (behind) */
-    f32 z;            /* 0x84: for the corners that are set next; 65535 is in front of everything */
-    int zTest;        /* 0x88: Z_TEST_..., as the GS register TEST has it */
-    int zMask;        /* 0x8C: 1 = leaves the Z buffer as it is */
+    f32 z;            /* 0x84: depth of the vertices that are set next; 65535 is in front of everything */
+    int zTest;        /* 0x88: Z_TEST_..., as in the GS register TEST */
+    int zMask;        /* 0x8C: 1 = does not write to the Z buffer */
     u32 *packet;      /* 0x90: 0 = nothing to draw */
     u32 center;       /* 0x94: CENTER */
     u16 updateFlag;   /* 0x98: UPDATE_FLAG */
     s8 kind;          /* 0x9A: KIND */
     int otType;       /* 0x9C: OT_TYPE */
-    cIdObject *parent; /* 0xA0: pos is seen from its place */
+    cIdObject *parent; /* 0xA0: pos is relative to its position */
     /* 0xA4: virtual table */
     /* size 0xB0 */
 };
 
-/* A texture that is sent anew for each picture. */
+/* A texture that is sent to the GS again in every frame. */
 class RTItem
 {
 public:
@@ -251,10 +251,10 @@ public:
 
     u32 vinfoNo;  /* 0x0: VINFO_NO_NONE */
     void *file;   /* 0x4 */
-    int isShared; /* 0x8: file belongs to someone else, unloadTex() leaves it alone */
+    int isShared; /* 0x8: 1 = file is owned by somebody else, unloadTex() does not free it */
 };
 
-/* The textures of one screen. The pictures know them by a number that counts from 0; here is their place in Vinfo. */
+/* The textures of one screen. The images refer to them by an index from 0, which is mapped to an index in Vinfo here. */
 class cTexManager
 {
 public:
@@ -276,15 +276,15 @@ public:
     u32 getVinfoNoExist(u32 no, u32 *texNo);
     int getRegistNum();
 
-    u32 *vinfoNo;    /* 0x00: max of them */
+    u32 *vinfoNo;    /* 0x00: max entries */
     u16 max;         /* 0x04 */
     s16 registNum;   /* 0x06 */
-    int lastFileNo;  /* 0x08: of the texture that came last, as Vinfo knows it; -1 = it came without a number */
+    int lastFileNo;  /* 0x08: file number of the last texture in Vinfo; -1 = it had none */
     RTItem realTimeTex; /* 0x0C */
     /* size 0x18 */
 };
 
-/* The file of a screen (.id): its pictures and a list of its textures. The textures themselves are in the .pack behind it. */
+/* The file of a screen (.id): its images and a list of its textures. The textures themselves are in the .pack file that follows it. */
 struct ID_FILE
 {
     u8 field_0x00[8]; /* 0x00: not used */
@@ -301,7 +301,7 @@ struct ID_TEX_HEADER
 
 struct ID_TEX_DATA
 {
-    u32 fileNo;   /* 0x00: counted from FILE_ID_TEX */
+    u32 fileNo;   /* 0x00: relative to FILE_ID_TEX */
     int vramKind; /* 0x04 */
     u32 field_0x08[2]; /* 0x08: not used */
     /* size 0x10 */
@@ -320,7 +320,7 @@ struct ID_POLY_DATA
     /* size 0xA0 */
 };
 
-/* A file of a screen in the memory. */
+/* A screen file in memory. */
 class cLoadID
 {
 public:
@@ -329,14 +329,14 @@ public:
         NO_LOAD_MAX = 16
     };
 
-    /* A texture that settingTexManager() leaves out: the screen puts another one into its place. */
+    /* A texture that settingTexManager() skips, because the screen puts another one in its slot. */
     struct NO_LOAD_TEX
     {
         NO_LOAD_TEX() { vinfoNo = VINFO_NO_NONE; }
 
         ID_TEX_DATA data; /* 0x00 */
         u32 texNo;        /* 0x10 */
-        u32 vinfoNo;      /* 0x14: stays VINFO_NO_NONE; nothing reads it */
+        u32 vinfoNo;      /* 0x14: stays VINFO_NO_NONE; never read */
         /* size 0x18 */
     };
 
@@ -350,7 +350,7 @@ public:
     ID_POLY_HEADER *getPolyHeader() const;
     ID_TEX_DATA *getTexData(u32 no) const;
     int setNoLoadTexture(u32 fileNo);
-    /* Loads newFileNo in place of fileNo. */
+    /* Loads newFileNo instead of fileNo. */
     int loadReplaceTexture(u32 fileNo, u32 newFileNo, cTexManager *texManager);
     NO_LOAD_TEX *searchNoLoadFilecode(u32 fileNo);
     /* Loads the textures. toRoomHeap: as cLoadPack::load() */
@@ -360,14 +360,14 @@ public:
 
     NO_LOAD_TEX noLoad[NO_LOAD_MAX]; /* 0x000 */
     u32 noLoadNum;                   /* 0x180 */
-    int isLoaded;                    /* 0x184: 1 = file is to be freed */
+    int isLoaded;                    /* 0x184: 1 = file has to be freed */
     void *file;                      /* 0x188 */
     ID_FILE *header;                 /* 0x18C */
     ID_TEX_HEADER *texHeader;        /* 0x190 */
     ID_TEX_DATA *texData;            /* 0x194 */
     ID_POLY_HEADER *polyHeader;      /* 0x198 */
     ID_POLY_DATA *polyData;          /* 0x19C */
-    u32 packNo;                      /* 0x1A0: the file with the textures */
+    u32 packNo;                      /* 0x1A0: the file that contains the textures */
     /* size 0x1A4 */
 };
 

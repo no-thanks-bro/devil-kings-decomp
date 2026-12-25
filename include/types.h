@@ -10,7 +10,7 @@ typedef int s32;
 typedef unsigned int u32;
 typedef long s64;
 typedef unsigned long u64;
-typedef unsigned long long u128; /* the compiler has 128 bits for it */
+typedef unsigned long long u128; /* a 128-bit integer of this compiler */
 typedef float f32;
 typedef double f64;
 
@@ -22,7 +22,7 @@ typedef double f64;
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 #define FABS(x) ((x) > 0.0f ? (x) : -(x))
-/* The next address or number that size divides. */
+/* Rounds up to the next multiple of size. */
 #define ALIGN(x, size) (((u32)(x) + ((size) - 1)) & ~((size) - 1))
 
 #endif

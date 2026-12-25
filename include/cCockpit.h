@@ -14,7 +14,7 @@
 
 class cEnemyHuman;
 
-/* What is drawn over the picture of the game: gauges, map, messages. */
+/* The display during a battle: gauges, map, messages. */
 class cCockpit
 {
 public:
@@ -36,20 +36,20 @@ public:
     /* Some of the sounds for playSE(). */
     enum
     {
-        SE_TACTICS_2 = 0, /* these three when a message about the battle appears: cCockpit_TacticsMessage::KIND */
+        SE_TACTICS_2 = 0, /* this and the next two when a message about the battle appears: cCockpit_TacticsMessage::KIND */
         SE_TACTICS_0 = 1,
         SE_TACTICS_1 = 2,
         SE_START = 6,      /* "START" appears on a mission panel */
-        SE_PANEL_END = 8,  /* the mission panel goes */
-        SE_STOCK = 10,     /* one more super combo is ready */
-        SE_CURSOR = 24,    /* these three in the pause menu */
+        SE_PANEL_END = 8,  /* the mission panel closes */
+        SE_STOCK = 10,     /* another super combo is ready */
+        SE_CURSOR = 24,    /* this and the next two in the pause menu */
         SE_OK = 26,
         SE_CANCEL = 28,
         SE_BLACK_OUT = 30,
-        SE_CHANGE = 32     /* another value of an option in the pause menu */
+        SE_CHANGE = 32     /* an option in the pause menu is changed */
     };
     void playSE(u32 no, int kind);
-    /* pos: on the display. */
+    /* pos: in display coordinates. */
     void playEffect(u32 no, f32 *pos, u32 kind);
     void playEffectID(u32 no, f32 *pos, s8 priority, u32 kind);
     void hideEffect(u32 no, u32 kind);
@@ -57,14 +57,14 @@ public:
     void deleteEffect(u32 no, u32 kind);
     void hideALLCockpitEffect();
     void resumeALLCockpitEffect();
-    /* isStopToo: they do not move on either (STOP_COCKPIT). */
+    /* isStopToo: they are frozen too (STOP_COCKPIT). */
     void hideALLCockpit(bool isStopToo);
     void resumeALLCockpit(bool isStopToo);
     void setPause();
     int isEndPause();
     int isSelectBackTitle();
     int isALLEventInitOK();
-    /* no: the number under which the sign is ended again. */
+    /* no: the number for removing the marker again. */
     void setMapWall(u32 no, f32 *pos, f32 angle, bool isGenerate);
     void endMapWall(u32 no, bool isDelete);
     void setMapBlink(u32 no, f32 *pos, PointColor color);
@@ -78,10 +78,10 @@ public:
     void setMapGenerate(f32 *pos, PointColor color);
     void setMapDelete(f32 *pos, PointColor color);
     void resetMapPos(u32 no, f32 *pos, u8 kind);
-    /* nextNo follows after no, MSG_NONE = nothing. unitNo: the unit that blinks on the map, or MSG_NONE. */
+    /* nextNo follows after no, MSG_NONE = none. unitNo: the unit that blinks on the map, or MSG_NONE. */
     int sendMsg(u16 no, u16 nextNo, u16 unitNo);
     void executeMsg();
-    /* Is it shown or does it wait? MSG_NONE: any one. */
+    /* Returns whether the message is shown or waiting. MSG_NONE: any message. */
     int isMsgStacked(u16 no);
     void setStartMsg(u16 no);
     void setEndMsg(u16 no);
@@ -121,7 +121,7 @@ public:
     cTexManager *getTexManager() { return &texManager; }
     cMsgManager *getMsgManager() { return &msgManager; }
     int isMsgPlay() { return msgPlay; }
-    /* The message no is the one that is shown now. */
+    /* Returns whether message no is shown now. */
     int isMsgPlay(u32 no)
     {
         if (no == msgNo && msgPlay == 1)
@@ -145,14 +145,14 @@ public:
     void endEvent() { event.endEvent(); }
     void setMapHide(bool mapHide_) { mapHide = mapHide_; }
 
-    cLoadID loadID;                          /* 0x000: only for the pause */
+    cLoadID loadID;                          /* 0x000: only used by the pause menu */
     cMsgManager msgManager;                  /* 0x1B0 */
-    cQue msgQue;                             /* 0x6B0: param0 = the message behind it, param1 = the unit */
-    u16 msgNo;                               /* 0x8B8: the one that is shown */
-    u16 endMsgNo;                            /* 0x8BA: the one that ended in this frame */
+    cQue msgQue;                             /* 0x6B0: param0 = the message that follows it, param1 = the unit */
+    u16 msgNo;                               /* 0x8B8: the current message */
+    u16 endMsgNo;                            /* 0x8BA: the message that ended in this frame */
     int msgPlay;                             /* 0x8BC */
-    u16 finishMsg;                           /* 0x8C0: the last one of the battle: throws out those that wait */
-    int isFinishMsg;                         /* 0x8C4: it was shown, no others come any more */
+    u16 finishMsg;                           /* 0x8C0: the last message of the battle: removes all waiting ones */
+    int isFinishMsg;                         /* 0x8C4: 1 = finishMsg was shown, no more messages are accepted */
     u32 seBankNo;                            /* 0x8C8 */
     cTexManager texManager;                  /* 0x8CC */
     int isStopped;                           /* 0x8E4 */
@@ -178,7 +178,7 @@ public:
     cCockpit_Stop stopPicture;               /* 0xB9D0 */
     cCockpit_Pause pause;                    /* 0xC030 */
     cCockpit_ComboEffect comboEffect;        /* 0xD110 */
-    s16 voiceChara;                          /* 0xDEC0: the voice of a message without a text, -1 = none */
+    s16 voiceChara;                          /* 0xDEC0: the character who speaks a message without text, -1 = none */
     s16 voiceNo;                             /* 0xDEC2 */
     /* 0xDEC4: virtual table */
     /* size 0xDED0 */
@@ -187,8 +187,8 @@ public:
 /* The textures in the file of a player. */
 struct COCKPIT_TEX_PL
 {
-    void *tex0;  /* 0x0: nobody uses it */
-    void *face;  /* 0x4: as many bosses as the stage has, so many versions */
+    void *tex0;  /* 0x0: not used */
+    void *face;  /* 0x4: one version for each boss of the stage */
     void *tex2;  /* 0x8 */
 };
 
@@ -198,7 +198,7 @@ struct COCKPIT_TEX_ROOM
     void *tex[4];
 };
 
-/* The file with the texts for a character and a stage. */
+/* Returns the text file for a character and a stage. */
 int getMsgDataSet(u32 plNo, u32 roomNo);
 COCKPIT_TEX_PL GetCockpitTex_PL(cLoadPack *pack, u32 bossNo);
 COCKPIT_TEX_ROOM GetCockpitTex_Room(cLoadPack *pack);

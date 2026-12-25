@@ -7,12 +7,12 @@
 class cIdPoly4F;
 class cMsgManager;
 
-/* How something is faded in or out. */
+/* The parameters of a fade. */
 struct PAD_FADE
 {
     f32 start;
     f32 end;
-    f32 time; /* frames */
+    f32 time; /* duration in frames */
 };
 
 /* A line of the warning. */
@@ -21,12 +21,12 @@ struct PAD_MSG_POS
     s16 msgNo;   /* 0x00 */
     f32 x;       /* 0x04 */
     f32 y;       /* 0x08 */
-    f32 scaleX;  /* 0x0C: of the letters */
+    f32 scaleX;  /* 0x0C: scale of the letters */
     f32 scaleY;  /* 0x10 */
     VEC rgba;    /* 0x20 */
 };
 
-/* The message during a battle that the controller is missing. */
+/* The warning during a battle that the controller is not connected. */
 class cPadWarning_Cockpit : public cActionCtrl
 {
 public:
@@ -61,7 +61,7 @@ private:
     PAD_FADE msgFade;         /* 0x28 */
 };
 
-/* Shared with the same message at the start of the game (cBootPadCheck). */
+/* Also used by the same message at the start of the game (cBootPadCheck). */
 extern PAD_FADE g_BGFade_Pad_start;
 extern PAD_FADE g_BGFade_Pad_end;
 extern PAD_FADE g_MsgFade_Pad_start;

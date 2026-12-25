@@ -1,4 +1,4 @@
-/* vector of the C++ library (STLport), as far as the game uses it. */
+/* The STLport vector of the C++ library, as far as the game uses it. */
 #ifndef VECTOR_H
 #define VECTOR_H
 
@@ -41,7 +41,7 @@ public:
 
 template <class T> inline const T &max(const T &a, const T &b) { return a < b ? b : a; }
 
-/* The allocator (empty, takes 4 bytes) and the end of its memory. */
+/* The allocator (empty, but takes 4 bytes) and the end of the allocated memory. */
 template <class T, class Alloc> class _STLP_alloc_proxy : public Alloc
 {
 public:
@@ -255,7 +255,7 @@ protected:
         _M_finish = f;
         _M_end_of_storage._M_data = e;
     }
-    /* Numbers and pointers. */
+    /* For numbers and pointers. */
     void _M_insert_overflow(T *position, const T &x, const __true_type &, size_type n, bool atend = false)
     {
         const size_type old_size = size();

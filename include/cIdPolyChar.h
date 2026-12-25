@@ -3,7 +3,7 @@
 
 #include "cIdPoly4FT.h"
 
-/* A square with a texture that has several palettes, such as a letter. */
+/* A quad with a texture that has several palettes, such as a letter. */
 class cIdPolyChar : public cIdPoly4FT
 {
 public:
@@ -16,7 +16,7 @@ public:
 
     void SetRealTimeFlag(int flag) { realTimeFlag = flag; }
 
-    int clutNo; /* 0x120: the palette of 16 colours, as the field CSA of the GS register TEX0 */
+    int clutNo; /* 0x120: number of the 16-colour palette, for the field CSA of the GS register TEX0 */
     /* size 0x130 */
 };
 

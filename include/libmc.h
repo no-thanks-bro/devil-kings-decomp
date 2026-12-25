@@ -4,7 +4,7 @@
 
 #include "types.h"
 
-/* A date of the memory card */
+/* A date on the memory card */
 typedef struct sceMcStDateTime
 {
     u8 Resv2;
@@ -29,7 +29,7 @@ typedef struct sceMcTblGetDir
     u8 EntryName[32];        /* 0x20 */
 } __attribute__((aligned(64))) sceMcTblGetDir;
 
-/* What the functions report through sceMcSync */
+/* Results that the functions return through sceMcSync */
 #define sceMcResSucceed 0
 #define sceMcResChangedCard -1
 #define sceMcResNoFormat -2

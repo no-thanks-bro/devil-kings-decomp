@@ -4,8 +4,8 @@
 #include "cIdDrawManager.h"
 #include "sub_mori.h"
 
-/* Draws the names and texts that are pictures, and the letters. Each texture is sent to the GS anew for every picture; what uses it
-   is asked for again in each picture and drawn directly behind it. */
+/* Draws letters, and the names and texts that are images. Each texture is sent to the GS again in every frame;
+   everything that uses it has to be registered again in every frame and is drawn directly after it. */
 class cIdStrManager
 {
 public:
@@ -20,13 +20,13 @@ public:
         PRIORITY_EVENT_BG = 37 /* SetOTUnderFilter() */
     };
 
-    /* A texture with everything that shows a part of it. */
+    /* A texture and all the quads that use it. */
     struct TEXTURE
     {
         cIdPolyChar *poly[TEXTURE_POLY_MAX]; /* 0x000 */
         int polyNum;                         /* 0x4B0 */
         cTexManager texManager;              /* 0x4B4 */
-        int priority;                        /* 0x4CC: of all its poly */
+        int priority;                        /* 0x4CC: priority of all its quads */
         int isUsed;                          /* 0x4D0 */
         /* size 0x4D4 */
     };
@@ -38,7 +38,7 @@ public:
     void ReleaseTextureALL();
     void Release();
     void InitFrame();
-    /* Nothing uses a texture any more. */
+    /* Removes all quads from the textures. */
     void InitVector()
     {
         if (texture) {
@@ -48,27 +48,27 @@ public:
             }
         }
     }
-    /* no: the place in texture. They return 0 when it is taken. */
+    /* no: index in texture. These functions return 0 if it is already in use. */
     int RegistTexture(int fileNo, u32 no, int vramKind, int priority);
     int RegistTexture(const char *name, u32 no, int vramKind, int priority);
     int RegistTexture(void *file, u32 fileNo, u32 no, int vramKind, int priority);
     int RegistCharacter(f32 *xywh, f32 *uv, f32 *rgba, int no, int clutNo, u32 center, u32 blendType);
     int RegistCharacter(PolyData *data, int no, int clutNo);
-    /* A picture that covers the screen in an event, under the filter. */
+    /* An image that covers the screen during an event, drawn under the filter. */
     int RegistEventBG(f32 *xywh, f32 *uv, f32 *rgba, int no, int clutNo, u32 center);
     int RegistEventBG(PolyData *data, int no, int clutNo);
     int Trans(u32 *packet, u32 *end);
     void SetOT();
     void SetOTUnderFilter();
 
-    TEXTURE *texture; /* 0x0: TEXTURE_MAX of them */
+    TEXTURE *texture; /* 0x0: TEXTURE_MAX entries */
     int textureNum;   /* 0x4 */
     int polyNum;      /* 0x8 */
 };
 
 extern cIdStrManager *grIdStrManager;
 
-/* Loads textures for grIdStrManager while the game goes on. */
+/* Loads textures for grIdStrManager in the background. */
 class cAsyncLoadRTManager
 {
 public:
@@ -82,7 +82,7 @@ public:
     cAsyncLoadRTManager();
     ~cAsyncLoadRTManager();
     void init();
-    /* Returns 0 when a file is still on its way. */
+    /* Returns 0 while a file is still being loaded. */
     int release();
     int registTexture(u32 fileNo, u32 no, int priority);
     void releaseTexture(u32 no);

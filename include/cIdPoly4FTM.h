@@ -4,7 +4,7 @@
 #include "cIdObject.h"
 #include "libgs.h"
 
-/* A square with a texture whose place and form are given directly, such as the pictures of a movie. */
+/* A textured quad with directly given vertices, such as the frames of a movie. */
 class cIdPoly4FTM : public cIdObject
 {
 public:
@@ -39,8 +39,8 @@ public:
     u8 field_0xb0[0x44]; /* 0xB0: not used */
     f32 uv[4];               /* 0x0F4: left, top, right, bottom, 0 to 1 */
     VRAM_INFO *vramInfo;     /* 0x104 */
-    u32 texNo;               /* 0x108: counted by texManager */
-    int realTimeFlag;        /* 0x10C: 1 = the texture that is sent anew for each picture */
+    u32 texNo;               /* 0x108: index in texManager */
+    int realTimeFlag;        /* 0x10C: 1 = uses a texture that is sent again in every frame */
     cTexManager *texManager; /* 0x110 */
     sceGsTex0 tex0;          /* 0x118 */
     /* size 0x120 */

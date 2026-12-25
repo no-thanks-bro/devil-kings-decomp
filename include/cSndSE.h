@@ -5,7 +5,7 @@
 #include "Cse.h"
 #include "CseDmc.h"
 
-/* The sound effects of the game: which banks are in the memory of the sound chip, their volume, the reverb. */
+/* The sound effects of the game: the sound banks in the memory of the sound chip, their volume, the reverb. */
 class cSndSE
 {
 public:
@@ -13,17 +13,17 @@ public:
     {
         BANK_NUM = CCseDmc::BANK_NUM,
         FILE_NONE = 6566,            /* cADX::LINK_DATA_FILE_NUM */
-        FILE_PHD_NEXT = 0x7FFFFFFF,  /* bankLoadRequest(): the file behind the BD */
-        FILE_TSB_NEXT = 0x7FFFFFFE,  /* and the one behind that */
+        FILE_PHD_NEXT = 0x7FFFFFFF,  /* bankLoadRequest(): the file after the BD file */
+        FILE_TSB_NEXT = 0x7FFFFFFE,  /* the file after that one */
         SPU_MEMORY_SIZE = 0x200000
     };
 
-    /* step: how far the loading of a bank is */
+    /* step: the progress of loading a bank */
     enum
     {
         STEP_START = 0,
         STEP_LOAD = 1,
-        STEP_WAIT = 2 /* until the sound chip has the sounds */
+        STEP_WAIT = 2 /* waits for the transfer to the sound chip */
     };
 
     /* the mode of a reverb */
@@ -38,19 +38,19 @@ public:
         SND_TYPE_NUM = 6
     };
 
-    /* where the banks lie in the memory of the sound chip, as CCse::RegistMemMap() takes it */
+    /* the layout of the sound chip memory, in the format of CCse::RegistMemMap() */
     struct SPU_MAP
     {
         char magic[8];          /* 0x00: "SPUMAPDT" */
-        u32 pageNum;            /* 0x08: of the divisions of the memory, here always 1 */
+        u32 pageNum;            /* 0x08: number of divisions of the memory, always 1 here */
         int field_0x0c;         /* 0x0C: only set to 0 */
-        u32 bankSize[BANK_NUM]; /* 0x10: of the BD file, 0 = nothing there */
+        u32 bankSize[BANK_NUM]; /* 0x10: size of the BD file, 0 = empty */
     };
 
     /* the files of a bank */
     struct BANK_DATA
     {
-        u32 bdFileNo;  /* 0x0: the sounds; FILE_NONE = the bank is free */
+        u32 bdFileNo;  /* 0x0: the sound data; FILE_NONE = the bank is free */
         u32 phdFileNo; /* 0x4 */
         u32 tsbFileNo; /* 0x8 */
         u32 isLoaded;  /* 0xC */
@@ -60,15 +60,15 @@ public:
     virtual ~cSndSE();
     void init();
     void main();
-    /* Gives the bank that loadSoundData() will load the files into. */
+    /* Returns the bank that loadSoundData() will load the files into. */
     u32 bankLoadRequest(u32 bdFileNo, u32 phdFileNo, u32 tsbFileNo);
     void resetBankLoadRequest();
     int getBankNoFromBDFilecode(u32 fileNo);
-    /* bd, phd, tsb: get the address of the file, may be 0. */
+    /* bd, phd, tsb: receive the address of the file, may be NULL. */
     void loadBankData(u32 bankNo, u32 bdFileNo, u8 **bd, u32 phdFileNo, u8 **phd, u32 tsbFileNo, u8 **tsb);
     void dispBankLoadInfo();
     int isFinishedLoadSPU();
-    /* Called again and again until it gives 1. */
+    /* Called repeatedly until it returns 1. */
     int loadSoundData();
     void seReq2D(u32 bankNo, u32 no, int kind);
     void seReq3D(u32 bankNo, u32 no, f32 *pos, u32 prog, u32 id1, u32 id2, int low);
@@ -91,13 +91,13 @@ public:
     int get_nowVolumeRateSE() { return nowVolumeRate; }
 
     SPU_MAP spuMap;               /* 0x000 */
-    int sndType[SND_TYPE_NUM];    /* 0x050: SND_TYPE_OFF ... in their order; nothing reads them */
+    int sndType[SND_TYPE_NUM];    /* 0x050: SND_TYPE_OFF ... in order; never read */
     int isInit;                   /* 0x068 */
     int masterVolumeRate;         /* 0x06C: in percent */
-    int userVolumeRate;           /* 0x070: the player's choice, in percent */
-    int nowVolumeRate;            /* 0x074: both together */
+    int userVolumeRate;           /* 0x070: the setting of the player, in percent */
+    int nowVolumeRate;            /* 0x074: product of both rates */
     BANK_DATA bankData[BANK_NUM]; /* 0x078 */
-    SndEffectAttr fxAttr;         /* 0x178: the reverb that is set */
+    SndEffectAttr fxAttr;         /* 0x178: the current reverb */
     /* 0x17C: virtual table */
     /* size 0x180 */
 };

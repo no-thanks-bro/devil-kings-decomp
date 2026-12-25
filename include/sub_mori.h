@@ -8,7 +8,7 @@
 
 class cEnemyHuman;
 
-/* The last n things that were put in: a new one takes the place of the oldest. */
+/* A ring buffer with the last n elements: a new one replaces the oldest. */
 template <class T>
 class cRingBuffer
 {
@@ -59,7 +59,7 @@ void cRingBuffer<T>::release()
     pos = 0;
 }
 
-/* i = 0: the newest one */
+/* i = 0: the newest element */
 template <class T>
 T *cRingBuffer<T>::get(int i)
 {
@@ -82,7 +82,7 @@ void cRingBuffer<T>::fill(T &x)
         buffer[i] = x;
 }
 
-/* How a row of pictures stands to its point. */
+/* The alignment of a row of images relative to its reference point. */
 enum LayoutType
 {
     LAYOUT_LEFT = 0,
@@ -90,14 +90,14 @@ enum LayoutType
     LAYOUT_RIGHT = 2
 };
 
-/* One state of a picture that moves. */
+/* One state of an animated image. */
 struct ActionPeace
 {
     VEC rect; /* 0x00: x, y, width, height */
     VEC rgba; /* 0x10 */
 };
 
-/* A picture comes in, stays and goes: the three states and the frames for each. */
+/* An image appears, stays and disappears: the three states and the duration of each. */
 struct Action3
 {
     ActionPeace start; /* 0x00 */
@@ -110,9 +110,9 @@ struct Action3
 
 struct ShakeParam
 {
-    VEC power;    /* 0x00: how far, on each axis */
-    VEC damping;  /* 0x10: the power is multiplied with it at every turn */
-    IVEC interval; /* 0x20: frames from one turn to the next */
+    VEC power;    /* 0x00: strength on each axis */
+    VEC damping;  /* 0x10: the power is multiplied by it at every change of direction */
+    IVEC interval; /* 0x20: frames between two changes of direction */
     f32 scale;    /* 0x30 */
 };
 
@@ -124,13 +124,13 @@ struct Hermite3Data
     VEC endTangent;   /* 0x30 */
 };
 
-/* Which movement a picture of the display makes, and for how long already. */
+/* The current animation of an image and its progress. */
 class cActionCtrl
 {
 public:
     enum ACTION
     {
-        ACTION_STOP = 0,     /* the next step is ACTION_END */
+        ACTION_STOP = 0,     /* followed by ACTION_END */
         ACTION_START = 1,
         ACTION_IN = 2,
         ACTION_WAIT = 3,
@@ -152,12 +152,12 @@ public:
 
     u32 action;      /* 0x00 */
     u32 prevAction;  /* 0x04 */
-    f32 frame;       /* 0x08: since the action began */
-    f32 frameEnable; /* 0x0C: since the picture appeared or went */
-    int pause;       /* 0x10: the frames do not count on */
+    f32 frame;       /* 0x08: frames since the start of the action */
+    f32 frameEnable; /* 0x0C: frames since the image appeared or disappeared */
+    int pause;       /* 0x10: 1 = the frame counters are paused */
 };
 
-/* A file with several files in it. */
+/* An archive file that contains several files. */
 class cLoadPack
 {
 public:
@@ -174,7 +174,7 @@ public:
     {
         char mark[4]; /* 0x0: "#fpk" */
         u32 num;      /* 0x4 */
-        u32 entry;    /* 0x8: where the list of the entries begins */
+        u32 entry;    /* 0x8: offset of the entry table */
     };
 
     cLoadPack();
@@ -186,13 +186,13 @@ public:
     int getPackDataNum();
 
     u32 fileNo;          /* 0x00 */
-    bool roomHeap;       /* 0x04: it is in the heap that is emptied as a whole */
+    bool roomHeap;       /* 0x04: 1 = allocated in the room heap, which is freed as a whole */
     u8 *data;            /* 0x08 */
     FILE_HEADER *header; /* 0x0C */
     FILE_ENTRY *entry;   /* 0x10 */
 };
 
-/* One line of a menu: a number or a switch. */
+/* An option in a menu: a number or a switch. */
 class cSelect
 {
 public:
@@ -216,21 +216,21 @@ public:
 
     int kind;         /* 0x00: KIND */
     int value;        /* 0x04 */
-    int min;          /* 0x08: of a switch: its value at the beginning */
+    int min;          /* 0x08: of a switch: its initial value */
     int max;          /* 0x0C */
     int step;         /* 0x10 */
     int defaultValue; /* 0x14 */
-    bool loop;        /* 0x18: after the last value comes the first one */
+    bool loop;        /* 0x18: 1 = the first value follows the last one */
     /* 0x1C: virtual table */
 };
 
-/* The lines of a menu. */
+/* The options of a menu. */
 class cSelectList
 {
 public:
     enum
     {
-        SELECT_NOW = 0xFFFF, /* for no: the line where the cursor stands */
+        SELECT_NOW = 0xFFFF, /* for no: the current line */
         SELECT_MAX = 20
     };
 
@@ -256,11 +256,11 @@ public:
     cSelect select[SELECT_MAX]; /* 0x000 */
     int num;                    /* 0x280 */
     int now;                    /* 0x284 */
-    bool loop;                  /* 0x288: after the last line comes the first one */
+    bool loop;                  /* 0x288: 1 = the first line follows the last one */
     /* 0x28C: virtual table */
 };
 
-/* Shakes a picture. */
+/* Shakes an image. */
 class cShake
 {
 public:
@@ -276,17 +276,17 @@ public:
     f32 *shake(f32 *out, bool stop);
 
     VEC pos;                /* 0x00 */
-    VEC dir;                /* 0x10: pos without the scale */
+    VEC dir;                /* 0x10: offset without the scale */
     VEC power;              /* 0x20 */
     int time[AXIS_MAX];     /* 0x30 */
-    int minus[AXIS_MAX];    /* 0x40: which side it is on */
+    int minus[AXIS_MAX];    /* 0x40: current direction on each axis */
     VEC damping;            /* 0x50 */
     int interval[AXIS_MAX]; /* 0x60 */
     f32 scale;              /* 0x70 */
     u32 axisNum;            /* 0x74 */
 };
 
-/* Loads a file while the game goes on. */
+/* Loads a file in the background. */
 class cLoadAsync
 {
 public:
@@ -307,14 +307,14 @@ public:
     int getFilecode();
 
     u32 fileNo;    /* 0x00 */
-    int asyncId;   /* 0x04: of cADX, -1 = none */
+    int asyncId;   /* 0x04: handle in cADX, -1 = none */
     void *dataPtr; /* 0x08 */
     u32 dataSize;  /* 0x0C */
     int startLoad; /* 0x10 */
     int endLoad;   /* 0x14 */
 };
 
-/* A message, and the number of the next one. */
+/* A message, and the index of the next one. */
 union QUE_ITEM
 {
     enum
@@ -339,7 +339,7 @@ union QUE_ITEM
     u32 code[2];
 };
 
-/* Messages that wait, the one with the highest priority in front. */
+/* A priority queue of messages, highest priority first. */
 class cQue
 {
 public:
@@ -375,11 +375,11 @@ struct TIME
 f32 *Hermite3(f32 *out, Hermite3Data *data, f32 rate);
 TIME getTime(f32 frame);
 int IsArea(f32 x, f32 min, f32 max);
-/* The digit of a number, 0 = the last one. */
+/* Returns one digit of a number, digit 0 = the last one. */
 int getDecimal(int number, int digit);
-/* Is that digit another one? */
+/* Returns whether this digit differs between a and b. */
 int IsChangeNumber(int a, int b, u8 digit);
-/* Screen: as the drawing hardware counts; display: from the upper left corner of the picture. */
+/* Converts world coordinates. Screen: GS coordinates; display: relative to the upper left corner of the screen. */
 void WorldToScreen(f32 *world, int *screen);
 void WorldToScreen(f32 *world, f32 *screen);
 void ScreenToWorld(int *screen, f32 *world);
@@ -387,33 +387,33 @@ void DisplayToScreen(int *display, int *screen);
 void DisplayToScreen(f32 *display, f32 *screen);
 void ScreenToDisplay(int *screen, int *display);
 void ScreenToDisplay(f32 *screen, f32 *display);
-/* 1 = it is in the picture */
+/* Returns 1 if the point is on the screen. */
 int ScreenToDisplay2(f32 *screen, f32 *display);
 int WorldToDisplay(f32 *world, f32 *display);
 int IsScreenInDisplay(int *screen);
 int IsScreenInDisplay(f32 *screen);
-/* How high the joint partsNo stands above the enemy's own place. */
+/* Returns the height of the joint partsNo above the enemy's position. */
 f32 GetEmPartsOffsetY(cEnemyHuman *em, int partsNo);
 int EmBasePosToDisplay(cEnemyHuman *em, int partsNo, f32 offsetX, f32 offsetY, f32 *display);
 void vRGBAtoU32RGBA(u32 *out, f32 *rgba);
 void U32RGBAtovRGBA(f32 *out, u32 rgba);
-/* From -1 to 1. */
+/* Returns a value from -1 to 1. */
 f32 StickValueToFactor(s8 value);
 int IsOverGrade(int number, int digit);
-/* Puts num pictures of the same size side by side. */
+/* Places num images of the same size side by side. */
 void SetLayoutString(f32 **rect, u32 num, f32 x, f32 y, f32 stepX, f32 stepY, f32 width, f32 height, LayoutType type);
 int Layout3Number(f32 *rect0, f32 *rect1, f32 *rect2, f32 x, f32 y, f32 stepX, f32 width, f32 height);
 f32 *LimitRect(f32 *rect, f32 *limit);
-/* From x, y, width, height to left, top, right, bottom, and back. */
+/* Converts x, y, width, height to left, top, right, bottom, and back. */
 f32 *SetRectFVEC(f32 *out, f32 *size);
 f32 *SetSizeFVEC(f32 *out, f32 *rect);
-/* rate = 1: all of a */
+/* rate = 1: returns a */
 f32 *VectorBlend(f32 *out, f32 *a, f32 *b, f32 rate);
 f32 *VectorBlend2(f32 *out, f32 *a, f32 *b, f32 *rate);
 f32 FloatBlend(f32 a, f32 b, f32 rate);
 f32 *ColorBlend(f32 *out, f32 *a, f32 *b);
 void *GetPtrAddOffset(void *ptr, u32 offset);
-/* The height of the ground. */
+/* Returns the height of the ground. */
 f32 GetMapPosY(f32 *pos);
 u32 SetAction_Reverse(cActionCtrl *ctrl, ActionPeace *out, f32 startTime, ActionPeace *start, f32 waitTime, ActionPeace *wait, f32 endTime,
                       ActionPeace *end, bool loop, bool stop);

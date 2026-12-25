@@ -4,7 +4,7 @@
 #include "cKeyBord.h"
 #include "global.h"
 
-/* What the player did in one picture. */
+/* The input of the player in one frame. */
 struct REPLAY_FRAME_DATA
 {
     JOY_WORK pad[2];  /* 0x000 */
@@ -12,7 +12,7 @@ struct REPLAY_FRAME_DATA
     u8 field_0x14c[0x34]; /* 0x14C: not used */
 } __attribute__((aligned(16)));
 
-/* Records a battle and plays it again. Only for the developers: its memory lies behind that of a console. */
+/* Records and replays a battle. Only for the developers: its buffer lies beyond the memory of a retail console. */
 class cReplay
 {
 public:
@@ -24,7 +24,7 @@ public:
     };
     enum
     {
-        FILE_ADDR = 0x2300000, /* the number of pictures, then the pictures */
+        FILE_ADDR = 0x2300000, /* the number of frames, followed by the frames */
         DATA_ADDR = 0x2300010,
         DATA_END = 0x4100000
     };

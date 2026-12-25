@@ -5,7 +5,7 @@
 
 class RoomBase;
 
-/* The events of the room in which the battle is. */
+/* The events of the current room. */
 class cScenario
 {
 public:
@@ -15,11 +15,11 @@ public:
     void RoomInit();
     void Move();
     void Release();
-    /* Main and the modules use this object as if it were the room. */
+    /* The program and the modules use this object as if it were the room. */
     RoomBase *operator->() { return room; }
     operator RoomBase *() { return room; }
 
-    RoomBase *room; /* 0x0: NULL outside of a battle */
+    RoomBase *room; /* 0x0: NULL outside of battles */
 };
 
 extern cScenario Scenario;

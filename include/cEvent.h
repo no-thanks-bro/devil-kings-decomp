@@ -11,39 +11,39 @@ class cEm35;
 class cObj;
 class cScrSetMdlWait;
 
-/* The file number of a place that holds none. */
+/* The file number of an unused entry. */
 #define EVT_FILE_NONE 0x19A6
 
-/* What a line of a scene does (EVT_WORK::cmd). */
+/* What a line of a cutscene does (EVT_WORK::cmd). */
 enum EVT_CMD
 {
     EVT_CMD_MDL = 0,        /* moves the player or an enemy */
     EVT_CMD_SCR_MDL = 1,    /* moves a model of the scenery */
     EVT_CMD_2 = 2,
     EVT_CMD_MSG = 3,
-    EVT_CMD_FLAG_ON = 4,    /* a flag of the room */
+    EVT_CMD_FLAG_ON = 4,    /* sets a flag of the room */
     EVT_CMD_FLAG_OFF = 5,
     EVT_CMD_SCR_SHOW = 6,
     EVT_CMD_SCR_HIDE = 7,
-    EVT_CMD_COCKPIT = 8,    /* the picture of a leader, of victory or defeat */
+    EVT_CMD_COCKPIT = 8,    /* the image of a commander, of victory or defeat */
     EVT_CMD_DOOR = 9,
     EVT_CMD_END = 100
 };
 
-/* Whom a line moves (EVT_WORK::mdlKind). */
+/* The object that a line moves (EVT_WORK::mdlKind). */
 enum EVT_MDL_KIND
 {
     EVT_MDL_PLAYER = 0,
     EVT_MDL_ENEMY = 1
 };
 
-/* One line of a scene, from its file. */
+/* One line of a cutscene, as stored in its file. */
 struct EVT_WORK
 {
     enum
     {
         MOT_MAX = 8,
-        FLAG_NO_PLACE = 1, /* the model stays where it is */
+        FLAG_NO_PLACE = 1, /* the model keeps its position */
         PARTNER_ENEMY = 255 /* kind: no is on the back of partnerNo */
     };
 
@@ -51,48 +51,48 @@ struct EVT_WORK
     u16 cmd;              /* 0x04: EVT_CMD */
     u16 flag;             /* 0x06 */
     f32 angY;             /* 0x08 */
-    VEC pos;              /* 0x10: seen from the place of the scene */
+    VEC pos;              /* 0x10: relative to the origin of the cutscene */
     VEC field_0x20;       /* 0x20: not used, 0, 0, 0, 1 in every file */
-    int no;               /* 0x30: enemy, model of the scenery or picture */
+    int no;               /* 0x30: number of the enemy, scenery model or image */
     int field_0x34;       /* 0x34: not used, 0 in every file */
-    u8 motNo[MOT_MAX];    /* 0x38: the motions, one after the other */
-    u8 motLoop[MOT_MAX];  /* 0x40: how often each is played */
+    u8 motNo[MOT_MAX];    /* 0x38: the motions, played one after the other */
+    u8 motLoop[MOT_MAX];  /* 0x40: how often each motion is played */
     u8 field_0x48[0x8];   /* 0x48: not used, 0 in every file */
-    s8 motFile;           /* 0x50: 0 = the model's own motions */
+    s8 motFile;           /* 0x50: 0 = a motion of the model itself */
     u8 field_0x51;        /* 0x51: not used, 1 in every line but EVT_CMD_END */
-    u8 kind;              /* 0x52: of the picture + 1, or the number of the door */
+    u8 kind;              /* 0x52: number of the image + 1, or number of the door */
     u8 field_0x53;        /* 0x53: not used, 0 in every file */
     u8 motNum;            /* 0x54 */
     u8 mdlKind;           /* 0x55: EVT_MDL_KIND */
     u8 msgNo;             /* 0x56 */
     u8 field_0x57;        /* 0x57: padding, 0 in every file */
-    int partnerNo;        /* 0x58: the enemy it sits on, or the number of the flag */
-    int time;             /* 0x5C: the model is hidden so many frames after startFrame */
+    int partnerNo;        /* 0x58: the enemy that it rides, or the number of the flag */
+    int time;             /* 0x5C: the model is hidden this many frames after startFrame */
     u8 field_0x60[0x40];  /* 0x60: not used, 0 in every file */
     /* size 0xA0 */
 };
 
-/* The head of a scene's file; its lines follow. */
+/* The header of a cutscene file; its lines follow. */
 struct EVENT_COMMAND_LIST
 {
     u16 field_0x00;     /* 0x0: not used, 0 in every file */
-    u16 workNum;        /* 0x2: lines without the last one, EVT_CMD_END; nothing reads it */
+    u16 workNum;        /* 0x2: number of lines without the last one, EVT_CMD_END; never read */
     int endFrame;       /* 0x4 */
-    EVT_WORK *work;     /* 0x8: set when it is loaded */
+    EVT_WORK *work;     /* 0x8: set when the file is loaded */
     /* size 0xC */
 };
 
-/* A model that takes part in the scene. */
+/* A model that takes part in the cutscene. */
 struct EVT_MODEL
 {
-    VEC posOld;              /* 0x00: where it stood before */
+    VEC posOld;              /* 0x00: position before the cutscene */
     VEC angOld;              /* 0x10 */
     VEC partnerPosOld;       /* 0x20 */
     VEC partnerAngOld;       /* 0x30 */
     cEm35 *umaOld;           /* 0x40 */
     u16 humanFlagOld;        /* 0x44 */
     cEnemyHuman *em;         /* 0x48 */
-    cEnemyHuman *partner;    /* 0x4C: what it sits on */
+    cEnemyHuman *partner;    /* 0x4C: the model that it rides */
     cScrSetMdlWait *scrMdl;  /* 0x50 */
     void *mot;               /* 0x54 */
     void *seq;               /* 0x58 */
@@ -100,18 +100,18 @@ struct EVT_MODEL
     u16 cmd;                 /* 0x60: EVT_CMD */
     u16 mdlKind;             /* 0x62: EVT_MDL_KIND */
     u8 loopCnt;              /* 0x64 */
-    u8 selfMove;             /* 0x65: it plays its motions itself (cPl::set_eventMotionData) */
+    u8 selfMove;             /* 0x65: 1 = it plays its motions itself (cPl::set_eventMotionData) */
     u32 motFileNo;           /* 0x68 */
     int motSet;              /* 0x6C */
     /* size 0x70 */
 };
 
-/* The files of a scene. */
+/* The files of a cutscene. */
 struct EVT_FILE
 {
     u32 no;                   /* 0x00 */
     EVENT_COMMAND_LIST *list; /* 0x04 */
-    u32 *sound;               /* 0x08: numbers of its effects, music and vibration */
+    u32 *sound;               /* 0x08: numbers of its sound effects, music and vibration */
     u8 *vib;                  /* 0x0C */
     u32 vibNo;                /* 0x10 */
     u32 vibNum;               /* 0x14 */
@@ -123,7 +123,7 @@ struct EVT_CAM_FILE
     u8 *data; /* 0x4 */
 };
 
-/* A pair of files with motions, loaded before the scene. */
+/* A pair of motion files, loaded before the cutscene. */
 struct EVT_MOT_FILE
 {
     u32 motFileNo; /* 0x00 */
@@ -134,7 +134,7 @@ struct EVT_MOT_FILE
     void *seq;     /* 0x14 */
 };
 
-/* The player of scenes: models, their motions and the camera. */
+/* Plays the cutscenes: models, their motions and the camera. */
 class cEvent
 {
 public:
@@ -197,9 +197,9 @@ public:
     u32 modelNum;                   /* 0x8F0 */
     int frame;                      /* 0x8F4 */
     int endFrame;                   /* 0x8F8 */
-    VEC pos;                        /* 0x900: where the scene takes place */
+    VEC pos;                        /* 0x900: origin of the cutscene */
     int moveState;                  /* 0x910 */
-    cADX::ADXT_CHANNEL channel;     /* 0x914: of its music */
+    cADX::ADXT_CHANNEL channel;     /* 0x914: the channel of its music */
     int camLoadState;               /* 0x918 */
     int camLoadId;                  /* 0x91C */
     u32 loadState;                  /* 0x920 */
@@ -210,14 +210,14 @@ public:
     int loadSubId;                  /* 0x934 */
     u32 motFileCnt;                 /* 0x938 */
     int field_0x93c;                /* 0x93C: not used */
-    int loadErrorCnt;               /* 0x940: how often a file could not be read yet */
+    int loadErrorCnt;               /* 0x940: number of failed read attempts */
     u32 motFileNum;                 /* 0x944 */
     u16 endState;                   /* 0x948 */
     u16 ending;                     /* 0x94A */
     u32 endCnt;                     /* 0x94C */
     int cockpitOn;                  /* 0x950 */
     int field_0x954;                /* 0x954: only set to 0 */
-    u32 cameraNo;                   /* 0x958: the file of its camera, CAMERA_NONE */
+    u32 cameraNo;                   /* 0x958: the camera file, CAMERA_NONE */
     int streamWait;                 /* 0x95C */
     void *cinemaTex;                /* 0x960 */
     EVT_MOT_FILE motFile[MODEL_MAX]; /* 0x964 */
@@ -228,7 +228,7 @@ public:
     u32 doorNo;                     /* 0xB54 */
     int doorType;                   /* 0xB58: DoorEventType */
     int useDoor;                    /* 0xB5C */
-    u8 fogR;                        /* 0xB60: the light before the scene */
+    u8 fogR;                        /* 0xB60: this and the following members save the lighting before the cutscene */
     u8 fogG;                        /* 0xB61 */
     u8 fogB;                        /* 0xB62 */
     VEC ambScr;                     /* 0xB70 */

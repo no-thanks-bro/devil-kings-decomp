@@ -1,4 +1,4 @@
-/* Drawing: chains of small packets, and the textures in the memory of the graphics synthesizer (GS). */
+/* Drawing: chains of small packets, and the textures in GS memory. */
 #ifndef LIBGS_H
 #define LIBGS_H
 
@@ -15,26 +15,26 @@ union QWORD
     f32 f[4];
 };
 
-/* A texture in the memory of the GS. */
+/* A texture in GS memory. */
 struct VRAM_INFO
 {
     u8 used;                /* 0x00 */
-    u8 isT32;               /* 0x01: a file that is its own packet */
+    u8 isT32;               /* 0x01: 1 = a T32 file, which is itself a GS packet */
     u8 clutNum;             /* 0x02 */
-    s8 fileFreed;           /* 0x03: the file in the main memory is gone */
-    u16 clutNo;             /* 0x04: its first palette, for Get_clut_addr() */
+    s8 fileFreed;           /* 0x03: 1 = the file has been freed from main memory */
+    u16 clutNo;             /* 0x04: index of its first palette, for Get_clut_addr() */
     u16 width;              /* 0x06 */
     u16 height;             /* 0x08 */
-    void *image;            /* 0x0C: what is sent to the GS */
+    void *image;            /* 0x0C: the data that is sent to the GS */
     void *clut;             /* 0x10 */
-    u16 num;                /* 0x14: textures in the same file */
+    u16 num;                /* 0x14: number of textures in the same file */
     u16 size;               /* 0x16 */
     u16 totalSize;          /* 0x18 */
-    QWORD *imageEnd;        /* 0x1C: the last tag of image */
+    QWORD *imageEnd;        /* 0x1C: the last DMA tag of image */
     QWORD *clutEnd;         /* 0x20 */
     u16 imageNum;           /* 0x24 */
-    u32 offset;             /* 0x28: of its address in that of the file */
-    QWORD bitblt;           /* 0x30: the register BITBLTBUF as the file has it; the address is counted from the start */
+    u32 offset;             /* 0x28: offset of its address relative to that of the file */
+    QWORD bitblt;           /* 0x30: the register BITBLTBUF from the file; its address is relative to the start of the file */
     void *file;             /* 0x40 */
     int fileNo;             /* 0x44 */
     u32 clutTotal;          /* 0x48 */
@@ -44,14 +44,14 @@ struct VRAM_INFO
         sceGsTex0 tex0Field;
     };
     u64 tex1;               /* 0x58 */
-    QWORD callImage[4];     /* 0x60: for a chain that calls image: a tag that leads there, and the return */
+    QWORD callImage[4];     /* 0x60: used by a chain to call image: a tag that jumps there, and the return */
     QWORD callClut[4];      /* 0xA0 */
 };
 
-/* A file with textures as packets (T32). In memory its offsets become addresses, once. */
+/* A texture file that consists of GS packets (T32). Its offsets are converted to addresses once, in memory. */
 struct T32_TEXTURE
 {
-    u32 no;      /* 0x00: place in Vinfo, counted from the first one of the file */
+    u32 no;      /* 0x00: index in Vinfo, relative to the first texture of the file */
     u32 size;    /* 0x04: in bytes */
     u32 clutNum; /* 0x08 */
     u64 tex0;    /* 0x10 */
@@ -60,7 +60,7 @@ struct T32_TEXTURE
 
 struct T32_FILE
 {
-    u32 num;                /* 0x00: textures; T32_IS_MAPPED */
+    u32 num;                /* 0x00: number of textures; T32_IS_MAPPED */
     u32 first;              /* 0x04: the offset of the first packet */
     u32 image;              /* 0x08: offsets of the tags */
     u32 clut;               /* 0x0C */
@@ -75,14 +75,14 @@ enum
     T32_NUM = 0x7FFFFFFF
 };
 
-/* mode of MappingT32(): when the GS loads the palette of a texture */
+/* The mode of MappingT32(): when the GS loads the palette of a texture */
 enum
 {
-    T32_CLUT_AUTO = 1,   /* whenever its address is another one than the last time */
-    T32_CLUT_AS_FILE = 2 /* as the file says */
+    T32_CLUT_AUTO = 1,   /* whenever its address differs from the last one */
+    T32_CLUT_AS_FILE = 2 /* as defined in the file */
 };
 
-/* Who the textures and palettes belong to. */
+/* The owners of textures and palettes. */
 enum
 {
     VRAM_FRAME0 = 0,
@@ -90,10 +90,10 @@ enum
     VRAM_ZBUFF = 2,
     VRAM_STENCIL = 3,
     VRAM_BLUR = 4,
-    VRAM_CLUT = 5,   /* the place of the palettes */
-    VRAM_SYSTEM = 6, /* what the program itself brings */
-    VRAM_RTRANS0 = 7, /* what is sent anew for each picture */
-    VRAM_COMMON_MAX = 8, /* from here on a stage and the menus divide the memory in different ways */
+    VRAM_CLUT = 5,   /* the area of the palettes */
+    VRAM_SYSTEM = 6, /* the textures of the program itself */
+    VRAM_RTRANS0 = 7, /* textures that are sent again in every frame */
+    VRAM_COMMON_MAX = 8, /* from here on the memory is divided differently for a stage and for the menus */
     VRAM_EFF = 8,
     VRAM_SCR = 9,
     VRAM_PL = 10,
@@ -108,13 +108,13 @@ enum
 
 struct VRAM_INFO_SUB
 {
-    u32 texStart;  /* 0x00: its first entry in Vinfo */
+    u32 texStart;  /* 0x00: index of its first entry in Vinfo */
     u32 texMax;    /* 0x04 */
-    u32 texNo;     /* 0x08: the entry that is filled next */
-    u32 addr;      /* 0x0C: its place in the memory of the GS */
+    u32 texNo;     /* 0x08: index of the next free entry */
+    u32 addr;      /* 0x0C: address in GS memory */
     u32 size;      /* 0x10 */
-    u32 texAddr;   /* 0x14: where the next texture goes */
-    s32 clutNo;    /* 0x18: its first palette */
+    u32 texAddr;   /* 0x14: address for the next texture */
+    s32 clutNo;    /* 0x18: index of its first palette */
     u32 clutMax;   /* 0x1C */
     u32 loadClutNo; /* 0x20 */
 };
@@ -136,12 +136,12 @@ extern u8 clutInfo[VRAM_KIND_MAX][CLUT_INFO_MAX]; /* the size of each palette, i
 extern VRAM_INFO_SUB VinfoSub[VRAM_KIND_MAX];
 extern QWORD Ndc[3]; /* the packet of FlushTextureCache() */
 
-/* The packets of the chain. Each begins with the address of the next one, and with a word made of the GS register
-   PRIM (11 bits), the size (15 bits) and the kind (6 bits). */
+/* The packets of the drawing chain. Each begins with the address of the next one, and with a word made of the GS
+   register PRIM (11 bits), the size (15 bits) and the kind (6 bits). */
 #define PACKET_CODE(kind, size, prim) ((kind) << 26 | (size) << 11 | (prim))
 #define PACKET_REG_CODE(reg) PACKET_CODE(PACKET_KIND_REG, 2, reg)
 
-/* The kinds of packets: a place in CreatPacketTbl. */
+/* The kinds of packets: an index in CreatPacketTbl. */
 enum
 {
     PACKET_KIND_REG = 1,
@@ -190,7 +190,7 @@ struct GS_ST
     f32 t;
 };
 
-/* The parts of an entry of the chain: the address of the next one, and whether this one has something to draw. */
+/* The parts of a chain entry: the address of the next entry, and whether this one contains something to draw. */
 enum
 {
     OT_ADDRESS = 0x7FFFFFFF,
@@ -201,7 +201,7 @@ struct GS_COLOR
 {
     u8 r, g, b, a;
 };
-/* The four parts of a colour as one word. */
+/* The four components of a colour as one word. */
 #define RGBA_WORD(color) (*(u32 *)&(color))
 
 struct PACKET
@@ -278,7 +278,7 @@ struct PACKET_SPRT_UV : PACKET
     } vtx[2];
 };
 
-struct PACKET_POLY_F4 : PACKET /* also with three corners */
+struct PACKET_POLY_F4 : PACKET /* also used for three vertices */
 {
     GS_COLOR rgba;
     GS_VERTEX pos[4];

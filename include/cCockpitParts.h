@@ -9,8 +9,8 @@ struct PolyData;
 class cCockpit;
 class cPl;
 
-/* A part of the display during a battle. Its pictures hang on base; it holds the looks of them (PolyData) and its work data, both
-   read from a file by cCockpit::loadCockpit(). */
+/* A part of the display during a battle. Its images are attached to base; it contains their properties (PolyData) and
+   its work data, both read from a file by cCockpit::loadCockpit(). */
 class cCockpitParts : public cActionCtrl
 {
 public:
@@ -23,7 +23,7 @@ public:
     virtual ~cCockpitParts();
     void setNullInfo(PolyData *data);
     void commonInit();
-    /* Once in a frame: idle(), what the part does, update(). */
+    /* Called once per frame: idle(), the update of the part, then update(). */
     virtual void move() = 0;
     virtual void show() = 0;
     virtual void hide() = 0;
@@ -32,16 +32,16 @@ public:
     virtual int getPolyNum() = 0;
     virtual int getWorkSize() = 0;
     virtual void idle() {}
-    /* The first values of the looks. */
+    /* Sets the default properties. */
     virtual void setPolyDefault() = 0;
-    /* Which values the pictures take over: cIdObject::UPDATE_FLAG. */
+    /* Defines which properties are copied to the images: cIdObject::UPDATE_FLAG. */
     virtual void setUpdateFlag() = 0;
-    /* Hands the looks to the pictures. */
+    /* Copies the properties to the images. */
     virtual void update() = 0;
 
     u8 field_0x14[0xC];  /* 0x014: not used */
     cPl *pPl;            /* 0x020: the player's character */
-    cIdPoly4F base;      /* 0x030: is not seen, the parent of the others */
+    cIdPoly4F base;      /* 0x030: invisible, the parent of all other images */
     cCockpit *pCockpit;  /* 0x110 */
     int field_0x114;     /* 0x114: only set to 0 */
     /* 0x118: virtual table */

@@ -1,11 +1,11 @@
-/* Capcom's memory card library: one card, one folder, a save file with several places for data and the files of its icon.
-   A request runs in the background: mcExecute() does a step of it in each frame, mcGetStatus() says where it is. */
+/* Capcom's memory card library: one card, one folder, a save file with several data slots, and the icon files.
+   Requests run in the background: mcExecute() does one step per frame, mcGetStatus() returns the state. */
 #ifndef MC_H
 #define MC_H
 
 #include "types.h"
 
-/* The bits of mcGetStatus() with which it waits for an answer */
+/* The bits of mcGetStatus() that mean it waits for an input */
 enum
 {
     MC_WAIT_YES_NO = 1 << 31,     /* mcInputYesNo() */
@@ -56,7 +56,7 @@ enum
     MC_LOAD_ASK = 0x1E | MC_WAIT_YES_NO
 };
 
-/* What the functions return */
+/* Return values of the functions */
 enum
 {
     MC_OK = 1,
@@ -73,7 +73,7 @@ enum
     MC_ERROR_NOT_ASKED = -12
 };
 
-/* What mcInputPortNo() and mcInputDataNo() take besides a number */
+/* Special argument of mcInputPortNo() and mcInputDataNo(), instead of a number */
 enum { MC_INPUT_CANCEL = -2 };
 
 /* mcGetAccessErrorRslt() */
@@ -83,7 +83,7 @@ enum
     MC_ACCESS_FAILED,
     MC_ACCESS_NO_FORMAT,
     MC_ACCESS_FULL,
-    MC_ACCESS_SIZE, /* not all was read or written */
+    MC_ACCESS_SIZE, /* the data was not read or written completely */
     MC_ACCESS_DENIED
 };
 
@@ -96,19 +96,19 @@ enum
 
 enum { MC_CARD_NUM = 1, MC_FILE_NUM = 5 };
 
-/* Behind each part of the save file */
+/* Follows each part of the save file */
 typedef struct MC_TRAILER
 {
-    u16 state; /* TRAILER_... */
+    u16 state; /* state: TRAILER_... */
     u16 sum;
 } MC_TRAILER;
 
-/* A place for data in the save file */
+/* A data slot in the save file */
 typedef struct MC_DATA
 {
     u32 flag;       /* 0x0 */
     u8 *header;     /* 0x4 */
-    MC_TRAILER *trailer; /* 0x8: of the header */
+    MC_TRAILER *trailer; /* 0x8: trailer of the header */
 } MC_DATA;
 
 typedef struct MC_FILE
@@ -117,14 +117,14 @@ typedef struct MC_FILE
     char name[32];   /* 0x04 */
     int size;        /* 0x24 */
     int type;        /* 0x28: MC_FILE_... */
-    int data_num;    /* 0x2C: from here on for the save file */
+    int data_num;    /* 0x2C: this and the following members are only for the save file */
     int sys_size;    /* 0x30 */
     int header_size; /* 0x34 */
     int body_size;   /* 0x38 */
-    u8 *create_data; /* 0x3C: the contents of another file */
+    u8 *create_data; /* 0x3C: contents of the other files */
 } MC_FILE;
 
-/* The save file in memory: all of it but the bodies, of which there is one */
+/* The save file in memory: everything but the bodies, of which only one is loaded */
 typedef struct MC_REQUEST
 {
     int file;                 /* 0x00 */
@@ -138,17 +138,17 @@ typedef struct MC_REQUEST
 
 typedef struct MC_WORK
 {
-    void (*exec)(void);     /* 0x000: the running request */
+    void (*exec)(void);     /* 0x000: the function of the current request */
     char folder[32];        /* 0x004 */
     u32 card[MC_CARD_NUM];     /* 0x024 */
     MC_FILE file[MC_FILE_NUM]; /* 0x028 */
     MC_REQUEST req;         /* 0x168 */
     int status;             /* 0x184 */
-    int step;               /* 0x188: of the request */
+    int step;               /* 0x188: state of the request */
     int error;              /* 0x18C */
-    int result;             /* 0x190: of the operation */
+    int result;             /* 0x190: result of the operation */
     int op_step;            /* 0x194 */
-    int broken;             /* 0x198: not all was read or written */
+    int broken;             /* 0x198: 1 = the data was not read or written completely */
     int retry;              /* 0x19C */
     int fd;                 /* 0x1A0 */
     int port;               /* 0x1A4 */
@@ -161,7 +161,7 @@ typedef struct MC_WORK
     int watch_port;         /* 0x1C0 */
     int select;             /* 0x1C4 */
     int cmd;                /* 0x1C8 */
-    int ret;                /* 0x1CC: what the library reports */
+    int ret;                /* 0x1CC: return value of the library */
     int type;               /* 0x1D0 */
     int free;               /* 0x1D4 */
     int format;             /* 0x1D8 */

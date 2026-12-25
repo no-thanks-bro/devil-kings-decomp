@@ -1,4 +1,4 @@
-/* The connection to the I/O processor (Sony's libkernel). */
+/* The interface to the I/O processor (Sony's libkernel). */
 #ifndef SIF_H
 #define SIF_H
 

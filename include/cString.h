@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-/* A character string that grows as needed. */
+/* A character string of variable length. */
 class cString
 {
 public:
@@ -29,9 +29,9 @@ public:
 private:
     void copy(const char *s);
 
-    static const char *const m_null; /* the empty string: not allocated, never freed */
+    static const char *const m_null; /* the empty string: a constant, never freed */
 
-    const int npos; /* 0x00: the position that stands for "not found" */
+    const int npos; /* 0x00: the return value for "not found" */
     char *str;      /* 0x04 */
 };
 

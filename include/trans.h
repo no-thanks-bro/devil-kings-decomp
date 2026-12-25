@@ -5,12 +5,12 @@
 
 /* Draws the battle. */
 void Trans();
-/* Without the menus' chain and the pictures of cIdDrawManager. */
+/* The same without the drawing chain of the menus and the images of cIdDrawManager. */
 void DebTrans();
-/* Nothing is left of it. */
+/* Empty. */
 void TransId();
 void SlowStop();
-/* 1 stops everything that moves in a battle, 0 lets it go on. */
+/* 1 freezes everything that moves in a battle, 0 lets it continue. */
 void SlowStopFlagSet(u32 on);
 
 #endif

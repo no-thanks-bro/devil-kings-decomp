@@ -3,15 +3,15 @@
 
 #include "types.h"
 
-/* Small blocks of code for the vector unit. */
+/* Small inline routines for the vector unit VU0. */
 
-/* 0, 0, 0, 1 */
+/* Sets v to 0, 0, 0, 1. */
 inline void setUnitVector(f32 *v)
 {
     __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(v));
 }
 
-/* Adds one number to x, y and z. */
+/* Adds a scalar to x, y and z. */
 inline void addScalarXYZ(f32 *out, f32 *v, f32 value)
 {
     __asm__ volatile("lqc2 $vf4, 0(%1)\n"
