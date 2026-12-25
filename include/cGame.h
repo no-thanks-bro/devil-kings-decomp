@@ -175,7 +175,7 @@ struct BATTLE_RECORD
 struct PLAYER_STATUS
 {
     u32 exp;                             /* 0x000 */
-    int countryFlag;                     /* 0x004: a bit for each country that he holds */
+    int countryFlag;                     /* 0x004: a bit for each country of the lord whom he has beaten last: won just now */
     int beatenLordFlag;                  /* 0x008: a bit for each lord that he has beaten */
     u8 lastLord[2];                      /* 0x00C: LORD: whom he fights, or has fought last, for the two modes */
     u8 resultLord[2];                    /* 0x00E: lastLord of the last result screen, for the messages after it; LORD_NONE = none */
@@ -392,7 +392,7 @@ public:
     u8 field_0x712e[2];               /* 0x712E: only [0], set to 0 */
     u32 musicGalleryNew[2];           /* 0x7130: heard in this battle; goes into GAME_SAVE_DATA::musicGallery with its result */
     u8 field_0x7138;                  /* 0x7138: not used */
-    u8 selectStage;                   /* 0x7139: the place of the stage in the free mode */
+    u8 selectStage;                   /* 0x7139: STAGE_PLACE, or a STAGE for the battles that the player does not choose; never read */
     u8 selectRoom;                    /* 0x713A: the stage itself, STAGE */
     u8 field_0x713b;                  /* 0x713B: padding */
     int memoryCardMode;               /* 0x713C: cMemoryCard::MODE, why its screen is open */

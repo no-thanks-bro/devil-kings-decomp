@@ -59,6 +59,30 @@ struct SSPanelMoveData
     int priority; /* 0x20 */
 };
 
+/* The stages in the order of the map from the north-east to the south-west, and of the choice in the free mode. The first 15 are
+   the countries too (COUNTRY_STATUS). The names of STAGE. */
+enum STAGE_PLACE
+{
+    PLACE_SAIHOKUTAN = 0,
+    PLACE_KASUGAYAMA = 1,
+    PLACE_SURIAGEHARA = 2,
+    PLACE_ODAWARA = 3,
+    PLACE_KAWANAKAJIMA_A = 4,
+    PLACE_NAGASHINO = 5,
+    PLACE_MIKATAGAHARA = 6,
+    PLACE_ANEGAWA = 7,
+    PLACE_OKEHAZAMA = 8,
+    PLACE_HONNOUJI_A = 9,
+    PLACE_YAMAZAKI = 10,
+    PLACE_TAKAMATSU = 11,
+    PLACE_SHIKOKU = 12,
+    PLACE_XAVIER = 13,
+    PLACE_SAINANTAN = 14,
+    PLACE_KAWANAKAJIMA_B = 15,
+    PLACE_HONNOUJI_B = 16,
+    PLACE_DEFENCE = 17 /* "Border Patrol" */
+};
+
 /* The map with the countries. */
 class cStageSelect : public cIdBase
 {
@@ -76,6 +100,20 @@ public:
         AURA_MAX = 3,
         MSG_MAX = 2,
         PANEL_MAX = 5 /* lords to choose from */
+    };
+    /* panelLord[] when it is no LORD: the battles on top at the end of the war */
+    enum
+    {
+        PANEL_LORD_HONNOUJI_A = 21,
+        PANEL_LORD_HONNOUJI_B = 22
+    };
+    /* The sheets, bg[] */
+    enum BG_NO
+    {
+        BG_FIXED = 0,
+        BG_LORDS = 1,    /* the pictures and names of the lords, the panels; right of the screen at first */
+        BG_HEAD = 2,     /* the headline: "Road to Conquest", and right of it "Battle Stage" */
+        BG_ATTACKING = 3 /* the word "Attacking", right of the screen */
     };
     enum STEP
     {
@@ -95,14 +133,16 @@ public:
     /* The places in work[] */
     enum
     {
-        LORD_PICTURE_MAX = 14,
+        LORD_PICTURE_MAX = 14, /* in the order of convert_EMID_to_name_data */
+        LORD_PICTURE_NOBUNAGA = 8,
+        LORD_PICTURE_MITSUHIDE = 9,
         STAGE_NAME_MAX = 17
     };
     /* SSWk::kind of ss_w_prog_type01() */
     enum
     {
-        KIND_HOMELAND = 98,
-        KIND_ARROW = 99
+        KIND_HOMELAND = 98, /* goes to the country of the player */
+        KIND_ARROW = 99     /* is shown only for a while */
     };
     enum WORK_NO
     {
@@ -113,13 +153,13 @@ public:
         WORK_ARROW_LEFT = 26,
         WORK_PL_NAME = 27,      /* 16: the name of the player's character */
         WORK_LORD_NAME = 43,    /* LORD_PICTURE_MAX */
-        WORK_COUNTRY = 59,      /* 15 */
+        WORK_COUNTRY = 59,      /* 15: a point on the map in the colour of its lord */
         WORK_GAUGE_LEVEL = 74,  /* 3: life, attack, defence of the character alone */
         WORK_TITLE_BACK = 78,   /* a band behind the title of the battle */
         WORK_TITLE = 79,        /* its own file for each stage */
-        WORK_STAGE_NAME = 80,   /* STAGE_NAME_MAX */
+        WORK_STAGE_NAME = 80,   /* STAGE_NAME_MAX: the names of the stages, STAGE_PLACE */
         WORK_STAGE_NAME_DEFENCE = 97,
-        WORK_PANEL_FRAME = 98,
+        WORK_PANEL_FRAME = 98,    /* round the first panel */
         WORK_COUNTRY_LIGHT = 102, /* 15: a light that grows out of the country */
         WORK_HOMELAND = 117,      /* where the player comes from */
         WORK_HEAD_CONQUEST = 118, /* the headline "Road to Conquest" */
@@ -127,37 +167,38 @@ public:
         WORK_HEAD_DEFENCE = 120,  /* the headline "Defensive Battle" */
         WORK_SWORDS = 122,        /* 15: two swords on each country with a battle */
         WORK_GAUGE = 137,         /* 3: life, attack, defence with weapon and items */
-        WORK_COUNTRY_RING = 140,  /* 15 */
+        WORK_COUNTRY_RING = 140,  /* 15: round the point */
         WORK_NUMBER = 155         /* 5: NUMBER_KIND */
     };
     /* BGWk::kind, the rows of ss_BG_speed_data */
-    enum BG_KIND
+    enum SLIDE_KIND
     {
-        MAP_SLIDE_GONE = 0,      /* the sheet is away at once */
-        MAP_SLIDE_OUT = 1,       /* it goes to the left */
-        MAP_SLIDE_PANEL_OUT = 2, /* the same for a small one */
-        MAP_SLIDE_PANEL_IN = 3   /* and back */
+        SLIDE_LORDS_AT_ONCE = 0, /* the lords are there without a move, */
+        SLIDE_LORDS_IN = 1,      /* or come from the right; BG_HEAD goes the same way to its second headline */
+        SLIDE_ATTACKING_IN = 2,
+        SLIDE_ATTACKING_OUT = 3
     };
     /* What a country on the map does, SSWk::action of work[WORK_COUNTRY..] */
     enum MAP_ACTION
     {
         MAP_OFF = 0,
         MAP_LORD = 1,       /* the colour of its lord */
-        MAP_FLASH = 4,
+        MAP_FLASH = 4,      /* nothing asks for it */
         MAP_SELECT = 6,     /* flashes: the lord is chosen, */
         MAP_ATTACK = 7,     /* he is attacked, */
-        MAP_LAST_LORD = 8,  /* the colour of the lord who had it before */
+        MAP_LAST_LORD = 8,  /* the colour of the lord who had it before; nothing asks for it */
         MAP_OWN = 9,        /* flashes: it belongs to the player now, */
         MAP_LOSE = 10,      /* it is lost, */
         MAP_WIN = 11,       /* its lord has won */
-        MAP_RED = 12
+        MAP_RED = 12        /* was won in the last battle, before it flashes */
     };
-    /* What a panel with a lord does, SSWk::action of work[WORK_PANEL..]; SS_OFF and SS_ON too */
+    /* What a panel with a lord does, SSWk::action of work[WORK_PANEL..]; SS_OFF and SS_ON too. With SSWk::request only the picture
+       is another one. */
     enum PANEL_ACTION
     {
-        PANEL_ENEMY = 2,   /* another picture, for the lord who attacks */
-        PANEL_MOVE = 3,    /* goes to its next place, the row was turned */
-        PANEL_COLOUR_4 = 4 /* a third picture; nothing asks for it */
+        PANEL_ENEMY = 2,   /* the picture of PLACE_DEFENCE: the player is attacked */
+        PANEL_MOVE = 3,    /* goes to its next place, the row was turned; the picture that a request would show is of PLACE_HONNOUJI_B */
+        PANEL_HONNOUJI = 4 /* the picture of PLACE_HONNOUJI_A; nothing asks for it */
     };
     /* moveStep; what lies between the two is different in each STEP */
     enum
@@ -208,7 +249,7 @@ public:
     {
         ATTACK_MSG_1 = 1,
         ATTACK_MSG_2 = 2,
-        ATTACK_MAP = 3,  /* the map moves away */
+        ATTACK_SLIDE = 3, /* the panel comes in */
         ATTACK_VOICE = 4 /* the character speaks, and the battle is chosen */
     };
     /* STEP_CPU_BATTLE: moveStep */
@@ -216,14 +257,14 @@ public:
     {
         CPU_READ = 1,    /* who attacks whom */
         CPU_FIRE = 2,    /* the countries of the lord who is attacked burn */
-        CPU_CHANGE = 3,
+        CPU_CHANGE = 3,  /* until the fire is out */
         CPU_FLASH = 4,   /* they change hands */
         CPU_READ_END = 5 /* who has won */
     };
     /* STEP_BEFORE: moveStep */
     enum
     {
-        BEFORE_MAP = 1 /* until the map moves */
+        BEFORE_SLIDE = 1 /* until the lords come in */
     };
     /* STEP_EXIT: moveStep */
     enum
@@ -251,7 +292,7 @@ public:
         AURA_HOUJO = 1,
         AURA_ODA = 2
     };
-    /* conquestWk[].step: the effect comes three times, then the last one */
+    /* conquestWk[].step: the effect comes three times, then another one at the end */
     enum CONQUEST_STEP
     {
         CONQUEST_GLOW_1 = 1,
@@ -318,11 +359,11 @@ public:
     enum TITLE_STEP
     {
         TITLE_WAIT = 1,
-        TITLE_FALL = 2,
+        TITLE_FALL = 2, /* gets smaller until it has its size */
         TITLE_DOWN = 3,
         TITLE_SHAKE = 4
     };
-    /* subStep: it gets larger and smaller once more */
+    /* subStep: it should get larger and smaller once more, but see ss_w_prog_type08() */
     enum
     {
         TITLE_SIZE_STAY = 0,
@@ -339,12 +380,23 @@ public:
     enum NUMBER_KIND
     {
         NUMBER_LEVEL = 0,
-        NUMBER_COMBO = 1,
+        NUMBER_COMBO = 1, /* how many times "Fury Drive" can be charged */
         NUMBER_LIFE = 2,
         NUMBER_ATTACK = 3,
         NUMBER_DEFENCE = 4
     };
-    /* The colours that flash */
+    /* The colours that flash, flash[] */
+    enum FLASH_NO
+    {
+        FLASH_SELECT = 0, /* the countries of the lord who is chosen */
+        FLASH_FRAME = 1,  /* the frame round the first panel */
+        FLASH_ATTACK = 2, /* both when he is attacked, and the countries that were won */
+        FLASH_3 = 3,      /* not used */
+        FLASH_OWN = 4,    /* the countries of the player, */
+        FLASH_LOSER = 5,  /* of cpuTargetNo, */
+        FLASH_WINNER = 6, /* and of cpuNo: in their colours */
+        FLASH_DATA_LORD = 4 /* SSWk::kind: the row of the first lord in FlashColorData */
+    };
     enum
     {
         FLASH_START = 6 /* SSWk::action of flash[] */
@@ -563,7 +615,7 @@ public:
     s8 seTimer;                              /* 0x11158: until the sound of the won countries comes again */
     u8 isStopEvent;                          /* 0x11159: 1 = the end stops a stream of the events too */
     u8 field_0x1115a[0x2];                   /* 0x1115A: padding */
-    int msgKind;                             /* 0x1115C: added to the texts of a battle of the CPU, 0 or MSG_CPU_BATTLE_RARE */
+    int msgKind;                             /* 0x1115C: added to the texts of a battle of the CPU: 0 or MSG_CPU_COUNTER */
     u8 isCpuAnywhere;                        /* 0x11160: the lords of the CPU may attack countries that are not next to theirs */
     /* size 0x11170 */
 };
@@ -571,7 +623,7 @@ public:
 /* The tables of cStageSelect_data */
 extern SSPolyData stage_select_poly_data[]; /* the table of its parts */
 extern u8 convert_stage_photo_data[];
-extern u8 convert_stage_name_data[];
+extern u8 convert_stage_name_data[]; /* the place of each lord */
 extern int convert_stage_number_data[]; /* the stage of each lord */
 extern int convert_stage_to_stage_data[];
 extern int convert_stage_to_stage_data2[];

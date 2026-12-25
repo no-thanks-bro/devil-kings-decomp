@@ -31,7 +31,7 @@ enum
 {
     FILE_PLAYER_SELECT_ID = 0x125,
     FILE_FREE_SELECT_ID = 0x127,
-    FILE_PL_PICTURE = 0x153, /* the first one: ControlAsyncLoad() loads the right one */
+    FILE_PL_PICTURE = 0x153, /* the big picture that both files name; ControlAsyncLoad() loads the right one instead */
     FILE_MSG_TOP = 0x4B0,
     FILE_MSG_FONT = 0x4B4,
     STREAM_STORY = 2,
@@ -40,9 +40,9 @@ enum
     SE_CANCEL = 2,
     SE_OK = 4,
     SE_NG = 10,
-    EFFECT_PL = 0x4BA,
-    MSG_DIFFICULTY = 21, /* the first one */
-    MSG_DIFFICULTY_NONE = 20
+    EFFECT_PL = 0x4BA,       /* on the big picture when the character changes */
+    MSG_DIFFICULTY_NONE = 20, /* "Undecided"; the texts before it are the armies of the characters */
+    MSG_DIFFICULTY = 21       /* "Easy", the others follow */
 };
 
 /* The places of some parts in ssWk */
@@ -54,65 +54,69 @@ enum
     PART_FREE_ICON_NUM = 7,
     PART_STAGE_BOSS = 14, /* the lord of the stage under the cursor */
     PART_STAGE_NAME = 15,
-    PART_PL = 15,         /* one for each character */
-    PART_FREE_HEAD_LAND = 17, /* the headline "Land" while the stage is chosen */
-    PART_FREE_ARROW_UP = 18, /* is always there: its type does not hide it */
-    PART_FREE_UP = 20,
+    PART_PL_NAME = 15,    /* one for each character */
+    PART_FREE_HEAD_LAND = 17, /* "Land" bright while the stage is chosen */
+    PART_FREE_ARROW_UP = 18, /* the dark arrow above the characters; is always there: its type does not hide it */
+    PART_FREE_UP = 20,    /* the bright arrows, for a moment after the button */
     PART_FREE_DOWN = 21,
-    PART_FREE_PL = 22,    /* one for each character */
-    PART_GAUGE = 32,
-    PART_FREE_PICTURE = 38,
+    PART_FREE_PL_NAME = 22, /* one for each character */
+    PART_GAUGE = 32,      /* 3: life, attack, defence of the character alone */
+    PART_FREE_PICTURE = 38, /* the big picture of the character */
     PART_FREE_PL_CURSOR = 39, /* round the character */
-    PART_LEFT = 42,
+    PART_LEFT = 42,       /* as PART_FREE_UP */
     PART_RIGHT = 43,
-    PART_PICTURE = 47,
-    PART_DIFF_BACK = 53,
+    PART_PICTURE = 47,    /* as PART_FREE_PICTURE */
+    PART_DIFF_BACK = 53,  /* darkens all behind the question */
     PART_DIFF_CURSOR = 54,
     PART_DIFF_BOARD_2 = 55, /* behind two answers */
     PART_DIFF_BOARD_3 = 56, /* behind three and four */
     PART_DIFF_BOARD_4 = 57, /* behind four */
-    PART_CONTINUE = 58,
-    PART_NEW_GAME = 59,
+    PART_CONTINUE = 58,   /* "Continue" */
+    PART_NEW_GAME = 59,   /* "New Game" */
     PART_DIFF_2 = 60,     /* two difficulties: the headline, then the names */
     PART_DIFF_3 = 63,     /* the same for three and four */
     PART_DIFF_NUM = 15,   /* the parts from PART_DIFF_BACK on */
     PART_STAGE_CURSOR = 58,
     PART_DIFF_F_BACK = 62,
     PART_DIFF_F_CURSOR = 63,
-    PART_DIFF_F_2 = 64,   /* two difficulties */
-    PART_DIFF_F_3 = 68,   /* the same for three and four */
+    PART_DIFF_F_2 = 64,   /* two difficulties: the board, the names, the headline */
+    PART_DIFF_F_3 = 68,   /* the same for three and four; the name of the fourth is the last one */
     PART_DIFF_F_NUM = 12, /* the parts from PART_DIFF_F_BACK on */
-    PART_PLUS_GAUGE = 69,
+    PART_PLUS_GAUGE = 69, /* the bars with weapon and items */
     PART_DIFF_NAME = 72,  /* the text of the difficulty */
-    PART_PL_NAME = 73,    /* the text of the name */
-    PART_NUMBER = 74,     /* the numbers of the character */
+    PART_ARMY = 73,       /* and of the army of the character */
+    PART_NUMBER = 74,     /* 7: the numbers of the character */
     PART_STAGE_LIGHT = 74, /* grows out of the cursor */
-    PART_STAGE_LOCKED = 75,      /* one for each stage that a character can have locked */
-    PART_STAGE_NUM = 13,
+    PART_STAGE_HOMELAND = 75, /* a bar across each stage that is the homeland of a character */
+    PART_STAGE_HOMELAND_NUM = 13,
     PART_STAGE_BOSS_NONE = 95, /* in place of PART_STAGE_BOSS while the character is chosen */
     PART_FREE_LEVEL = 96
 };
 
-/* The rows of PS_StageBossData behind those of the stages */
+/* The rows of PS_StageBossData behind those of the stages; a text in place of the lord */
 enum
 {
-    STAGE_BOSS_LOCKED = 18, /* the character may not go there yet */
-    STAGE_BOSS_NONE = 19,   /* no stage is chosen yet */
-    STAGE_BOSS_UNKNOWN = 20 /* the stage was not won yet */
+    STAGE_BOSS_HOMELAND = 18, /* "Cannot select homeland" */
+    STAGE_BOSS_NONE = 19,   /* "Player Selection": the character is chosen first */
+    STAGE_BOSS_UNKNOWN = 20 /* "Not Available": the stage was not won yet */
 };
 
-/* The pictures with the names of the stages */
+/* Textures in the files of the story mode and of the free mode */
 enum
 {
+    TEX_ICON = 6,         /* the small pictures, one for each character */
+    TEX_FREE_ICON = 2,
     TEX_STAGE_NAME = 21,
-    STAGE_NAME_UNKNOWN = 22,
-    STAGE_NAME_SECOND = 27 /* of STAGE_SECOND */
+    TEX_NUMBER = 24,
+    TEX_FREE_NUMBER = 47
 };
 
-/* The first stage as it is played with another character, see rink_room */
-#define STAGE_SECOND (cPlayerSelect::STAGE_MAX - 1)
-
-/* No difficulty is chosen */
+/* The names of the stages, counted from TEX_STAGE_NAME on */
+enum
+{
+    STAGE_NAME_UNKNOWN = 22, /* "???" */
+    STAGE_NAME_DEFENCE = 27   /* of PLACE_DEFENCE */
+};
 
 /* A part appears at once. */
 #define PART_ON(no) \
@@ -147,6 +151,7 @@ cPlayerSelect::~cPlayerSelect()
 {
 }
 
+/* Returns 1 when the screen is over. */
 int cPlayerSelect::execute()
 {
     int end = 0;
@@ -186,7 +191,7 @@ int cPlayerSelect::execute()
     return end;
 }
 
-/* The length of a bar: life, attack and defence of the character at his level */
+/* The length of the bars: life, attack and defence of the character at his level */
 #define PL_LEVEL_PARAM Game.levelData[plNo][Game.data.player[plNo].level].param
 #define GAUGE_SET(gauge) \
     gauge[0] = PL_LEVEL_PARAM.life / GAUGE_LIFE_MAX * GAUGE_W; \
@@ -219,6 +224,7 @@ int cPlayerSelect::execute()
         } \
     }
 
+/* Builds the screen; then it waits for the first three big pictures. */
 void cPlayerSelect::init()
 {
     VEC xywh;
@@ -307,10 +313,11 @@ void cPlayerSelect::init()
                          cMsgManager::FILE_NONE, cMsgManager::FILE_NONE);
             msg->loadExternalFont(LANGUAGE_ENGLISH);
             msg->loadMsgData(FILE_MSG_TOP, FILE_MSG_TOP + 1, FILE_MSG_TOP + 2, FILE_MSG_TOP + 3);
-            ssWk[PART_PL + plNo].action = SS_ON;
+            ssWk[PART_PL_NAME + plNo].action = SS_ON;
             ssWk[PART_DIFF_NAME].action = SS_ON;
-            ssWk[PART_PL_NAME].action = SS_ON;
+            ssWk[PART_ARMY].action = SS_ON;
             GAUGE_SET(xywh);
+            /* one more than there are */
             for (i = 0; i < 8; i++)
                 ssWk[PART_NUMBER + i].action = SS_ON;
         } else {
@@ -360,7 +367,7 @@ void cPlayerSelect::init()
             ssWk[PART_FREE_HEAD_LAND].action = SS_OFF;
             ssWk[PART_FREE_ARROW_UP].action = SS_ON;
             ssWk[PART_FREE_PL_CURSOR].action = SS_ON;
-            ssWk[PART_FREE_PL + Game.selectPlayerNo].action = SS_ON;
+            ssWk[PART_FREE_PL_NAME + Game.selectPlayerNo].action = SS_ON;
             ssWk[PART_FREE_LEVEL].action = SS_ON;
             ssWk[PART_STAGE_BOSS_NONE].action = SS_ON;
             ssWk[PART_FREE_LEVEL].timer = 0;
@@ -372,6 +379,7 @@ void cPlayerSelect::init()
     }
 }
 
+/* stage: a bit for each STAGE. Returns a bit for each place in the free mode. */
 int cPlayerSelect::ConvertMapID(u32 stage)
 {
     int mask = 0;
@@ -413,6 +421,7 @@ void cPlayerSelect::main_free()
     }
 }
 
+/* The screen gets dark, the choice goes to Game, and all is given back. */
 void cPlayerSelect::release()
 {
     s16 i;
@@ -462,6 +471,7 @@ void cPlayerSelect::release()
                     ssWk[PART_NUMBER + i].action = SS_OFF;
                 }
             } else {
+                /* i is PART_MAX here: the level is not hidden, and the two bytes lie behind the whole object */
                 ssWk[PART_FREE_LEVEL + i].request = 1;
                 ssWk[PART_FREE_LEVEL + i].action = SS_OFF;
             }
@@ -480,7 +490,8 @@ void cPlayerSelect::release()
     }
 }
 
-/* The order of strength of the lords, for the war that begins. */
+/* The order of strength of the lords: the fixed one of the character for his first war, the old one while a war goes on,
+   and one by chance for a new war. */
 void cPlayerSelect::SetupCPURanking()
 {
     s8 i;
@@ -516,7 +527,7 @@ void cPlayerSelect::SetupCPURanking()
     SELECT_PLAYER.general[Game.selectPlayerNo].isPlayer = 1;
 }
 
-/* Finds a lord for the place that is left open, from a random one on. */
+/* A lord who becomes the strongest one of the new war: one whom the player has not beaten yet, from a random one on. */
 int cPlayerSelect::SetupMAXCPU(u16)
 {
     u8 no = Rnd() % 20;
@@ -534,6 +545,7 @@ int cPlayerSelect::SetupMAXCPU(u16)
     return LORD_NONE;
 }
 
+/* The player chooses a character. Cross asks for the difficulty, triangle goes back to the title. */
 void cPlayerSelect::move()
 {
     static s8 no = 1;
@@ -574,6 +586,7 @@ void cPlayerSelect::move()
     }
 }
 
+/* The same in the free mode; cross goes on to the stages. The homeland of the character is barred. */
 void cPlayerSelect::move_free_PL()
 {
     static s8 no = 1;
@@ -587,14 +600,14 @@ void cPlayerSelect::move_free_PL()
     if (isAllStage == 1)
         mask = 0xFFFFFFFF;
     stageMask = clearStage & mask;
-    for (i = 0; i < PART_STAGE_NUM; i++)
-        ssWk[PART_STAGE_LOCKED + i].action = SS_OFF;
+    for (i = 0; i < PART_STAGE_HOMELAND_NUM; i++)
+        ssWk[PART_STAGE_HOMELAND + i].action = SS_OFF;
     if (!isAllStage) {
         mask = ~mask;
-        for (i = 0; i < PART_STAGE_NUM; i++) {
-            int bit = 1 << ssWk[PART_STAGE_LOCKED + i].kind;
+        for (i = 0; i < PART_STAGE_HOMELAND_NUM; i++) {
+            int bit = 1 << ssWk[PART_STAGE_HOMELAND + i].kind;
             if (clearStage & mask & bit)
-                ssWk[PART_STAGE_LOCKED + i].action = SS_ON;
+                ssWk[PART_STAGE_HOMELAND + i].action = SS_ON;
         }
     }
     if (pad.trg & SCE_PADRdown) {
@@ -628,6 +641,7 @@ void cPlayerSelect::move_free_PL()
     }
 }
 
+/* Nothing uses it. */
 u8 rink_room[19][2] = {
     { 0, 0 }, { 1, 1 }, { 2, 2 }, { 3, 3 }, { 4, 4 }, { 5, 5 }, { 6, 6 }, { 7, 7 }, { 8, 8 }, { 9, 9 },
     { 10, 10 }, { 11, 11 }, { 12, 12 }, { 13, 13 }, { 14, 14 }, { 15, 15 }, { 16, 16 }, { 0, 17 }, { 18, 18 }
@@ -650,20 +664,23 @@ f32 PS_YES_NO_CursorData[4][4][2] = {
     { { 246.0f, 209.0f }, { 246.0f, 243.0f }, { 246.0f, 279.0f }, { 246.0f, 314.0f } }
 };
 
+/* Nothing uses it. */
 f32 kari_type02_data[2] = { 1.0f, 0.1f };
-/* speedW, speedH, addW, addH, targetW, targetH, w, h */
+/* How the light round the cursor grows: speedW, speedH, addW, addH, targetW, targetH, w, h */
 f32 cursor_effect_data[8] = { 0.25f, 0.25f, 0.0f, 0.0f, 72.6f, 60.5f, 66.0f, 55.0f };
+/* What its colour gets in each frame; the second one is not used */
 f32 cursor_effect_data2[2] = { 5.0f, 1.0f };
 /* The brightness of a stage that was won, and of the others */
 f32 kari_type06_data[2] = { 0.6f, 0.0f };
-/* Where the lord of each stage stands in the texture: column, row */
+/* Where the lord of each stage, or the text in his place, stands in the texture: column, row */
 u8 PS_StageBossData[STAGE_BOSS_UNKNOWN + 1][2] = {
     { 0, 5 }, { 0, 4 }, { 0, 1 }, { 0, 9 }, { 0, 3 }, { 0, 3 }, { 1, 1 },
     { 0, 0 }, { 1, 3 }, { 0, 2 }, { 0, 6 }, { 1, 0 }, { 1, 2 }, { 0, 7 },
     { 0, 8 }, { 0, 4 }, { 0, 6 }, { 1, 7 }, { 1, 4 }, { 1, 5 }, { 1, 6 }
 };
 
-PS_TYPE08_DATA ps_type08_speed_data[2] = {
+/* targetX, targetY, speedX, addX, speedY, addY; no part has the type 8 */
+SSMoveData ps_type08_speed_data[2] = {
     { 45.0f, 173.0f, -2.0f, 0.0f, 0.0f, 0.0f },
     { 158.0f, 173.0f, 2.0f, 0.0f, 0.0f, 0.0f }
 };
@@ -678,29 +695,33 @@ f32 PS_CursorPosData[cPlayerSelect::STAGE_MAX][2] = {
     { 389.0f, 100.0f }
 };
 
+/* PLAYER_STATUS::battleCounter in the free mode, for each difficulty */
 u8 BattleCounterData[4] = { 5, 5, 5, 5 };
-/* The places of the difficulties when there are three */
+/* The places of the parts from PART_DIFF_3 on when there are three difficulties: headline, easy, normal, hard */
 f32 DiffPartsPosData[4][2] = {
     { 256.0f, 165.0f }, { 255.0f, 215.0f }, { 256.0f, 255.0f }, { 256.0f, 290.0f }
 };
 
+/* The same from PART_DIFF_F_3 on: board, easy, normal, hard, headline */
 f32 DiffPartsFPosData[5][2] = {
     { 256.0f, 217.0f }, { 255.0f, 198.0f }, { 256.0f, 237.0f }, { 256.0f, 278.0f }, { 256.0f, 152.0f }
 };
 
-/* The first place of the cursor, for two, three and four difficulties */
+/* The cursor for two, three and four difficulties, in the story mode; that one takes PS_YES_NO_CursorData instead */
 f32 PS_Dcursor_PosData[3][4][2] = {
     { { 256.0f, 208.0f }, { 256.0f, 238.0f }, { 0.0f, 0.0f }, { 0.0f, 0.0f } },
     { { 254.0f, 221.0f }, { 254.0f, 256.0f }, { 254.0f, 297.0f }, { 0.0f, 0.0f } },
     { { 256.0f, 208.0f }, { 256.0f, 238.0f }, { 256.0f, 271.0f }, { 256.0f, 306.0f } }
 };
 
+/* The same in the free mode */
 f32 PSF_Dcursor_PosData[3][4][2] = {
     { { 256.0f, 231.0f }, { 256.0f, 267.0f }, { 0.0f, 0.0f }, { 0.0f, 0.0f } },
     { { 257.0f, 213.0f }, { 257.0f, 252.0f }, { 257.0f, 292.0f }, { 0.0f, 0.0f } },
     { { 256.0f, 202.0f }, { 256.0f, 231.0f }, { 256.0f, 267.0f }, { 256.0f, 293.0f } }
 };
 
+/* The big pictures of the characters */
 PS_LOAD_TEX_DATA PS_load_tex_data[cPlayerSelect::LOAD_MAX] = {
     { 0x152, 4, 0 }, { 0x153, 5, 1 }, { 0x154, 6, 2 }, { 0x155, 7, 3 },
     { 0x156, 8, 4 }, { 0x157, 9, 5 }, { 0x158, 10, 6 }, { 0x159, 11, 7 },
@@ -714,9 +735,10 @@ f32 pl_eff_correct_data[GENERAL_MAX][2] = { { 130.0f, 120.0f } };
 u8 OmikujiDiffData[7] = { 2, 1, 0, 1, 2, 1, 2 };
 /* The place of the cursor on each stage */
 int InsideCursorNo[cPlayerSelect::STAGE_MAX] = { 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 2 };
-/* 1 = this character's story must be won before all stages are free */
+/* 1 = the story of this character must be won before everybody may fight in his homeland */
 u8 SamePLData[PLAYER_MAX] = { 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 0, 1, 0, 1 };
 
+/* The player chooses a stage. Cross goes on to the difficulty, triangle back to the characters. */
 void cPlayerSelect::move_free_STAGE()
 {
     int isOk = 0;
@@ -751,10 +773,11 @@ void cPlayerSelect::move_free_STAGE()
         ssWk[PART_FREE_ARROW_UP].action = SS_ON;
         SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
         ssWk[PART_FREE_PL_CURSOR].action = SS_ON;
-        stageMask = Game.data.clearStage;
+        stageMask = Game.data.clearStage; /* without ConvertMapID(), but move_free_PL() sets it again */
     }
 }
 
+/* The questions before a story: "Continue" or "New Game" when the character has a war, then the difficulty of the new one. */
 void cPlayerSelect::select_DIFFICULTY()
 {
     int isOk = 0;
@@ -855,6 +878,7 @@ void cPlayerSelect::select_DIFFICULTY()
     move_ss_work();
 }
 
+/* The question disappears. */
 void cPlayerSelect::EraseDiffObject()
 {
     for (s16 i = 0; i < PART_DIFF_NUM; i++) {
@@ -866,6 +890,7 @@ void cPlayerSelect::EraseDiffObject()
     ssWk[PART_DIFF_CURSOR].timer = 0;
 }
 
+/* The difficulty in the free mode. Cross goes on to the weapons, triangle back to the stages. */
 void cPlayerSelect::select_DIFFICULTY_F()
 {
     int isOk = 0;
@@ -956,6 +981,7 @@ void cPlayerSelect::select_DIFFICULTY_F()
         } \
     }
 
+/* Moves the cursor to another character: his name, bars and big picture are shown. */
 void cPlayerSelect::select_PL()
 {
     VEC gauge;
@@ -971,15 +997,16 @@ void cPlayerSelect::select_PL()
         for (i = PART_ICON; i < PART_ICON + PART_ICON_NUM; i++)
             ssWk[i].action = SS_CHANGE;
         for (i = 0; i < PLAYER_MAX; i++)
-            ssWk[PART_PL + i].action = SS_OFF;
-        ssWk[PART_PL + plNo].action = SS_ON;
+            ssWk[PART_PL_NAME + i].action = SS_OFF;
+        ssWk[PART_PL_NAME + plNo].action = SS_ON;
         GAUGE_SET(gauge);
-        ssWk[PART_PL + plNo].action = SS_ON;
+        ssWk[PART_PL_NAME + plNo].action = SS_ON;
         SetupEffect(&ssWk[PART_PICTURE], EFFECT_PL, 11, plNo);
         SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
     }
 }
 
+/* The same in the free mode, where the characters stand one below the other. */
 void cPlayerSelect::select_PLF()
 {
     int bit;
@@ -993,15 +1020,15 @@ void cPlayerSelect::select_PLF()
         }
         for (i = PART_FREE_ICON; i < PART_FREE_ICON + PART_FREE_ICON_NUM; i++)
             ssWk[i].action = SS_CHANGE;
-        for (i = PART_FREE_PL; i < PART_FREE_PL + PLAYER_MAX; i++)
+        for (i = PART_FREE_PL_NAME; i < PART_FREE_PL_NAME + PLAYER_MAX; i++)
             ssWk[i].action = SS_OFF;
-        ssWk[PART_FREE_PL + plNo].action = SS_ON;
+        ssWk[PART_FREE_PL_NAME + plNo].action = SS_ON;
         SetupEffect(&ssWk[PART_FREE_PICTURE], EFFECT_PL, 11, plNo);
         SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
     }
 }
 
-/* The stages stand in five rows of four; the first two places of the first row are empty. */
+/* Moves the cursor to another stage. They stand in five rows of four; the first two places of the first row are empty. */
 void cPlayerSelect::select_STAGE()
 {
     if (clearStageNum >= 2) {
@@ -1079,7 +1106,7 @@ void cPlayerSelect::select_STAGE()
     }
 }
 
-/* kind: how many difficulties there are, or DIFF_PARTS_CONTINUE */
+/* Moves the cursor on the answers. kind: how many difficulties there are, or DIFF_PARTS_CONTINUE; num: how many there are */
 void cPlayerSelect::select_DIFFICULTY_sub(u8 kind, u8 num)
 {
     int button = PickupPadData();
@@ -1549,7 +1576,8 @@ void cPlayerSelect::ss_w_prog_type01(SSWk *wk)
     }
 }
 
-/* The small pictures of the characters around the cursor; kind: how far to the right of it, 0xFF = to the left. */
+/* The small pictures of the characters; kind: how far behind the cursor in the row, 0xFF = the one before it.
+   Dark but for the one on the cursor; one that cannot be chosen yet is not seen. */
 void cPlayerSelect::ss_w_prog_type02(SSWk *wk)
 {
     static int texNo;
@@ -1587,9 +1615,9 @@ void cPlayerSelect::ss_w_prog_type02(SSWk *wk)
             SetupDark(wk, 1.0f);
         }
         if (Game.gameMode == cGame::GAME_MODE_STORY)
-            texTop = 6;
+            texTop = TEX_ICON;
         else
-            texTop = 2;
+            texTop = TEX_FREE_ICON;
         texNo += texTop;
         poly4FT[wk->polyNo]->SetVramInfo(texNo);
         ss_w_DrawOn(wk->polyKind, wk->polyNo);
@@ -1597,6 +1625,7 @@ void cPlayerSelect::ss_w_prog_type02(SSWk *wk)
     }
 }
 
+/* Sets the brightness of a picture, 1.0f = full. */
 void cPlayerSelect::SetupDark(SSWk *wk, f32 rate)
 {
     VEC rgba;
@@ -1671,7 +1700,7 @@ void cPlayerSelect::ss_w_prog_type04(SSWk *)
 {
 }
 
-/* Gets darker and brighter by turns. */
+/* Gets nearly clear and full again by turns: the cursor on the answers. */
 void cPlayerSelect::ss_w_prog_type05(SSWk *wk)
 {
     if (wk->request == 1) {
@@ -1763,6 +1792,7 @@ void cPlayerSelect::ss_w_prog_type05(SSWk *wk)
     }
 }
 
+/* Sets only the alpha of a picture. */
 void cPlayerSelect::FadeOut_Alpha(SSWk *wk, f32 alpha)
 {
     VEC rgba;
@@ -1828,7 +1858,7 @@ void cPlayerSelect::ss_w_prog_type06(SSWk *wk)
     ss_w_update(wk->polyKind, wk->polyNo); \
     ss_w_DrawOn(wk->polyKind, wk->polyNo)
 
-/* The lord of the stage under the cursor. */
+/* The lord of the stage under the cursor; kind 1: the text while the character is chosen. */
 void cPlayerSelect::ss_w_prog_type07(SSWk *wk)
 {
     VEC uv;
@@ -1859,11 +1889,11 @@ void cPlayerSelect::ss_w_prog_type07(SSWk *wk)
         } else {
             int bit = 1 << stageNo;
             if (isAllStage == 0 && (clearStage & ~FreeModeMaskStageData[plNo] & bit))
-                no = STAGE_BOSS_LOCKED;
+                no = STAGE_BOSS_HOMELAND;
             else if (!(clearStage & bit))
                 no = STAGE_BOSS_UNKNOWN;
-            else if (stageNo == STAGE_SECOND)
-                no = STAGE_SECOND;
+            else if (stageNo == PLACE_DEFENCE)
+                no = PLACE_DEFENCE;
             else
                 no = stageNo;
             STAGE_BOSS_UV(wk, no);
@@ -1984,8 +2014,8 @@ void cPlayerSelect::ss_w_prog_type10(SSWk *wk)
             int bit = 1 << stageNo;
             if (!(clearStage & bit))
                 no = STAGE_NAME_UNKNOWN;
-            else if (stageNo == STAGE_SECOND)
-                no = STAGE_NAME_SECOND;
+            else if (stageNo == PLACE_DEFENCE)
+                no = STAGE_NAME_DEFENCE;
             else
                 no = stageNo;
             poly4FT[wk->polyNo]->SetVramInfo(no + TEX_STAGE_NAME);
@@ -1995,7 +2025,7 @@ void cPlayerSelect::ss_w_prog_type10(SSWk *wk)
     }
 }
 
-/* A text: the difficulty (kind 0) or the name of the character (1). */
+/* A text: the difficulty (kind 0) or the army of the character (1). */
 void cPlayerSelect::ss_w_prog_type50(SSWk *wk)
 {
     SSLetterData *data = &ps_letter_pos_data[wk->kind];
@@ -2035,7 +2065,7 @@ void cPlayerSelect::ss_w_prog_type50(SSWk *wk)
     }
 }
 
-/* A number of the character: level, experience, life, attack, defence, countries. */
+/* A number of the character, see NUMBER_KIND. */
 void cPlayerSelect::ss_w_prog_type51(SSWk *wk)
 {
     SSNumberData *data;
@@ -2062,9 +2092,9 @@ void cPlayerSelect::ss_w_prog_type51(SSWk *wk)
         if (wk->kind == NUMBER_COUNTRY)
             countryNum = Game.data.player[plNo].countryNum;
         if (Game.gameMode == cGame::GAME_MODE_FREE)
-            wk->number.init(&texManager, 47, data->polyNum, 12, 16, 0, NULL, NUM_TEX_10);
+            wk->number.init(&texManager, TEX_FREE_NUMBER, data->polyNum, 12, 16, 0, NULL, NUM_TEX_10);
         else
-            wk->number.init(&texManager, 24, data->polyNum, 12, 16, 0, NULL, NUM_TEX_10);
+            wk->number.init(&texManager, TEX_NUMBER, data->polyNum, 12, 16, 0, NULL, NUM_TEX_10);
     case SS_STEP_ON:
         if (wk->action == SS_OFF) {
             wk->step = SS_STEP_OFF;
@@ -2109,7 +2139,7 @@ void cPlayerSelect::ss_w_prog_type51(SSWk *wk)
     }
 }
 
-/* Gives the part another texture. */
+/* Loads a texture in place of another one and builds the part again. */
 int cPlayerSelect::Substitution_Tex(u8 no, u32 fileNo, u32 newFileNo)
 {
     SSWk *wk = &ssWk[no];
@@ -2177,12 +2207,13 @@ void cPlayerSelect::ss_auto_repeat()
     }
 }
 
+/* How many stages can be chosen; PLACE_DEFENCE is not counted. */
 int cPlayerSelect::Reserch_ClearStageNum()
 {
     s16 num = 0;
     u32 bit = 1;
 
-    for (s16 i = 0; i < 17; i++) {
+    for (s16 i = 0; i < PLACE_DEFENCE; i++) {
         if (stageMask & bit)
             num++;
         bit <<= 1;
@@ -2190,6 +2221,7 @@ int cPlayerSelect::Reserch_ClearStageNum()
     return num;
 }
 
+/* How strong the enemies are in the free mode, as if so many battles were over. */
 int cPlayerSelect::Setup_BattleCounter(s8 difficulty)
 {
     if (Game.gameMode == cGame::GAME_MODE_STORY)
@@ -2197,7 +2229,7 @@ int cPlayerSelect::Setup_BattleCounter(s8 difficulty)
     return BattleCounterData[difficulty];
 }
 
-/* The question for the difficulty appears. kind: how many there are, or DIFF_PARTS_CONTINUE */
+/* The question for the difficulty appears. kind: how many there are, or DIFF_PARTS_CONTINUE; then a counter for the parts */
 void cPlayerSelect::SetupDiffParts(u8 kind)
 {
     ssWk[PART_DIFF_CURSOR].action = SS_FADE_IN;
@@ -2268,6 +2300,7 @@ void cPlayerSelect::SetupDiffParts_F(u8 kind)
     SetupDiffCursor1stPos(difficulty);
 }
 
+/* Puts the cursor on a difficulty, at the start and after each move. Only the free mode calls it. */
 void cPlayerSelect::SetupDiffCursor1stPos(u8 no)
 {
     u8 kind;
@@ -2281,7 +2314,8 @@ void cPlayerSelect::SetupDiffCursor1stPos(u8 no)
     }
 }
 
-/* Loads the big pictures of all characters, one after the other, from the chosen one on, and draws the one that is there. */
+/* Loads the big pictures of all characters, one after the other, from the one before the chosen one on, and draws that of
+   the character under the cursor when it is there. */
 void cPlayerSelect::ControlAsyncLoad()
 {
     enum
@@ -2350,6 +2384,7 @@ void cPlayerSelect::BG_Control()
 {
 }
 
+/* The whole screen gets bright at the start, and dark at the end together with the music. */
 void cPlayerSelect::BlackOut()
 {
     enum
@@ -2447,6 +2482,7 @@ void cPlayerSelect::BlackOut()
     Draw_Poly_2d(pos, blackOut.alpha << 24);
 }
 
+/* An effect on the picture of a character. */
 void cPlayerSelect::SetupEffect(SSWk *wk, u32 no, s8 priority, u8)
 {
     VEC pos;
@@ -2478,6 +2514,7 @@ void cPlayerSelect::RenewalPLDataPS()
     SELECT_PLAYER.progressNo = CPUProgressData[plNo][Rnd() & 3];
 }
 
+/* The level that the character has reached in the free mode goes with him into the battle. */
 void cPlayerSelect::RenewalPLDataPSF()
 {
     if (Game.freeLevel[plNo] != FREE_LEVEL_STORY) {
@@ -2523,7 +2560,7 @@ void cPlayerSelect::Setup1stStageCursor(u32 mask)
     }
 }
 
-/* What weapon and items add, as bars. */
+/* The bars with weapon and items, only in the story mode. */
 void cPlayerSelect::SetupPlusParameter()
 {
     s16 i;
@@ -2538,7 +2575,7 @@ void cPlayerSelect::SetupPlusParameter()
     }
 }
 
-/* 1 = the endings of all characters of SamePLData were seen */
+/* 1 = the endings of all characters of SamePLData were seen: everybody may fight in his homeland too */
 int cPlayerSelect::CheckSamePL()
 {
     for (s16 i = 0; i < PLAYER_MAX; i++) {

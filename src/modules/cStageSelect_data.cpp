@@ -169,7 +169,7 @@ SSPolyData stage_select_poly_data[] = {
     { SS_POLY_END, 255, 255, 255, 0, 0, 0 }
 };
 
-/* The countries at the beginning */
+/* The countries at the beginning: owner, 0xFF, the neighbours as bits */
 COUNTRY_INIT_DATA country_init_data[COUNTRY_MAX] = {
     { LORD_ITSUKI, 0xFF, 0x6 },
     { LORD_KENSHIN, 0xFF, 0x15 },
@@ -188,7 +188,7 @@ COUNTRY_INIT_DATA country_init_data[COUNTRY_MAX] = {
     { LORD_SHIMADSU, 0xFF, 0x3000 }
 };
 
-/* The lords at the beginning, for each character that is played */
+/* The lords at the beginning, for each character that is played: isAlive, master, battleRate, the countries as bits */
 GENERAL_INIT_DATA general_init_data[][GENERAL_MAX] = {
     {
         { 1, LORD_NONE, 11, 0x80 },
@@ -704,31 +704,32 @@ int ConvertOriginalStageData[] = {
     0x2000, 0x4000, 0x40, 0x80, 0x2, 0x8, 0x800, 0x40, 0x1000, 0x100, 0x0
 };
 
-/* The picture of the stage of each lord */
+/* The place whose picture is on the panel of each lord; the last two are PANEL_LORD_HONNOUJI_A and _B */
 u8 convert_stage_photo_data[] = {
     7, 2, 0, 9, 0, 4, 1, 0, 0, 0, 10,
     13, 14, 0, 0, 0, 3, 11, 6, 12, 8, 9,
     16
 };
 
-/* The name of the country of each lord */
+/* The place of each lord: his country, and the name of its stage */
 u8 convert_stage_name_data[] = {
     7, 2, 5, 9, 9, 4, 1, 9, 0, 4, 10,
     13, 14, 6, 7, 1, 3, 11, 6, 12, 8, 0
 };
 
-/* The stage of each lord */
+/* The same as a STAGE */
 int convert_stage_number_data[] = {
     13, 9, 0, 8, 8, 0, 3, 8, 1, 0, 15,
     14, 5, 6, 8, 3, 2, 4, 6, 7, 12, 0
 };
 
-/* The stage of each place in the free mode, and the same as bits */
+/* The STAGE of each STAGE_PLACE */
 int convert_stage_to_stage_data[] = {
     1, 3, 9, 2, 0, 11, 6, 13, 12,
     8, 15, 4, 7, 14, 5, 17, 10, 16
 };
 
+/* The other way round: the bit of the place of each STAGE */
 int convert_stage_to_stage_data2[] = {
     0x10, 0x1, 0x8, 0x2, 0x800, 0x4000,
     0x40, 0x1000, 0x200, 0x4, 0x10000, 0x20,
@@ -741,7 +742,7 @@ int convert_last_result_stage_data[] = {
     8, 15, 4, 7, 14, 5, 17, 16, 0
 };
 
-/* The name of each lord */
+/* The number of the picture and of the name of each lord: counted from cStageSelect::WORK_LORD and WORK_LORD_NAME on */
 u8 convert_EMID_to_name_data[] = {
     6, 2, 0, 8, 0, 4, 1, 0, 0, 0, 9,
     12, 13, 0, 0, 0, 3, 10, 5, 11, 7, 0
@@ -756,7 +757,7 @@ u8 convert_boss_number_data[] = {
     LORD_IMAGAWA, 0
 };
 
-/* The message about each lord that was beaten */
+/* The number of each lord in the messages, for all of them that name lords */
 u8 convert_after_result_msg_data[] = {
     0, 1, 2, 3, 3, 2, 4, 3, 5, 2, 6,
     7, 8, 9, 0, 4, 10, 11, 9, 12, 13, 0
@@ -873,7 +874,7 @@ u8 CPU_power_rank_data[][GENERAL_MAX] = {
     { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
 };
 
-/* targetX, targetY, speedX, addX, speedY, addY */
+/* How the parts of the type 3 move: targetX, targetY, speedX, addX, speedY, addY; there are none */
 SSMoveData ss_type03_speed_data[] = {
     { 0.0f, 0.0f, 0.0f, 0.0f, 6.0f, 0.4f },
     { 0.0f, 337.0f, 0.0f, 0.0f, -6.0f, -0.4f },
@@ -884,7 +885,7 @@ SSMoveData ss_type03_speed_data[] = {
     { 510.0f, 357.0f, -8.0f, -1.0f, 0.0f, 0.0f }
 };
 
-/* Where the texts stand */
+/* Where the texts of the type 50 stand; there are none */
 SSLetterData ss_letter_pos_data[] = {
     { 120.0f, 320.0f, 1.0f, 1.0f, 0 },
     { 320.0f, 434.0f, 1.0f, 1.0f, 0 }
@@ -898,7 +899,7 @@ f32 ss_letter_color_data[][4] = {
     { 150.0f, 85.0f, 20.0f, 127.0f }
 };
 
-/* Where the numbers stand */
+/* Where the numbers stand: cStageSelect::NUMBER_KIND */
 SSNumberData ss_numerical_pos_data[] = {
     { 65.0f, 246.0f, 0.8f, 0.8f, 0, true, 2, 0x20, 10, 2 },
     { 196.0f, 246.0f, 0.8f, 0.8f, 0, true, 1, 0x20, 10, 1 },
@@ -993,6 +994,7 @@ SSPanelMoveData photo_panel_Ldata[][cStageSelect::PANEL_MAX] = {
     }
 };
 
+/* How the sheets slide, cStageSelect::SLIDE_KIND: targetX, targetY, speedX, addX, speedY, addY */
 SSMoveData ss_BG_speed_data[] = {
     { -512.0f, 0.0f, -512.0f, -4.0f, 0.0f, 0.0f },
     { -512.0f, 0.0f, -36.0f, -4.0f, 0.0f, 0.0f },
@@ -1022,7 +1024,7 @@ SSUVData ss_uv_anime_data[][4] = {
     }
 };
 
-/* The colours that flash */
+/* The colours that flash: a row for each of FLASH_SELECT to FLASH_3, then one for each lord: from his colour to white and back */
 SSFlashData FlashColorData[] = {
     { { { { 127.0f, 0.0f, 0.0f, 128.0f }, 128.0f, 0.0f, 10, 0 },
         { { 127.0f, 90.0f, 0.0f, 128.0f }, 1.0f, 0.1f, 10, 32767 } } },

@@ -3,6 +3,7 @@
 #include "cScrSet.h"
 #include "AtariCtrl.h"
 #include "cPlayerSelect.h"
+#include "cStageSelect.h"
 
 /* The parts of the screen: its picture, type, kind, time, PolyData, sheet and SS_FLAG */
 SS_W_DATA player_select_poly_data[] = {
@@ -192,7 +193,7 @@ SS_W_DATA free_mode_select_poly_data[] = {
     { SS_POLY_END, 255, 255, 255, 0, 0, 0 }
 };
 
-/* How the parts of the type 3 move: targetX, targetY, speedX, addX, speedY, addY */
+/* Named after the parts of the type 3, but nothing uses it: targetX, targetY, speedX, addX, speedY, addY */
 SSMoveData ps_type03_speed_data[] = {
     { -206.0f, 56.0f, -2.0f, 0.0f, 0.0f, 0.0f },
     { 438.0f, 276.0f, -4.0f, -2.0f, 0.0f, 0.0f },
@@ -203,36 +204,36 @@ SSMoveData ps_type03_speed_data[] = {
     { 114.0f, 335.0f, 4.0f, 2.0f, 0.0f, 0.0f }
 };
 
-/* The stages of each character that are free from the start in the free mode: a bit is missing for each one that is not. */
+/* Where each lord may fight in the free mode: a bit for each place but his own homeland. */
 int FreeModeMaskStageData[] = {
-    ~(1 << 7),
-    ~(1 << 2),
-    ~((1 << 4) | (1 << 5)),
-    ~(1 << 9),
-    ~(1 << 9),
-    ~((1 << 4) | (1 << 5)),
-    ~((1 << 1) | (1 << 15)),
-    ~(1 << 9),
-    ~(1 << 0),
-    ~((1 << 4) | (1 << 5)),
-    ~((1 << 10) | (1 << 16)),
-    ~(1 << 13),
-    ~(1 << 14),
-    ~(1 << 6),
-    ~(1 << 7),
-    ~((1 << 1) | (1 << 15)),
-    ~(1 << 3),
-    ~(1 << 11),
-    ~(1 << 6),
-    ~(1 << 12),
-    ~(1 << 8),
+    ~(1 << PLACE_ANEGAWA),
+    ~(1 << PLACE_SURIAGEHARA),
+    ~((1 << PLACE_KAWANAKAJIMA_A) | (1 << PLACE_NAGASHINO)),
+    ~(1 << PLACE_HONNOUJI_A),
+    ~(1 << PLACE_HONNOUJI_A),
+    ~((1 << PLACE_KAWANAKAJIMA_A) | (1 << PLACE_NAGASHINO)),
+    ~((1 << PLACE_KASUGAYAMA) | (1 << PLACE_KAWANAKAJIMA_B)),
+    ~(1 << PLACE_HONNOUJI_A),
+    ~(1 << PLACE_SAIHOKUTAN),
+    ~((1 << PLACE_KAWANAKAJIMA_A) | (1 << PLACE_NAGASHINO)),
+    ~((1 << PLACE_YAMAZAKI) | (1 << PLACE_HONNOUJI_B)),
+    ~(1 << PLACE_XAVIER),
+    ~(1 << PLACE_SAINANTAN),
+    ~(1 << PLACE_MIKATAGAHARA),
+    ~(1 << PLACE_ANEGAWA),
+    ~((1 << PLACE_KASUGAYAMA) | (1 << PLACE_KAWANAKAJIMA_B)),
+    ~(1 << PLACE_ODAWARA),
+    ~(1 << PLACE_TAKAMATSU),
+    ~(1 << PLACE_MIKATAGAHARA),
+    ~(1 << PLACE_SHIKOKU),
+    ~(1 << PLACE_OKEHAZAMA),
     -1,
     -1,
     -1,
     -1
 };
 
-/* Where the texts stand: SSWk::kind of the type 50 */
+/* Where the texts stand: SSWk::kind of the type 50, the difficulty and the army */
 SSLetterData ps_letter_pos_data[] = {
     { 100.0f, 328.0f, 1.0f, 1.0f, 0 },
     { 100.0f, 352.0f, 1.0f, 1.0f, 0 }
@@ -259,7 +260,7 @@ SSNumberData ps_numerical_pos_data[] = {
     { 180.0f, 71.0f, 1.0f, 1.0f, 3, true, 2, 0x20, 6, 2 }
 };
 
-/* The lord of each stage */
+/* The lord of each place in the free mode */
 int convert_stage_to_EMID_data[] = {
     LORD_ITSUKI,
     LORD_KENSHIN,
