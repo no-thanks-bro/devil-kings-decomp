@@ -83,6 +83,24 @@ enum
     EM_ITSUKI = 259
 };
 
+/* The messages of the stage */
+enum
+{
+    MSG_START_0 = 200,
+    MSG_START_1 = 201,        /* no text */
+    MSG_AIM = 202,            /* "Defeat Puff!", which is Itsuki */
+    MSG_HIT_A_0 = 203,        /* the snowstorm of the first ambush starts */
+    MSG_HIT_A_1 = 204,        /* no text */
+    MSG_AMBUSH_A = 205,       /* the four ambushes */
+    MSG_AMBUSH_B_0 = 206,
+    MSG_AMBUSH_B_1 = 207,     /* no text */
+    MSG_AMBUSH_C = 208,
+    MSG_AMBUSH_D_0 = 209,
+    MSG_AMBUSH_D_1 = 210,     /* no text */
+    MSG_ITSUKI_FLEES_0 = 211, /* she retreats into her village */
+    MSG_ITSUKI_FLEES_1 = 212
+};
+
 class cR001_Ev09_DOOR : public cREvt
 {
 public:
@@ -155,8 +173,8 @@ public:
         mdl->Forced_Hide_On();
         mdl = pScrSetWork->mdl[MDL_GATE_3_OPEN];
         mdl->Forced_Hide_Off();
-        Scenario->call_Msg(211, 0);
-        Scenario->call_Msg(212, 0);
+        Scenario->call_Msg(MSG_ITSUKI_FLEES_0, 0);
+        Scenario->call_Msg(MSG_ITSUKI_FLEES_1, 0);
         VEC pos = { 4247.0f, 0.0f, 3008.0f };
         pEmGroupInfo->Unit_warp_Unit(UNIT_ITSUKI, pos);
         pEmGroupInfo->groupRevival(EM_ITSUKI);

@@ -84,6 +84,11 @@ enum
     MECHA_SE_L_ATTACK_8 = 20
 };
 
+enum
+{
+    RYUHA_ARMOR = 4 /* the special attack with the pieces of armour */
+};
+
 /* plWep */
 enum
 {
@@ -1353,7 +1358,7 @@ void cPl11::parts_rot_proc()
 /* No new armour as long as a piece of the old one is left. */
 int cPl11::plRyuhaOkCk(u8 no)
 {
-    if (no == 4 && armorNum)
+    if (no == RYUHA_ARMOR && armorNum)
         return 0;
     return 1;
 }

@@ -206,16 +206,16 @@ void cPlWep1500::r0_move1()
     copyVec(pos, parentPl->getWMat2()[3]);
 }
 
-/* For the right weapon the motions 0 and 1 are swapped. */
+/* For the right weapon the motions of standing and running are swapped. */
 int cPlWep1500::getSetMotNo()
 {
     int motionNo = parentPl->motion.motion[MOTION_HALF_0].motionNo;
 
     switch (motionNo) {
-    case 0:
-        return 1;
-    case 1:
-        return 0;
+    case PL_MOT_WAIT:
+        return PL_MOT_RUN;
+    case PL_MOT_RUN:
+        return PL_MOT_WAIT;
     }
     return motionNo;
 }

@@ -143,11 +143,11 @@ void cPl04::CreateWeapon()
     case 0:
         break;
     case 1:
-        get_pPlWep()[WEP_LONG_GUN] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)(EM_ID_WEP_PL04 + 6), isEmPl));
+        get_pPlWep()[WEP_LONG_GUN] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL04_LONG_GUN, isEmPl));
         plWep[WEP_LONG_GUN]->wepNo = 1;
         break;
     case 2:
-        get_pPlWep()[WEP_GATLING] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)(EM_ID_WEP_PL04 + 5), isEmPl));
+        get_pPlWep()[WEP_GATLING] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL04_GATLING, isEmPl));
         plWep[WEP_GATLING]->wepNo = 1;
         break;
     case 3:
@@ -169,11 +169,11 @@ void cPl04::CreateWeapon()
     case 0:
         break;
     case 1:
-        get_pPlWep()[WEP_LONG_GUN] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)(EM_ID_WEP_PL04 + 6), isEmPl));
+        get_pPlWep()[WEP_LONG_GUN] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL04_LONG_GUN, isEmPl));
         plWep[WEP_LONG_GUN]->wepNo = 1;
         break;
     case 2:
-        get_pPlWep()[WEP_GATLING] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)(EM_ID_WEP_PL04 + 5), isEmPl));
+        get_pPlWep()[WEP_GATLING] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL04_GATLING, isEmPl));
         plWep[WEP_GATLING]->wepNo = 1;
         break;
     case 3:

@@ -49,7 +49,7 @@ public:
         ATK_FLAG_NO_DEFENCE = 0x400,  /* ignores the defence */
         ATK_FLAG_NO_PIYO = 0x800,     /* never stuns */
         ATK_FLAG_NO_ENEMY = 0x1000,   /* does not harm enemies */
-        ATK_FLAG_WEAK = 0x2000,       /* a light hit of a series: nobody flinches, and with the dark attribute the attacker regains less health */
+        ATK_FLAG_WEAK = 0x2000,       /* a light hit of a series: nobody flinches, and with the dark element the attacker regains less health */
         ATK_FLAG_NO_DIE = 0x4000,     /* a player without health does not die; nothing sets it */
         ATK_FLAG_NO_COMBO = 0x8000,   /* does not count for a combo */
         ATK_FLAG_SET_YARARE_EM = 0x10000, /* only for SET_YARARE: an attack by an enemy */

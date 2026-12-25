@@ -96,7 +96,7 @@ enum PL_FLAG
     PLFLG_EXP_ADD = 0x4000, /* more experience (ck_StatExpAdd()); nothing sets it, it is only cleared after expAddTime */
     PLFLG_COMBO_TIMER_STOP = 0x8000,
     PLFLG_UMA_NORIORI = 0x10000, /* is mounting or dismounting a horse */
-    PLFLG_NO_WEP_ATTR = 0x20000, /* the weapon has no attribute */
+    PLFLG_NO_WEP_ATTR = 0x20000, /* the weapon has no element */
     PLFLG_NO_UMA = 0x40000,      /* cannot mount a horse now */
     PLFLG_NO_REEL = 0x80000,     /* a hit does not interrupt it */
     PLFLG_FEVER = 0x100000,
@@ -558,7 +558,7 @@ struct PL_ATTACK_SKILL
     int field_0x00; /* 0x00: not used */
     u8 field_0x04;  /* 0x04: not used */
     u8 useGauge;  /* 0x05: gauge cost, in percent */
-    u8 useAttr;   /* 0x06: 1 = has the attribute of the player */
+    u8 useAttr;   /* 0x06: 1 = has the element of the player's weapon */
     u8 field_0x07; /* 0x07: padding */
     f32 power[8]; /* 0x08: for each step */
     s16 basaraUpTime[6]; /* 0x28 */

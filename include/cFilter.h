@@ -142,7 +142,7 @@ public:
     u8 packet[0x10000];             /* 0x100 */
     u32 *packetTop;                 /* 0x10100: start of the packet that is being built */
     u64 *packetPos;                 /* 0x10104: write position in the packet */
-    u64 *gifTag;                    /* 0x10108: the tag that gif_tag_start() has begun */
+    u64 *gifTag;                    /* 0x10108: the tag that gif_tag_start() has started */
     u32 gifNum;                     /* 0x1010C: number of registers since gifTag */
     u16 gifEop;                     /* 0x10110 */
     u64 gifReg;                     /* 0x10118 */

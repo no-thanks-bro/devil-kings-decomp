@@ -56,7 +56,7 @@ public:
         R1_DM_HIKIYOSE,         /* is pulled towards the attacker */
         R1_DM_NOKE,             /* staggers */
         R1_DM_NOKE_BIG,         /* staggers from a heavy hit */
-        R1_DM_NOKE_BIG_YOROKE,  /* the same, but keeps reeling for a while */
+        R1_DM_NOKE_BIG_YOROKE,  /* the same, but keeps staggering for a while */
         R1_DM_DOWN,             /* collapses on the spot */
         R1_DM_DOWN_UTU,         /* lies face down */
         R1_DM_DOWN_AO,          /* lies face up */

@@ -941,7 +941,7 @@ void cStageSelect::defence_main()
         work[WORK_STAGE_NAME_DEFENCE].request = 1;
         work[WORK_STAGE_NAME_DEFENCE].action = SS_ON;
         work[WORK_STAGE_NAME_DEFENCE].timer = 0;
-        Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_BGM), cADX::FADE_OUT, 40, -1.0f);
+        Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_BGM), cADX::FADE_OUT, SSBlackOut::MUSIC_FADE_TIME, -1.0f);
         warning[0].step = SS_STEP_ON;
         warning[0].timer = 30;
         break;
@@ -1006,7 +1006,7 @@ void cStageSelect::defence_main()
             if (Game.selectPlayerNo == LORD_NOUHIME && no == 3)
                 no = 2;
             Voice.playVoiceID(Game.selectPlayerNo, no, 0, 100);
-            playSE(4, 0);
+            playSE(SE_OK, 0);
             stage = STAGE_DEFENCE;
             Game.selectRoom = stage;
             Game.set_roomNo(stage);
@@ -1182,7 +1182,7 @@ void cStageSelect::honnouji_main()
             if (Game.selectPlayerNo == LORD_NOUHIME && no == 3)
                 no = 2;
             Voice.playVoiceID(Game.selectPlayerNo, no, 0, 100);
-            playSE(4, 0);
+            playSE(SE_OK, 0);
             stage = SELECT_PLAYER.extraStage;
             Game.selectRoom = stage;
             Game.set_roomNo(stage);
@@ -1432,7 +1432,7 @@ void cStageSelect::move()
         if (Game.selectPlayerNo == LORD_NOUHIME && no == 3)
             no = 2;
         Voice.playVoiceID(Game.selectPlayerNo, no, 0, 100);
-        playSE(4, 0);
+        playSE(SE_OK, 0);
         stage = convert_stage_number_data[selectLord];
         if (selectLord == LORD_SHINGEN && selectCountryFlag == 1 << PLACE_NAGASHINO)
             stage = STAGE_NAGASHINO;

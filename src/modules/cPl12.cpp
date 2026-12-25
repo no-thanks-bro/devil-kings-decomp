@@ -62,8 +62,7 @@ enum
 
 enum
 {
-    TAME_LEVEL_MAX = 2,
-    SCR_NO_SNOW = 1 /* cRoom::scrNo: snow everywhere */
+    TAME_LEVEL_MAX = 2
 };
 
 static ATK_PARAM atkParam[] = {
@@ -714,7 +713,7 @@ int cPl12::get_ryuha3_effNo(u32 attr)
 {
     if (attr & FLOOR_WATER)
         return EFF_RYUHA3_WATER;
-    if ((attr & FLOOR_SNOW) || Game.get_pRoom()->scrNo == SCR_NO_SNOW)
+    if ((attr & FLOOR_SNOW) || Game.get_pRoom()->scrNo == STAGE_SAIHOKUTAN) /* there is snow everywhere */
         return EFF_RYUHA3_SNOW;
     return EFF_RYUHA3_GROUND;
 }

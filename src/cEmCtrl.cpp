@@ -1910,13 +1910,13 @@ cObj *cEmCtrl::CreateEm(eEmId id, u8 emPl)
         em->setEmType(wepEmType);
         em->emflg |= wepEmflg;
         break;
-    case EM_ID_WEP_PL04 + 5:
+    case EM_ID_WEP_PL04_GATLING:
         load = LOAD_PL_WEP;
         em = new (wepHeap, 0, SOURCE_FILE, 2865) cPlWep0405;
         em->setEmType(wepEmType);
         em->emflg |= wepEmflg;
         break;
-    case EM_ID_WEP_PL04 + 6:
+    case EM_ID_WEP_PL04_LONG_GUN:
         load = LOAD_PL_WEP;
         em = new (wepHeap, 0, SOURCE_FILE, 2873) cPlWep0406;
         em->setEmType(wepEmType);

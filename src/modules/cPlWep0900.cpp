@@ -117,16 +117,16 @@ void cPlWep0900::r0_move()
     }
 }
 
-/* For the right weapon the motions 0 and 1 are swapped. */
+/* For the right weapon the motions of standing and running are swapped. */
 int cPlWep0900::getSetMotNo()
 {
     int motionNo = parentPl->motion.motion[MOTION_HALF_0].motionNo;
 
     switch (motionNo) {
-    case 0:
-        return 1;
-    case 1:
-        return 0;
+    case PL_MOT_WAIT:
+        return PL_MOT_RUN;
+    case PL_MOT_RUN:
+        return PL_MOT_WAIT;
     }
     return motionNo;
 }

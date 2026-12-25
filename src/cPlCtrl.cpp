@@ -57,8 +57,8 @@ static WEAPON_FILE WeaponFile03[] = {
 };
 
 static WEAPON_FILE WeaponFile04[] = {
-    { 0x2B3, 1 },
-    { 0x2B2, 2 },
+    { EM_ID_WEP_PL04_LONG_GUN, 1 },
+    { EM_ID_WEP_PL04_GATLING, 2 },
     { -1, 0 }
 };
 

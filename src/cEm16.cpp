@@ -110,6 +110,7 @@ void cEm16::r0_move()
     }
 }
 
+/* The movement of a soldier who still has his shield, by rno1. */
 void cEm16::Shield_On()
 {
     switch (rno1) {

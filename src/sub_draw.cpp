@@ -113,6 +113,7 @@ static inline int roundOff(int value, int unit)
     return value - value % unit;
 }
 
+/* Rounds each part down to a multiple of 10. Nothing calls it. */
 void Vec_round_off(f32 *out, f32 *v)
 {
     out[0] = roundOff((int)v[0], 10);
@@ -121,6 +122,7 @@ void Vec_round_off(f32 *out, f32 *v)
     out[3] = 1.0f;
 }
 
+/* Nothing calls it. A slip: the lower limit is -PI / 2, not -PI. */
 f32 Keep_round_pi(f32 angle)
 {
     angle -= (int)(angle / (2.0f * PI)) * (2.0f * PI);
@@ -342,6 +344,7 @@ void Draw_Poly_2d(f32 (*pos)[4], u32 color)
     Mem.packetNow = p;
 }
 
+/* Nothing calls it. */
 int Screen_Check(f32 *pos)
 {
     return 1;

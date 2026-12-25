@@ -358,7 +358,7 @@ void cEFF_ESP::esp_move02()
     }
 }
 
-/* spd[0] is the part of the way that it goes in each frame. */
+/* spd[0] is the part of the way that it covers every frame. */
 void cEFF_ESP::esp_move03()
 {
     VEC center;

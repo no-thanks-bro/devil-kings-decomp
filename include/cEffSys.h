@@ -36,7 +36,7 @@ enum EFF_COM
     EFF_COM_KAGE = 0x28, /* the shadow of all others */
     EFF_COM_GUARD = 0x43, /* a hit is guarded */
     EFF_COM_KABE = 0x5B, /* somebody is knocked against a wall */
-    EFF_COM_HIT = 0x85, /* a hit without an attribute (fire, ice...) */
+    EFF_COM_HIT = 0x85, /* a hit without an element (fire, ice...) */
     EFF_COM_ITEM_FLASH = 0x9E,
     EFF_COM_STEP_WATER = 0xA7,
     EFF_COM_FALL_WATER = 0xA8,
@@ -136,7 +136,7 @@ struct EMI_DATA
     f32 farRandY;       /* 0x0CC */
     f32 farRandZ;       /* 0x0D0 */
     u16 fallWait;       /* 0x0D4: frames until it starts to fall */
-    u16 lifeRand;       /* 0x0D6: random addition to life, less than this value */
+    u16 lifeRand;       /* 0x0D6: random addition to EMI_DATA::life, less than this value */
     f32 alphaMulRand;   /* 0x0D8 */
     u16 emitTimeAdd;    /* 0x0DC */
     u8 field_0xde[0x12]; /* 0x0DE: not used */

@@ -54,50 +54,94 @@ u8 fly_kaihi_rate_tbl[13] = { 50, 40, 30, 30, 20, 20, 20, 20, 20, 20, 20, 20, 20
 
 /* The weapons of each character, two for each of its six choices: eEmId, WEP_NONE = none. */
 u16 PlSelWepTbl[cPl::PL_KIND_MAX][cPl::WEP_KIND_MAX][2] = {
-    { { 0x26D, cPl::WEP_NONE }, { 0x26E, cPl::WEP_NONE }, { 0x26F, cPl::WEP_NONE },
-      { 0x270, cPl::WEP_NONE }, { 0x271, cPl::WEP_NONE }, { 0x272, cPl::WEP_NONE } }, /* 0 */
-    { { 0x278, 0x278 }, { 0x279, 0x279 }, { 0x27A, 0x27A },
-      { 0x27B, 0x27B }, { 0x27C, 0x27C }, { 0x28F, 0x28F } }, /* 1 */
-    { { 0x294, 0x294 }, { 0x295, 0x295 }, { 0x296, 0x296 },
-      { 0x297, 0x297 }, { 0x298, 0x298 }, { 0x299, 0x299 } }, /* 2 */
-    { { 0x2A0, 0x2A1 }, { 0x2A2, 0x2A1 }, { 0x2A3, 0x2A1 },
-      { 0x2A4, 0x2A1 }, { 0x2A5, 0x2A1 }, { 0x2A6, 0x2A1 } }, /* 3 */
-    { { 0x2AD, 0x2AD }, { 0x2AE, 0x2AE }, { 0x2AF, 0x2AF },
-      { 0x2B0, 0x2B0 }, { 0x2B1, 0x2B1 }, { 0x2B4, 0x2B4 } }, /* 4 */
-    { { 0x2B8, cPl::WEP_NONE }, { 0x2B9, cPl::WEP_NONE }, { 0x2BA, cPl::WEP_NONE },
-      { 0x2BB, cPl::WEP_NONE }, { 0x2BC, cPl::WEP_NONE }, { 0x2BD, cPl::WEP_NONE } }, /* 5 */
-    { { 0x2C3, 0x2C5 }, { 0x2C6, 0x2CA }, { 0x2C7, 0x2CB },
-      { 0x2C8, 0x2CC }, { 0x2C9, 0x2CD }, { 0x2CE, 0x2CF } }, /* 6 */
-    { { cPl::WEP_NONE, 0x2D0 }, { cPl::WEP_NONE, 0x2D1 }, { cPl::WEP_NONE, 0x2D2 },
-      { cPl::WEP_NONE, 0x2D3 }, { cPl::WEP_NONE, 0x2D4 }, { cPl::WEP_NONE, 0x2D5 } }, /* 7 */
-    { { 0x2DB, 0x2E1 }, { 0x2DC, 0x2E1 }, { 0x2DD, 0x2E1 },
-      { 0x2DE, 0x2E1 }, { 0x2DF, 0x2E1 }, { 0x2E0, 0x2E1 } }, /* 8 */
-    { { 0x2E6, 0x2E7 }, { 0x2E8, 0x2E9 }, { 0x2EA, 0x2EB },
-      { 0x2EC, 0x2ED }, { 0x2EE, 0x2EF }, { 0x2F3, 0x2F4 } }, /* 9 */
-    { { 0x2F5, 0x2F5 }, { 0x2F6, 0x2F6 }, { 0x2F7, 0x2F7 },
-      { 0x2F8, 0x2F8 }, { 0x2F9, 0x2F9 }, { 0x2FB, 0x2FC } }, /* 10 */
-    { { 0x300, 0x300 }, { 0x301, 0x301 }, { 0x302, 0x302 },
-      { 0x303, 0x303 }, { 0x304, 0x304 }, { 0x30A, 0x30A } }, /* 11 */
-    { { 0x30B, cPl::WEP_NONE }, { 0x30C, cPl::WEP_NONE }, { 0x30D, cPl::WEP_NONE },
-      { 0x30E, cPl::WEP_NONE }, { 0x30F, cPl::WEP_NONE }, { 0x310, cPl::WEP_NONE } }, /* 12 */
-    { { 0x316, cPl::WEP_NONE }, { 0x317, cPl::WEP_NONE }, { 0x318, cPl::WEP_NONE },
-      { 0x319, cPl::WEP_NONE }, { 0x31A, cPl::WEP_NONE }, { 0x31C, cPl::WEP_NONE } }, /* 13 */
-    { { 0x321, 0x323 }, { 0x324, 0x328 }, { 0x325, 0x329 },
-      { 0x326, 0x32A }, { 0x327, 0x32B }, { 0x32C, 0x32D } }, /* 14 */
-    { { 0x32E, 0x32F }, { 0x330, 0x331 }, { 0x332, 0x333 },
-      { 0x334, 0x335 }, { 0x336, 0x337 }, { 0x33B, 0x33C } }, /* 15 */
-    { { 0x33D, cPl::WEP_NONE }, { 0x33D, cPl::WEP_NONE }, { 0x33D, cPl::WEP_NONE },
-      { 0x33D, cPl::WEP_NONE }, { 0x33D, cPl::WEP_NONE }, { 0x33D, cPl::WEP_NONE } }, /* 16 */
-    { { 0x348, cPl::WEP_NONE }, { 0x348, cPl::WEP_NONE }, { 0x348, cPl::WEP_NONE },
-      { 0x348, cPl::WEP_NONE }, { 0x348, cPl::WEP_NONE }, { 0x348, cPl::WEP_NONE } }, /* 17 */
-    { { 0x355, cPl::WEP_NONE }, { 0x355, cPl::WEP_NONE }, { 0x355, cPl::WEP_NONE },
-      { 0x355, cPl::WEP_NONE }, { 0x355, cPl::WEP_NONE }, { 0x355, cPl::WEP_NONE } }, /* 18 */
-    { { 0x360, cPl::WEP_NONE }, { 0x360, cPl::WEP_NONE }, { 0x360, cPl::WEP_NONE },
-      { 0x360, cPl::WEP_NONE }, { 0x360, cPl::WEP_NONE }, { 0x360, cPl::WEP_NONE } }, /* 19 */
-    { { 0x36B, cPl::WEP_NONE }, { 0x36B, cPl::WEP_NONE }, { 0x36B, cPl::WEP_NONE },
-      { 0x36B, cPl::WEP_NONE }, { 0x36B, cPl::WEP_NONE }, { 0x36B, cPl::WEP_NONE } }, /* 20 */
-    { { 0x300, 0x300 }, { 0x301, 0x301 }, { 0x302, 0x302 },
-      { 0x303, 0x303 }, { 0x304, 0x304 }, { 0x300, 0x300 } } /* 21 */
+    /* 0 */
+    { { EM_ID_WEP_PL00, cPl::WEP_NONE }, { EM_ID_WEP_PL00 + 1, cPl::WEP_NONE },
+      { EM_ID_WEP_PL00 + 2, cPl::WEP_NONE }, { EM_ID_WEP_PL00 + 3, cPl::WEP_NONE },
+      { EM_ID_WEP_PL00 + 4, cPl::WEP_NONE }, { EM_ID_WEP_PL00 + 5, cPl::WEP_NONE } },
+    /* 1 */
+    { { EM_ID_WEP_PL01, EM_ID_WEP_PL01 }, { EM_ID_WEP_PL01 + 1, EM_ID_WEP_PL01 + 1 },
+      { EM_ID_WEP_PL01 + 2, EM_ID_WEP_PL01 + 2 }, { EM_ID_WEP_PL01 + 3, EM_ID_WEP_PL01 + 3 },
+      { EM_ID_WEP_PL01 + 4, EM_ID_WEP_PL01 + 4 }, { EM_ID_WEP_PL01 + 23, EM_ID_WEP_PL01 + 23 } },
+    /* 2 */
+    { { EM_ID_WEP_PL02, EM_ID_WEP_PL02 }, { EM_ID_WEP_PL02 + 1, EM_ID_WEP_PL02 + 1 },
+      { EM_ID_WEP_PL02 + 2, EM_ID_WEP_PL02 + 2 }, { EM_ID_WEP_PL02 + 3, EM_ID_WEP_PL02 + 3 },
+      { EM_ID_WEP_PL02 + 4, EM_ID_WEP_PL02 + 4 }, { EM_ID_WEP_PL02 + 5, EM_ID_WEP_PL02 + 5 } },
+    /* 3 */
+    { { EM_ID_WEP_PL03, EM_ID_WEP_PL03 + 1 }, { EM_ID_WEP_PL03 + 2, EM_ID_WEP_PL03 + 1 },
+      { EM_ID_WEP_PL03 + 3, EM_ID_WEP_PL03 + 1 }, { EM_ID_WEP_PL03 + 4, EM_ID_WEP_PL03 + 1 },
+      { EM_ID_WEP_PL03 + 5, EM_ID_WEP_PL03 + 1 }, { EM_ID_WEP_PL03 + 6, EM_ID_WEP_PL03 + 1 } },
+    /* 4 */
+    { { EM_ID_WEP_PL04, EM_ID_WEP_PL04 }, { EM_ID_WEP_PL04 + 1, EM_ID_WEP_PL04 + 1 },
+      { EM_ID_WEP_PL04 + 2, EM_ID_WEP_PL04 + 2 }, { EM_ID_WEP_PL04 + 3, EM_ID_WEP_PL04 + 3 },
+      { EM_ID_WEP_PL04 + 4, EM_ID_WEP_PL04 + 4 }, { EM_ID_WEP_PL04 + 7, EM_ID_WEP_PL04 + 7 } },
+    /* 5 */
+    { { EM_ID_WEP_PL05, cPl::WEP_NONE }, { EM_ID_WEP_PL05 + 1, cPl::WEP_NONE },
+      { EM_ID_WEP_PL05 + 2, cPl::WEP_NONE }, { EM_ID_WEP_PL05 + 3, cPl::WEP_NONE },
+      { EM_ID_WEP_PL05 + 4, cPl::WEP_NONE }, { EM_ID_WEP_PL05 + 5, cPl::WEP_NONE } },
+    /* 6 */
+    { { EM_ID_WEP_PL06, EM_ID_WEP_PL06 + 2 }, { EM_ID_WEP_PL06 + 3, EM_ID_WEP_PL06 + 7 },
+      { EM_ID_WEP_PL06 + 4, EM_ID_WEP_PL06 + 8 }, { EM_ID_WEP_PL06 + 5, EM_ID_WEP_PL06 + 9 },
+      { EM_ID_WEP_PL06 + 6, EM_ID_WEP_PL06 + 10 }, { EM_ID_WEP_PL06 + 11, EM_ID_WEP_PL06 + 12 } },
+    /* 7 */
+    { { cPl::WEP_NONE, EM_ID_WEP_PL07 }, { cPl::WEP_NONE, EM_ID_WEP_PL07 + 1 },
+      { cPl::WEP_NONE, EM_ID_WEP_PL07 + 2 }, { cPl::WEP_NONE, EM_ID_WEP_PL07 + 3 },
+      { cPl::WEP_NONE, EM_ID_WEP_PL07 + 4 }, { cPl::WEP_NONE, EM_ID_WEP_PL07 + 5 } },
+    /* 8 */
+    { { EM_ID_WEP_PL08, EM_ID_WEP_PL08 + 6 }, { EM_ID_WEP_PL08 + 1, EM_ID_WEP_PL08 + 6 },
+      { EM_ID_WEP_PL08 + 2, EM_ID_WEP_PL08 + 6 }, { EM_ID_WEP_PL08 + 3, EM_ID_WEP_PL08 + 6 },
+      { EM_ID_WEP_PL08 + 4, EM_ID_WEP_PL08 + 6 }, { EM_ID_WEP_PL08 + 5, EM_ID_WEP_PL08 + 6 } },
+    /* 9 */
+    { { EM_ID_WEP_PL09, EM_ID_WEP_PL09 + 1 }, { EM_ID_WEP_PL09 + 2, EM_ID_WEP_PL09 + 3 },
+      { EM_ID_WEP_PL09 + 4, EM_ID_WEP_PL09 + 5 }, { EM_ID_WEP_PL09 + 6, EM_ID_WEP_PL09 + 7 },
+      { EM_ID_WEP_PL09 + 8, EM_ID_WEP_PL09 + 9 }, { EM_ID_WEP_PL09 + 13, EM_ID_WEP_PL09 + 14 } },
+    /* 10 */
+    { { EM_ID_WEP_PL10, EM_ID_WEP_PL10 }, { EM_ID_WEP_PL10 + 1, EM_ID_WEP_PL10 + 1 },
+      { EM_ID_WEP_PL10 + 2, EM_ID_WEP_PL10 + 2 }, { EM_ID_WEP_PL10 + 3, EM_ID_WEP_PL10 + 3 },
+      { EM_ID_WEP_PL10 + 4, EM_ID_WEP_PL10 + 4 }, { EM_ID_WEP_PL10 + 6, EM_ID_WEP_PL10 + 7 } },
+    /* 11 */
+    { { EM_ID_WEP_PL11, EM_ID_WEP_PL11 }, { EM_ID_WEP_PL11 + 1, EM_ID_WEP_PL11 + 1 },
+      { EM_ID_WEP_PL11 + 2, EM_ID_WEP_PL11 + 2 }, { EM_ID_WEP_PL11 + 3, EM_ID_WEP_PL11 + 3 },
+      { EM_ID_WEP_PL11 + 4, EM_ID_WEP_PL11 + 4 }, { EM_ID_WEP_PL11 + 10, EM_ID_WEP_PL11 + 10 } },
+    /* 12 */
+    { { EM_ID_WEP_PL12, cPl::WEP_NONE }, { EM_ID_WEP_PL12 + 1, cPl::WEP_NONE },
+      { EM_ID_WEP_PL12 + 2, cPl::WEP_NONE }, { EM_ID_WEP_PL12 + 3, cPl::WEP_NONE },
+      { EM_ID_WEP_PL12 + 4, cPl::WEP_NONE }, { EM_ID_WEP_PL12 + 5, cPl::WEP_NONE } },
+    /* 13 */
+    { { EM_ID_WEP_PL13, cPl::WEP_NONE }, { EM_ID_WEP_PL13 + 1, cPl::WEP_NONE },
+      { EM_ID_WEP_PL13 + 2, cPl::WEP_NONE }, { EM_ID_WEP_PL13 + 3, cPl::WEP_NONE },
+      { EM_ID_WEP_PL13 + 4, cPl::WEP_NONE }, { EM_ID_WEP_PL13 + 6, cPl::WEP_NONE } },
+    /* 14 */
+    { { EM_ID_WEP_PL14, EM_ID_WEP_PL14 + 2 }, { EM_ID_WEP_PL14 + 3, EM_ID_WEP_PL14 + 7 },
+      { EM_ID_WEP_PL14 + 4, EM_ID_WEP_PL14 + 8 }, { EM_ID_WEP_PL14 + 5, EM_ID_WEP_PL14 + 9 },
+      { EM_ID_WEP_PL14 + 6, EM_ID_WEP_PL14 + 10 }, { EM_ID_WEP_PL14 + 11, EM_ID_WEP_PL14 + 12 } },
+    /* 15 */
+    { { EM_ID_WEP_PL15, EM_ID_WEP_PL15 + 1 }, { EM_ID_WEP_PL15 + 2, EM_ID_WEP_PL15 + 3 },
+      { EM_ID_WEP_PL15 + 4, EM_ID_WEP_PL15 + 5 }, { EM_ID_WEP_PL15 + 6, EM_ID_WEP_PL15 + 7 },
+      { EM_ID_WEP_PL15 + 8, EM_ID_WEP_PL15 + 9 }, { EM_ID_WEP_PL15 + 13, EM_ID_WEP_PL15 + 14 } },
+    /* 16 */
+    { { EM_ID_WEP_PL16, cPl::WEP_NONE }, { EM_ID_WEP_PL16, cPl::WEP_NONE },
+      { EM_ID_WEP_PL16, cPl::WEP_NONE }, { EM_ID_WEP_PL16, cPl::WEP_NONE },
+      { EM_ID_WEP_PL16, cPl::WEP_NONE }, { EM_ID_WEP_PL16, cPl::WEP_NONE } },
+    /* 17 */
+    { { EM_ID_WEP_PL17, cPl::WEP_NONE }, { EM_ID_WEP_PL17, cPl::WEP_NONE },
+      { EM_ID_WEP_PL17, cPl::WEP_NONE }, { EM_ID_WEP_PL17, cPl::WEP_NONE },
+      { EM_ID_WEP_PL17, cPl::WEP_NONE }, { EM_ID_WEP_PL17, cPl::WEP_NONE } },
+    /* 18 */
+    { { EM_ID_WEP_PL18, cPl::WEP_NONE }, { EM_ID_WEP_PL18, cPl::WEP_NONE },
+      { EM_ID_WEP_PL18, cPl::WEP_NONE }, { EM_ID_WEP_PL18, cPl::WEP_NONE },
+      { EM_ID_WEP_PL18, cPl::WEP_NONE }, { EM_ID_WEP_PL18, cPl::WEP_NONE } },
+    /* 19 */
+    { { EM_ID_WEP_PL19, cPl::WEP_NONE }, { EM_ID_WEP_PL19, cPl::WEP_NONE },
+      { EM_ID_WEP_PL19, cPl::WEP_NONE }, { EM_ID_WEP_PL19, cPl::WEP_NONE },
+      { EM_ID_WEP_PL19, cPl::WEP_NONE }, { EM_ID_WEP_PL19, cPl::WEP_NONE } },
+    /* 20 */
+    { { EM_ID_WEP_PL20, cPl::WEP_NONE }, { EM_ID_WEP_PL20, cPl::WEP_NONE },
+      { EM_ID_WEP_PL20, cPl::WEP_NONE }, { EM_ID_WEP_PL20, cPl::WEP_NONE },
+      { EM_ID_WEP_PL20, cPl::WEP_NONE }, { EM_ID_WEP_PL20, cPl::WEP_NONE } },
+    /* 21 */
+    { { EM_ID_WEP_PL11, EM_ID_WEP_PL11 }, { EM_ID_WEP_PL11 + 1, EM_ID_WEP_PL11 + 1 },
+      { EM_ID_WEP_PL11 + 2, EM_ID_WEP_PL11 + 2 }, { EM_ID_WEP_PL11 + 3, EM_ID_WEP_PL11 + 3 },
+      { EM_ID_WEP_PL11 + 4, EM_ID_WEP_PL11 + 4 }, { EM_ID_WEP_PL11, EM_ID_WEP_PL11 } }
 };
 
 /* Starts the action that the player asks for. seq: the sequence of the motion, which says which actions may interrupt it
@@ -1143,7 +1187,7 @@ void cPl::setWepZanzouEff(u8 no)
     }
 }
 
-/* The sound of a swing with a weapon that has an attribute. */
+/* The sound of a swing with a weapon that has an element. */
 void cPl::setWepAtkSe(u32 seq)
 {
     u32 no;

@@ -67,7 +67,8 @@ enum
     SE_SHELL = 3,     /* 3 and 4 alternate; so do the two sounds of SE_WAY_0 and of SE_WAY_1 */
     SE_SHELL_HIT = 6, /* an aimed shell comes down */
     SE_WAY_0 = 32,    /* near the start of the stage */
-    SE_WAY_1 = 34     /* still nearer to the start */
+    SE_WAY_1 = 34,    /* still nearer to the start */
+    SE_BAKUHATU = 210 /* EmCtrl.dmSeBankNo: an explosion */
 };
 
 /* The leaders whose EM_INFO is kept in emInfo. */
@@ -427,7 +428,7 @@ void r007::fire_mekura(FIRE_CTRL_W *w)
             FIRE_TBL *tbl = w->tbl;
             u32 bankNo = EmCtrl.dmSeBankNo;
 
-            SndSE.seReq3D(bankNo, 210, pPl->getWMat2()[3], 0, 0, 0, 0);
+            SndSE.seReq3D(bankNo, SE_BAKUHATU, pPl->getWMat2()[3], 0, 0, 0, 0);
             u8 no;
             u16 wait;
             switch (w->side) {

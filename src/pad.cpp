@@ -59,7 +59,7 @@ void classPAD_WORK::init()
         actDirect[i] = 0;
 }
 
-/* Reads both controllers. A new one goes through the steps PAD_STEP_..., one in each frame, before it is read. The
+/* Reads both controllers. A new one goes through the steps PAD_STEP_..., one every frame, before it is read. The
    library has a 0 for a pressed button; button and stick are inverted here, so that a pressed button is 1. */
 void classPAD_WORK::main()
 {

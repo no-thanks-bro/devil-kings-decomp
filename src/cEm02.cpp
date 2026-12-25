@@ -431,7 +431,7 @@ void cEm02::em_Tobi_Shot()
     data.atk.no = 1;
     data.atk.kind = ATK_CK_WORK::ATK_KIND_NOKE;
     if (em02Flag & EM02_FLAG_FIRE) {
-        if (Game.get_roomNo() == STAGE_HONNOUJI_B) /* in this stage the burning arrows have the dark attribute */
+        if (Game.get_roomNo() == STAGE_HONNOUJI_B) /* in this stage the burning arrows have the dark element */
             data.atk.attr = ATK_CK_WORK::ATK_ATTR_DARK;
         else
             data.atk.attr = ATK_CK_WORK::ATK_ATTR_FIRE;

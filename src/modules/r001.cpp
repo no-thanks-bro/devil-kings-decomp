@@ -105,9 +105,9 @@ void r001::r_Initialize()
 {
     cScrSetMdl *mdl;
 
-    set_StMsg(200, -1);
-    set_StMsg(201, -1);
-    set_StMsg(202, UNIT_ITSUKI);
+    set_StMsg(MSG_START_0, -1);
+    set_StMsg(MSG_START_1, -1);
+    set_StMsg(MSG_AIM, UNIT_ITSUKI);
     set_All_Event_Num(6);
     set_Event(FLAG_DOOR0, &evDoor0, 2174, 2285, NULL);
     set_Event(FLAG_DOOR1, &evDoor1, 2176, 2286, NULL);
@@ -218,8 +218,8 @@ void r001::r_NotStopPause_Move()
 void r001::r001_check_eventA()
 {
     if (Flg_ck(Sys.roomFlag, FLAG_HIT_A_0) || Flg_ck(Sys.roomFlag, FLAG_HIT_A_1)) {
-        call_Msg(203, 0);
-        call_Msg(204, 0);
+        call_Msg(MSG_HIT_A_0, 0);
+        call_Msg(MSG_HIT_A_1, 0);
         Set_TimeEvent(FLAG_AMBUSH_A, 120);
         Set_TimeEvent(FLAG_CALM_A, 600);
         Flg_on(Sys.roomFlag, FLAG_FOG_OFF);
@@ -235,7 +235,7 @@ void r001::r001_check_eventA()
             pEmGroupInfo->unitDispSet(i, 1);
             pEmGroupInfo->unitNaviMapDispSet(i, 1, 1);
         }
-        call_Msg(205, 0);
+        call_Msg(MSG_AMBUSH_A, 0);
         call_SingunKaisi();
         Flg_off(Sys.roomFlag, FLAG_AMBUSH_A);
         Flg_on(Sys.roomFlag, FLAG_MARCH_WAIT);
@@ -273,8 +273,8 @@ void r001::r001_check_eventB()
             pEmGroupInfo->unitDispSet(i, 1);
             pEmGroupInfo->unitNaviMapDispSet(i, 1, 1);
         }
-        call_Msg(206, 0);
-        call_Msg(207, 0);
+        call_Msg(MSG_AMBUSH_B_0, 0);
+        call_Msg(MSG_AMBUSH_B_1, 0);
         Flg_off(Sys.roomFlag, FLAG_AMBUSH_B);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_CALM_B)) {
@@ -301,7 +301,7 @@ void r001::r001_check_eventC()
             pEmGroupInfo->unitDispSet(i, 1);
             pEmGroupInfo->unitNaviMapDispSet(i, 1, 1);
         }
-        call_Msg(208, 0);
+        call_Msg(MSG_AMBUSH_C, 0);
         Flg_off(Sys.roomFlag, FLAG_AMBUSH_C);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_CALM_C)) {
@@ -335,8 +335,8 @@ void r001::r001_check_eventD()
             pEmGroupInfo->unitDispSet(i, 1);
             pEmGroupInfo->unitNaviMapDispSet(i, 1, 1);
         }
-        call_Msg(209, 0);
-        call_Msg(210, 0);
+        call_Msg(MSG_AMBUSH_D_0, 0);
+        call_Msg(MSG_AMBUSH_D_1, 0);
         Flg_off(Sys.roomFlag, FLAG_AMBUSH_D);
         EmCtrl.emDrawMax = 16;
     }

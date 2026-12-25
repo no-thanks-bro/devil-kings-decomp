@@ -556,7 +556,7 @@ void cPl10::r1_Attack_ryuha0()
     checkPadChangeAction(&seq);
 }
 
-/* An attack with the left scythe; if it hits, he drains the health of the enemy and gets some in each frame. */
+/* An attack with the left scythe; if it hits, he drains the health of the enemy and gets some every frame. */
 void cPl10::r1_Attack_ryuha1()
 {
     plStatus |= PL_STATUS_RYUHA;

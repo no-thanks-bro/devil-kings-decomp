@@ -467,7 +467,7 @@ public:
     VEC field_0x850;                    /* 0x850: only set to 0 */
     VEC gatlingStart;                   /* 0x860 */
     int field_0x870;                    /* 0x870: only set to 0, when MODE_GATLING starts to turn */
-    f32 heightRate;                     /* 0x874: how much of its height is kept in each frame */
+    f32 heightRate;                     /* 0x874: how much of its height is kept every frame */
     f32 field_0x878;                    /* 0x878: only set to 600 */
     u8 field_0x87c[0x14]; /* 0x87C: not used */
     VEC evOfs;                          /* 0x890: added to the target and the height of a step */

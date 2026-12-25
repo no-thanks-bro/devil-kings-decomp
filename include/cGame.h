@@ -129,8 +129,8 @@ struct GENERAL_STATUS
     u8 isAlive;     /* 0x00: 0 = defeated, his territories belong to somebody else */
     u8 isPlayer;    /* 0x01: 1 = the lord that the player controls; never read */
     u8 master;      /* 0x02: LORD: the lord whom he serves and who holds his territories; LORD_NONE = none */
-    u8 rank;        /* 0x03: rank by strength, 0 = the strongest; a lord of the CPU attacks only weaker ones */
-    u8 battleRate;  /* 0x04: of 16: how often he attacks in the battles between CPU lords */
+    u8 rank;        /* 0x03: rank by strength, 0 = the strongest; a lord of the AI attacks only weaker ones */
+    u8 battleRate;  /* 0x04: of 16: how often he attacks in the battles between AI lords */
     u8 no;          /* 0x05 */
     u8 field_0x06[2]; /* 0x06: padding */
     int countryFlag;   /* 0x08: the territories that he holds, one bit each */

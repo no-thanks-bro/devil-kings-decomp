@@ -1,4 +1,4 @@
-/* All pieces of models: loads the clothes and armour of the soldiers, and collects in each frame what is drawn with which
+/* All pieces of models: loads the clothes and armour of the soldiers, and collects every frame what is drawn with which
    matrices. */
 #include "cObj.h"
 #include "cScrSet.h"

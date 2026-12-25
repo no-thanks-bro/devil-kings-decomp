@@ -34,7 +34,8 @@ enum
     TEX_NUMBER = 0x21,
     TEX_OMIKUJI = 0x162,
     TEX_WEAPON = 0x1EA, /* the weapons of each character */
-    TEX_TITLE = 0x24D,  /* the title of a stage, not used here */
+    TEX_TITLE = 0x24D,  /* a smaller name of the first stage; the file of this screen does not name it, so that
+                           setNoLoadTexture() finds nothing */
     TEX_STAGE = 0x26C,  /* the name of each stage */
     FILE_MSG = 0x4BE,
     FILE_MSG_REPLACE = 0x4BF,

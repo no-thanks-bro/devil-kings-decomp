@@ -39,6 +39,8 @@ enum eEmId
     EM_ID_WEP_PL03_11,
     EM_ID_WEP_PL03_12,
     EM_ID_WEP_PL04 = 0x2AD,
+    EM_ID_WEP_PL04_GATLING = 0x2B2,  /* cPlWep0405 */
+    EM_ID_WEP_PL04_LONG_GUN = 0x2B3, /* cPlWep0406 */
     EM_ID_WEP_PL05 = 0x2B8,
     EM_ID_WEP_PL06 = 0x2C3,
     EM_ID_WEP_PL06_SAYA = 0x2C4, /* the empty sheath */
@@ -274,7 +276,7 @@ enum WORK_TYPE
     WORK_TYPE_WEP = 2   /* the same for a weapon, in cEmGroupInfo::stockWep */
 };
 
-/* cEnemy::attrEff: the ATK_CK_WORK::ATK_ATTR of the current attribute effect (fire, ice...), ATK_ATTR_NONE = none */
+/* cEnemy::attrEff: the ATK_CK_WORK::ATK_ATTR of the current effect of an element (fire, ice...), ATK_ATTR_NONE = none */
 
 class cObjMove : public cObj
 {
@@ -462,7 +464,7 @@ public:
     f32 kageY;                /* 0x5E8: height of its shadow */
     s16 battleWait;           /* 0x5EC: frames until it can attack again */
     u8 emType;                /* 0x5EE: EM_TYPE */
-    u8 attrEff;               /* 0x5EF: ATK_CK_WORK::ATK_ATTR of the current attribute effect (fire, ice...) */
+    u8 attrEff;               /* 0x5EF: ATK_CK_WORK::ATK_ATTR of the current effect of an element (fire, ice...) */
     s16 dmCnt;                /* 0x5F0: frames in which it cannot be hit */
     u16 motStopTimer;         /* 0x5F2 */
     f32 dmFlySpeedY;          /* 0x5F4 */

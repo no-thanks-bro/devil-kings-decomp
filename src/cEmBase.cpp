@@ -75,7 +75,7 @@ enum
     SE_GUARD = 0xDB /* or 0xDC, by chance */
 };
 
-/* Sounds of RoomBase::stageBankNo. */
+/* Sounds of cRoom::stageBankNo. */
 enum
 {
     STAGE_SE_WAIT = 0x26 /* a waiting soldier: this number or 0x27 */

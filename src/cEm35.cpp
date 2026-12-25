@@ -596,7 +596,7 @@ void cEm35::Dm_ck()
     if (!(emflg & EMFLG_DIE_EVENT) && (umaState & UMA_STATE_RYUHA_ATTACK))
         return;
     if (rider) {
-        rider->padVibReq(0, 15, 0, 0, 0, 0, NULL);
+        rider->padVibReq(PL_VIB_0, 15, 0, 0, 0, 0, NULL);
         if (rider && (emflg & EMFLG_PL_WEP))
             setHitSe();
     }

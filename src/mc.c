@@ -1,4 +1,4 @@
-/* Capcom's memory card library: checks, formats, saves and loads. One step in each frame. */
+/* Capcom's memory card library: checks, formats, saves and loads. One step every frame. */
 #include "mc.h"
 #include "libc.h"
 #include "libmc.h"

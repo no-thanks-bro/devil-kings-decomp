@@ -17,7 +17,7 @@ enum EMBASE_FLG
     EMBASEFLG_PIYO = 0x4,           /* stunned */
     EMBASEFLG_HIT_SE = 0x8,         /* the sound and spark of a hit are still pending */
     EMBASEFLG_GAMAN = 0x10,         /* withstands most hits without flinching */
-    EMBASEFLG_ATTR_EFF = 0x20,      /* has an attribute effect such as fire or ice (attrEff) */
+    EMBASEFLG_ATTR_EFF = 0x20,      /* has the effect of an element such as fire or ice (attrEff) */
     EMBASEFLG_WALL_HIT = 0x40,      /* is walking against a wall */
     EMBASEFLG_OBA_HIT = 0x80,       /* is pushed by another body */
     EMBASEFLG_FIXED = 0x100,        /* cannot be pushed: something holds it, or it is too heavy */
@@ -170,7 +170,7 @@ public:
     void ckCamDist();
     /* Swings a joint after a hit that it withstands (gamanAng). */
     void gamanDm();
-    /* Handles the attribute effects of fire, ice, darkness and thunder: when they hit, and in every following frame. */
+    /* Handles the effects of the elements fire, ice, darkness and thunder: when they hit, and in every following frame. */
     void zokusei_mark_eff_call();
     void zokusei_mark_eff_move();
     /* Called before and after its movement: attaches it to its horse, or to the object that it sticks to. */
@@ -182,7 +182,7 @@ public:
     void umaAtoProc();
     virtual void kageDispSet(u8 on);
     void groupSetPlOkkake();
-    /* Restores health of an attacker with the dark attribute. */
+    /* Restores health of an attacker with the dark element. */
     void addDarkHitHP(int add);
     void setOnMat(cObj *obj, u32 partsNo, f32 *p, f32 *angle, u8 *flag);
     void setYukidama(cObj *obj, u32 partsNo, u8 *flag);
@@ -299,7 +299,7 @@ public:
     u8 field_0x737[0x1];      /* 0x737: padding */
     s16 wallHitTime;          /* 0x738: frames in which it has walked against a wall */
     s16 wallTurnWait;         /* 0x73A: frames until it can turn away from a wall again */
-    s16 attrEffTimer;         /* 0x73C: remaining frames of the attribute effect */
+    s16 attrEffTimer;         /* 0x73C: remaining frames of the effect of an element */
     u8 lifeBarType;           /* 0x73E: LIFE_BAR_TYPE */
     u8 kyoukou;               /* 0x73F: 1 = in panic */
     s16 kyoukouTime;          /* 0x740 */

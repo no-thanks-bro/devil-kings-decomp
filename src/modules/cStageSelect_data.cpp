@@ -737,7 +737,7 @@ int convert_stage_to_stage_data2[] = {
     0x100, 0x80, 0x2000, 0x400, 0x20000, 0x8000
 };
 
-/* Nearly the same as convert_stage_to_stage_data; nothing reads it, so its purpose is not known. */
+/* Nearly the same as convert_stage_to_stage_data; nothing reads it. */
 int convert_last_result_stage_data[] = {
     1, 3, 9, 2, 0, 11, 6, 13, 12,
     8, 15, 4, 7, 14, 5, 17, 16, 0
@@ -1081,7 +1081,7 @@ SSFlashData FlashColorData[] = {
         { { 127.0f, 127.0f, 127.0f, 128.0f }, -2.0f, -0.4f, 10, 2 } } }
 };
 
-/* The position of the fire in each territory; the purpose of the last two values is not known. Nothing reads it:
+/* The position of the fire in each territory; nothing shows what the last two values are for. Nothing reads it:
    SetupFireEffect() takes MapPointPosData. */
 f32 FirePosData[COUNTRY_MAX][4] = {
     { 412.0f, 44.0f, -1.0f, -1.0f },

@@ -100,6 +100,8 @@ enum
 enum
 {
     RYUHA3 = 3,              /* the special attack in which he vanishes */
+    RYUHA4 = 4,              /* the whirlwind */
+    RYUHA5 = 5,              /* his doubles */
     RYUHA5_TIME = 1200,      /* how many frames special attack 5 lasts */
     SP_COMBO_TIME = 210,
     HIT_RYUHA3_TIME = 10
@@ -1617,11 +1619,11 @@ void cPl09::chain_eff_del()
 int cPl09::plRyuhaOkCk(u8 no)
 {
     switch (no) {
-    case 4:
+    case RYUHA4:
         if (ck_PlFlag(CK_RYUHA4))
             return 0;
         break;
-    case 5:
+    case RYUHA5:
         if (ck_PlFlag(CK_RYUHA5))
             return 0;
         break;

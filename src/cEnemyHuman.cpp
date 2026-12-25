@@ -434,7 +434,7 @@ void cEnemyHuman::gamanDm()
     PartsWorldCalc();
 }
 
-/* A hit has an attribute: starts its effect and does what it does. Fire burns for 180 frames, ice freezes, darkness gives
+/* A hit has an element: starts its effect and does what it does. Fire burns for 180 frames, ice freezes, darkness gives
    the attacker health, thunder also hits those of the same side nearby. Nothing happens if the hit does no harm. */
 void cEnemyHuman::zokusei_mark_eff_call()
 {
@@ -657,7 +657,7 @@ void cEnemyHuman::zokusei_mark_eff_call()
     }
 }
 
-/* The effect of an attribute while it lasts: fire takes some health every frame and kills only with fireKill, ice breaks at the end. */
+/* The effect of an element while it lasts: fire takes some health every frame and kills only with fireKill, ice breaks at the end. */
 void cEnemyHuman::zokusei_mark_eff_move()
 {
     if (!(emBaseFlg & EMBASEFLG_ATTR_EFF)) {

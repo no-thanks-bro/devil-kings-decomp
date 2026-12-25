@@ -51,7 +51,7 @@ public:
     {
         FLASH_MAX = 5,
         TIMING_MAX = 8,
-        TIME_MAX = 8, /* most battles in a story, cGame::BATTLE_MAX */
+        TIME_MAX = 8, /* most battles in a story, BATTLE_MAX */
         SHAKE_MAX = 5,
         BAR_MAX = 6
     };

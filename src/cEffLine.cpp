@@ -164,7 +164,7 @@ void cEFF_LINE::common_move()
     }
 }
 
-/* Moves towards basePos: spd[0] is the part of the remaining distance that it covers in each frame. */
+/* Moves towards basePos: spd[0] is the part of the remaining distance that it covers every frame. */
 void cEFF_LINE::sat_move()
 {
     VEC center;
