@@ -21,7 +21,6 @@
 #include "em_sub.h"
 #include "global.h"
 #include "hdd.h"
-#include "include_asm.h"
 #include "libgraph.h"
 #include "main.h"
 #include "sub.h"
@@ -2821,8 +2820,50 @@ void cPl::eplSubMove()
         padBit = 0;
 }
 
-/* The file with the lists: two numbers, then for each of the two sides four times a number and so many offsets. */
-INCLUDE_ASM(eplAlgLoad__3cPl);
+/* The lists of the computer: a file for each character. */
+enum
+{
+    FILE_EMPL_ACT = 4012,
+    EMPL_ACT_LIST_NUM = 8 /* lists in one row of a table; one of them is drawn by lot */
+};
+
+/* Makes the address of a list from its place in the file. */
+static inline void addAddress(EMPL_ACTION *&act, u32 *&file)
+{
+    act = (EMPL_ACTION *)((u32)act + (u32)file);
+}
+
+/* The file: two numbers, then twice the four tables, each with the number of its rows in front. */
+void cPl::eplAlgLoad()
+{
+    u32 *file = (u32 *)FileReadAlloc(plKind + FILE_EMPL_ACT, cMemory::HEAP_EM_PLAYER, NULL);
+    u32 *p = file;
+    u32 i;
+    u32 j;
+    u32 num;
+
+    field_0x167e = *p++;
+    kaihiTime = *p++;
+    noKaihi = 0;
+    for (i = 0; i < 2; i++) {
+        num = *p++;
+        atkTbl[i] = (EMPL_ACTION **)p;
+        for (j = 0; j < num * EMPL_ACT_LIST_NUM; j++, p++)
+            addAddress(atkTbl[i][j], file);
+        num = *p++;
+        atkTbl2[i] = (EMPL_ACTION **)p;
+        for (j = 0; j < num * EMPL_ACT_LIST_NUM; j++, p++)
+            addAddress(atkTbl2[i][j], file);
+        num = *p++;
+        kaihiTbl[i] = (EMPL_ACTION **)p;
+        for (j = 0; j < num * EMPL_ACT_LIST_NUM; j++, p++)
+            addAddress(kaihiTbl[i][j], file);
+        num = *p++;
+        flyKaihiTbl[i] = (EMPL_ACTION **)p;
+        for (j = 0; j < num * EMPL_ACT_LIST_NUM; j++, p++)
+            addAddress(flyKaihiTbl[i][j], file);
+    }
+}
 
 void cPl::moveBasaraUpTimer()
 {
