@@ -62,7 +62,7 @@ public:
 
     u8 chaosEffTime;  /* 0x16F0: this, wepEffTime, bladeEffTime, dreinEffTime: frames until an effect comes again */
     u8 wepEffTime;    /* 0x16F1 */
-    u8 field_0x16f2[0x1]; /* 0x16F2: not used by any function */
+    u8 field_0x16f2[0x1]; /* 0x16F2: not used */
     u8 bladeEffTime;  /* 0x16F3 */
     u8 chaosOn;       /* 0x16F4 */
     u8 chaosNum;      /* 0x16F5: so many of them are full */

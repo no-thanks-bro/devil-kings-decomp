@@ -70,7 +70,7 @@ public:
     u8 zanzouOn;                             /* 0x64C: it leaves a trail */
     u8 subKind;                              /* 0x64D: which of the things it is that the class stands for, or its state: each weapon by itself */
     u8 hitSe;                                /* 0x64E */
-    u8 field_0x64f[0x1];                     /* 0x64F: not used by any function */
+    u8 field_0x64f[0x1];                     /* 0x64F: padding */
     union {
         s16 ownMotion; /* 0x650: it moves by itself (a chain, a cloth), not with the player.
                           cPl04: its bullets go for friends too */
@@ -89,7 +89,7 @@ public:
     int attackPosScaleType;                  /* 0x6D0 */
     int zanzouEffCallPartsNum;               /* 0x6D4 */
     ZANZOU_EFF zanzouEff[ZANZOU_EFF_MAX][ZANZOU_EFF_PARTS_MAX]; /* 0x6D8 */
-    u8 field_0x8b8[0x40];                    /* 0x8B8: not used by any function */
+    u8 field_0x8b8[0x40];                    /* 0x8B8: not used */
     u32 wepAtkSeNo[cPl::CPL_ATK_TYPE_MAX][cPl::ATTACK_STEP_MAX];                   /* 0x8F8: the sound of each step of each attack, 0xFFFFFFFF = none */
     int ownAttackType;                       /* 0xB78 */
     int ownAttackStep;                       /* 0xB7C */

@@ -27,8 +27,7 @@ typedef struct PHD_HEAD
 
 typedef struct PHD_SPLIT
 {
-    u8 field_0x0; /* not used by any function */
-    u8 field_0x1; /* not used by any function */
+    u8 field_0x0[2]; /* 0x0: not used */
     u8 note_low;  /* 0x2 */
     u8 note_high; /* 0x3 */
     u16 adsr1;    /* 0x4 */
@@ -43,12 +42,12 @@ typedef struct PHD_SPLIT
 typedef struct PHD_PROG
 {
     u8 split_num; /* 0x0 */
-    u8 field_0x1; /* not used by any function */
+    u8 field_0x1; /* 0x1: not used */
     u8 vol;      /* 0x2 */
     s8 pan;      /* 0x3 */
     s8 semitone; /* 0x4 */
     s8 cent;     /* 0x5 */
-    u8 field_0x6[2];    /* not used by any function */
+    u8 field_0x6[2];    /* 0x6: not used */
     PHD_SPLIT split[0]; /* 0x8 */
 } PHD_PROG;
 
@@ -58,7 +57,7 @@ typedef struct PHD_PROG_CHUNK
     u32 id;         /* PHD_ID_PROG */
     u32 size;       /* 0x04 */
     u32 max;        /* 0x08 */
-    u32 field_0x0c; /* always 0xFFFFFFFF */
+    u32 reserved;   /* 0x0C: always 0xFFFFFFFF */
     u32 offset[0];  /* 0x10: 0xFFFFFFFF = none */
 } PHD_PROG_CHUNK;
 
@@ -66,7 +65,7 @@ typedef struct PHD_SMPL
 {
     u16 adsr1; /* 0x0 */
     u16 adsr2; /* 0x2 */
-    u8 field_0x4; /* not used by any function */
+    u8 field_0x4; /* 0x4: not used */
     u8 note;     /* 0x5: the note it was recorded with */
     s8 vol;      /* 0x6 */
     s8 pan;      /* 0x7 */
@@ -80,14 +79,14 @@ typedef struct PHD_SMPL_CHUNK
     u32 id;         /* PHD_ID_SMPL */
     u32 size;       /* 0x04 */
     u32 max;        /* 0x08 */
-    u32 field_0x0c;   /* always 0xFFFFFFFF */
+    u32 reserved;     /* 0x0C: always 0xFFFFFFFF */
     PHD_SMPL smpl[0]; /* 0x10 */
 } PHD_SMPL_CHUNK;
 
 typedef struct PHD_VAGI
 {
     u32 offset; /* 0x0 */
-    u8 field_0x4[8]; /* not used by any function */
+    u8 field_0x4[8]; /* 0x4: not used */
     u32 rate; /* 0xC */
 } PHD_VAGI;
 
@@ -96,7 +95,7 @@ typedef struct PHD_VAGI_CHUNK
     u32 id;         /* PHD_ID_VAGI */
     u32 size;       /* 0x04 */
     u32 max;        /* 0x08 */
-    u32 field_0x0c;   /* always 0xFFFFFFFF */
+    u32 reserved;     /* 0x0C: always 0xFFFFFFFF */
     PHD_VAGI vagi[0]; /* 0x10 */
 } PHD_VAGI_CHUNK;
 

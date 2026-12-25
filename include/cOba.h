@@ -45,11 +45,11 @@ public:
 
     OBA_SUB *sub;             /* 0x00 */
     u16 flag;                 /* 0x04: OBA_HIT ... */
-    u8 field_0x06[0x2];       /* 0x06: not used by any function */
+    u8 field_0x06[0x2];       /* 0x06: padding */
     cEnemy *em;               /* 0x08 */
     f32 *emPos;               /* 0x0C: cEnemy::pos */
     f32 *emAng;               /* 0x10: cEnemy::ang */
-    u8 field_0x14[0xC];       /* 0x14: not used by any function */
+    u8 field_0x14[0xC];       /* 0x14: padding */
     VEC push;                 /* 0x20: where the others push it */
     u8 isInit;                /* 0x30 */
     u8 field_0x31;            /* 0x31: only set to 0 */

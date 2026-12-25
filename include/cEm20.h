@@ -52,11 +52,11 @@ public:
     cEm20() {}
     virtual ~cEm20() {}
 
-    u8 field_0x8b0[0x4]; /* 0x8B0 */
+    u8 field_0x8b0[0x4]; /* 0x8B0: not used */
     int restTime;        /* 0x8B4: frames until it throws itself at its target again */
     int smokeOn;         /* 0x8B8: its cannon smokes */
     s8 smokeWait;        /* 0x8BC: frames until the next smoke */
-    u8 field_0x8bd[0x3]; /* 0x8BD */
+    u8 field_0x8bd[0x3]; /* 0x8BD: padding */
     /* size 0x8C0 or more */
 };
 

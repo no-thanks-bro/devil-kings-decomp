@@ -12,7 +12,7 @@ f32 GameRand_set_sp1_1();
 /* The memory of the packets that ClearOt() and AddPrim() chain. */
 struct MEM_WORK
 {
-    void *field_0x00; /* 0x00: 0x10000 bytes that nothing uses */
+    void *buf;        /* 0x00: 0x10000 bytes that nothing uses */
     void *packet;    /* 0x04: 0x40000 bytes */
     void *packetNow; /* 0x08 */
 };

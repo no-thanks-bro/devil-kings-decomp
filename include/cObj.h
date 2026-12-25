@@ -197,7 +197,7 @@ public:
     u32 state;                  /* 0x234 */
     int variant;                /* 0x238: which form of its kind an enemy is, each class has its own; a cObjScroll: its number in the file */
     int field_0x23c;            /* 0x23C: only set to 0 */
-    u8 field_0x240[0x4];        /* 0x240: never used */
+    u8 field_0x240[0x4];        /* 0x240: not used */
     u8 *atariData;              /* 0x244: its polygons for cAtariData */
     int atariCheckNo;           /* 0x248: the last check that looked at it */
     int clutNo;                 /* 0x24C */
@@ -208,10 +208,10 @@ public:
     int cameraHitState;         /* 0x260 */
     u8 alpha;                   /* 0x264 */
     u8 alphaSort;               /* 0x265 */
-    u8 field_0x266[0x2];        /* 0x266: never used */
+    u8 field_0x266[0x2];        /* 0x266: padding */
     cObj *parentObj;            /* 0x268 */
     u8 parentPartsNo;           /* 0x26C: the joint it hangs on, 0 = the first */
-    u8 field_0x26d[0x3];        /* 0x26D: never used */
+    u8 field_0x26d[0x3];        /* 0x26D: padding */
     void *motionPtr;            /* 0x270 */
     void *sequencePtr;          /* 0x274 */
     int objId;                  /* 0x278 */
@@ -221,7 +221,7 @@ public:
     u32 numOriginParts;         /* 0x32C */
     u32 uniqueId;               /* 0x330 */
     int otZ;                    /* 0x334: the place in the order of drawing */
-    u8 field_0x338[0x8];        /* 0x338: never used */
+    u8 field_0x338[0x8];        /* 0x338: padding */
     /* size 0x340 or more */
 };
 

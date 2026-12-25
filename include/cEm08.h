@@ -34,7 +34,7 @@ public:
     cEm08() { setWorkType(WORK_TYPE_ZAKO); }
     virtual ~cEm08() {}
 
-    u8 field_0x870[0x10]; /* 0x870 */
+    u8 field_0x870[0x10]; /* 0x870: not used */
     /* size 0x880 or more */
 };
 

@@ -244,7 +244,7 @@ void cMissionAccomplishment::init()
     msg->loadExternalFont(LANGUAGE_ENGLISH);
     msg->loadMsgData(FILE_MSG, FILE_MSG_REPLACE, FILE_MSG_FONT, FILE_MSG_ASCII);
     for (int j = 0; j < 8; j++)
-        field_0xfa00[j] = 0;
+        cursor[j] = 0;
     bit = 1;
     for (i = 0; i < COUNTRY_MAX; i++, bit <<= 1) {
         if (SELECT_PLAYER.countryFlag & bit) {
@@ -275,8 +275,8 @@ void cMissionAccomplishment::init()
     work[WORK_LEVEL].action = SS_ON;
     work[WORK_EXP_BAR].w = Game.expBarW;
     blackOut.state = SSBlackOut::STATE_START;
-    field_0xfd00 = 0;
-    field_0xfd08 = 0;
+    isMsg = 0;
+    msgPos = 0;
     letterFade.isOn = 0;
     for (i = 0; i < FLASH_MAX; i++) {
         SSWk *fl = &flash[i];
@@ -1781,7 +1781,7 @@ void cMissionAccomplishment::ss_w_prog_type11(SSWk *wk)
             wk->action = SS_OFF;
             ss_w_DrawOff(wk->polyKind, wk->polyNo);
         } else {
-            wk->pos.y = field_0xfca0 * 2.9264705f + 123.0f;
+            wk->pos.y = listTop * 2.9264705f + 123.0f;
             wk->pos.x = 546.0f;
             ss_w_DrawOn(wk->polyKind, wk->polyNo);
         }

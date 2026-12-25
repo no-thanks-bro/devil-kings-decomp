@@ -64,15 +64,16 @@ typedef struct SE_PARAM
     s16 pan;        /* 0x0A */
     s16 pitch;      /* 0x0C */
     s16 pitchbend;  /* 0x0E */
-    u8 field_0x10;  /* 0x10: only handed on to the I/O processor */
-    u32 field_0x14; /* 0x14: only handed on to the I/O processor */
+    u8 voice_max;   /* 0x10: so many sounds that `flag` counts as alike may be heard at once: a new one ends the least important
+                       of them; 0 = any number */
+    u32 play_time;  /* 0x14: after so many steps of the sound driver it gets a key off; 0 = never */
     u32 guid;       /* 0x18 */
 } SE_PARAM;
 
 /* What belongs to a request of mlSeSetCondition(); nobody calls it. */
 typedef struct SE_CONDITION
 {
-    s16 field_0x0[3]; /* 0x0: not used by any function */
+    s16 field_0x0[3]; /* 0x0: not used */
 } SE_CONDITION;
 
 #ifdef __cplusplus

@@ -69,18 +69,18 @@ public:
     u8 bombStep;         /* 0x882: BOMB_... */
     u8 bombNo;           /* 0x883: how many it has thrown */
     u8 moveFlag;         /* 0x884: MOVE_FLAG_... */
-    u8 field_0x885[0x1]; /* 0x885: never used */
+    u8 field_0x885[0x1]; /* 0x885: not used */
     u8 hitClutTime;      /* 0x886: frames with the colours of a hit */
     u8 hitClutOn;        /* 0x887 */
     u8 dieSeOn;          /* 0x888: it is beaten */
     s8 dieSeWait;        /* 0x889: frames until its first sound */
     s8 dieSeWait2;       /* 0x88A: and until the second one */
-    u8 field_0x88b[0x1]; /* 0x88B: never used */
+    u8 field_0x88b[0x1]; /* 0x88B: padding */
     s16 arrowTime;       /* 0x88C: how long it still shoots arrows */
-    u8 field_0x88e[0x2]; /* 0x88E: never used */
+    u8 field_0x88e[0x2]; /* 0x88E: padding */
     int clutNo;          /* 0x890: its colours in this room */
     cPl *pPl;            /* 0x894 */
-    u8 field_0x898[0x8]; /* 0x898: never used */
+    u8 field_0x898[0x8]; /* 0x898: padding */
     VEC centerPos;       /* 0x8A0: the place that it guards: it goes for a player who is near it */
     u32 oldSeqFlag;      /* 0x8B0 */
     /* size 0x8C0 */

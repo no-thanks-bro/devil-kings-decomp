@@ -108,7 +108,7 @@ public:
     f32 sizeSpd;             /* 0x16C: power, width and height grow by it in each frame */
     f32 widthSpd;            /* 0x170 */
     f32 heightSpd;           /* 0x174 */
-    u8 field_0x178[0x4];     /* 0x178: not used by any function */
+    u8 field_0x178[0x4];     /* 0x178: not used */
     f32 width;               /* 0x17C */
     f32 height;              /* 0x180 */
     f32 range;               /* 0x184: how far it reaches */
@@ -139,7 +139,7 @@ public:
     cEFF_BLUR *prev; /* 0x160 */
     cEFF_BLUR *next; /* 0x164 */
     int flag;               /* 0x168: EFF_FADED_IN */
-    u8 field_0x16c[0x1C];   /* 0x16C: not used by any function */
+    u8 field_0x16c[0x1C];   /* 0x16C: not used */
     int blurSize;           /* 0x188: from here on what cFILTER::ReqBlurEffLines() takes */
     int blurAlpha;          /* 0x18C */
     int lineNum;            /* 0x190 */

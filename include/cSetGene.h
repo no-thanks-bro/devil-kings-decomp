@@ -23,7 +23,7 @@ struct SET_GENE_BLOCK
 struct SET_GENE_FILE
 {
     u16 num; /* 0x00: of the places, in the order of their squares */
-    u8 field_0x02[0xE]; /* 0x02: not used by any function */
+    u8 field_0x02[0xE]; /* 0x02: not used */
 }; /* size 0x10 */
 
 class cSetGene

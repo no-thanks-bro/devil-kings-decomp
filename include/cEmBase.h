@@ -318,10 +318,10 @@ public:
     int voiceOfs;             /* 0x7C0: always 0; never read */
     u8 shinobi_type;          /* 0x7C4 */
     u8 em2_flag;              /* 0x7C5 */
-    u8 field_0x7c6[0x2];      /* 0x7C6: never used */
+    u8 field_0x7c6[0x2];      /* 0x7C6: not used */
     u8 act_flag;              /* 0x7C8 */
     u8 demonType;             /* 0x7C9 */
-    u8 field_0x7ca[0x2];      /* 0x7CA: never used */
+    u8 field_0x7ca[0x2];      /* 0x7CA: padding */
     cEmWep *wep00Ptr;         /* 0x7CC */
     cEnemy *wep01Ptr;         /* 0x7D0 */
     s16 dmSum;                /* 0x7D4: the damage of the blows that it took one soon after the other */
@@ -334,7 +334,7 @@ public:
     f32 atkPowerAdd;          /* 0x7E8: what devil mode adds */
     f32 defence;              /* 0x7EC */
     s16 noGroundTime;         /* 0x7F0: frames without ground under it */
-    u8 field_0x7f2[0x2];      /* 0x7F2: never used */
+    u8 field_0x7f2[0x2];      /* 0x7F2: padding */
     int tobiNo;               /* 0x7F4: what it is about to throw (cTobiCtrl), -1 = nothing */
     s16 scrSetTime;           /* 0x7F8 ? */
     s16 scrSetTimeMax;        /* 0x7FA ? */
@@ -347,10 +347,10 @@ public:
     u8 wallKind;              /* 0x845: 0 = the walls for enemies, else those for the player */
     u8 dmKind;                /* 0x846: ATK_CK_WORK::ATK_KIND of the blow it took, as it works on this one */
     u8 jumpDown;              /* 0x847: it is past the top of its jump */
-    u8 field_0x848[0x8];      /* 0x848: never used */
+    u8 field_0x848[0x8];      /* 0x848: padding */
     VEC jumpMove;             /* 0x850: how far it jumps in a frame */
     int shieldLife;           /* 0x860: what the shield of a cEm16 still holds, -1 = it has none */
-    u8 field_0x864[0xC];      /* 0x864: never used */
+    u8 field_0x864[0xC];      /* 0x864: padding */
     /* size 0x870 or more */
 };
 

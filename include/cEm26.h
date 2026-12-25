@@ -38,10 +38,10 @@ public:
     VEC aroundMove; /* 0x870: how far it goes in a frame on its circle; before a charge the place that it turns to */
     f32 aroundAng;  /* 0x880: to which side of its target it looks on the circle */
     u8 atkCnt;      /* 0x884: how many blows are still to come */
-    u8 field_0x885[0x3]; /* 0x885 */
+    u8 field_0x885[0x3]; /* 0x885: padding */
     int dashEnd;    /* 0x888: the charge ends with this motion */
     u8 follow;      /* 0x88C: SP_TYPE_FOLLOW */
-    u8 field_0x88d[0x3]; /* 0x88D */
+    u8 field_0x88d[0x3]; /* 0x88D: padding */
     /* size 0x890 */
 };
 

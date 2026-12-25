@@ -17,7 +17,7 @@ typedef struct MONO_REQUEST
 {
     RPC_HEAD head;
     u8 mono; /* 0x8 */
-    u8 field_0x9[3];
+    u8 field_0x9[3]; /* 0x9: padding */
 } MONO_REQUEST;
 
 typedef struct VOLUME_REQUEST
@@ -25,7 +25,7 @@ typedef struct VOLUME_REQUEST
     RPC_HEAD head;
     u8 bank;   /* 0x8 */
     u8 volume; /* 0x9 */
-    u8 field_0xa[2];
+    u8 field_0xa[2]; /* 0xA: padding */
 } VOLUME_REQUEST;
 
 typedef struct FADE_REQUEST
@@ -40,7 +40,7 @@ typedef struct RESET_REQUEST
 {
     RPC_HEAD head;
     u8 bank; /* 0x8 */
-    u8 field_0x9[3];
+    u8 field_0x9[3]; /* 0x9: padding */
 } RESET_REQUEST;
 
 int mlSysInitSoundEngine(int mode)

@@ -61,7 +61,7 @@ public:
     struct ITEM_FILE
     {
         void *data;
-        int field_0x04; /* 0x04: not used by any function */
+        int field_0x04; /* 0x04: not used */
     };
 
     cComboRewardCtrl();

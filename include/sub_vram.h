@@ -101,7 +101,7 @@ struct VRAMVIEW_DISPLAY
     PACKET_SPRT_UV clut[VRAMVIEW_CONTROL::CLUT_NUM];            /* 0x340 */
     PACKET_LINE_F5 pixelFrame[VRAMVIEW_CONTROL::LEVEL_MAX];     /* 0x474 */
     PACKET_TILE pixelBack[VRAMVIEW_CONTROL::LEVEL_MAX];         /* 0x510 */
-    PACKET_TILE field_0x564;                                    /* 0x564: never used */
+    PACKET_TILE field_0x564;                                    /* 0x564: not used */
     PACKET_LINE_F5 clutCursor;                                  /* 0x580 */
     PACKET_LINE_F5 clutFrame;                                   /* 0x5B4 */
     PACKET_TILE titleBack;                                      /* 0x5E8 */

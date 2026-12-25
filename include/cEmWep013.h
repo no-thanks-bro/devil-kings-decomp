@@ -28,7 +28,7 @@ public:
     f32 get_WingPlus() { return wingPlus; }
 
     cEmBase *owner;      /* 0x6D0: only for WING_KIND_FLY and WING_KIND_HOU */
-    u8 field_0x6d4[0xC];
+    u8 field_0x6d4[0xC]; /* 0x6D4: padding */
     VEC flyMove;         /* 0x6E0: how far it flies in a frame when its enemy is dead */
     VEC wingPos;         /* 0x6F0: where its second part is without the beating */
     f32 wingPlus;        /* 0x700: how far the part is from there */

@@ -185,7 +185,7 @@ static void Main_init(SYSTEM_WORK *sys)
     c_ps2.initialize();
     Sys.work = Memory.allocHeap(0x207000, cMemory::HEAP_FIXED, 0, 0x80, SOURCE_FILE, 896);
     Mem.packet = Memory.allocHeap(0x40000, cMemory::HEAP_FIXED, 0, 0x80, SOURCE_FILE, 897);
-    Mem.field_0x00 = Memory.allocHeap(0x10000, cMemory::HEAP_FIXED, 0, 0x80, SOURCE_FILE, 898);
+    Mem.buf = Memory.allocHeap(0x10000, cMemory::HEAP_FIXED, 0, 0x80, SOURCE_FILE, 898);
     InitContainer();
     MainGsSetDefDBuffDc(&sys->dbuff, SCE_GS_PSMCT32, 512, 224, 2, SCE_GS_PSMZ16S, 1, 1, 0);
     *(u64 *)&sys->dbuff.clear0.rgbaq = SCE_GS_SET_RGBAQ(0x20, 0x20, 0x20, 0, 0x3F800000);

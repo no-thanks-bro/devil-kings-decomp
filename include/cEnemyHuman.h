@@ -77,9 +77,9 @@ enum LIFE_BAR_TYPE
 struct EM_EXT
 {
     int hp;         /* 0x00 */
-    u8 field_0x04[0x4]; /* nothing reads it */
+    u8 field_0x04[0x4]; /* 0x04: not used */
     f32 atkPower;   /* 0x08 */
-    u8 field_0x0c[0x4]; /* nothing reads it */
+    u8 field_0x0c[0x4]; /* 0x0C: not used */
     f32 spAtkPower; /* 0x10: of the blow with which it spins through the air */
     f32 defence;    /* 0x14 */
     f32 searchDist; /* 0x18: how far it sees */
@@ -90,7 +90,7 @@ struct EM_EXT
     u8 atkUpRate;   /* 0x26: how often it gathers its strength */
     u8 bukaAtkRate; /* 0x27: how often it sends its men forward */
     u8 dmGuardRate; /* 0x28: how often it guards while it still reels from a blow */
-    u8 field_0x29[0x7]; /* nothing reads it */
+    u8 field_0x29[0x7]; /* 0x29: not used */
     int exp;        /* 0x30: what the player learns when he beats it */
 };
 
@@ -247,7 +247,7 @@ public:
     u8 plFirst;               /* 0x6E2: it goes for the player, even when another one is nearer (cEmCtrl::EmSearchNear) */
     u8 targetOn;              /* 0x6E3: it has a target */
     s16 guardWait;            /* 0x6E4: frames until it may guard */
-    u8 field_0x6e6[0x2];      /* never used */
+    u8 field_0x6e6[0x2];      /* 0x6E6: padding */
     EM_EXT *emExt;            /* 0x6E8 */
     f32 battleDist;           /* 0x6EC */
     f32 searchDist;           /* 0x6F0 */
@@ -260,9 +260,9 @@ public:
     cEnemyHuman *next;        /* 0x700: list of cEmCtrl::emArrayMovePushBack */
     cEnemyHuman *prev;        /* 0x704 */
     cAtmPoly *hitPoly[2];     /* 0x708: where the ground was found last */
-    u8 field_0x710[0xC];      /* never used */
+    u8 field_0x710[0xC];      /* 0x710: not used */
     s16 devilTimer;           /* 0x71C */
-    u8 field_0x71e[0x2];      /* never used */
+    u8 field_0x71e[0x2];      /* 0x71E: padding */
     u32 vsyncCount;           /* 0x720: when it made its last sound */
     f32 gamanAng;             /* 0x724: how far a part still swings after a blow that it bears */
     u8 gamanPartsNo;          /* 0x728 */
@@ -274,7 +274,7 @@ public:
     u8 onMatPartsNo;          /* 0x734 */
     u8 moveArea;              /* 0x735: where it may walk */
     u8 getting;               /* 0x736: somebody gets on it */
-    u8 field_0x737[0x1];      /* never used */
+    u8 field_0x737[0x1];      /* 0x737: padding */
     s16 wallHitTime;          /* 0x738: frames that it has walked against a wall */
     s16 wallTurnWait;         /* 0x73A: frames until it may turn back from a wall again */
     s16 attrEffTime;          /* 0x73C: how long the fire, ice... stays */
@@ -291,22 +291,22 @@ public:
     f32 gravity;              /* 0x760: what speedY loses in a frame */
     f32 jumpSpeed;            /* 0x764: speedY at the start of a jump */
     f32 speedY;               /* 0x768 */
-    f32 field_0x76c;          /* 0x76C: never used */
+    f32 field_0x76c;          /* 0x76C: padding */
     VEC dmMove;               /* 0x770: where a blow pushes it, seen from itself */
     f32 groundY;              /* 0x780: the ground under one that jumps */
     f32 height;               /* 0x784 */
     u32 floorFlag;            /* 0x788: what kind of ground it stands on, FLOOR_... */
     u32 wallFlag;             /* 0x78C: what kind of wall the player walks against, 0 = none */
-    u8 field_0x790[0x2];      /* never used */
+    u8 field_0x790[0x2];      /* 0x790: not used */
     s16 dieTime;              /* 0x792: frames since it has no life left */
     s16 dmComboNum;           /* 0x794: how many blows it took one soon after the other */
     s16 dmComboTime;          /* 0x796: frames since the last one */
     s16 guardCnt;             /* 0x798: how many blows it has guarded */
     s16 guardTime;            /* 0x79A: frames since the last one */
     s8 dmRepeat;              /* 0x79C: the motion for reeling starts once more (EFF_DM_REPEAT) */
-    u8 field_0x79d[0x3];      /* never used */
+    u8 field_0x79d[0x3];      /* 0x79D: padding */
     cEmGroupInfo::EM_GROUP_INFO *group; /* 0x7A0 */
-    u8 field_0x7a4[0xC];      /* never used */
+    u8 field_0x7a4[0xC];      /* 0x7A4: padding */
 };
 
 #endif

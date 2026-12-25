@@ -19,8 +19,8 @@ enum
     TSB_ARG_VOL,
     TSB_ARG_PAN,
     TSB_ARG_PITCH,
-    TSB_ARG_FIELD_0X20,
-    TSB_ARG_FIELD_0X24,
+    TSB_ARG_PLAY_TIME,
+    TSB_ARG_VOICE_MAX,
     TSB_ARG_VOL_RATE, /* percent */
     TSB_ARG_ATTR,
     TSB_ARG_MAX

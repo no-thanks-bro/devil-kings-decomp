@@ -173,9 +173,9 @@ struct JOY_WORK
     u16 old;                         /* 0x02: held in the last frame */
     u16 trg;                         /* 0x04: pressed in this frame */
     u16 off;                         /* 0x06: let go in this frame */
-    u8 field_0x08[4];                /* 0x08: not used by any function */
+    u8 field_0x08[4];                /* 0x08: not used */
     u32 analog2Digital;              /* 0x0C: the left stick counts as the arrow buttons too */
-    u8 field_0x10[2];                /* 0x10: not used by any function */
+    u8 field_0x10[2];                /* 0x10: not used */
     u16 repeat;                      /* 0x12: pressed, and again and again while it is held */
     u16 repeatSlow;                  /* 0x14 */
     s8 repeatTime[JOY_BUTTON_MAX];     /* 0x16: frames until the next time */
@@ -249,7 +249,7 @@ struct SYSTEM_WORK
     u32 vsyncCount;          /* 0x0B8: Main_Get_Vsync() counts it, also in a pause */
     capGsDBuffDc dbuff;      /* 0x0C0 */
     sceGsDispEnv plainDisp[4]; /* 0x580: GUESS: the name; nothing reads them. For VRAM_FRAME0, then VRAM_STENCIL, each with a second one 0x40 pages behind it */
-    u8 field_0x620[4];       /* 0x620: not used by any function */
+    u8 field_0x620[4];       /* 0x620: not used */
     capGsDispEnv *dispNow;   /* 0x624: of the picture that is drawn now */
     sceGsDrawEnv1 *draw1Now; /* 0x628 */
     sceGsDrawEnv2 *draw2Now; /* 0x62C */
@@ -257,7 +257,7 @@ struct SYSTEM_WORK
     void *workNow;           /* 0x634 */
     u16 startRoomNo;         /* 0x638: these two are what cGame begins with; nothing sets them */
     u16 startPlayerNo;       /* 0x63A */
-    u8 field_0x63C[8];       /* 0x63C: not used by any function */
+    u8 field_0x63c[8];       /* 0x63C: not used */
     u16 scratchNo;           /* 0x644: the half of the scratchpad that DrawOt fills next */
     u8 bgMode;               /* 0x646: 1 = the picture is cleared with a colour; Set_bg_mode() */
     u8 bgModeOld;            /* 0x647: for Reset_bg_mode() */
@@ -273,9 +273,9 @@ struct SYSTEM_WORK
     u32 debugFlag[3];        /* 0xB5C: DEBUG_FLAG */
     u32 stopFlag[2];         /* 0xB68: STOP_FLAG */
     u32 stopFlagOld[2];      /* 0xB70 */
-    u8 field_0xB78[8];       /* 0xB78: not used by any function */
+    u8 field_0xb78[8];       /* 0xB78: not used */
     u32 roomFlag[8];         /* 0xB80: events of a room, ROOM_FLAG */
-    u8 field_0xBA0[0x10];    /* 0xBA0: not used by any function */
+    u8 field_0xba0[0x10];    /* 0xBA0: not used */
 };
 
 extern SYSTEM_WORK Sys;

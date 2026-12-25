@@ -24,7 +24,7 @@ public:
     virtual ~cEm16() {}
 
     f32 guardSpeed;      /* 0x890: how fast a blow at its shield pushes it back */
-    u8 field_0x894[0xC]; /* 0x894 */
+    u8 field_0x894[0xC]; /* 0x894: padding */
     /* size 0x8A0 or more */
 };
 

@@ -54,7 +54,7 @@ typedef struct MIX_REQUEST
 /* The reply to GET_USED_VOICES */
 typedef struct VOICES_REPLY
 {
-    u8 field_0x00[0x1C];
+    u8 field_0x00[0x1C]; /* 0x00: not used */
     u8 voice_num; /* 0x1C */
 } VOICES_REPLY;
 

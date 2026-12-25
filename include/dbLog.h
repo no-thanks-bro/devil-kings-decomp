@@ -17,9 +17,9 @@ public:
 
     u32 kind;            /* 0x00: GUESS: which part of the program it came from; only stored */
     u8 color;            /* 0x04: of eprintf() */
-    u8 field_0x05[0x3];  /* 0x05: not used by any function */
+    u8 field_0x05[0x3];  /* 0x05: not used */
     char text[TEXT_MAX]; /* 0x08 */
-    u32 field_0x48;      /* 0x48: not used by any function */
+    u32 field_0x48;      /* 0x48: not used */
     /* size 0x4C */
 };
 
@@ -68,7 +68,7 @@ public:
 
     u8 flag;                 /* 0x00: LOG_FLAG */
     u8 markX;                /* 0x01: a mark that moves when the last line came again */
-    u8 field_0x02[0x4];      /* 0x02: not used by any function */
+    u8 field_0x02[0x4];      /* 0x02: not used */
     u8 dispTime;             /* 0x06: frames until the log goes from the screen */
     u8 now;                  /* 0x07: the last line */
     u8 time;                 /* 0x08: how long a message stays on the screen */

@@ -18,7 +18,7 @@ public:
     virtual void getPoly(PolyData *data) const;
     virtual void setPoly(const PolyData *data);
 
-    u8 field_0xb0[0x40]; /* 0xB0: not used by any function */
+    u8 field_0xb0[0x40]; /* 0xB0: not used */
     VEC rgba1; /* 0x0F0: right bottom */
     VEC rgba2; /* 0x100: right top */
     VEC rgba3; /* 0x110: left bottom */

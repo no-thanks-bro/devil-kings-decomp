@@ -120,20 +120,20 @@ struct MC_MENU_WORK
     };
 
     u8 step;     /* 0x00 */
-    u8 field_0x01; /* only set to 0 */
-    u8 field_0x02; /* only set to 1 */
-    u8 field_0x03; /* not used by any function */
+    u8 field_0x01; /* 0x01: only set to 0 */
+    u8 field_0x02; /* 0x02: only set to 1 */
+    u8 field_0x03; /* 0x03: not used */
     u8 request;  /* 0x04: 1 = nextStep is new */
     u8 nextStep; /* 0x05 */
     u8 isQuiet;  /* 0x06: 1 = the text stays as it is */
     u32 status;  /* 0x08: mcGetStatus(), of the check of the card */
     u8 menuStep; /* 0x0C: MENU_STEP */
-    u8 field_0x0d[3];
+    u8 field_0x0d[3]; /* 0x0D: not used */
     u8 isPulled; /* 0x10: the card was taken out */
-    u8 field_0x11[3];
-    u8 field_0x14; /* only set to 1 */
-    u8 field_0x15; /* only set to 1 */
-    u8 field_0x16[0xA];
+    u8 field_0x11[3]; /* 0x11: not used */
+    u8 field_0x14; /* 0x14: only set to 1, when there is no card */
+    u8 field_0x15; /* 0x15: only set to 1, when there is no card */
+    u8 field_0x16[0xA]; /* 0x16: not used */
     /* size 0x20 */
 };
 

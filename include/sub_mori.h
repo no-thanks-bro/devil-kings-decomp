@@ -369,7 +369,7 @@ struct TIME
     s8 minute;
     s8 second;
     s8 centisecond;
-    s8 field_0x3; /* 0x3: not used by any function */
+    s8 field_0x3; /* 0x3: not used */
 };
 
 f32 *Hermite3(f32 *out, Hermite3Data *data, f32 rate);

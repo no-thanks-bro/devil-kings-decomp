@@ -18,7 +18,7 @@ typedef struct SPU_MAP
 {
     char id[8]; /* "SPUMAPDT" */
     u32 page_num;
-    u8 field_0x0c[4];
+    u8 field_0x0c[4]; /* 0x0C: not used */
     SPU_PAGE page[1];
 } SPU_MAP;
 
@@ -28,7 +28,7 @@ static struct
 {
     u32 addr[BANK_MAX];
     u32 size[BANK_MAX];
-    u32 field_0x80[2]; /* 0x80: never used */
+    u32 field_0x80[2]; /* 0x80: not used */
 } current;
 
 static u32 page_no;

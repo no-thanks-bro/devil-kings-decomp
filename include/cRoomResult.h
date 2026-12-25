@@ -232,7 +232,7 @@ public:
     u8 exitStep;                   /* 0x534: of release() */
     u8 moveStep;                   /* 0x535: MOVE_STEP, SCORE_STEP, WINDOW_STEP */
     u8 moveSubStep;                /* 0x536 */
-    u8 field_0x537[9];
+    u8 field_0x537[9];             /* 0x537: padding */
     SSWk work[WORK_MAX];           /* 0x540 */
     BGWk bg[BG_MAX];               /* 0xE2A0 */
     cIdPoly4F *poly4F[1];          /* 0xE6F0: the pictures of work[], for each SS_POLY_KIND */
@@ -249,13 +249,13 @@ public:
     s8 padRepeatStep;              /* 0xEE8E */
     s8 padRepeatTimer;             /* 0xEE8F */
     int cursor[8];                 /* 0xEE90: [0] = the chosen box in tresure[], the others only set to 0 */
-    u8 field_0xeeb0[0x12];
+    u8 field_0xeeb0[0x12];         /* 0xEEB0: not used */
     s16 timer;                     /* 0xEEC2 */
     s16 seTimer;                   /* 0xEEC4: until the next sound of the counter */
-    u8 field_0xeec6[0xA];
+    u8 field_0xeec6[0xA];          /* 0xEEC6: padding */
     cShake shake[SHAKE_MAX];       /* 0xEED0 */
     ShakeParam shakeParam;         /* 0xF150 */
-    u8 field_0xf190[0x8C];         /* 0xF190 */
+    u8 field_0xf190[0x8C];         /* 0xF190: not used */
     u32 score;                     /* 0xF21C: all experience of the battle */
     u32 countExp;                  /* 0xF220: the experience as it is shown while it goes up */
     u32 countSpeed;                /* 0xF224: and how much of it comes in a frame */
@@ -269,18 +269,18 @@ public:
     f32 barW;                      /* 0xF240: and now */
     f32 expBarScale;               /* 0xF244: width of the bar for one point of experience */
     SSBlackOut blackOut;           /* 0xF248 */
-    u8 field_0xf25c[4];
+    u8 field_0xf25c[4];            /* 0xF25C: not used */
     f32 barPos[BAR_MAX][4][4];     /* 0xF260: the corners of the bars, see ss_w_prog_type49() */
-    u8 field_0xf3e0[2];
+    u8 field_0xf3e0[2];            /* 0xF3E0: not used */
     u8 pauseAction;                /* 0xF3E2: SS_PAUSE_ACTION */
     u8 pauseStep;                  /* 0xF3E3 */
     f32 pauseAlpha;                /* 0xF3E4 */
-    u8 field_0xf3e8[8];
-    int field_0xf3f0;              /* 0xF3F0: the line of a list for ss_w_prog_type11(); nothing sets it, no part has this type */
-    u8 field_0xf3f4[8];
+    u8 field_0xf3e8[8];            /* 0xF3E8: not used */
+    int listTop;                   /* 0xF3F0: the first line of a list on the screen, for ss_w_prog_type11() (as cWeaponSelect::itemTop); nothing sets it, no part has this type */
+    u8 field_0xf3f4[8];         /* 0xF3F4: not used */
     JOY_WORK pad;                  /* 0xF3FC: the first controller */
     u8 isMsg;                      /* 0xF450: a text is shown at the bottom */
-    u8 field_0xf451;
+    u8 field_0xf451;               /* 0xF451: padding */
     s16 msgTimer;                  /* 0xF452: until it appears */
     int msgNo;                     /* 0xF454 */
     int msgPos;                    /* 0xF458: a row of rr_msg_pos_data */
@@ -291,7 +291,7 @@ public:
     int KOExp;                     /* 0xF500: and the experience for them */
     int friendNum;                 /* 0xF504: units of the own side that are on the map at the end */
     int friendExp;                 /* 0xF508 */
-    u8 field_0xf50c[4];
+    u8 field_0xf50c[4];            /* 0xF50C: not used */
     int eventExp;                  /* 0xF510 */
     u8 isSpecial;                  /* 0xF514: the special mission was done */
     int specialExp;                /* 0xF518 */
@@ -303,7 +303,7 @@ public:
     u32 rareBoxNum;                /* 0xF544 */
     u32 allBoxNum;                 /* 0xF548 */
     u8 tresureState[TRESURE_MAX];  /* 0xF54C: TRESURE_STATE */
-    u8 field_0xf56a[2];
+    u8 field_0xf56a[2];            /* 0xF56A: not used */
     s16 openRest;                  /* 0xF56C: boxes that still have to open */
     s16 openNum;                   /* 0xF56E: boxes on the screen */
     u8 tresureLevel;               /* 0xF570: of the chosen treasure */
@@ -318,7 +318,7 @@ public:
     int takenCountry;              /* 0xF618: these go to the winner */
     u8 isAborted;                  /* 0xF61C: the voice goes too */
     u8 extraStage;                 /* 0xF61D: PLAYER_STATUS::extraStage at the start */
-    u8 field_0xf61e[0x2];          /* 0xF61E */
+    u8 field_0xf61e[0x2];          /* 0xF61E: padding */
     /* size 0xF620 */
 };
 

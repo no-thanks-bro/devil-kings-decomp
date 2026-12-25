@@ -19,7 +19,7 @@ public:
     virtual void pl_kaihi_move();
     virtual void r1_guarding_end_ck();
 
-    u8 field_0x1710[0x10]; /* 0x1710: not used by any function */
+    u8 field_0x1710[0x10]; /* 0x1710: not used */
     /* size 0x1720 */
 };
 

@@ -86,7 +86,7 @@ struct EMI_DATA
     u16 lifeRand;       /* 0x0D6: life is longer by less than this */
     f32 alphaMulRand;   /* 0x0D8 */
     u16 emitTimeAdd;    /* 0x0DC */
-    u8 field_0xde[0x12]; /* 0x0DE: not used by any function */
+    u8 field_0xde[0x12]; /* 0x0DE: not used */
     /* size 0xF0 */
 };
 
@@ -104,10 +104,10 @@ struct EMI_HEAD
     u16 flag; /* 0x02 */
     u8 partsNo;  /* 0x04: the joint of obj that it goes with, EMI_PARTS_NONE */
     u8 num;      /* 0x05: of data */
-    u8 field_0x06[0x4]; /* 0x06: not used by any function */
+    u8 field_0x06[0x4]; /* 0x06: not used */
     s8 mdlNo;    /* 0x0A: of a scene: the model it goes with */
     s8 mdlSubNo; /* 0x0B */
-    u8 field_0x0c[0x4]; /* 0x0C: not used by any function */
+    u8 field_0x0c[0x4]; /* 0x0C: padding */
     EMI_DATA data[1]; /* 0x10 */
 };
 
@@ -128,7 +128,7 @@ struct EMI_TBL
 struct EMI_FILE
 {
     u32 num;
-    u8 field_0x04[0xC]; /* 0x04: not used by any function */
+    u8 field_0x04[0xC]; /* 0x04: not used */
     u32 ofs[1]; /* 0x10: num of them */
 };
 
@@ -179,7 +179,7 @@ struct ANM_FILE_ENTRY
 struct ANM_FILE
 {
     u16 num;
-    u16 field_0x02;          /* 0x02: not used by any function */
+    u16 field_0x02;          /* 0x02: not used */
     ANM_FILE_ENTRY entry[1]; /* num of them */
 };
 
@@ -188,7 +188,7 @@ struct EFM_MDL_TBL
 {
     u16 mdbNo; /* 0x0 */
     u16 t32No; /* 0x2 */
-    u16 field_0x04; /* 0x04: not used by any function */
+    u16 field_0x04; /* 0x04: not used */
 };
 
 /* The effects of a step, a fall and a third one on one kind of ground. */

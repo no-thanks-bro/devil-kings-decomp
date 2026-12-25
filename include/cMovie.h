@@ -53,9 +53,9 @@ public:
     u32 getTotalFrameNum();
 
     MWPLY player; /* 0x00: -1 = none */
-    int field_0x04;    /* 0x04: not used by any function */
+    int field_0x04;    /* 0x04: padding */
     MwsfdFrmObj frame; /* 0x08 */
-    u8 field_0x90[8];  /* 0x90: not used by any function */
+    u8 field_0x90[8];  /* 0x90: not used */
     u32 totalFrameNum; /* 0x98 */
     u32 frameNo; /* 0x9C */
     u32 flag; /* 0xA0: FLAG */

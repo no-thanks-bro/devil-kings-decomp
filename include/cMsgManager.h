@@ -74,11 +74,11 @@ class cLoadFontCode
 public:
     struct HEADER
     {
-        u8 field_0x00[4]; /* 0x00: not used by any function */
+        u8 field_0x00[4]; /* 0x00: not used */
         u16 num;    /* 0x4: letters */
         u16 height; /* 0x6: of all of them */
         u16 width;  /* 0x8: of the widest */
-        u8 field_0x0a[6]; /* 0x0A: not used by any function */
+        u8 field_0x0a[6]; /* 0x0A: not used */
         /* size 0x10; the letters are behind it */
     };
 
@@ -102,7 +102,7 @@ class cLoadAsciiTable
 public:
     struct HEADER
     {
-        u8 field_0x00[8]; /* 0x00: not used by any function */
+        u8 field_0x00[8]; /* 0x00: not used */
         /* size 0x8; the numbers are behind it */
     };
 
@@ -126,7 +126,7 @@ class cLoadMsgDat
 public:
     struct HEADER
     {
-        u8 field_0x00[4]; /* 0x00: not used by any function */
+        u8 field_0x00[4]; /* 0x00: not used */
         u32 msgNum;     /* 0x04: s16 of all texts */
         u32 lineNum;    /* 0x08: texts */
         u32 offsetInfo; /* 0x0C: places in the file */

@@ -28,7 +28,7 @@ struct MtnPartsFrameData
 /* The motion of one part as it lies in the file; the offsets become addresses when it is loaded. */
 struct MtnJoint
 {
-    u8 field_0x00[4];       /* 0x00: nothing reads it */
+    u8 field_0x00[4];       /* 0x00: not used */
     u16 posNum;             /* 0x04: number of places */
     u16 angNum;             /* 0x06: number of angles */
     u16 *posTime;           /* 0x08: the frame of each place */
@@ -42,7 +42,7 @@ struct MtnHeader
 {
     s8 id[4];           /* 0x00 */
     u8 jointNum;        /* 0x04: the root is counted as well */
-    u8 field_0x05;      /* 0x05: nothing reads it */
+    u8 field_0x05;      /* 0x05: padding */
     u16 frameNum;       /* 0x06: number of the last frame */
     MtnJoint *joint[1]; /* 0x08: jointNum entries, the root first */
 };
@@ -52,7 +52,7 @@ struct MtnPackage
 {
     s8 id[4];             /* 0x00 */
     u8 num;               /* 0x04 */
-    u8 field_0x05[3];     /* 0x05: nothing reads it */
+    u8 field_0x05[3];     /* 0x05: padding */
     MtnHeader *motion[1]; /* 0x08: num entries, NULL = none */
 };
 

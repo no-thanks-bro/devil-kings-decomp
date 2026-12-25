@@ -150,9 +150,9 @@ public:
     PolyData poly[POLY_MAX];      /* 0x190 */
     Action3 blackOutIn;           /* 0x610: from here on the work data, getWorkSize() bytes */
     Action3 blackOutOut;          /* 0x680 */
-    u8 field_0x6f0[0x10];         /* 0x6F0: not used by any function */
+    u8 field_0x6f0[0x10];         /* 0x6F0: not used */
     VEC evNameRect[2];            /* 0x700: the two lines */
-    u8 field_0x720[0x20];         /* 0x720: not used by any function */
+    u8 field_0x720[0x20];         /* 0x720: not used */
     cIdPoly4F *topPoly;           /* 0x740 */
     cIdPoly4F *bottomPoly;        /* 0x744 */
     cLoadAsync evLoad;            /* 0x748: loads nothing any more, like evNameLoad */
@@ -319,7 +319,7 @@ public:
 
     PolyData poly[POLY_MAX]; /* 0x120 */
     Action3 panel;           /* 0x2D0: from here on the work data, getWorkSize() bytes */
-    Action3 field_0x340;     /* 0x340: not used by any function */
+    Action3 field_0x340;     /* 0x340: not used */
     Action3 start;           /* 0x3B0 */
     int endInit;             /* 0x420 */
     int isEndRequest;        /* 0x424 */

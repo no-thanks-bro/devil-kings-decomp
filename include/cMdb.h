@@ -22,16 +22,16 @@ enum MDB_FLAG
 /* The start of the file of a model. Its offsets are counted from here. */
 struct MDB_HEADER
 {
-    u32 field_0x00;  /* 0x00: not used by any function */
+    u32 field_0x00;  /* 0x00: not used */
     u32 parts;       /* 0x04: MDB_PARTS */
     u16 partsNum;    /* 0x08 */
     u16 stripNum;    /* 0x0A */
-    u16 field_0x0c;  /* 0x0C: not used by any function */
+    u16 field_0x0c;  /* 0x0C: not used */
     u16 combination; /* 0x0E: MDB_COMBINATION, 0 = an ordinary model */
     int flag;        /* 0x10: MDB_FLAG */
     u32 mirrorTbl;   /* 0x14: 0 = none */
     u32 meshTbl;     /* 0x18: MDB_MESH_TBL, 0 = none */
-    u32 field_0x1c;  /* 0x1C: not used by any function */
+    u32 field_0x1c;  /* 0x1C: not used */
     u32 strip[1];    /* 0x20: stripNum of them: MDB_STRIP */
 };
 
@@ -44,7 +44,7 @@ struct MDB_COMBINATION
         PARTS_NONE = -1
     };
 
-    u8 field_0x000[0x204];    /* 0x000: not used by any function */
+    u8 field_0x000[0x204];    /* 0x000: not used */
     s8 partsNo[32];           /* 0x204: which one of each kind */
     s8 clutNo[32];            /* 0x224: its palette */
     _VECTOR3 transOffset[32]; /* 0x244 */
@@ -60,9 +60,9 @@ inline MDB_COMBINATION *getCombination(const MDB_HEADER *mdb)
 /* The start of the file of such a piece. */
 struct PMDL_HEADER
 {
-    u32 field_0x00;     /* 0x00: not used by any function */
+    u32 field_0x00;     /* 0x00: not used */
     u8 stripNum;        /* 0x04 */
-    u8 field_0x05[7];   /* 0x05: not used by any function */
+    u8 field_0x05[7];   /* 0x05: not used */
     u32 stripTbl;       /* 0x0C: the offsets of its strips */
     u32 refBone;        /* 0x10: PMDL_REF_BONE */
 

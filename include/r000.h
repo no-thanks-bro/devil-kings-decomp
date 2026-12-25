@@ -71,7 +71,7 @@ public:
     virtual void Event_End();
     virtual void Event_FinalEnd();
 
-    int field_0x30; /* 0x30: not used by any function */
+    int field_0x30; /* 0x30: not used */
 };
 
 class cEv000_Denrei_Arrive : public cREvt
@@ -82,7 +82,7 @@ public:
     virtual void Event_End();
     virtual void Event_FinalEnd();
 
-    int field_0x30; /* 0x30: not used by any function */
+    int field_0x30; /* 0x30: not used */
 };
 
 class cEv000_Fog_In : public cREvt

@@ -189,7 +189,7 @@ public:
     cLoadID loadId;               /* 0xF98 */
     s8 repeatStep;                /* 0x113C */
     s8 repeatTimer;               /* 0x113D */
-    u8 field_0x113e[2];           /* 0x113E: not used by any function */
+    u8 field_0x113e[2];           /* 0x113E: not used */
     s16 unlockTimer;              /* 0x1140: frames until a button is taken */
     u8 answer;                    /* 0x1142: ANSWER */
     u8 pauseAction;               /* 0x1143: SS_PAUSE_ACTION */
@@ -199,10 +199,10 @@ public:
     SSBlackOut blackOut;          /* 0x1158 */
     u8 existStep;                 /* 0x116C: MCExistCheck() */
     u8 field_0x116d;              /* 0x116D: only set to 0 */
-    u8 field_0x116e;              /* 0x116E: not used by any function */
+    u8 field_0x116e;              /* 0x116E: not used */
     u8 isNoSave;                  /* 0x116F: 1 = the player does not want to save or load */
     int cardState;                /* 0x1170: CARD_STATE */
-    u8 field_0x1174[3];           /* 0x1174: not used by any function */
+    u8 field_0x1174[3];           /* 0x1174: not used */
     u8 isReset;                   /* 0x1177: the data goes back to what was saved */
     /* size 0x1180 */
 };

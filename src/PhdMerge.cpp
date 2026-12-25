@@ -37,7 +37,7 @@ int PhdMerge(void *out, void **phd, int num)
     progs->id = PHD_ID_PROG;
     progs->size = 0;
     progs->max = 0;
-    progs->field_0x0c = 0xFFFFFFFF;
+    progs->reserved = 0xFFFFFFFF;
     for (i = 0; i < num; i++) {
         in = (PHD_HEAD *)phd[i];
         in_progs = (PHD_PROG_CHUNK *)((u8 *)in + in->prog_offset);
@@ -81,7 +81,7 @@ int PhdMerge(void *out, void **phd, int num)
     smpls->id = PHD_ID_SMPL;
     smpls->size = 0;
     smpls->max = 0;
-    smpls->field_0x0c = 0xFFFFFFFF;
+    smpls->reserved = 0xFFFFFFFF;
     u16 vagi_num = 0;
     pos = sizeof(PHD_SMPL_CHUNK);
     for (i = 0; i < num; i++) {
@@ -109,7 +109,7 @@ int PhdMerge(void *out, void **phd, int num)
     vagis->id = PHD_ID_VAGI;
     vagis->size = 0;
     vagis->max = 0;
-    vagis->field_0x0c = 0xFFFFFFFF;
+    vagis->reserved = 0xFFFFFFFF;
     u32 bd_size = 0;
     pos = sizeof(PHD_VAGI_CHUNK);
     for (i = 0; i < num; i++) {

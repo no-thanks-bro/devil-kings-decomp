@@ -252,9 +252,9 @@ public:
     s8 alphaStep;                  /* 0xB2A: see move_PolyAlpha2() */
     s8 isIllustMove;               /* 0xB2B */
     s8 loadOrder[CHARA_MAX];       /* 0xB2C */
-    u8 field_0xb42[0x6];           /* 0xB42: not used by any function */
+    u8 field_0xb42[0x6];           /* 0xB42: not used */
     int waitCount;                     /* 0xB48: frames, or how often */
-    u8 field_0xb4c[0x4];           /* 0xB4C: not used by any function */
+    u8 field_0xb4c[0x4];           /* 0xB4C: not used */
     f32 illustSpeed;               /* 0xB50 */
     f32 fadeSpeed;                 /* 0xB54 */
     f32 alphaSpeed;                /* 0xB58 */

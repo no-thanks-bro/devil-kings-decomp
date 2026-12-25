@@ -67,7 +67,7 @@ public:
     int blink;           /* 0x8C0: its bomb is drawn in the other colour */
     int bombFall;        /* 0x8C4: the bomb falls down */
     u8 bombState;        /* 0x8C8: BOMB_STATE */
-    u8 field_0x8c9[0x1]; /* 0x8C9 */
+    u8 field_0x8c9[0x1]; /* 0x8C9: padding */
     s16 bombTime;        /* 0x8CA: frames until its bomb goes off */
     u32 fuseCnt;         /* 0x8CC: frames in which the fuse has burned */
     u16 hornTime;        /* 0x8D0: frames in which its horn still calls others */
@@ -75,7 +75,7 @@ public:
     int isRun;           /* 0x8D4: it has begun to run at its target */
     int kageOn;          /* 0x8D8: it has a shadow */
     u8 bombKind;         /* 0x8DC: BOMB_KIND */
-    u8 field_0x8dd[0x1]; /* 0x8DD */
+    u8 field_0x8dd[0x1]; /* 0x8DD: padding */
     u16 dmWait;          /* 0x8DE: frames after a blow in which it does not set off its bomb */
     f32 turnRate;        /* 0x8E0: how fast it turns while it runs */
     f32 dokuRange;       /* 0x8E4: how far the poison reaches */
@@ -83,7 +83,7 @@ public:
     int dokuTime;        /* 0x8EC: frames in which there is still poison */
     int bombCnt;         /* 0x8F0: frames since it stopped to set off its bomb */
     cPl *targetPl;       /* 0x8F4 */
-    u8 field_0x8f8[0x8]; /* 0x8F8 */
+    u8 field_0x8f8[0x8]; /* 0x8F8: padding */
     VEC dokuPos;         /* 0x900: the middle of the poison */
     /* size 0x910 */
 };

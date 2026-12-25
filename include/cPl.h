@@ -493,11 +493,11 @@ struct _PLAYER_PARAM
 /* One attack of a player. */
 struct PL_ATTACK_SKILL
 {
-    int field_0x00;
-    u8 field_0x04;
+    int field_0x00; /* 0x00: not used */
+    u8 field_0x04;  /* 0x04: not used */
     u8 useGauge;  /* 0x05: how much of the gauge it takes, in percent */
     u8 useAttr;   /* 0x06: it has the attribute of the player */
-    u8 field_0x07;
+    u8 field_0x07; /* 0x07: padding */
     f32 power[8]; /* 0x08: for each step */
     s16 basaraUpTime[6]; /* 0x28 */
 }; /* size 0x34 */
@@ -506,7 +506,7 @@ struct PL_ATTACK_SKILL
 struct _PLAYER_SKILL
 {
     PL_ATTACK_SKILL attack[21]; /* 0x000: by cPl::CPL_ATK_TYPE */
-    u8 field_0x444[4];          /* 0x444 */
+    u8 field_0x444[4];          /* 0x444: not used */
 }; /* size 0x448 */
 
 /* What a weapon adds; a file has one for each kind (cPl::setWepParam). */
@@ -523,7 +523,7 @@ struct WEP_PARAM
 /* The scenes for the camera in the file of a player. */
 struct PL_CAMERA_FILE
 {
-    u8 field_0x00[8];
+    u8 field_0x00[8]; /* 0x00: not used */
     u32 offset[1]; /* 0x08: where each scene begins */
 };
 
@@ -1216,7 +1216,7 @@ public:
     u8 emplActStep;                      /* 0x167A */
     u8 kaihiDir;                         /* 0x167B */
     u16 noKaihi;                         /* 0x167C: the computer never gets out of the way */
-    u16 field_0x167e;                    /* 0x167E: the first number of the file of its lists; nothing reads it */
+    u16 field_0x167e;                    /* 0x167E: only set, to the first number of the file of its lists: 60 in most of them (kaihiTime is the second one) */
     s16 kaihiTimer;                      /* 0x1680: frames until it can get out of the way again */
     u16 kaihiTime;                       /* 0x1682: what the timer starts with */
     s16 emplActWait;                     /* 0x1684: frames in which it does nothing */

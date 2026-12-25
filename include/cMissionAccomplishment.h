@@ -165,7 +165,7 @@ public:
     u8 exitSubStep;                          /* 0x535 */
     u8 moveStep;                             /* 0x536: of move() and score_move() */
     u8 moveSubStep;                          /* 0x537: only set to 0 */
-    u8 field_0x538[8];
+    u8 field_0x538[8];                       /* 0x538: padding */
     SSWk work[WORK_MAX];                     /* 0x540 */
     BGWk bg[BG_MAX];                         /* 0xE2A0 */
     SSWk flash[FLASH_MAX];                   /* 0xE6F0: the colours that flash, see FlashColorProcessing() */
@@ -185,29 +185,29 @@ public:
     u16 padRepeat;                           /* 0xF9FC: as JOY_WORK::repeat, with the stick */
     s8 padRepeatStep;                        /* 0xF9FE */
     s8 padRepeatTimer;                       /* 0xF9FF */
-    int field_0xfa00[8];                     /* 0xFA00 */
-    u8 field_0xfa20[0x12];
+    int cursor[8];                           /* 0xFA00: as in cRoomResult; only set to 0 */
+    u8 field_0xfa20[0x12];                   /* 0xFA20: not used */
     s16 timer;                               /* 0xFA32: of move() and score_move() */
-    u8 field_0xfa34[0xA0];
+    u8 field_0xfa34[0xA0];                   /* 0xFA34: not used */
     f32 addExp;                              /* 0xFAD4: experience that still comes on top; nothing sets it, cRoomResult has given it already */
-    u8 field_0xfad8[0x14];
+    u8 field_0xfad8[0x14];                   /* 0xFAD8: not used */
     f32 expBarScale;                         /* 0xFAEC: width of the bar for one point of experience */
     SSBlackOut blackOut;                     /* 0xFAF0 */
-    u8 field_0xfb04[0xC];
+    u8 field_0xfb04[0xC];                    /* 0xFB04: not used */
     f32 barPos[BAR_MAX][4][4];               /* 0xFB10: the corners of the bars, see ss_w_prog_type49() */
-    u8 field_0xfc90[2];
+    u8 field_0xfc90[2];                      /* 0xFC90: not used */
     u8 pauseAction;                          /* 0xFC92: SS_PAUSE_ACTION */
     u8 pauseStep;                            /* 0xFC93 */
     f32 pauseAlpha;                          /* 0xFC94 */
-    u8 field_0xfc98[8];
-    int field_0xfca0;                        /* 0xFCA0: the line of a list for ss_w_prog_type11(); nothing sets it, no part has this type */
-    u8 field_0xfca4[8];
+    u8 field_0xfc98[8];                      /* 0xFC98: not used */
+    int listTop;                             /* 0xFCA0: the first line of a list on the screen, for ss_w_prog_type11() (as cWeaponSelect::itemTop); nothing sets it, no part has this type */
+    u8 field_0xfca4[8];                   /* 0xFCA4: not used */
     JOY_WORK pad;                            /* 0xFCAC: the first controller */
-    u8 field_0xfd00;
-    u8 field_0xfd01[7];
-    int field_0xfd08;
+    u8 isMsg;                                /* 0xFD00: as in cRoomResult; only set to 0 */
+    u8 field_0xfd01[7];                      /* 0xFD01: not used */
+    int msgPos;                              /* 0xFD08: as in cRoomResult; only set to 0 */
     SSLetterFade letterFade;                 /* 0xFD0C */
-    u8 field_0xfd14[0x1BC];
+    u8 field_0xfd14[0x1BC];                  /* 0xFD14: not used */
     cShake shake[SHAKE_MAX];                 /* 0xFED0 */
     ShakeParam shakeParam;                   /* 0x10150 */
     TIME battleTime[TIME_MAX];               /* 0x10190 */

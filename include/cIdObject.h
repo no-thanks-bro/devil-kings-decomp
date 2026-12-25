@@ -287,7 +287,7 @@ public:
 /* The file of a screen (.id): its pictures and a list of its textures. The textures themselves are in the .pack behind it. */
 struct ID_FILE
 {
-    u8 field_0x00[8]; /* 0x00: not used by any function */
+    u8 field_0x00[8]; /* 0x00: not used */
     u32 texHeader;  /* 0x08: offsets of the four parts */
     u32 texData;    /* 0x0C */
     u32 polyHeader; /* 0x10 */
@@ -303,7 +303,7 @@ struct ID_TEX_DATA
 {
     u32 fileNo;   /* 0x00: counted from FILE_ID_TEX */
     int vramKind; /* 0x04 */
-    u32 field_0x08[2]; /* 0x08: not used by any function */
+    u32 field_0x08[2]; /* 0x08: not used */
     /* size 0x10 */
 };
 

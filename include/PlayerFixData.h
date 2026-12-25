@@ -10,7 +10,7 @@ struct PLAYER_FIX_DATA
     u32 t32No; /* 0x04 */
     u32 pkmNo; /* 0x08 */
     u32 pksNo; /* 0x0C */
-    u32 field_0x10; /* 0x10: nothing reads it */
+    u32 field_0x10; /* 0x10: not used */
 };
 
 extern PLAYER_FIX_DATA PlayerFixData[22];   /* the player */

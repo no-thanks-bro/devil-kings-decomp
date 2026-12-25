@@ -405,7 +405,7 @@ public:
     u8 rno1;                  /* 0x555 */
     u8 rno2;                  /* 0x556 */
     u8 rno3;                  /* 0x557 */
-    u8 field_0x558[0x8];      /* 0x558: never used */
+    u8 field_0x558[0x8];      /* 0x558: padding */
     DAMAGE_WORK dm;           /* 0x560: the last blow it took */
     u32 defMotFlg;            /* 0x5C0: the flags that its motions start with */
     u32 emflg;                /* 0x5C4: EM_FLAG */
@@ -417,7 +417,7 @@ public:
     s16 blockNo;              /* 0x5DC */
     s16 blockNoOld;           /* 0x5DE */
     f32 scale;                /* 0x5E0 */
-    u8 field_0x5e4[0x1];      /* 0x5E4: never used */
+    u8 field_0x5e4[0x1];      /* 0x5E4: not used */
     s8 fireKill;              /* 0x5E5: the fire on it can take its last life */
     s16 basaraUpTime;         /* 0x5E6 */
     f32 kageY;                /* 0x5E8: the height of its shadow */

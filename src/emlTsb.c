@@ -95,9 +95,9 @@ int mlTsbRequest(u16 bank, u16 no, TSB_REQUEST *request)
         se.priority = data->priority;
         se.id1 = data->id1;
         se.id2 = data->id2;
-        se.field_0x14 = data->field_0x10;
+        se.play_time = data->play_time;
         se.attr = data->attr;
-        se.field_0x10 = data->field_0x14;
+        se.voice_max = data->voice_max;
         se.note += request->note;
         se.id1 += request->id1;
         se.id2 += request->id2;
@@ -105,8 +105,8 @@ int mlTsbRequest(u16 bank, u16 no, TSB_REQUEST *request)
         se.vol += request->vol;
         se.pan += request->pan;
         se.pitch += request->pitch;
-        se.field_0x14 += request->field_0x20;
-        se.field_0x10 += request->field_0x24;
+        se.play_time += request->play_time;
+        se.voice_max += request->voice_max;
         se.vol = se.vol * request->vol_rate / 100;
         se.attr |= request->attr;
         if (data->param.se.effect != 0) {

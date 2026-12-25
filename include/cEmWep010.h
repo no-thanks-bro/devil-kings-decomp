@@ -20,7 +20,7 @@ public:
     virtual ~cEmWep010() {}
 
     cEm17 *owner;        /* 0x6D0 */
-    u8 field_0x6d4[0xC];
+    u8 field_0x6d4[0xC]; /* 0x6D4: padding */
     /* size 0x6E0 */
 };
 

@@ -57,7 +57,7 @@ struct WEAPON_LEVEL_DATA
     int attack;  /* 0x04 */
     int defence; /* 0x08 */
     int attribute; /* 0x0C: -1 = none */
-    u8 field_0x10[4]; /* never used */
+    u8 field_0x10[4]; /* 0x10: not used */
 };
 
 enum
@@ -133,7 +133,7 @@ struct GENERAL_STATUS
     u8 rank;        /* 0x03: his place in the order of strength, 0 = the strongest; a lord of the CPU attacks only weaker ones */
     u8 battleRate;  /* 0x04: of 16: how often he attacks in the battles of the CPU */
     u8 no;          /* 0x05 */
-    u8 field_0x06[2]; /* never used */
+    u8 field_0x06[2]; /* 0x06: padding */
     int countryFlag;   /* 0x08: a bit for each country that he holds */
 };
 
@@ -142,8 +142,8 @@ struct COUNTRY_STATUS
 {
     u8 no;          /* 0x00 */
     u8 owner;       /* 0x01: LORD: who holds it */
-    u8 field_0x02;  /* only set to 0xFF, also when the owner changes */
-    u8 field_0x03;  /* never used */
+    u8 field_0x02;  /* 0x02: only set to 0xFF, also when the owner changes */
+    u8 field_0x03;  /* 0x03: padding */
     int neighbourFlag; /* 0x04: a bit for each country next to it */
 };
 
@@ -192,12 +192,12 @@ struct PLAYER_STATUS
     u8 extraStage;                       /* 0x028: the battle that comes on top at the end of the war: STAGE_HONNOUJI_A, STAGE_HONNOUJI_B, STAGE_NONE */
     u8 progressNo;                       /* 0x029: a place in CPU_battle_defence_data */
     u8 rankNo;                           /* 0x02A: a row of CPU_power_rank_data2 */
-    u8 field_0x02b[3];                   /* never used */
+    u8 field_0x02b[3];                   /* 0x02B: not used */
     u8 ryuha[RYUHA_USE_MAX];             /* 0x02E: RYUHA_NONE = empty */
     u8 wepNo;                            /* 0x030 */
     u8 wepLevel;                         /* 0x031 */
     u8 item[PLUS_ITEM_MAX];              /* 0x032: 0xFF = none */
-    u8 field_0x035[3];                   /* never used */
+    u8 field_0x035[3];                   /* 0x035: padding */
     GENERAL_STATUS general[GENERAL_MAX]; /* 0x038 */
     COUNTRY_STATUS country[COUNTRY_MAX]; /* 0x134 */
     BATTLE_RECORD battle[BATTLE_MAX];    /* 0x1AC */
@@ -210,15 +210,15 @@ struct GAME_SAVE_DATA
     u8 itemLevel[ITEM_MAX];                   /* 0x20C0 */
     int usablePlayer;                         /* 0x2110: a bit for each character that can be chosen */
     u32 clearStage;                           /* 0x2114: a bit for each stage that was won */
-    int field_0x2118;                         /* never used */
+    int field_0x2118;                         /* 0x2118: not used */
     u8 ending[ENDING_KIND_MAX][PLAYER_MAX];   /* 0x211C: seen */
     u8 difficultyNum;                         /* 0x215C: how many can be chosen */
-    u8 field_0x215d[0x1B];                    /* never used */
+    u8 field_0x215d[0x1B];                    /* 0x215D: not used */
     u32 clearStageGallery;                    /* 0x2178: the same, set together with clearStage; the gallery reads this one */
     u32 musicGallery[2];                      /* 0x217C: a bit for each piece that was heard */
     u32 movieGallery[2];                      /* 0x2184 */
     OPTION_SAVE_DATA option;                  /* 0x218C */
-    u8 field_0x21c8[0x3AC];                   /* never used */
+    u8 field_0x21c8[0x3AC];                   /* 0x21C8: not used */
 };
 
 /* The whole game: which part of it runs, and the player's data. */
@@ -380,7 +380,7 @@ public:
     int gameMode;                     /* 0x0000: GAME_MODE */
     int mode;                         /* 0x0004: which one of the pairs in PLAYER_STATUS, 0 or 1 */
     u8 lordOfRank[GENERAL_MAX];       /* 0x0008: the lord at each place of GENERAL_STATUS::rank, LORD_NONE = not known yet */
-    u8 field_0x001d[3];               /* never used */
+    u8 field_0x001d[3];               /* 0x001D: padding */
     int plAttr[PLAYER_MAX];           /* 0x0020 */
     GAME_SAVE_DATA save;              /* 0x0060: as it goes to the memory card */
     GAME_SAVE_DATA data;              /* 0x25D4: as it is now */
@@ -389,12 +389,12 @@ public:
     u8 itemNew[ITEM_MAX];             /* 0x70C8: 1 = found in the last battle */
     u8 weaponNew[PL_WEAPON_MAX];      /* 0x7118 */
     u8 isWarResetUnsaved[PLAYER_MAX]; /* 0x711E: 1 = the war was won and begins anew, but that was not saved: no "continue" */
-    u8 field_0x712e[2];               /* only [0], set to 0 */
+    u8 field_0x712e[2];               /* 0x712E: only [0], set to 0 */
     u32 musicGalleryNew[2];           /* 0x7130: heard in this battle; goes into GAME_SAVE_DATA::musicGallery with its result */
-    u8 field_0x7138;                  /* never used */
+    u8 field_0x7138;                  /* 0x7138: not used */
     u8 selectStage;                   /* 0x7139: the place of the stage in the free mode */
     u8 selectRoom;                    /* 0x713A: the stage itself, STAGE */
-    u8 field_0x713b;                  /* never used */
+    u8 field_0x713b;                  /* 0x713B: padding */
     int memoryCardMode;               /* 0x713C: cMemoryCard::MODE, why its screen is open */
     int optionLine;                   /* 0x7140: cOption::startLine */
     u8 difficulty[PLAYER_MAX];        /* 0x7144 */
@@ -411,7 +411,7 @@ public:
     int freeExp[PLAYER_MAX];          /* 0x71B0 */
     u16 playerId[2];                  /* 0x71F0: ConvertPLID() of the first character */
     u8 omikujiType;                   /* 0x71F4: the lot that was drawn for DIFFICULTY_EXTRA, OMIKUJI_NONE = none */
-    u8 field_0x71f5;                  /* never used */
+    u8 field_0x71f5;                  /* 0x71F5: padding */
     u16 selectPlayerNo;               /* 0x71F6: its place in GAME_SAVE_DATA::player */
     u16 storyCursor;                  /* 0x71F8: as freeCursor, for the story mode; only set to 0 */
     u16 freeCursor;                   /* 0x71FA: where the cursor stood in the choice of a character */
@@ -419,14 +419,14 @@ public:
     int isSoftReset;                  /* 0x7200 */
     PL_PARAM plusWeapon;              /* 0x7204: what the weapon adds */
     PL_PARAM plusItem[PLUS_ITEM_MAX]; /* 0x7210 */
-    int field_0x7234;                 /* never used */
+    int field_0x7234;                 /* 0x7234: not used */
     PL_PARAM plusTotal;               /* 0x7238 */
     f32 gaugeLife;                    /* 0x7244: how long the bars of the menu are */
     f32 gaugeAttack;                  /* 0x7248 */
     f32 gaugeDefence;                 /* 0x724C */
     int routine_0;                    /* 0x7250 */
     int routine_1;                    /* 0x7254: GAME_R1 */
-    u8 field_0x7258[8];               /* never used */
+    u8 field_0x7258[8];               /* 0x7258: not used */
     int routine_1_next;               /* 0x7260 */
     u32 gameFlag;                     /* 0x7264 */
     union
@@ -438,26 +438,26 @@ public:
             u8 stage;
         } roomPart;
     };
-    u8 field_0x726a[2];               /* never used */
+    u8 field_0x726a[2];               /* 0x726A: padding */
     u32 showLifeBar;                  /* 0x726C */
-    u8 field_0x7270[2];               /* never used */
+    u8 field_0x7270[2];               /* 0x7270: not used */
     u8 ryuhaNum;                      /* 0x7272 */
-    u8 field_0x7273;                  /* never used */
+    u8 field_0x7273;                  /* 0x7273: padding */
     u16 playerNo;                     /* 0x7274 */
-    u8 field_0x7276[2];               /* never used */
+    u8 field_0x7276[2];               /* 0x7276: padding */
     PL_DEF_WEP_SET *plWepSet;         /* 0x7278 */
     cIdBase *idBase;                  /* 0x727C: the part of the game that runs; a cRoom in a battle */
     cIdPoly4FTi *loadingObj;          /* 0x7280 */
     cTexManager *texManager;          /* 0x7284 */
-    u8 field_0x7288[8];               /* never used */
+    u8 field_0x7288[8];               /* 0x7288: not used */
     int loadingXywh[4];               /* 0x7290 */
     int loadingColor[4];              /* 0x72A0 */
     int loadingUv[4];                 /* 0x72B0 */
     int loadingFade;                  /* 0x72C0: LOADING_BRIGHTER, LOADING_DARKER */
-    u8 field_0x72c4[0xC];             /* never used */
+    u8 field_0x72c4[0xC];             /* 0x72C4: not used */
     u32 core0BankNo;                  /* 0x72D0 */
     u32 titleR1;                      /* 0x72D4 */
-    int field_0x72d8;                 /* only set to 0 */
+    int field_0x72d8;                 /* 0x72D8: only set to 0 */
     u32 titleLastSelectItem;          /* 0x72DC */
     /* 0x72E0: virtual table */
     /* size 0x72E4 */

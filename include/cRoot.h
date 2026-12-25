@@ -123,7 +123,7 @@ public:
     BlockJump *blockJump; /* 0x004 */
     RootPoint *point;     /* 0x008 */
     RootLink *link;       /* 0x00C */
-    f32 field_0x10;       /* 0x010: not used by any function */
+    f32 field_0x10;       /* 0x010: not used */
     Dijkstra_Work work;   /* 0x014 */
     u8 startNo;           /* 0x020 */
     u8 endNo;             /* 0x021 */

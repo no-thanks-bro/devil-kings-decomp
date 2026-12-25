@@ -151,13 +151,13 @@ private:
     cEv00f_DisaAkechi evDisaAkechi;       /* 0x3B0 */
     cEv00f_Mikata_Move evMikataMove;      /* 0x3E0 */
     cEv00f_Mikata_Appr evMikataAppr;      /* 0x410 */
-    u8 field_0x440[8];                    /* 0x440: not used by any function */
+    u8 field_0x440[8];                    /* 0x440: not used */
     int stageBankNo;                      /* 0x448 */
     int field_0x44c;                      /* 0x44C: only set to 0 */
     u32 suisyaAngle;                      /* 0x450: kept as a whole number, which cuts off every step */
     u32 stageSeFrame;                     /* 0x454: when the sound of the wheels was last started */
     SUISYA suisya[MDL_SUISYA_NUM];        /* 0x460 */
-    u8 field_0x5a0[0x10];                 /* 0x5A0: not used by any function */
+    u8 field_0x5a0[0x10];                 /* 0x5A0: not used */
 };
 
 #endif

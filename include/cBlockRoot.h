@@ -23,7 +23,7 @@ struct UNIT_ROOT_DATA
 struct UNIT_ROOT_FILE
 {
     u16 num;              /* 0x00: how many ways */
-    u8 field_0x02[0xE];   /* 0x02: not used by any function */
+    u8 field_0x02[0xE];   /* 0x02: not used */
 };
 
 struct UNIT_ROOT_INFO

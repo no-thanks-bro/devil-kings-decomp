@@ -84,16 +84,16 @@ public:
     cActionCtrl action1FC;     /* 0x1FC */
     PolyData poly[POLY_MAX];   /* 0x210 */
     VEC faceRect;              /* 0x600: from here on the work data, getWorkSize() bytes */
-    u8 field_0x610[0x10];      /* 0x610: not used by any function */
+    u8 field_0x610[0x10];      /* 0x610: not used */
     VEC nameRect;              /* 0x620 */
-    u8 field_0x630[0x20];      /* 0x630: not used by any function */
+    u8 field_0x630[0x20];      /* 0x630: not used */
     TEX plFaceTex[7];          /* 0x650 */
     Action3 faceIn;            /* 0x730 */
-    Action3 field_0x7a0;       /* 0x7A0: not used by any function */
+    Action3 field_0x7a0;       /* 0x7A0: not used */
     Action3 windowIn;          /* 0x810 */
     Action3 textIn;            /* 0x880 */
     Action3 faceMove;          /* 0x8F0 */
-    u8 field_0x960[0x250];     /* 0x960: not used by any function */
+    u8 field_0x960[0x250];     /* 0x960: not used */
     VEC plColor;               /* 0xBB0: of the window when someone of the player's side speaks */
     VEC emColor;               /* 0xBC0 */
     TEX emFaceTex[6];          /* 0xBD0 */

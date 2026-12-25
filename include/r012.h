@@ -123,7 +123,7 @@ private:
     cEv012_DisaAkechi evDisaAkechi;       /* 0x3B0 */
     cEv012_Mikata_Move evMikataMove;      /* 0x3E0 */
     cEv012_Mikata_Appr evMikataAppr;      /* 0x410 */
-    u8 field_0x440[8];                    /* 0x440: not used by any function */
+    u8 field_0x440[8];                    /* 0x440: not used */
     int stageBankNo;                      /* 0x448 */
     int field_0x44c;                      /* 0x44C: only set to 0 */
     u32 suisyaAngle;                      /* 0x450: kept as a whole number, which cuts off every step */

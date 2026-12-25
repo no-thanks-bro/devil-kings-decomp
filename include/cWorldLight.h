@@ -14,7 +14,7 @@ struct LIGHT_DATA
 
     VEC pos;     /* 0x00 */
     VEC color;   /* 0x10 */
-    int field_0x20; /* 0 in every file */
+    int field_0x20; /* 0x20: not used, 0 in every file */
     int kind;    /* 0x24 */
     f32 range;   /* 0x28 */
     f32 power;   /* 0x2C */
@@ -24,16 +24,15 @@ struct LIGHT_DATA
 struct LIGHT_CUT
 {
     int lightNum;   /* 0x00: 3 in every file, nothing reads it */
-    int field_0x04; /* 0 in every file, like the next one */
-    int field_0x08;
+    int field_0x04[2]; /* 0x04: not used, 0 in every file */
     u8 bgColor[4];  /* 0x0C */
     VEC ambient;    /* 0x10 */
     u8 fogMax;      /* 0x20: 255 = there is no fog up to fogNear; with less everything lies deeper in it */
-    u8 field_0x21[3]; /* 0 in every file */
+    u8 field_0x21[3]; /* 0x21: not used, 0 in every file */
     u8 fogColor[4]; /* 0x24 */
     f32 fogNear;    /* 0x28 */
     f32 fogFar;     /* 0x2C */
-    int field_0x30; /* 0 in every file */
+    int field_0x30; /* 0x30: not used, 0 in every file */
     /* GUESS: a second fog; nothing reads it, and the files have its two distances the other way round than cWorldLight() */
     u8 fog2Color[4]; /* 0x34 */
     f32 fog2Near;    /* 0x38: in most files 7140; cWorldLight() sets -20 */
@@ -44,9 +43,9 @@ struct LIGHT_CUT
 struct LIGHT_FILE
 {
     char id[4];       /* 0x00: "LIT", in two files nothing */
-    int field_0x04;   /* 0 in every file */
+    int field_0x04;   /* 0x04: not used, 0 in every file */
     u32 cutOffsetOfs; /* 0x08: where cutOffset stands, 16 in every file; nothing reads it */
-    int field_0x0c;   /* 0 in every file */
+    int field_0x0c;   /* 0x0C: not used, 0 in every file */
     u32 cutOffset[1]; /* 0x10: of each LIGHT_CUT, from the start of the file */
 };
 

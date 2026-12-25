@@ -30,7 +30,7 @@ public:
 
     u8 em02Flag;         /* 0x8A0: EM02_FLAG */
     u8 shotNum;          /* 0x8A1: so many shots follow at once */
-    u8 field_0x8a2[0xE];
+    u8 field_0x8a2[0xE]; /* 0x8A2: padding */
     /* size 0x8B0 or more */
 };
 

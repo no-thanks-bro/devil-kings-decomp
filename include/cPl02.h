@@ -41,7 +41,7 @@ public:
     u8 guardEffTimer;     /* 0x16F0: counts to 10: an effect in every fourth frame (guard, the second weapon) */
     u8 ryuhaEffTimer;     /* 0x16F1: the same for the styles, to 100 */
     s16 ryuhaNext;        /* 0x16F2: the button was pressed again: the style goes on */
-    u8 field_0x16f4[0x3]; /* 0x16F4: not used by any function */
+    u8 field_0x16f4[0x3]; /* 0x16F4: not used */
     u8 ryuhaEffStep;      /* 0x16F7: counts the frames between the effects of a style; in style 4 a bit for each effect */
     u8 ryuhaLoopNum;      /* 0x16F8: how often the style went on; in style 4: the button was pressed */
     u8 ryuhaLoopMax;      /* 0x16F9: how often it can; in style 4: how fast it turns */

@@ -16,7 +16,7 @@ struct VIB_STEP
 
 struct VIB_DATA
 {
-    u32 field_0x00;   /* 0x00: not used by any function */
+    u32 field_0x00;   /* 0x00: not used */
     s32 num;          /* 0x04 */
     VIB_STEP step[1]; /* 0x08: num of them */
 };

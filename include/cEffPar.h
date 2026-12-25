@@ -85,10 +85,10 @@ public:
         f32 alphaMulOut;     /* 0x3C: colorMul for the alpha when fadeInTime is over */
         u8 flag;             /* 0x40 */
         u8 patNo;            /* 0x41 */
-        u8 field_0x42[0x2];  /* 0x42 */
+        u8 field_0x42[0x2];  /* 0x42: not used */
         s16 patTimer;        /* 0x44 */
         u8 fadeInTime;       /* 0x46 */
-        u8 field_0x47[0x9];  /* 0x47 */
+        u8 field_0x47[0x9];  /* 0x47: padding */
         /* size 0x50 */
     };
 
@@ -99,7 +99,7 @@ public:
         f32 spd[3];          /* 0x10 */
         s16 startPos[3];     /* 0x1C */
         u8 flag;             /* 0x22 */
-        u8 field_0x23[0xD];  /* 0x23 */
+        u8 field_0x23[0xD];  /* 0x23: padding */
         /* size 0x30 */
     };
 
@@ -124,14 +124,14 @@ public:
     int ame_draw(u32 *, u32 *);
     virtual ~cEFF_PAR() {}
 
-    u8 field_0x1f0[0x4];   /* 0x1F0 */
+    u8 field_0x1f0[0x4];   /* 0x1F0: not used */
     u8 parFlag;            /* 0x1F4 */
-    u8 field_0x1f5[0x3];   /* 0x1F5 */
+    u8 field_0x1f5[0x3];   /* 0x1F5: padding */
     cEFF_PAR *prev;        /* 0x1F8 */
     cEFF_PAR *next;        /* 0x1FC */
     EMI_HEAD *head;        /* 0x200 */
     EMI_DATA *headData;    /* 0x204: the first one of head */
-    u8 field_0x208[0x8];   /* 0x208 */
+    u8 field_0x208[0x8];   /* 0x208: padding */
     union
     {
         tagFIRE_WK fire[FIRE_GROUP_MAX][FIRE_PIECE_MAX][FIRE_LAYER_MAX];
@@ -149,7 +149,7 @@ public:
     u16 withCamera;        /* 0x2F84: the pieces go with the camera */
     u16 fixHeight;         /* 0x2F86: baseHeight is used */
     f32 baseHeight;        /* 0x2F88: of the pieces, in place of the height of the camera */
-    u8 field_0x2f8c[0x4];  /* 0x2F8C */
+    u8 field_0x2f8c[0x4];  /* 0x2F8C: padding */
     VEC splashPos[SPLASH_MAX];  /* 0x2F90: the last places where a drop fell on the ground */
     u32 splashAttr[SPLASH_MAX]; /* 0x3080: what ground it is */
     int splashNo;          /* 0x30BC: the next one */

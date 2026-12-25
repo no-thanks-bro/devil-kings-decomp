@@ -23,7 +23,7 @@ struct PACK_ENTRY
 
 struct MDB_PACK
 {
-    u32 field_0x00;
+    u32 field_0x00;  /* 0x00: not used */
     u32 mdbOffset;   /* 0x04: PACK_ENTRY */
     u32 mdbNum;      /* 0x08 */
     u32 partsOffset; /* 0x0C: PARTS_PTR_TBL */
@@ -31,7 +31,7 @@ struct MDB_PACK
 
 struct MOTION_PACK
 {
-    u32 field_0x00;
+    u32 field_0x00; /* 0x00: not used */
     u32 pkmOffset; /* 0x04 */
     u32 pkmNum;    /* 0x08 */
     u32 pksOffset; /* 0x0C */
@@ -40,7 +40,7 @@ struct MOTION_PACK
 
 struct T32_PACK
 {
-    u32 field_0x00;
+    u32 field_0x00;  /* 0x00: not used */
     u32 plOffset;    /* 0x04 */
     u32 plNum;       /* 0x08 */
     u32 emOffset;    /* 0x0C */

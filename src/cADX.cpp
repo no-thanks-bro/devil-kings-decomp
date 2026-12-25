@@ -45,14 +45,14 @@ enum
 struct VOLUME_DATA
 {
     u8 rate;
-    u8 field_0x01[3];
+    u8 field_0x01[3]; /* 0x01: not used */
 };
 
 /* stream.vrt: the volumes of all streams, in groups */
 struct VOLUME_GROUP
 {
     u32 num;
-    u32 field_0x04[3];
+    u32 field_0x04[3];   /* 0x04: not used */
     VOLUME_DATA data[1]; /* 0x10 */
 };
 
@@ -60,7 +60,7 @@ struct VOLUME_FILE
 {
     u32 groupNum;
     u32 fileNum; /* 0x04 */
-    u32 field_0x08[2];
+    u32 field_0x08[2]; /* 0x08: not used */
     u32 offset[1]; /* 0x10: of each group */
 };
 

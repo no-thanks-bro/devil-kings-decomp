@@ -33,7 +33,7 @@ struct MOJI_WORK
     PACKET_REG alpha[2];
     PACKET_SPRT_UV prim[MOJI_NUM]; /* 0x90 */
     PACKET_SPRT_UV *next;          /* 0x13490 */
-    u16 field_0x13494;
+    u16 field_0x13494;             /* 0x13494: not used */
     u8 width;                      /* 0x13496 */
     u8 height;                     /* 0x13497 */
     u16 x;                         /* 0x13498 */

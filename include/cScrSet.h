@@ -20,17 +20,17 @@ struct SCR_MODEL
     u32 mdb;       /* 0x00 */
     u32 atari;     /* 0x04: its polygons for cAtariData, 0 = none */
     u32 motion;    /* 0x08 */
-    u32 field_0x0c; /* 0x0C: not used by any function */
+    u32 field_0x0c; /* 0x0C: not used */
     u8 hasJoints;  /* 0x10 */
     u8 useCommonMotion; /* 0x11: cScrSet::motionFile instead of motion */
-    u8 field_0x12[0xA]; /* 0x12: not used by any function */
+    u8 field_0x12[0xA]; /* 0x12: not used */
     int mdbPtr;    /* 0x1C: what cObjLoad knows it by */
 };
 
 struct SCR_MODEL_FILE
 {
     u32 num;
-    u32 field_0x04[3];  /* 0x04: not used by any function */
+    u32 field_0x04[3];  /* 0x04: not used */
     SCR_MODEL model[1]; /* 0x10: num of them */
 };
 
@@ -43,7 +43,7 @@ struct SCR_SET_DATA
     f32 ang[3];   /* 0x14 */
     u16 uvMdlNo;  /* 0x20: cScrSet::uvMdl, SCR_NO_NUMBER */
     u16 mdlNo;    /* 0x22: cScrSet::mdl, SCR_NO_NUMBER */
-    u8 field_0x24[0x10]; /* 0x24: not used by any function */
+    u8 field_0x24[0x10]; /* 0x24: not used */
 };
 
 struct SCR_SET_FILE
@@ -51,7 +51,7 @@ struct SCR_SET_FILE
     u32 num;
     u32 uvMdlNum;
     u32 mdlNum;
-    u32 field_0x0c[4];    /* 0x0C: not used by any function */
+    u32 field_0x0c[4];    /* 0x0C: not used */
     SCR_SET_DATA data[1]; /* 0x1C: num of them */
 };
 
@@ -108,7 +108,7 @@ struct SCR_WIND
     VEC now;         /* 0x10 */
     VEC base;        /* 0x20: from which a gust swings */
     int state;       /* 0x30 */
-    u8 field_0x34[0x4]; /* 0x34: not used by any function */
+    u8 field_0x34[0x4]; /* 0x34: not used */
     f32 power;       /* 0x38 */
     int speed;       /* 0x3C */
     f32 step;        /* 0x40: degrees for each unit of phase */
@@ -123,7 +123,7 @@ struct SCR_WIND
 /* GUESS: what it is for; nothing uses it. */
 struct SCR_BLOCK_DATA
 {
-    int field_0x00[0x130 / 4];
+    int field_0x00[0x130 / 4]; /* 0x00: not used */
 };
 
 /* The scenery of a room. */
@@ -193,14 +193,14 @@ public:
     cScrSetMdl *mdl[MDL_MAX];                /* 0x470: the models that the room moves or hides, by their number */
     vector<cScrSetMdl *> waitMdl;            /* 0x790: the ones with joints */
     SCR_MODEL *modelTbl;                     /* 0x7A0 */
-    u8 field_0x7a4[0x4];                     /* 0x7A4: not used by any function */
+    u8 field_0x7a4[0x4];                     /* 0x7A4: not used */
     int texture;                             /* 0x7A8: cRoom::scrTex[1] */
     u32 modelNum;                            /* 0x7AC: of modelTbl */
     SCR_MODEL_FILE *modelFile;               /* 0x7B0 */
     u32 uvMdlNum;                            /* 0x7B4: how many of uvMdl[] the room has */
     u32 mdlNum;                              /* 0x7B8: how many of mdl[] the room has */
     SCR_UV_SCROLL_TBL uvScroll;              /* 0x7BC */
-    u8 field_0xadc[0x4];                     /* 0xADC: not used by any function */
+    u8 field_0xadc[0x4];                     /* 0xADC: not used */
     f32 uvU;                                 /* 0xAE0 */
     f32 uvV;                                 /* 0xAE4 */
     int field_0xae8;                         /* 0xAE8: only set to 0 */

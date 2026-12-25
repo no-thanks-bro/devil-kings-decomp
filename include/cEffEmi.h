@@ -39,7 +39,7 @@ public:
     cEFF_EMI() {}
     virtual ~cEFF_EMI() {}
 
-    u8 field_0x160[0x10];  /* 0x160: not used by any function */
+    u8 field_0x160[0x10];  /* 0x160: not used */
     cEFF_EMI *prev; /* 0x170 */
     cEFF_EMI *next; /* 0x174 */
     EMI_HEAD *head;        /* 0x178 */

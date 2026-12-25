@@ -18,7 +18,7 @@ enum
 typedef struct TSB_DATA
 {
     u8 kind; /* 0x00 */
-    u8 field_0x01[3]; /* 0x01: not used by any function */
+    u8 field_0x01[3]; /* 0x01: not used */
     u16 flag;       /* 0x04: SE_FLAG_... */
     u8 prog;        /* 0x06 */
     u8 note;        /* 0x07 */
@@ -29,8 +29,8 @@ typedef struct TSB_DATA
     u8 vol;         /* 0x0C */
     u8 pan;         /* 0x0D */
     u16 pitch;      /* 0x0E */
-    u32 field_0x10; /* 0x10: SE_PARAM::field_0x14 */
-    u8 field_0x14;  /* 0x14: SE_PARAM::field_0x10 */
+    u32 play_time;  /* 0x10: SE_PARAM::play_time, 0 in every file */
+    u8 voice_max;   /* 0x14: SE_PARAM::voice_max */
     u16 next;       /* 0x16: 0xFFFF = none */
     union
     {
@@ -47,7 +47,7 @@ typedef struct TSB_DATA
 
 typedef struct TSB_HEAD
 {
-    u8 field_0x00[0xC]; /* 0x00: not used by any function */
+    u8 field_0x00[0xC]; /* 0x00: not used */
     u32 num;          /* 0x0C */
     TSB_DATA data[1]; /* 0x10 */
 } TSB_HEAD;
@@ -63,8 +63,8 @@ typedef struct TSB_REQUEST
     int vol;        /* 0x14 */
     int pan;        /* 0x18 */
     int pitch;      /* 0x1C */
-    int field_0x20; /* 0x20: added to TSB_DATA::field_0x10 */
-    int field_0x24; /* 0x24: added to TSB_DATA::field_0x14 */
+    int play_time;  /* 0x20 */
+    int voice_max;  /* 0x24 */
     int vol_rate;   /* 0x28: percent */
     int attr;       /* 0x2C */
 } TSB_REQUEST;

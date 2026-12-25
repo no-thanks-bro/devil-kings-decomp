@@ -235,7 +235,7 @@ public:
     s8 yesNo;                         /* 0xEE99: which answer the cursor stands on */
     u8 field_0xee9a;                  /* 0xEE9A: only set to 3 */
     u8 isAllStage;                    /* 0xEE9B: the free mode has no locked stages for a character */
-    u8 field_0xee9c[2];               /* 0xEE9C: not used by any function */
+    u8 field_0xee9c[2];               /* 0xEE9C: not used */
     u8 generalRank[22];               /* 0xEE9E */
     JOY_WORK pad;                     /* 0xEEB4 */
     s16 clearStageNum;                /* 0xEF08 */
@@ -244,7 +244,7 @@ public:
     u16 plNo;                         /* 0xEF0E: the character on it */
     u16 plNoOld;                      /* 0xEF10: in the last frame */
     u8 countryNum;                    /* 0xEF12: how many countries he holds */
-    u8 field_0xef13[0x33];            /* 0xEF13: not used by any function */
+    u8 field_0xef13[0x33];            /* 0xEF13: not used */
     s16 loadNo;                       /* 0xEF46: in PS_load_tex_data */
     s8 loadNum;                       /* 0xEF48: pictures that are there */
     int dispPlNo;                     /* 0xEF4C */
@@ -252,10 +252,10 @@ public:
     u8 isStopEvent;                   /* 0xEF52: 1 = the end stops a stream of the events too */
     SSWk loadWk;                      /* 0xEF60: only its steps are used */
     cAsyncLoadRTManager asyncLoad;    /* 0xF040 */
-    u8 field_0xf388[0x98];            /* 0xF388: not used by any function */
+    u8 field_0xf388[0x98];            /* 0xF388: not used */
     int stageMask;                    /* 0xF420: a bit for each stage that can be chosen */
     int clearStage;                   /* 0xF424: a bit for each stage that was won */
-    u8 field_0xf428;                  /* 0xF428: not used by any function */
+    u8 field_0xf428;                  /* 0xF428: not used */
     u8 isReturnTitle;                 /* 0xF429 */
     SSBlackOut blackOut;              /* 0xF42C */
     /* size 0xF440 */

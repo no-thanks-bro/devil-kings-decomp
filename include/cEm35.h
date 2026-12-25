@@ -94,7 +94,7 @@ public:
     u8 moveOn;           /* 0x88B: its rider wants it to run, for one frame */
     f32 runSpeed;        /* 0x88C: 1.0f to 10.0f, falls back by itself */
     u8 posMoved;         /* 0x890: a wall has pushed it back in this frame */
-    u8 field_0x891[0xF]; /* 0x891 */
+    u8 field_0x891[0xF]; /* 0x891: padding */
     /* size 0x8A0 */
 };
 

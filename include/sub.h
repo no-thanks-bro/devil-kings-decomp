@@ -23,8 +23,8 @@ struct CAMERA_POINTS
 
 struct VIEW_INFO
 {
-    MTX field_0x00[3];
-    VEC field_0xc0[2]; /* 0xC0 */
+    MTX field_0x00[3]; /* 0x00: not used */
+    VEC field_0xc0[2]; /* 0xC0: not used */
 };
 
 extern CAMERA_POINTS camera;

@@ -9,7 +9,7 @@ struct REPLAY_FRAME_DATA
 {
     JOY_WORK pad[2];  /* 0x000 */
     KEYBD_DATA keyBord; /* 0x0A8 */
-    u8 field_0x14c[0x34]; /* 0x14C: not used by any function */
+    u8 field_0x14c[0x34]; /* 0x14C: not used */
 } __attribute__((aligned(16)));
 
 /* Records a battle and plays it again. Only for the developers: its memory lies behind that of a console. */

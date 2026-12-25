@@ -2466,7 +2466,7 @@ void cRoomResult::ss_w_prog_type11(SSWk *wk)
             wk->action = SS_OFF;
             ss_w_DrawOff(wk->polyKind, wk->polyNo);
         } else {
-            wk->pos.y = field_0xf3f0 * 2.9264705f + 123.0f;
+            wk->pos.y = listTop * 2.9264705f + 123.0f;
             wk->pos.x = 546.0f;
             ss_w_DrawOn(wk->polyKind, wk->polyNo);
         }

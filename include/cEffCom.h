@@ -150,7 +150,7 @@ struct EFF_LINE_TAG
     EFF_PACKET_LINE packet[2];
     EFF_LINE_TAG *prev; /* 0x1C0 */
     EFF_LINE_TAG *next; /* 0x1C4 */
-    u8 field_0x1c8[8];  /* 0x1C8: not used by any function */
+    u8 field_0x1c8[8];  /* 0x1C8: not used */
 };
 
 struct EFF_SRP_TAG
@@ -263,8 +263,7 @@ public:
     u32 packetSize[2];     /* 0x000: in bytes, one for each picture; 0 = nothing to draw */
     u32 otPri[2];          /* 0x008: the place in the order of drawing, one for each picture */
     u32 no;                /* 0x010: cEFF_SYSTEM::emiTbl */
-    u8 field_0x14[0x8];    /* 0x014: not used by any function */
-    f32 field_0x1c;        /* 0x01C: not used by any function */
+    u8 field_0x14[0xC];    /* 0x014: not used */
     VEC ang;               /* 0x020: zero when none is given */
     VEC startPos;          /* 0x030: pos when the effect begins */
     VEC spd;               /* 0x040 */
@@ -288,7 +287,7 @@ public:
     u8 rno1;               /* 0x13F */
     u8 rno2;               /* 0x140 */
     u8 rno3;               /* 0x141 */
-    u8 field_0x142[0x1];   /* 0x142: not used by any function */
+    u8 field_0x142[0x1];   /* 0x142: not used */
     u8 group;              /* 0x143: the list of cEFF_SYSTEM it is in */
     u8 fadeInTime;         /* 0x144 */
     u8 fallWait;           /* 0x145: frames until it begins to fall */

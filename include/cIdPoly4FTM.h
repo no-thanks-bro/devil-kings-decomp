@@ -36,7 +36,7 @@ public:
     u32 GetTexNo() { return texNo; }
     cTexManager *GetTexManager() { return texManager; }
 
-    u8 field_0xb0[0x44]; /* 0xB0: not used by any function */
+    u8 field_0xb0[0x44]; /* 0xB0: not used */
     f32 uv[4];               /* 0x0F4: left, top, right, bottom, 0 to 1 */
     VRAM_INFO *vramInfo;     /* 0x104 */
     u32 texNo;               /* 0x108: counted by texManager */

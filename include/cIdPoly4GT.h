@@ -29,7 +29,7 @@ public:
     u32 GetTexNo() { return texNo; }
     cTexManager *GetTexManager() { return texManager; }
 
-    u8 field_0xb0[0x50]; /* 0xB0: not used by any function */
+    u8 field_0xb0[0x50]; /* 0xB0: not used */
     f32 uv[4];               /* 0x100: left, top, right, bottom, 0 to 1 */
     VEC rgba1;               /* 0x110: right bottom */
     VEC rgba2;               /* 0x120: right top */

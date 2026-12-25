@@ -25,12 +25,12 @@ struct EVCAM_DATA
 
     int kind;       /* 0x00 */
     int time;       /* 0x04: in frames */
-    u8 field_0x08[0x8]; /* 0 in every file */
+    u8 field_0x08[0x8]; /* 0x08: not used, 0 in every file */
     f32 target[4];  /* 0x10: where it looks; KIND_PL: added to the place of the player */
     f32 dist;       /* 0x20 */
     f32 angY;       /* 0x24: in degrees */
     f32 height;     /* 0x28: of the camera */
-    f32 field_0x2c; /* 0x2C: 0 in every file */
+    f32 field_0x2c; /* 0x2C: not used, 0 in every file */
     f32 pos[4];     /* 0x30: where the camera is */
 };
 
@@ -140,7 +140,7 @@ public:
         u8 isAttack;      /* 0x01: PL_STATUS_ATTACK */
         u8 jump;          /* 0x02: JUMP */
         u8 sameDir;       /* 0x03: looks where the camera looks */
-        u8 field_0x04;    /* 0x04: nothing sets it; the camera would turn behind the player only after a second */
+        u8 isSideTurn;    /* 0x04: the camera turns behind a player who looks to the side; nothing sets it */
         u8 isJumpLand;    /* 0x05: lands after a jump */
         u8 field_0x06;    /* 0x06: not used */
         u8 isMove;        /* 0x07: is no longer where it was in the last frame */
@@ -317,7 +317,7 @@ public:
     int evPlaying;                      /* 0x020 */
     int koyuuNo;                        /* 0x024: row of koyuuCamFlgs; nothing sets it, so it is always 0 */
     EVCAM_DATA *evData;                 /* 0x028 */
-    u8 field_0x02c[0x4]; /* not used */
+    u8 field_0x02c[0x4]; /* 0x02C: not used */
     EVCAM_DATA evNow;                   /* 0x030 */
     EVCAM_DATA evFrom;                  /* 0x070 */
     EVCAM_DATA evTo;                    /* 0x0B0 */
@@ -329,7 +329,7 @@ public:
 
     MTX worldScreen;                    /* 0x130: from the world to the screen */
     MTX worldClip;                      /* 0x170: from the world to a box from -1 to 1 that is larger than the picture, for clipping */
-    /* numbers that initialize() sets; only attackAhead is read */
+    /* numbers that initialize() sets; of these only attackAhead is read */
     f32 field_0x1b0;                    /* 0x1B0 */
     f32 field_0x1b4;                    /* 0x1B4 */
     f32 field_0x1b8;                    /* 0x1B8 */
@@ -363,15 +363,15 @@ public:
     cEnemyHuman *hitObjOld[HIT_OBJ_MAX]; /* 0x424 */
     cPl *pPl;                           /* 0x44C */
     PL_ACTION plAction;                 /* 0x450 */
-    u8 field_0x464[0x14]; /* not used */
+    u8 field_0x464[0x14]; /* 0x464: not used */
     int reqPlCamera;                    /* 0x478: 1 = at the end of the ryuha comes plCameraReq(1), not the usual view */
     u8 reqShake;                        /* 0x47C */
     u8 isShogai;                        /* 0x47D: CheckShogai() found something between it and the player */
-    u8 field_0x47e[0x32]; /* not used */
+    u8 field_0x47e[0x32]; /* 0x47E: not used */
 
     /* the ride of a super combo (SCD) */
     u8 scdPlaying;                      /* 0x4B0 */
-    u8 field_0x4b1[0xB]; /* not used */
+    u8 field_0x4b1[0xB]; /* 0x4B1: not used */
     u32 scdTimeAll;                     /* 0x4BC */
     u32 scdTime;                        /* 0x4C0 */
     u32 scdFrame;                       /* 0x4C4 */
@@ -439,17 +439,17 @@ public:
     int mode;                           /* 0x7DC: MODE */
     u8 step;                            /* 0x7E0: STEP, of the mode */
     u8 explStep;                        /* 0x7E1: EXPL_STEP */
-    u8 field_0x7e2;                     /* 0x7E2: only set to 0, with step */
+    u8 subStep;                         /* 0x7E2: GUESS: only set to 0, together with step; an event keeps it too */
     int saveMode;                       /* 0x7E4: prepare_event() */
     u8 saveStep;                        /* 0x7E8 */
     u8 saveExplStep;                    /* 0x7E9 */
-    u8 saveField_0x7e2;                 /* 0x7EA */
+    u8 saveSubStep;                     /* 0x7EA: subStep */
     s16 waitTime;                       /* 0x7EC: frames in which the player runs, in move_dolly() those without the left stick */
-    s16 sideTime;                       /* 0x7EE: frames in which he looks to the side; needs PL_ACTION::field_0x04, so it stays 0 */
+    s16 sideTime;                       /* 0x7EE: frames in which he looks to the side; needs PL_ACTION::isSideTurn, so it stays 0 */
     u8 moveFlag;                        /* 0x7F0: MOVEFLG; nothing tests it */
     f32 ahead;                          /* 0x7F4: it looks at a place so much in front of the player */
     f32 turnSpeed;                      /* 0x7F8 */
-    u8 field_0x7fc[0x4]; /* not used */
+    u8 field_0x7fc[0x4]; /* 0x7FC: not used */
     void *motion;                       /* 0x800 */
     u16 motionFrameNum;                 /* 0x804 */
     u16 motionFirstFrame;               /* 0x806 */
@@ -468,7 +468,7 @@ public:
     int field_0x870;                    /* 0x870: only set to 0, when MODE_GATLING begins to turn */
     f32 heightRate;                     /* 0x874: how much of its height it keeps in a frame */
     f32 field_0x878;                    /* 0x878: only set to 600 */
-    u8 field_0x87c[0x14]; /* not used */
+    u8 field_0x87c[0x14]; /* 0x87C: not used */
     VEC evOfs;                          /* 0x890: added to every place of a ride */
     VEC evTargetOfs;                    /* 0x8A0: KIND_TRACE: added to the place of the player */
     int viewKind;                       /* 0x8B0: VIEW_KIND */

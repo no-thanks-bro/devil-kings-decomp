@@ -198,7 +198,7 @@ public:
     VEC colorFriend;            /* 0xB30 */
     VEC colorUnused2;           /* 0xB40 */
     Action3 coupleAction;        /* 0xB50 */
-    u8 field_0xbc0[0x4];         /* 0xBC0: not used by any function */
+    u8 field_0xbc0[0x4];         /* 0xBC0: not used */
     u32 frame;                   /* 0xBC4 */
     f32 offsetX;                 /* 0xBC8: added to its place, for the gauge below it */
     f32 offsetY;                 /* 0xBCC */
@@ -348,13 +348,13 @@ public:
     f32 nameHeight;                   /* 0x764 */
     f32 distRateWork;                 /* 0x768: in 0.005 */
     f32 scaleMin;                     /* 0x76C */
-    u8 field_0x770[0x10];             /* 0x770: not used by any function */
+    u8 field_0x770[0x10];             /* 0x770: not used */
     TEX frameTex[BAR_KIND_MAX];       /* 0x780 */
     VEC barXYWH[BAR_KIND_MAX];        /* 0x7E0 */
     VEC frameXYWH[BAR_KIND_MAX];      /* 0x810 */
     f32 nameOffsetY;                  /* 0x840 */
     f32 keyOffsetY;                   /* 0x844 */
-    u8 field_0x848[0x8];              /* 0x848: not used by any function */
+    u8 field_0x848[0x8];              /* 0x848: not used */
     cEmBar emBar[EM_BAR_MAX];         /* 0x850 */
     cEmName emName[EM_NAME_MAX];      /* 0x918 */
     cEmKey emKey[EM_KEY_MAX];         /* 0x978 */
@@ -420,7 +420,7 @@ public:
     Action3 wayAction;       /* 0x4D0 */
     Action3 noWayAction;     /* 0x540 */
     Action3 backAction;      /* 0x5B0 */
-    u8 field_0x620[0x10];    /* 0x620: not used by any function */
+    u8 field_0x620[0x10];    /* 0x620: not used */
     cIdPoly4FT *markPoly;    /* 0x630 */
     cIdPoly4FT *backPoly;    /* 0x634 */
     TEX *nowMarkTex;         /* 0x638 */

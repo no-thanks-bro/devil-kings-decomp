@@ -139,7 +139,7 @@ public:
 
         cActionCtrl action;  /* 0x00 */
         VEC rgba;            /* 0x20 */
-        u8 field_0x30[0x30]; /* 0x30: not used by any function */
+        u8 field_0x30[0x30]; /* 0x30: not used */
     };
     /* The piece that was just lost: it stays for a moment, then runs down to the new value. */
     struct BAR_IMPACT
@@ -179,13 +179,13 @@ public:
         TEX sliderTex;                   /* 0x310 */
         f32 lifeFrameAdd;                /* 0x330: the frame is longer than the bar */
         f32 skillFrameAdd;               /* 0x334 */
-        u8 field_0x338[0x8];             /* 0x338: not used by any function */
+        u8 field_0x338[0x8];             /* 0x338: not used */
         s16 lifeImpactSpeed;             /* 0x340: points for each frame */
         s16 lifeImpactMin;               /* 0x342: a smaller loss is not shown */
         s16 skillImpactSpeed;            /* 0x344 */
         s16 skillImpactMin;              /* 0x346 */
-        Action3 field_0x350;             /* 0x350: not used by any function */
-        Action3 field_0x3c0;             /* 0x3C0: not used by any function */
+        Action3 field_0x350;             /* 0x350: not used */
+        Action3 field_0x3c0;             /* 0x3C0: not used */
         Action3 moribundColor;           /* 0x430: of the bar when hardly any life is left */
         /* size 0x4A0 */
     };

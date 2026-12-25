@@ -494,7 +494,7 @@ public:
     u16 countryOwnerOld[COUNTRY_MAX];        /* 0x558: before the battle of the CPU */
     u8 cpuNo;                                /* 0x576: the lord of the CPU who attacks */
     u8 cpuTargetNo;                          /* 0x577: and the one he attacks */
-    u8 field_0x578[0x8];                     /* 0x578 */
+    u8 field_0x578[0x8];                     /* 0x578: padding */
     SSWk work[WORK_MAX];                     /* 0x580 */
     BGWk bg[BG_MAX];                         /* 0xE2E0 */
     SSWk flash[FLASH_MAX];                   /* 0xE730: the colours that flash, see FlashColorProcessing() */
@@ -524,21 +524,21 @@ public:
     u8 panelNum;                             /* 0xF662 */
     s8 panelCursor;                          /* 0xF663 */
     int selectLord;                          /* 0xF664: the one that is attacked */
-    u8 field_0xf668[0x2];                    /* 0xF668 */
+    u8 field_0xf668[0x2];                    /* 0xF668: not used */
     u16 panelPad;                            /* 0xF66A: which way the panels move, SCE_PADLright or SCE_PADLleft; the other way than the button */
     u8 lordCountryNum[GENERAL_MAX];          /* 0xF66C: how many countries each lord has */
     s8 panelMoveNum;                         /* 0xF681: so many panels move at the moment */
     u8 titleNo;                              /* 0xF682: how many parts of the title have begun */
     u8 isTitleEnd;                           /* 0xF683: the last one is there */
     u8 cpuOrder;                             /* 0xF684: the place in cGame::lordOfRank where the search for an attacker goes on */
-    u8 field_0xf685[0x3];                    /* 0xF685 */
+    u8 field_0xf685[0x3];                    /* 0xF685: padding */
     int nextR1;                              /* 0xF688: cGame::GAME_R1 */
     JOY_WORK pad;                            /* 0xF68C: the first controller */
     MSG msg[MSG_MAX];                        /* 0xF6E0 */
     PANEL_POS panelPos[PANEL_MAX];           /* 0xF708 */
     s16 loadNo;                              /* 0xF758: in SS_load_tex_data */
     s16 loadTexNo;                           /* 0xF75A: the place of the texture */
-    u8 field_0xf75c[0x4];                    /* 0xF75C */
+    u8 field_0xf75c[0x4];                    /* 0xF75C: padding */
     /* Of these only the steps are used. */
     SSWk loadWk;                             /* 0xF760 */
     SSWk fireWk;                             /* 0xF840: see FireProcessing() */
@@ -547,22 +547,22 @@ public:
     SSWk selectWk;                           /* 0x108E0: see SelectProcessing() */
     SSWk decideWk;                           /* 0x109C0: see DecideProcessing() */
     cAsyncLoadRTManager asyncLoad;           /* 0x10AA0 */
-    u8 field_0x10de8[0x98];                  /* 0x10DE8 */
+    u8 field_0x10de8[0x98];                  /* 0x10DE8: not used */
     u8 isTitleReady;                         /* 0x10E80: the title has come so far that its picture may appear */
     u8 isTitleLoaded;                        /* 0x10E81 */
     u8 isCountryStay;                        /* 0x10E82: goes to cGame::countryStays */
-    u8 field_0x10e83[0x1];                   /* 0x10E83 */
+    u8 field_0x10e83[0x1];                   /* 0x10E83: padding */
     s16 flashCount[FLASH_MAX];               /* 0x10E84: how often flash[] gets bright and dark again, FLASH_ENDLESS */
     u8 flashState[FLASH_MAX];                /* 0x10E92: FLASH_STATE */
     cShake shake;                            /* 0x10EA0: of the title */
-    cShake field_0x10f20;                    /* 0x10F20 */
+    cShake field_0x10f20;                    /* 0x10F20: not used */
     ShakeParam shakeParam;                   /* 0x10FA0 */
     GENERAL_STATUS generalBackup[GENERAL_MAX]; /* 0x10FE0: before the battle of the CPU */
     COUNTRY_STATUS countryBackup[COUNTRY_MAX]; /* 0x110DC */
     int selectCountryFlag;                   /* 0x11154: of Shingen, who has two: a bit for the one that is attacked */
     s8 seTimer;                              /* 0x11158: until the sound of the won countries comes again */
     u8 isStopEvent;                          /* 0x11159: 1 = the end stops a stream of the events too */
-    u8 field_0x1115a[0x2];                   /* 0x1115A */
+    u8 field_0x1115a[0x2];                   /* 0x1115A: padding */
     int msgKind;                             /* 0x1115C: added to the texts of a battle of the CPU, 0 or MSG_CPU_BATTLE_RARE */
     u8 isCpuAnywhere;                        /* 0x11160: the lords of the CPU may attack countries that are not next to theirs */
     /* size 0x11170 */

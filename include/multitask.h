@@ -27,13 +27,13 @@ struct TASK
     u16 status;        /* 0x08 */
     u16 wait;          /* 0x0A */
     void *stack;       /* 0x0C */
-    u8 field_0x10[8];  /* 0x10: not used by any function */
+    u8 field_0x10[8];  /* 0x10: not used */
     ThreadParam param; /* 0x18 */
 };
 
 struct OVERLAY_HEADER
 {
-    u8 field_0x00[0xC]; /* 0x00: not used by any function */
+    u8 field_0x00[0xC]; /* 0x00: not used */
     u16 bssSize; /* 0x0C */
 };
 

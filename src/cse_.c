@@ -254,8 +254,8 @@ int cseTsbRequest(u16 bank, u16 no, int num, ...)
         case TSB_ARG_VOL:
         case TSB_ARG_PAN:
         case TSB_ARG_PITCH:
-        case TSB_ARG_FIELD_0X20:
-        case TSB_ARG_FIELD_0X24:
+        case TSB_ARG_PLAY_TIME:
+        case TSB_ARG_VOICE_MAX:
             request[kind] += value;
             break;
         case TSB_ARG_VOL_RATE:

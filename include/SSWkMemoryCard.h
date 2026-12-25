@@ -21,16 +21,16 @@ struct SSWk
     u8 action;          /* 0x0A: SS_ACTION; some types have more */
     u8 arg;             /* 0x0B: for the action; of a text: 1 = hidden by a pause */
     u8 uvNo;            /* 0x0C: the picture of its animation */
-    u8 field_0x0d;      /* never used */
+    u8 field_0x0d;      /* 0x0D: padding */
     s16 timer;          /* 0x0E: frames until the action begins */
     SS_XY pos;          /* 0x10 */
     f32 fadeAlpha;      /* 0x18 */
     f32 fadeEnd;        /* 0x1C: the alpha at which the fade ends */
     f32 fadeSpeed;      /* 0x20 */
-    u8 field_0x24[0x1C]; /* never used */
+    u8 field_0x24[0x1C]; /* 0x24: not used */
     f32 pictureW;       /* 0x40: its size */
     f32 pictureH;       /* 0x44 */
-    u8 field_0x48[0x34]; /* never used */
+    u8 field_0x48[0x34]; /* 0x48: not used */
     u8 polyKind;        /* 0x7C: SS_POLY_KIND */
     u8 polyNo;          /* 0x7D: its place among the pictures of this kind */
     u32 dataNo;         /* 0x80: its PolyData in the file with the pictures */

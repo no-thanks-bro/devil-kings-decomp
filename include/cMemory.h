@@ -37,7 +37,7 @@ public:
         MEMORY_HEADER *next; /* 0x00: 0 = this place is free */
         MEMORY_HEADER *prev; /* 0x04 */
         HEAP_KIND kind; /* 0x08 */
-        u8 field_0x0c[0xC]; /* 0x0C: not used; GUESS: once size, file and line, which chainMemoryList() is still given */
+        u8 field_0x0c[0xC]; /* 0x0C: not used, GUESS: once size, file and line, which chainMemoryList() is still given */
         u8 no; /* 0x18 */
         u8 field_0x19[0x67]; /* 0x19: not used */
         /* size 0x80 */

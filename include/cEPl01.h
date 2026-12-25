@@ -9,7 +9,7 @@ struct EPL_SP_ACT
 {
     int rno1; /* PL_RNO1, SP_ACT_END = end of the list */
     int time; /* GUESS: frames */
-    int field_0x08[3]; /* 0x08: not used by any function */
+    int field_0x08[3]; /* 0x08: not used */
 };
 
 enum

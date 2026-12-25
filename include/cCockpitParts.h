@@ -39,7 +39,7 @@ public:
     /* Hands the looks to the pictures. */
     virtual void update() = 0;
 
-    u8 field_0x14[0xC];  /* 0x014: not used by any function */
+    u8 field_0x14[0xC];  /* 0x014: not used */
     cPl *pPl;            /* 0x020: the player's character */
     cIdPoly4F base;      /* 0x030: is not seen, the parent of the others */
     cCockpit *pCockpit;  /* 0x110 */

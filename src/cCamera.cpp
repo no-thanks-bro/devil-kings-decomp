@@ -25,7 +25,7 @@ struct CAMERA_MOTION
         TRACK_MAX = 4
     };
     u16 frameNum;         /* 0x00 */
-    u8 field_0x02[0x12];
+    u8 field_0x02[0x12];  /* 0x02: not used */
     u32 track[TRACK_MAX]; /* 0x14 */
 };
 
@@ -196,7 +196,7 @@ void cCamera::initialize()
     reqPlCamera = 0;
     mode = MODE_NORMAL;
     step = STEP_INIT;
-    field_0x7e2 = 0;
+    subStep = 0;
     explStep = EXPL_STEP_NONE;
     waitTime = 0;
     sideTime = 0;
@@ -220,7 +220,7 @@ void cCamera::return_event()
     mode = saveMode;
     step = saveStep;
     explStep = saveExplStep;
-    field_0x7e2 = saveField_0x7e2;
+    subStep = saveSubStep;
     fov = 50.0f;
 }
 
@@ -229,7 +229,7 @@ void cCamera::prepare_event()
     saveMode = mode;
     saveStep = step;
     saveExplStep = explStep;
-    saveField_0x7e2 = field_0x7e2;
+    saveSubStep = subStep;
     mode = MODE_EVENT;
     field_0x3f0 = 0;
 }
@@ -1335,7 +1335,7 @@ void cCamera::move_gatling()
             isTurning = 0;
             isTurned = 1;
             step = STEP_FOLLOW;
-            field_0x7e2 = 0;
+            subStep = 0;
             explStep = EXPL_STEP_NONE;
             waitTime = 0;
             sideTime = 0;
@@ -1872,7 +1872,7 @@ void cCamera::move_back_rot()
                 moveFlag |= MOVEFLG_RUN_START;
             else
                 moveFlag &= ~MOVEFLG_RUN_START;
-        } else if (plAction.field_0x04) {
+        } else if (plAction.isSideTurn) {
             if (Muki_ck_y(angle[1], pPl->ang[1], PI / 3.0f) == 1) {
                 speed = ofs_cam_data.turnSpeedMin;
                 turnSpeed = speed;
@@ -1947,7 +1947,7 @@ void cCamera::move_back_rot()
             isTurned = 1;
             mode = MODE_NORMAL;
             step = STEP_INIT;
-            field_0x7e2 = 0;
+            subStep = 0;
             explStep = EXPL_STEP_NONE;
             waitTime = 0;
             sideTime = 0;
@@ -2034,7 +2034,7 @@ void cCamera::move_dolly()
                 if (Muki_ck_y(angle[1], pPl->ang[1], 126.0f * RADIAN) == 1) {
                     mode = MODE_NORMAL;
                     step = STEP_INIT;
-                    field_0x7e2 = 0;
+                    subStep = 0;
                     explStep = EXPL_STEP_NONE;
                     waitTime = 0;
                     sideTime = 0;
@@ -2045,7 +2045,7 @@ void cCamera::move_dolly()
         if (Muki_ck_y(angle[1], pPl->ang[1], 126.0f * RADIAN) == 1) {
             mode = MODE_NORMAL;
             step = STEP_INIT;
-            field_0x7e2 = 0;
+            subStep = 0;
             explStep = EXPL_STEP_NONE;
             waitTime = 0;
             sideTime = 0;
@@ -2090,7 +2090,7 @@ void cCamera::move_dolly()
             isTurned = 1;
             mode = MODE_NORMAL;
             step = STEP_INIT;
-            field_0x7e2 = 0;
+            subStep = 0;
             explStep = EXPL_STEP_NONE;
             waitTime = 0;
             sideTime = 0;
@@ -2116,7 +2116,7 @@ void cCamera::SetNormalMode()
     ofs_cam_data.fov = 40.0f;
     mode = MODE_NORMAL;
     step = STEP_INIT;
-    field_0x7e2 = 0;
+    subStep = 0;
     explStep = EXPL_STEP_NONE;
     waitTime = 0;
     sideTime = 0;
@@ -2148,7 +2148,7 @@ void cCamera::SetGatlingMode()
     gatlingStep = GATLING_INIT;
     field_0x8b8 = 0;
     step = STEP_INIT;
-    field_0x7e2 = 0;
+    subStep = 0;
     explStep = EXPL_STEP_NONE;
     waitTime = 0;
     sideTime = 0;

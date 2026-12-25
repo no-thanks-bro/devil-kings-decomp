@@ -4,8 +4,7 @@
 /* GUESS: only the size is known, nothing uses it. */
 struct KDEBUG
 {
-    int field_0x00;
-    int field_0x04;
+    int field_0x00[2]; /* 0x00: not used */
 };
 
 extern KDEBUG kdeb;     /* 0x62F4C8 */

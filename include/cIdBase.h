@@ -39,7 +39,7 @@ public:
 struct IDPARTS_HEADER
 {
     u16 num; /* 0x00: groups */
-    u8 field_0x02[0xE]; /* 0x02: not used by any function */
+    u8 field_0x02[0xE]; /* 0x02: not used */
     /* size 0x10 */
 };
 
@@ -47,7 +47,7 @@ struct IDPARTS_ENTRY
 {
     u16 polyNum;    /* 0x00 */
     u16 workSize;   /* 0x02: in bytes */
-    u8 field_0x04[4]; /* 0x04: not used by any function */
+    u8 field_0x04[4]; /* 0x04: not used */
     u32 polyOffset; /* 0x08: of its PolyData, from the start of the file */
     u32 workOffset; /* 0x0C: of the data of the screen's own */
     /* size 0x10 */

@@ -14,7 +14,7 @@ public:
     void draw_ot();
 
 private:
-    int field_0x00; /* 0x00: not used by any function */
+    int field_0x00; /* 0x00: not used */
     u64 *last;    /* 0x04 */
     u32 lastSize; /* 0x08: in units of 16 bytes */
     u8 bufferNo;  /* 0x0C */

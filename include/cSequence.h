@@ -64,7 +64,7 @@ public:
 
     f32 field_0x00;   /* 0x00: only set to 0 */
     f32 field_0x04;   /* 0x04: only set to 0 */
-    u8 field_0x08[4]; /* 0x08: not used by any function */
+    u8 field_0x08[4]; /* 0x08: not used */
     bool isReverse;   /* 0x0C: played backwards */
     SeqInfo *info;    /* 0x10: NULL = no sequence */
     SeqKey *key;      /* 0x14 */

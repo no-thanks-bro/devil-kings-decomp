@@ -36,10 +36,10 @@ public:
         EFF_FLAG_HAND = 0x4  /* styles 0 and 4: the one at the arm */
     };
 
-    u8 field_0x16f0[0x1]; /* 0x16F0: not used by any function */
+    u8 field_0x16f0[0x1]; /* 0x16F0: not used */
     u8 wepEffOn;          /* 0x16F1: the weapon has its effect */
     s16 renzokuOn;        /* 0x16F2: style 1: the button was hit often enough to go on */
-    u8 field_0x16f4[0x2]; /* 0x16F4: not used by any function */
+    u8 field_0x16f4[0x2]; /* 0x16F4: not used */
     u8 keyNum;            /* 0x16F6: style 1: how often it was hit; at its end every second frame */
     u8 keyNeed;           /* 0x16F7: style 1: how often it must be; twice as often each time */
     s16 effTimer;         /* 0x16F8 */

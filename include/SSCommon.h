@@ -135,12 +135,12 @@ enum MOVE_BG
 struct BGWk
 {
     u8 step;            /* 0x00: BG_STEP */
-    u8 field_0x01;      /* never used */
+    u8 field_0x01;      /* 0x01: not used */
     u8 isMoving;        /* 0x02 */
     u8 kind;            /* 0x03: which row of the table with the speeds */
     u8 request;         /* 0x04 */
     u8 action;          /* 0x05: BG_ACTION */
-    u8 field_0x06[2];   /* never used */
+    u8 field_0x06[2];   /* 0x06: not used */
     s16 timer;          /* 0x08: frames until it begins */
     union
     {
@@ -156,10 +156,10 @@ struct BGWk
     f32 speedY;         /* 0x30 */
     f32 addX;           /* 0x34 */
     f32 addY;           /* 0x38 */
-    u8 field_0x3c[0x10];/* never used */
+    u8 field_0x3c[0x10]; /* 0x3C: not used */
     f32 targetX;        /* 0x4C */
     f32 targetY;        /* 0x50 */
-    u8 field_0x54[8];   /* never used */
+    u8 field_0x54[8];   /* 0x54: not used */
     /* size 0x5C */
 };
 
@@ -202,7 +202,7 @@ struct SSNumberData
 /* One picture of an animation inside of the texture. */
 struct SSUVData
 {
-    int field_0x0; /* 3 in most rows; nothing reads it */
+    int field_0x0; /* 0x0: not used, 3 in most rows */
     int u;     /* 0x4: its place, in pictures */
     int v;     /* 0x8 */
     s16 timer; /* 0xC: frames that it stays */

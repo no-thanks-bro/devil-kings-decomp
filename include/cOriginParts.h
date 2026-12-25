@@ -36,7 +36,7 @@ struct G_MATS_SCROLL
     MTX lightColor;  /* 0x0C0: only the ambient colour, the last row, is used */
     MTX clipScreen;  /* 0x100: from the box that is cut to the screen */
     VEC wind;        /* 0x140: seen from the model */
-    f32 field_0x150; /* 0x150: never set, and not used by the vector unit */
+    f32 field_0x150; /* 0x150: not used, by the vector unit either */
     f32 alphaFogRate; /* 0x154: these two are the ones of cScroll or of cScrSet */
     f32 alphaFogZ;    /* 0x158 */
     /* size 0x160 or more */
@@ -94,9 +94,9 @@ struct PARTS_TAGS
 struct PARTS_PRIM_HEAD
 {
     QWORD dmaTag;      /* 0x00 */
-    int field_0x10;    /* 0x10: always 1; goes to the vector unit */
+    int field_0x10;    /* 0x10: always 1; the programs of the vector unit load it, but do nothing with it */
     int id;            /* 0x14: counts the parts */
-    int field_0x18[2]; /* 0x18: never set; goes to the vector unit */
+    int field_0x18[2]; /* 0x18: padding, goes to the vector unit */
     VEC fogA;          /* 0x20: only the last one is set: cWorldLight::fogA */
     VEC fogB;          /* 0x30: the same */
     /* size 0x40 */

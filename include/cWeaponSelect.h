@@ -306,7 +306,7 @@ public:
     u8 moveStep;                             /* 0x534: RELEASE */
     u8 releaseStep;                          /* 0x535: first what comes next (cGame::GAME_R1), then the step of the movie */
     u8 routine[4];                           /* 0x536: [0] SELECT_..., [1] CHOICE_... */
-    u8 field_0x53a[0x6];                     /* 0x53A */
+    u8 field_0x53a[0x6];                     /* 0x53A: padding */
     SSWk work[WORK_MAX];                     /* 0x540 */
     BGWk bg[BG_MAX];                         /* 0xE2A0 */
     SSWk movieWk;                            /* 0xE6F0: the movie, a part outside of the list */
@@ -338,32 +338,32 @@ public:
         };
         int cursors[8];                      /* 0xEF70: all of them */
     };
-    u8 field_0xef90[0xC];
+    u8 field_0xef90[0xC];                    /* 0xEF90: not used */
     int itemCursor;                          /* 0xEF9C: the item that the cursor stands on */
-    u8 field_0xefa0[0x2];          /* 0xEFA0 */
-    u16 field_0xefa2;              /* 0xEFA2 ? */
+    u8 field_0xefa0[0x2];          /* 0xEFA0: not used */
+    u16 field_0xefa2;              /* 0xEFA2: only set to 0, by exit() */
     u8 isMovieShown;                         /* 0xEFA4 */
-    u8 field_0xefa5[0x3];          /* 0xEFA5 */
+    u8 field_0xefa5[0x3];          /* 0xEFA5: padding */
     int result;                              /* 0xEFA8: RESULT: what the part of the choice returned */
     cDrawNumber number[NUMBER_MAX];          /* 0xEFAC */
-    cDrawNumber field_0xf9fc;                /* 0xF9FC */
-    cDrawNumber field_0xfa54;                /* 0xFA54 */
-    u8 field_0xfaac[0x14];         /* 0xFAAC */
+    cDrawNumber field_0xf9fc;                /* 0xF9FC: not used */
+    cDrawNumber field_0xfa54;                /* 0xFA54: not used */
+    u8 field_0xfaac[0x14];         /* 0xFAAC: not used */
     SSBlackOut blackOut;                     /* 0xFAC0 */
-    u8 field_0xfad4[0x18E];        /* 0xFAD4 */
+    u8 field_0xfad4[0x18E];        /* 0xFAD4: not used */
     u8 pauseAction;                          /* 0xFC62: SS_PAUSE_ACTION */
     u8 pauseStep;                            /* 0xFC63 */
     f32 pauseAlpha;                          /* 0xFC64 */
-    u8 field_0xfc68[0x8];          /* 0xFC68 */
+    u8 field_0xfc68[0x8];          /* 0xFC68: not used */
     int itemTop;                             /* 0xFC70: the first item of the list on the screen */
     u8 isInfoNG;                             /* 0xFC74: the window with the names of the two sides cannot be opened now */
     u8 isWeaponDetail;                       /* 0xFC75: the list of the weapons shows more about them */
-    u8 field_0xfc76[0x2];          /* 0xFC76 */
+    u8 field_0xfc76[0x2];          /* 0xFC76: padding */
     int infoRequest;                         /* 0xFC78: INFO: open or close that window */
     int movieFileNo;                         /* 0xFC7C: the movie in front of the battle, 0 = none */
     int movieFileNo2;                        /* 0xFC80: and the one behind it */
     u8 cursorEffectNo;                       /* 0xFC84: the light round the cursor that is on */
-    u8 field_0xfc85[0x3];          /* 0xFC85 */
+    u8 field_0xfc85[0x3];          /* 0xFC85: padding */
     JOY_WORK pad;                            /* 0xFC88 */
     SSMsg msg[MSG_MAX];                      /* 0xFCDC */
     u8 isStopEvent;                /* 0xFD04: 1 = the end stops a stream of the events too */

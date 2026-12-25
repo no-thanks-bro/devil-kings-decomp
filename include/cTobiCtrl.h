@@ -45,7 +45,7 @@ public:
     struct TOBI_WORK
     {
         u8 state;             /* 0x0: STATE */
-        u8 field_0x01;        /* 0x01: not used by any function */
+        u8 field_0x01;        /* 0x01: not used */
         u8 isMove;            /* 0x2: it is shown and moves */
         cTobiBase *tobi;      /* 0x4 */
     };

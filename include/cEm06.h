@@ -58,7 +58,7 @@ public:
     u8 shotTargetNo;    /* 0x886: in Em06_TargetPos */
     u8 landState;       /* 0x887: LAND_... */
     u8 lifeBarTypeSave; /* 0x888 */
-    u8 field_0x889[0x1];
+    u8 field_0x889[0x1]; /* 0x889: padding */
     u16 landTimer;      /* 0x88A: frames until it comes down */
     f32 warpSide;       /* 0x88C: 1.0f or -1.0f */
     /* size 0x890 or more */
