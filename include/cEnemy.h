@@ -447,7 +447,7 @@ public:
     f32 scale;                /* 0x5E0 */
     u8 field_0x5e4[0x1];      /* 0x5E4: not used */
     s8 fireKill;              /* 0x5E5: 1 = the fire effect can kill it */
-    s16 basaraUpTime;         /* 0x5E6: frames in which its attacks do more damage and count more for the combo */
+    s16 basaraUpTime;         /* 0x5E6: frames in which hits on it do more damage and count more for the combo */
     f32 kageY;                /* 0x5E8: height of its shadow */
     s16 battleWait;           /* 0x5EC: frames until it can attack again */
     u8 emType;                /* 0x5EE: EM_TYPE */

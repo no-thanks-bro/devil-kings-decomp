@@ -229,7 +229,7 @@ enum PL_SEQ
     PL_SEQ_NO_TURN = 0x8,   /* PL_STATUS_NO_TURN */
     PL_SEQ_ATK_R = 0x10,
     PL_SEQ_ATK_R_EFF = 0x20,
-    PL_SEQ_AIR = 0x80,      /* its target counts as being in the air */
+    PL_SEQ_AIR = 0x80,      /* counts as being in the air when hit */
     PL_SEQ_ATK_SE = 0x500,
     PL_SEQ_VOICE = 0x200,
     PL_SEQ_SHAKE = 0x800,

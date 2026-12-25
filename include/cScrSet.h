@@ -120,7 +120,7 @@ struct SCR_WIND
     /* size 0x60 */
 };
 
-/* GUESS: the purpose; not used. */
+/* Not used. */
 struct SCR_BLOCK_DATA
 {
     int field_0x00[0x130 / 4]; /* 0x00: not used */

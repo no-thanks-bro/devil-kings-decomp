@@ -123,7 +123,7 @@ struct SS_W_DATA
     u8 type;      /* 0x1: which ss_w_prog_type..() */
     u8 kind;      /* 0x2: which one of its type */
     u16 timer;    /* 0x4: frames until its action begins */
-    u32 dataNo;   /* 0x8: index of its PolyData in the texture file */
+    u32 dataNo;   /* 0x8: id of its ID_POLY_DATA in the layout file (cLoadID) */
     u8 bgNo;      /* 0xC */
     u8 flag;      /* 0xD: SS_FLAG */
     /* size 0x10 */

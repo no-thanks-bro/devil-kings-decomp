@@ -7,7 +7,7 @@
 
 class ATK_CK_WORK;
 
-/* The bow of cPl07; subKind 1: a second one, seen in one scene only. */
+/* The bow of cPl07; subKind 1: an arrow, shown in one cutscene only. */
 class cPlWep0700 : public cPlWep
 {
 public:

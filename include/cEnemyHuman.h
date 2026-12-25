@@ -294,7 +294,7 @@ public:
     u8 *onMatFlag;            /* 0x72C: a flag of the object that it sticks to */
     cObj *onMatObj;           /* 0x730: the object that it sticks to */
     u8 onMatPartsNo;          /* 0x734 */
-    u8 moveArea;              /* 0x735: maximum distance from basePos in blocks at which it attacks a target */
+    u8 moveArea;              /* 0x735: it goes for a target up to this many blocks away from baseBlockNo */
     u8 getting;               /* 0x736: 1 = somebody is mounting it */
     u8 field_0x737[0x1];      /* 0x737: padding */
     s16 wallHitTime;          /* 0x738: frames in which it has walked against a wall */

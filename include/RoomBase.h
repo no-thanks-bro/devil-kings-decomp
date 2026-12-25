@@ -103,7 +103,7 @@ enum
 {
     EFF_R001_STORM = 506,
     EFF_R001_STORM_PAR = 509,
-    EFF_R001_SNOW_PAR_2 = 510, /* the last effect to end */
+    EFF_R001_SNOW_PAR_2 = 510, /* snow from the start of the battle */
     EFF_R001_SNOW_PAR = 629,
     EFF_R001_SNOW = 630
 };

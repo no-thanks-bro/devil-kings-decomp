@@ -43,7 +43,7 @@ struct SSWk
     f32 alphaMax;       /* 0x78: the alpha at the end of a fade-in */
     u8 polyKind;        /* 0x7C: SS_POLY_KIND */
     u8 polyNo;          /* 0x7D: index among the images of this kind */
-    u32 dataNo;         /* 0x80: index of its PolyData in the texture file */
+    u32 dataNo;         /* 0x80: id of its ID_POLY_DATA in the layout file (cLoadID) */
     u8 bgNo;            /* 0x84: the layer it is attached to (BGWk) */
     u8 flag;            /* 0x85: SS_FLAG */
     cDrawNumber number; /* 0x88 */

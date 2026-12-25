@@ -47,7 +47,7 @@ enum EFF_COM
     EFF_COM_IWA_BROKEN = 0x17C,
     EFF_COM_SP_COMBO_LOOP = 0x190, /* runs during the super combo */
     EFF_COM_LAND_WATER = 0x1AB,
-    EFF_COM_UMA_JUMP = 0x1CB, /* the hooves of a horse */
+    EFF_COM_UMA_JUMP = 0x1CB, /* at the front feet of a horse when it jumps or falls dead */
     EFF_COM_UMA_FALL = 0x1CC,
     EFF_COM_SP_COMBO_BODY = 0x1F6, /* a super combo, around the body */
     EFF_COM_SP_COMBO = 0x1F7, /* the start of a super combo */

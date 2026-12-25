@@ -115,7 +115,7 @@ extern cPartsManager gPartsManager;
 extern u32 *pPartsMdlTbl[cPartsManager::PARTS_KIND_MAX][cPartsManager::PARTS_FILE_MAX];
 extern u32 *pPartsTexTbl[cPartsManager::PARTS_KIND_MAX][cPartsManager::PARTS_FILE_MAX];
 
-/* Frees all matrices on the scratchpad; when they are used up, further ones are taken from main memory. */
+/* Frees all matrices on the scratchpad except number 0; when they are used up, further ones are taken from main memory. */
 void ResetSpramMat();
 MTX *GetSpramMat();
 MTX *GetSpramMat(int no);

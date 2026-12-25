@@ -43,7 +43,7 @@ public:
     void Release();
     /* Returns 1 if the stage has no file. */
     int FileRead_URoot();
-    /* Stores point no of num, placed on the ground, in pos; returns 0 if there is none. */
+    /* Stores point no of the num points in pos in out, placed on the ground; returns 0 if there is none. */
     int get_RootPoint_Base(UNIT_ROOT_POS *pos, u16 no, u16 num, f32 *out);
     int get_RootPoint(UNIT_ROOT_DATA *root, u16 no, f32 *out);
     /* Stores the number of the point nearest to pos; returns 1 if there is no route. */
