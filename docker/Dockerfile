@@ -57,7 +57,6 @@ RUN python3 -m venv /opt/venv \
  && pip check
 
 # --- upstream decomp tools at pinned commits / releases ----------------------
-COPY dk-exec /opt/dk-exec
 RUN mkdir -p /opt/tools/bin \
  && git clone --quiet --filter=blob:none "$M2C_REPO" /opt/m2c \
  && git -C /opt/m2c checkout --quiet "$M2C_COMMIT" \
@@ -66,7 +65,6 @@ RUN mkdir -p /opt/tools/bin \
  && rm -rf /opt/m2c/.git /opt/asm-differ/.git \
  && printf '#!/bin/sh\nexec python3 /opt/m2c/m2c.py "$@"\n' > /opt/tools/bin/m2c \
  && printf '#!/bin/sh\nexec python3 /opt/asm-differ/diff.py "$@"\n' > /opt/tools/bin/asm-differ \
- && cp /opt/dk-exec /opt/tools/bin/dk-exec \
  && curl -fsSL -o /opt/tools/bin/objdiff-cli \
         "https://github.com/encounter/objdiff/releases/download/${OBJDIFF_VERSION}/objdiff-cli-linux-x86_64" \
  && echo "${OBJDIFF_SHA256}  /opt/tools/bin/objdiff-cli" | sha256sum -c - \
