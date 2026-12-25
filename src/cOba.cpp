@@ -1,3 +1,4 @@
+/* The cylinders that bodies occupy: pushes bodies apart. */
 #include "cObj.h"
 #include "cEnemy.h"
 #include "cEmCtrl.h"
@@ -10,7 +11,7 @@
 #include "global.h"
 #include "stageGrid.h"
 
-/* The stage in squares: only bodies in the same or a neighbouring one are looked at. */
+/* The stage as a grid: only bodies in the same or a neighbouring cell are checked. */
 #define OBA_BLOCK_SIZE 12.5f
 #define OBA_BLOCK_NUM_X (BLOCK_LINE_NUM << 4) /* each cell of the stage divided by 16 */
 #define OBA_BLOCK_NO(em) (((int)((em)->pos[2] / OBA_BLOCK_SIZE) * BLOCK_LINE_NUM << 4) + (int)((em)->pos[0] / OBA_BLOCK_SIZE))
@@ -23,7 +24,7 @@ void cOba::Oba_start_init_param()
 {
 }
 
-/* Adds a cylinder that hangs on a joint. */
+/* Adds a cylinder that is attached to a joint. */
 void cOba::Oba_init(cEnemy *owner, f32 radius, f32 height, u32 partsNo, f32 x, f32 y, f32 z, u16 flag)
 {
     if (isInit == 0) {
@@ -119,7 +120,7 @@ inline f32 *lastRow(MTX *mat, int row, u32 bufferNo)
     return mat[0][row];
 }
 
-/* The joints of the player are already in their new place, those of the others still in the old one. */
+/* The player checks before his joints are calculated, so his are those of the last frame. A soldier checks afterwards. */
 void cOba::Oba_set_pos()
 {
     f32 (*mat)[4] = SPR_MAT;
@@ -154,7 +155,7 @@ void cOba::Oba_set_pos()
     }
 }
 
-/* A slip in these three: i does not count on, so only the first cylinder (no = 0) is ever found. */
+/* A slip in these three functions: i is never counted up, so only the first cylinder (no = 0) is found. */
 void cOba::Oba_sub_flag_OR(u32 no, u16 flag)
 {
     OBA_SUB *p = sub;
@@ -203,7 +204,7 @@ void cOba::Oba_sub_flag_SET(u32 no, u16 flag)
         p->flag = flag;
 }
 
-/* Pushes the body out of all others that it touches. */
+/* Pushes the body out of all other bodies that it touches. */
 int cOba::Oba_ck_hit(u32 noMove)
 {
     if (Flg_ck(Sys.sysFlag, SYS_MOT_EVENT))
@@ -286,7 +287,7 @@ int cOba::Oba_ck_hit(u32 noMove)
     return flag & OBA_HIT;
 }
 
-/* Is other in the square blockNo or next to it? */
+/* Whether other is in the cell blockNo or next to it. */
 int cOba::Oba_check_block_ck(cEnemyHuman *other, int blockNo)
 {
     int no = OBA_BLOCK_NO(other);
@@ -298,7 +299,7 @@ int cOba::Oba_check_block_ck(cEnemyHuman *other, int blockNo)
     return 0;
 }
 
-/* Adds to move how far oba pushes this one away. */
+/* Adds to move how far oba pushes this body away. */
 int cOba::Oba_ck_hit_sub(cOba *oba, f32 *move)
 {
     for (OBA_SUB *own = sub; own; own = own->next) {

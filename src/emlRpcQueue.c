@@ -1,3 +1,4 @@
+/* The queue of requests that wait for the I/O processor. */
 #include "emlRpcQueue.h"
 #include "cselib.h"
 #include "eflSifRpc.h"
@@ -27,7 +28,7 @@ int mlRpcQueueInit()
     return 0;
 }
 
-/* Puts a request into the queue; returns how many are in it, -1 = no room */
+/* Puts a request into the queue; returns how many are in it, -1 = the queue is full */
 int mlRpcQueueSetData(u32 kind, void *data, u32 size)
 {
     if (queue_num == QUEUE_MAX) {

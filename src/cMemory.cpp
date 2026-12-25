@@ -16,13 +16,13 @@ enum
     DEFAULT_HEAP_END = 0x1D02000, /* with the stack behind it */
     FIXED_HEAP_SIZE = 0x258000,
     DEFAULT_HEAP_SIZE = 0x2EE000,
-    /* the places of the heaps with pieces of one size, with their header */
+    /* the sizes of the blocks in the heaps with blocks of one size, including their header */
     PARTS_PITCH = 0x290,
     ENEMY_PITCH = 0x990,
     ENEMY_WEAPON_PITCH = 0x7C0
 };
 
-/* set by the linker: the end of the program, and sizes in the place of an address */
+/* set by the linker: the end of the program, and sizes stored as addresses */
 extern "C" {
 extern char _end[];
 extern char _heap_size[];
@@ -95,7 +95,7 @@ void *cMemory::allocHeap(u32 size, HEAP_KIND kind, u32 no, int align, const char
         chainMemoryList(heap, size, no, kind, file, line, alloc_count);
         heap->now = heap->now + size + sizeof(MEMORY_HEADER);
         break;
-    /* three heaps of pieces of the same size: only the size differs */
+    /* three heaps with blocks of one size: they differ only in that size */
     case HEAP_PARTS:
         pitch = PARTS_PITCH;
         goto pieces;
@@ -236,7 +236,7 @@ u32 cMemory::getHeapRest(HEAP_KIND kind)
     case HEAP_FIXED:
         rest = heap->size - (heap->now - heap->start);
         break;
-    /* three heaps of pieces of the same size: only the size differs */
+    /* three heaps with blocks of one size: they differ only in that size */
     case HEAP_PARTS:
         pitch = PARTS_PITCH;
         goto pieces;

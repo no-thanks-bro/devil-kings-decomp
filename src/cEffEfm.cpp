@@ -1,3 +1,5 @@
+/* The effects with a model, the lights that shine on the models around them, and the blurred lines from the edge of the
+   screen. */
 #include "cObj.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
@@ -35,14 +37,14 @@ enum
     EFF_ROLL_BOMB = 0x4F2
 };
 
-/* Lights that make the picture brighter for a few frames. */
+/* Lights that brighten the screen for a few frames. */
 enum
 {
     EFF_FLASH_1 = 0x42B,
     EFF_FLASH_2 = 0x46D
 };
 
-#define EFM_POWER 1000.0f /* of a shot, for all characters but Shingen */
+#define EFM_POWER 1000.0f /* of MOVE_SHOT and MOVE_ROLL, for all characters except Shingen */
 
 void cEfm::CalcWorldLight()
 {
@@ -53,7 +55,7 @@ void cEfm::CalcWorldLight()
     WorldLight.LightMatSetPL(*lightDirMat, *lightColorMat, world, pos, color, cWorldLight::CHR_MODEL);
 }
 
-/* NULL if there is no free model. */
+/* Returns NULL if no model is free. */
 cEFF_EFM *cEFF_EFM::efmSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u16 coreFlg, u16 kind, u8 group)
 {
     VEC effPos;
@@ -67,7 +69,7 @@ cEFF_EFM *cEFF_EFM::efmSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *o
     model->state = cObj::OBJ_ACTIVE | cObj::OBJ_SIGNAL | cObj::OBJ_SHOW;
     model->setObjId(OBJ_ID_EFM);
     if (mdlNo >= effect_sys.efmMdlNum)
-        return NULL; /* the model does not go back to efmObjFree */
+        return NULL; /* the model is not returned to efmObjFree */
     model->setupModel_MdbTCopy(effect_sys.efmMdl[mdlNo], 1);
     if (effect_sys.efmMdlTbl[mdlNo].mdbNo == EFM_MDB_SORT_1 || effect_sys.efmMdlTbl[mdlNo].mdbNo == EFM_MDB_SORT_2)
         model->AlphaSortON();
@@ -187,7 +189,7 @@ void cEFF_EFM::efmDisp(u8 on, u32 no, u32 kind, MTX *mat, cObj *obj)
     }
 }
 
-/* 0 = it has ended. */
+/* Returns 0 when the effect has finished. */
 int cEFF_EFM::move()
 {
     if (!ckEffBeFlg(EFF_BE_USE))
@@ -223,7 +225,7 @@ int cEFF_EFM::move()
     return 1;
 }
 
-/* In place of move() while its group stands still. */
+/* Runs in place of move() while the group of the effect is stopped. */
 int cEFF_EFM::stop_move()
 {
     model->PauseProcessing();
@@ -329,7 +331,7 @@ void cEFF_EFM::common_move2()
                 }
                 Attack_ck(*pl, pos, pos, work);
             } else if (count > SHOT_TIME_MAX) {
-                /* a slip: it hit nothing, so that hitPos is not set */
+                /* a slip: nothing was hit, so hitPos is not set */
                 effect_sys.emi_set(EFF_SHOT_BOMB, bombPos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 CamWork.Start_Shake_Camera();
                 beFlg |= EFF_BE_END;
@@ -421,7 +423,7 @@ void cEFF_EFM::common_move3()
                 }
                 Attack_ck(*pl, pos, pos, work);
             } else if (count > SHOT_TIME_MAX) {
-                /* a slip: it hit nothing, so that hitPos is not set */
+                /* a slip: nothing was hit, so hitPos is not set */
                 effect_sys.emi_set(EFF_ROLL_BOMB, hitPos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 CamWork.Start_Shake_Camera();
                 beFlg |= EFF_BE_END;
@@ -653,7 +655,7 @@ void cEFF_LIGHT::lightDisp(u8 on, u32 no, u32 kind, MTX *mat, cObj *obj)
 {
 }
 
-/* 0 = it has ended. */
+/* Returns 0 when the effect has finished. */
 int cEFF_LIGHT::move()
 {
     if (!ckEffBeFlg(EFF_BE_USE))
@@ -865,7 +867,7 @@ void cEFF_BLUR::blurDisp(u8 on, u32 no, u32 kind, MTX *mat, cObj *obj)
 {
 }
 
-/* 0 = it has ended. */
+/* Returns 0 when the effect has finished. */
 int cEFF_BLUR::move()
 {
     if (beFlg & EFF_BE_END) {

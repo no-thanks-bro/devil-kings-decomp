@@ -1,4 +1,4 @@
-/* The controllers: finding them, reading them, their motors, and the buttons by meaning. */
+/* The controllers: detects and reads them, runs their motors, and assigns the buttons to actions. */
 #include "pad.h"
 #include "cObj.h"
 #include "cScrSet.h"
@@ -14,9 +14,9 @@
 enum
 {
     PAD_ID_ANALOG = 7,        /* the controller with two sticks and motors */
-    NO_BUTTON = 0xFFFF,        /* PAD_DATA::button: a bit that is 0 is a button that is pressed */
+    NO_BUTTON = 0xFFFF,        /* PAD_DATA::button: a bit is 0 while its button is pressed */
     STICK_MIDDLE = 0x80808080, /* the four values of the sticks */
-    STICK_LOW = 80,            /* analog2Digital: outside of these the stick counts as a button */
+    STICK_LOW = 80,            /* analog2Digital: outside of these limits the stick counts as a button */
     STICK_HIGH = 176
 };
 
@@ -47,7 +47,7 @@ void classPAD_WORK::init()
         scePrintf("ERROR:scePadPortOpen1\n");
     if (!scePadPortOpen(1, 0, dma2))
         scePrintf("ERROR:scePadPortOpen2\n");
-    /* port2 stays as it is: all 0, also its actAlign */
+    /* port2 is not set: all 0, also its actAlign */
     port1.step = PAD_STEP_ID;
     port1.flag = 0;
     port1.id = 0;
@@ -175,7 +175,7 @@ void classPAD_WORK::main()
         } else {
             switch (port2.step) {
             case PAD_STEP_ID: {
-                /* the game asks the first controller here */
+                /* a slip: asks the first controller */
                 int id = scePadInfoMode(0, 0, InfoModeCurID, 0);
                 if (scePadInfoMode(0, 0, InfoModeIdTable, 1) == PAD_ID_ANALOG || id == PAD_ID_ANALOG) {
                     port2.step = PAD_STEP_EX_ID;
@@ -254,7 +254,7 @@ void classPAD_WORK::main()
             data2.button = NO_BUTTON;
         }
     } else {
-        /* without a new start when the controller is gone, unlike the first one */
+        /* the steps do not start again when the controller is gone, unlike those of the first one */
         data2.button = NO_BUTTON;
         data2.stick = STICK_MIDDLE;
     }

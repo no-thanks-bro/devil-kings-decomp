@@ -1,3 +1,4 @@
+/* Plays the motions of a model: calculates the joints of each frame, blends two motions, and moves the model. */
 #include "cMotion2.h"
 #include "cObj.h"
 #include "cScrSet.h"
@@ -5,14 +6,14 @@
 #include "caplib.h"
 #include "quaternion.h"
 
-/* What cMotion2::GetPartsMotion() has found for a part. */
+/* What cMotion2::GetPartsMotion() found for a joint. */
 enum
 {
     KEY_POS = 1 << 0,
     KEY_ANG = 1 << 1
 };
 
-/* cMotion2::liner2(): in place of the number of a part */
+/* cMotion2::liner2(): in place of the number of a joint */
 enum
 {
     MTN_ROOT = -1
@@ -20,7 +21,7 @@ enum
 
 static cQUATERNION Quaternion;
 
-/* No move at all: 0, 0, 0, 1 */
+/* No movement: 0, 0, 0, 1 */
 inline void SetNoMove(f32 *v)
 {
     capVu0UnitVector(v);
@@ -32,7 +33,7 @@ inline void SetNoTurn(f32 *v)
     capVu0UnitVector(v);
 }
 
-/* The turn of one part: around x first, then y and z. */
+/* The rotation of a joint: around x first, then y and z. */
 inline void MakeRotation(f32 (*m)[4], f32 *ang)
 {
     sceVu0UnitMatrix(m);
@@ -165,7 +166,7 @@ void cMotion2::initWorks_reverse(f32 frame, MOTION_HALF half, bool setParts)
     }
 }
 
-/* To the first frame, or to the last one of a motion that is played backwards. */
+/* Goes to the first frame, or to the last one if the motion is played backwards. */
 void cMotion2::initWorks(f32 frame, MOTION_HALF half, bool setParts)
 {
     if (!(motion[half].flag & _Motion::FLAG_REVERSE))
@@ -258,7 +259,7 @@ void cMotion2::initSequenceWork_Loop(MOTION_HALF half)
         m->seqNo = sequence[half].info->num != 0 ? sequence[half].info->num - 1 : 0;
 }
 
-/* The part no does not take part in the mixing. */
+/* Excludes the joint no from the blending. */
 void cMotion2::setNotMatrixBlend(int no)
 {
     cParts *parts = topParts;
@@ -272,7 +273,7 @@ void cMotion2::setNotMatrixBlend(int no)
     }
 }
 
-/* The parts that the motion knows nothing of stay as they are in the model. */
+/* The joints that the motion has no data for stay as they are in the model. */
 void cMotion2::setNoMotionParts()
 {
     cParts *parts = restParts;
@@ -322,7 +323,7 @@ void cMotion2::init(cObj *model, void *data)
     isBlend = 1;
 }
 
-/* A motion of a package; the first one when the package does not have it. */
+/* Returns a motion of a package; the first one if the number is not in the package. */
 void *cMotion2::getPackedMotion(void *pack, u8 no, u8 *realNo)
 {
     MtnPackage *package = (MtnPackage *)pack;
@@ -354,7 +355,7 @@ cMotion2::~cMotion2()
 {
 }
 
-/* One bit for each part that the motion has data for. */
+/* One bit for each joint that the motion has data for. */
 u32 cMotion2::getPartsBitTable(_Motion *m)
 {
     u32 bits = 0;
@@ -380,7 +381,7 @@ void cMotion2::getPartsInfo(void *data, _MotionBody *body)
     body->joint = &header->joint[1];
 }
 
-/* The value between two entries of the table; key is the entry where the search begins, the new one comes back. */
+/* Interpolates between two entries of the table. key: the entry where the search starts; returns the entry that was found. */
 u16 cMotion2::liner_normal(MtnPartsFrameData *data, u16 *time, u16 num, u16 key, f32 frame, u32 flag, f32 *out)
 {
     MtnPartsFrameData *from = NULL;
@@ -411,7 +412,7 @@ u16 cMotion2::liner_normal(MtnPartsFrameData *data, u16 *time, u16 num, u16 key,
         to = &data[key + 1];
         fromTime = time[key];
         toTime = time[key + 1];
-    } else if (time[num - 1] <= frame) { /* never: one of the two above always holds */
+    } else if (time[num - 1] <= frame) { /* never: one of the two tests above is always true */
         from = &data[num - 2];
         to = &data[num - 1];
         fromTime = time[num - 2];
@@ -489,7 +490,7 @@ u16 cMotion2::liner(MtnPartsFrameData *data, u16 *time, u16 num, u16 key, f32 fr
         return liner_reverse(data, time, num, key, frame, flag, out);
 }
 
-/* Place and angles of one part (MTN_ROOT = the root) at a frame. The result says which of them there are: KEY_... */
+/* The position and angles of a joint (MTN_ROOT = the root) at a frame. The result says which of them exist: KEY_... */
 int cMotion2::liner2(s8 no, f32 frame, _Motion *m, u32 flag, f32 *pos, f32 *ang)
 {
     int ret = 0;
@@ -572,7 +573,7 @@ void cMotion2::updateLocalMatrix(f32 frame, u16 flag, MOTION_HALF half)
     MakePartsMatrix(waist->getLMat2(), ang, pos);
 }
 
-/* How far the root moves and turns from the frame before to this one. */
+/* How far the root moves and rotates from the previous frame to this one. */
 void cMotion2::_getNullMove(f32 frame, u16 flag, f32 *outMove, f32 *outTurn)
 {
     VEC pos;
@@ -675,7 +676,7 @@ void cMotion2::saveNullLocalMatrix()
 {
 }
 
-/* Begins a motion from a package for each half, with a sequence for both. */
+/* Starts a motion from a package for each half, with one sequence for both. */
 void cMotion2::setMotion(void *pack0, u8 no0, void *pack1, u8 no1, void *seqPack, u8 seqNo, f32 frame, f32 blendFrame,
                          u16 flag)
 {
@@ -808,7 +809,7 @@ void cMotion2::setMotion2(void *data, void *unused, void *seq, f32 frame, f32 bl
         setMotion2_reverse(data, unused, seq, frame, blendFrame, flag, half);
 }
 
-/* One step; the new state comes back. */
+/* One step; returns the new state. */
 int cMotion2::moveMotion_normal(MOTION_HALF half)
 {
     _Motion *m = &motion[half];
@@ -925,7 +926,7 @@ int cMotion2::moveMotion_reverse(MOTION_HALF half)
     return m->state;
 }
 
-/* The second motion goes by the flag of the first one, too. */
+/* The second motion also uses the direction flag of the first one. */
 int cMotion2::moveMotion()
 {
     int ret;
@@ -941,7 +942,7 @@ int cMotion2::moveMotion()
     return ret;
 }
 
-/* The parts for the frame where the motion stands, without a step. */
+/* Updates the joints for the current frame of the motion, without a step. */
 int cMotion2::stopMoveMotion()
 {
     _Motion *m0 = &motion[MOTION_HALF_0];
@@ -982,7 +983,7 @@ void cMotion2::blendMotion()
     }
 }
 
-/* The three functions below turn the offsets of a file into addresses. */
+/* The three functions below convert the offsets of a file to addresses. */
 void MtnJointElementOffsetToPhysicalAddress(void *data)
 {
     MtnJoint *joint = (MtnJoint *)data;

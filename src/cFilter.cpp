@@ -1,3 +1,4 @@
+/* The effects over the whole screen: fog, blur, glare, brightness. */
 #include "cCamera.h"
 #include "cFilter.h"
 #include "cIdDrawManager.h"
@@ -24,14 +25,14 @@ u32 clut_fog[256] __attribute__((aligned(128)));
 #define OFS_X (SCREEN_LEFT * 16)
 #define OFS_Y (SCREEN_TOP * 16)
 
-/* Where the palette of an effect goes in the memory of the GS: the last place for palettes. */
+/* Where the palette of an effect is stored in GS memory: the last slot for palettes. */
 #define FILTER_CLUT_ADDR (VinfoSub[VRAM_CLUT].addr + VinfoSub[VRAM_CLUT].size - 4)
 
-/* The small pictures in VRAM_STENCIL: the one of view_to_stencil(), and behind it these two. */
+/* The small images in VRAM_STENCIL: the one of view_to_stencil(), followed by these two. */
 #define BRIGHTNESS_ADDR (VinfoSub[VRAM_STENCIL].addr + 0x200)
 #define GLARE_ADDR (VinfoSub[VRAM_STENCIL].addr + 0x400)
 
-/* The tables in the fast memory; make_clut() sorts the palette into the place in front of them. */
+/* The tables on the scratchpad; make_clut() sorts the palette into the area in front of them. */
 #define SCRATCH_CLUT (SCRATCHPAD + 0x400)
 #define SCRATCH_LEVEL (SCRATCHPAD + 0x800)
 #define SCRATCH_LEVEL_NO (SCRATCHPAD + 0x900)
@@ -41,12 +42,12 @@ u32 clut_fog[256] __attribute__((aligned(128)));
 
 enum
 {
-    FOG_CLUT_MIDDLE = 146, /* clut_fog: here is the colour of the room, to both sides it gets darker and brighter */
-    BEHIND_OT_PRIORITY = 898, /* end_set(): far to the back in the order of the models, */
-    FILTER_OT_PRIORITY = 4    /* or in the one that is drawn over them */
+    FOG_CLUT_MIDDLE = 146, /* clut_fog: this entry has the colour of the room; the entries before and after it get darker and brighter */
+    BEHIND_OT_PRIORITY = 898, /* end_set(): far behind in the drawing order of the models, */
+    FILTER_OT_PRIORITY = 4    /* or in the ordering table that is drawn over them */
 };
 
-/* Takes over the file of the room, and makes the palette of its fog. */
+/* Takes over the file of the room, and creates the palette of its fog. */
 void cFILTER::init_game(u32 data)
 {
     if (data == 0) {
@@ -158,7 +159,7 @@ void cFILTER::InitContener()
     lines.reserve(32);
 }
 
-/* The packet goes past the cache of the processor. */
+/* The packet is written past the cache of the processor. */
 void cFILTER::init_loop()
 {
     packetPos = (u64 *)(((u32)packet | 0x20000000) + 0x10);
@@ -219,7 +220,7 @@ void cFILTER::main()
                     break;
                 case BLUR_TYPE_MIX:
                 default:
-                    if (on) { /* always: without it main() has ended above */
+                    if (on) { /* always true: without it main() has already returned */
                         clr = SCE_GS_SET_ALPHA(SCE_GS_ALPHA_CS, SCE_GS_ALPHA_CD, SCE_GS_ALPHA_FIX, SCE_GS_ALPHA_CD, param.blurAlpha);
                         alpha = 0x80;
                     } else {
@@ -251,7 +252,7 @@ void cFILTER::main()
     end_set(0);
 }
 
-/* One register. */
+/* Adds one register to the packet. */
 void cFILTER::pack(u64 reg, u64 data)
 {
     packetPos[0] = data;
@@ -260,7 +261,7 @@ void cFILTER::pack(u64 reg, u64 data)
     gifNum++;
 }
 
-/* A register with two numbers: ST. */
+/* Adds a register with two floats: ST. */
 void cFILTER::pack_f(u64 reg, f32 a, f32 b)
 {
     f32 *data = (f32 *)packetPos;
@@ -287,7 +288,7 @@ void cFILTER::gif_tag_end()
     gifTag[1] = gifReg;
 }
 
-/* The packet is complete and goes into the order of drawing. */
+/* The packet is complete and is added to the drawing order. */
 void cFILTER::end_set(u8 behindOt)
 {
     u32 *top = (u32 *)((u32)packetTop & 0xFFFFFFF);
@@ -731,7 +732,7 @@ void cFILTER::Move()
     }
 }
 
-/* Lays the picture of the last frame over the new one. */
+/* Draws the previous frame over the new one. */
 void cFILTER::blur(u32 frame, u64 blend, u8 alpha)
 {
     pack(SCE_GS_ZBUF_2, SCE_GS_SET_ZBUF(VinfoSub[VRAM_ZBUFF].addr >> 5, SCE_GS_PSMZ16S & 0xF, 1));
@@ -939,7 +940,7 @@ void cFILTER::conv_G2A(u32 to, u32 from)
     }
 }
 
-/* Loads a palette of 256 colours; the GS wants its rows of 8 in another order. */
+/* Loads a palette with 256 colours; the GS expects its rows of 8 in another order. */
 void cFILTER::make_clut(u32 addr, u32 *clut)
 {
     u32 i;

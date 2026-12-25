@@ -1,3 +1,4 @@
+/* A model that exists only during an event. */
 #include "objEvent.h"
 
 void objEvent::Initialize()

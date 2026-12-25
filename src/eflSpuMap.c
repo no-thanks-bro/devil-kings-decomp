@@ -1,3 +1,4 @@
+/* The memory of the sound chip, divided into banks. */
 #include "eflSpuMap.h"
 #include "cselib.h"
 #include "libc.h"

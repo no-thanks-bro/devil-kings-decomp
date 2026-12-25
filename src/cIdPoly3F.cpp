@@ -1,3 +1,4 @@
+/* An image: a triangle in one colour. */
 #include "cIdPoly3F.h"
 #include "cObj.h"
 #include "cScrSet.h"

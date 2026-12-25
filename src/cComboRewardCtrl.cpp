@@ -1,3 +1,4 @@
+/* The items on the ground: what an enemy drops, what the player picks up, and the roulette of a special attack. */
 #include "cObj.h"
 #include "cComboRewardCtrl.h"
 #include "cComboRewardItemBox.h"
@@ -40,7 +41,7 @@ enum
 
 enum
 {
-    EFF_ROULETTE_OPEN = 807,   /* the three of the roulette */
+    EFF_ROULETTE_OPEN = 807,   /* 807 to 809: the effects of the roulette */
     EFF_ROULETTE_STOP = 808,
     EFF_ROULETTE_TURN = 809
 };
@@ -50,17 +51,17 @@ enum
     SE_ITEM_GET = 21,
     SE_ITEM_GET_WEAPON = 22,
     SE_ITEM_GET_EXP = 36,
-    SE_ROULETTE_STOP = 3, /* these two are among the sounds of RYUHA_ROULETTE */
+    SE_ROULETTE_STOP = 3, /* this one and the next are sounds of RYUHA_ROULETTE */
     SE_ROULETTE_OPEN = 5
 };
 
 enum
 {
-    ITEM_TIME = 1500,         /* so long an item lies there */
-    RYUHA_ROULETTE = 5,       /* the skill that brings the roulette */
+    ITEM_TIME = 1500,         /* how long an item stays on the ground */
+    RYUHA_ROULETTE = 5,       /* the special attack that starts the roulette */
     ROULETTE_TIME = 180,
     ROULETTE_STEP_START = 0,  /* rouletteStep */
-    ROULETTE_STEP_TURN = 1,   /* shows the item and the blank in turn, faster and faster */
+    ROULETTE_STEP_TURN = 1,   /* shows the item and the bomb in turn, faster and faster */
     ROULETTE_STEP_HIDE = 2,   /* draws the result and hides both */
     ROULETTE_STEP_HIDDEN = 3,
     ROULETTE_STEP_STOP = 4,
@@ -68,13 +69,13 @@ enum
     ROULETTE_STEP_OPEN = 6,   /* the items or the explosions */
     MATU_STEP_START = 0,      /* matuStep */
     MATU_STEP_MOVE = 1,
-    ROULETTE_ITEM_NUM = 4,    /* so many items jump out of it */
-    ROULETTE_BOMB_NUM = 5     /* so many explosions come from the blank */
+    ROULETTE_ITEM_NUM = 4,    /* the number of items that jump out */
+    ROULETTE_BOMB_NUM = 5     /* the number of explosions of the bomb */
 };
 
 cComboRewardCtrl ComboRewardCtrl;
 
-/* How often each kind comes, of 256; the rows are ITEM_TABLE. */
+/* The chance of each kind of item, out of 256; the rows are ITEM_TABLE. */
 u16 Item_Table[cComboRewardCtrl::ITEM_TABLE_MAX][ITEM_RARE] = {
     {0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
     {80, 32, 80, 32, 0, 24, 8, 0, 0, 0},
@@ -213,7 +214,7 @@ void cComboRewardCtrl::del_Item(cComboRewardItemBox *box)
     }
 }
 
-/* What a dead enemy leaves: no is a row of Item_Table. */
+/* Decides what a defeated enemy drops; no: a row of Item_Table. */
 void cComboRewardCtrl::set_NewItem(u8 no, f32 *pos, u8 isGround)
 {
     u32 rnd = GameRnd();
@@ -238,7 +239,8 @@ void cComboRewardCtrl::set_NewItem(u8 no, f32 *pos, u8 isGround)
     }
 }
 
-/* Puts an item there; when all places are taken, in place of the one that would be gone first, coins before the others. */
+/* Places an item. When all slots are taken, it replaces the one that would disappear first. As soon as the search finds one
+   of ITEM_LIFE_GAUGE to ITEM_EXP_500, it looks only at these. */
 cComboRewardItemBox *cComboRewardCtrl::Set_CRItem(u8 kind, f32 *pos, u8 isGround)
 {
     int oldNo = 0;
@@ -426,7 +428,7 @@ void cComboRewardCtrl::itemFirstCreate()
     CreateDefaultItem(matuBox, ITEM_LIFE);
 }
 
-/* Gives back 1 when there is one already. */
+/* Returns 1 if there is already one. */
 int cComboRewardCtrl::create_Roulette(f32 *pos)
 {
     if (rouletteTime != -1 || rouletteBox[ROULETTE_ITEM].isUse == 1 || rouletteBox[ROULETTE_BOMB].isUse == 1)
@@ -459,7 +461,7 @@ void cComboRewardCtrl::delete_Roulette()
     }
 }
 
-/* An item and a bomb take turns, faster and faster; then one of them is drawn and opens. */
+/* Shows an item and a bomb in turn, faster and faster; then one of them is chosen at random and opens. */
 void cComboRewardCtrl::move_Roulette()
 {
     if (rouletteTime == -1)
@@ -471,6 +473,7 @@ void cComboRewardCtrl::move_Roulette()
             rouletteInterval = 20;
             rouletteChangeTime = ROULETTE_TIME;
             rouletteStep++;
+            /* fall through */
         case ROULETTE_STEP_TURN:
             if (rouletteTime == rouletteChangeTime) {
                 if (rouletteNo == ROULETTE_ITEM) {
@@ -503,6 +506,7 @@ void cComboRewardCtrl::move_Roulette()
             rouletteItem[ROULETTE_BOMB]->Hide();
             rouletteTime = 30;
             rouletteStep++;
+            /* fall through */
         case ROULETTE_STEP_HIDDEN:
             if (rouletteTime == 0)
                 rouletteStep++;
@@ -516,6 +520,7 @@ void cComboRewardCtrl::move_Roulette()
                           0, 0);
             rouletteTime = 50;
             rouletteStep++;
+            /* fall through */
         case ROULETTE_STEP_SHOW:
             rouletteItem[rouletteNo]->Show();
             if (rouletteTime == 0)
@@ -608,7 +613,7 @@ void cComboRewardCtrl::move_Roulette()
     }
 }
 
-/* An item over the head of em. Gives back 0 when there is one already. */
+/* Places an item over the head of em. Returns 0 if there is already one. */
 int cComboRewardCtrl::create_Matu_Item(cEnemy *em)
 {
     if (matuTime == -1 && matuBox->isUse != 1) {
@@ -645,6 +650,7 @@ void cComboRewardCtrl::move_Matu_Item()
             matuStep++;
             matuItem->pos[1] = matuEnemy->pos[1] + 25.0f;
             effect_sys.emi_set(EFF_COM_ITEM_FLASH, NULL, NULL, partsMat(matuItem->getPartsPtr(0)), matuItem, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            /* fall through */
         case MATU_STEP_MOVE:
             matuItem->pos[1] -= 0.3f;
             matuItem->pos[0] = matuEnemy->pos[0];
@@ -668,7 +674,7 @@ void cComboRewardCtrl::move_Matu_Item()
     }
 }
 
-/* The bomb of the roulette does not turn around its own middle. */
+/* The bomb of the roulette does not turn around its own centre. */
 void cComboRewardCtrl::set_Bomb_ang()
 {
     VEC oldPos;

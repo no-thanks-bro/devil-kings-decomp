@@ -1,3 +1,4 @@
+/* Matrix functions for the main processor, and the test whether a point is in a box or a cylinder. */
 #include "sub.h"
 #include "caplib.h"
 #include "eprintf.h"
@@ -497,7 +498,7 @@ f32 InverseMatrix(u32 num, f32 (*out)[4], f32 (*m)[4])
     return det;
 }
 
-/* The first matrix stays as it is: the game turns the second in place. */
+/* out is not set: the rotation is applied to m itself. */
 void RotMatrixI16(f32 (*out)[4], f32 (*m)[4], s16 *angle)
 {
     VEC v;

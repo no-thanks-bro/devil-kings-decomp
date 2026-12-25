@@ -1,3 +1,5 @@
+/* What a line hits: the polygons of the stage and of its objects, found through a grid. Walls, ground, shots and the
+   camera use it. */
 #include "cObj.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
@@ -10,7 +12,7 @@
 
 #define SOURCE_FILE "D:/muhon/prog/AtariCtrl.cpp"
 
-/* The number of a square on one of the axes; rate = 1 / the size of a square. */
+/* The index of a grid cell along one axis; rate = 1 / the size of a cell. */
 #define blockAxis(rate, pos) ((u16)((pos) * (rate)))
 
 cAtariData cAD;
@@ -32,7 +34,7 @@ void cAtariData::cAtari_Init(u8 *data)
 void cAtariData::cAtari_Release()
 {
     for (u16 i = 0; i < blockNum; i++) {
-        /* the first round gives the whole list back, the others find nothing */
+        /* the first pass deletes the whole list, the others find NULL */
         for (u32 j = 0; j < block[i].num; j++) {
             if (block[i].obj) {
                 Memory.set_heapKindCheckFlag(0);
@@ -55,7 +57,7 @@ void cAtariData::setFileData(u8 *data)
         file = (ATARI_FILE *)data;
         fileBlock = (ATARI_FILE_BLOCK *)(data + sizeof(ATARI_FILE));
         u16 num = file->blockNum;
-        if (num & 1) /* the polygons begin at a multiple of 16 bytes */
+        if (num & 1) /* the polygons start at a multiple of 16 bytes */
             num++;
         filePoly = (cAtmPoly *)(data + (num * sizeof(ATARI_FILE_BLOCK) + sizeof(ATARI_FILE)));
         for (u32 i = 0; i < file->blockNum; i++)
@@ -63,7 +65,7 @@ void cAtariData::setFileData(u8 *data)
     }
 }
 
-/* Is the square already in the list? */
+/* Whether the cell is already in the list. */
 int cAtariData::CheckBlock(A_BLOCK_DATA &line, u16 no)
 {
     for (u32 i = 0; i < line.num; i++) {
@@ -73,10 +75,10 @@ int cAtariData::CheckBlock(A_BLOCK_DATA &line, u16 no)
     return 0;
 }
 
-/* Seen from above: does the line from one point to the other cross a line that is parallel to the x or the z axis? */
+/* Seen from above: whether the line between two points crosses a side that is parallel to the x or the z axis. */
 int cAtariData::CheckSenbun(f32 *from, f32 *to, f32 x0, f32 z0, f32 x1, f32 z1)
 {
-    f32 lineX = -1.0f; /* the one that is used is not -1 */
+    f32 lineX = -1.0f; /* stays -1 if the side is not parallel to this axis */
     f32 lineZ = -1.0f;
     f32 minX = 0.0f;
     f32 maxX = 0.0f;
@@ -169,8 +171,8 @@ int cAtariData::CheckSenbun(f32 *from, f32 *to, f32 x0, f32 z0, f32 x1, f32 z1)
     return 0;
 }
 
-/* The squares of a line, from one to the next over the side that it crosses. Nothing stops it at ATARI_LINE_BLOCK_MAX:
-   the callers look only afterwards. */
+/* Collects the cells along a line, from one to the next through the side that the line crosses. Does not stop at
+   ATARI_LINE_BLOCK_MAX: the callers check that only afterwards. */
 void cAtariData::SearchBlockNo2(A_BLOCK_DATA &line, f32 *from, f32 *to)
 {
     enum
@@ -199,7 +201,7 @@ void cAtariData::SearchBlockNo2(A_BLOCK_DATA &line, f32 *from, f32 *to)
     f32 x = blockX * size;
     f32 z = blockZ * size;
     do {
-        u8 side = 0; /* the sides of the square that the line crosses */
+        u8 side = 0; /* the sides of the cell that the line crosses */
         if (dirX < 0.0f) {
             if (CheckSenbun(from, to, x, z, x, z + size))
                 side |= SIDE_LEFT;
@@ -237,7 +239,7 @@ void cAtariData::SearchBlockNo2(A_BLOCK_DATA &line, f32 *from, f32 *to)
     } while (no != endNo);
 }
 
-/* The squares of a line and the ones around them. */
+/* Collects the cells along a line and the cells around them. */
 void cAtariData::SearchBlockNo(A_BLOCK_DATA &line, f32 *from, f32 *to)
 {
     u16 row[9];
@@ -285,7 +287,7 @@ void cAtariData::SearchBlockNo(A_BLOCK_DATA &line, f32 *from, f32 *to)
     f32 dirZ = to[2] - from[2];
     f32 length = dirX * dirX + dirZ * dirZ;
     length = sqrtf(length);
-    f32 stepX = dirX * 160.0f / length; /* a little less than a square */
+    f32 stepX = dirX * 160.0f / length; /* a little less than a cell */
     f32 stepZ = dirZ * 160.0f / length;
     int end = 0;
     f32 count = 1.0f;
@@ -344,7 +346,7 @@ void cAtariData::SearchBlockNo(A_BLOCK_DATA &line, f32 *from, f32 *to)
     } while (!end);
 }
 
-/* Where a line goes through a polygon, from its front only. */
+/* Finds the point where a line passes through a polygon, only from its front. */
 int cAtariData::HitCheckPolygon(VEC &out, f32 *from, f32 *to, f32 *p0, f32 *p1, f32 *p2, f32 *p3, f32 *normal)
 {
     VEC cross[4];
@@ -409,7 +411,7 @@ void cAtariData::HitCheckBlock(f32 *from, f32 *to, u32 kind, u16 no)
     }
 }
 
-/* The polygon that was hit the last time is tried first; when it is hit again, the others are not looked at. */
+/* The polygon that was hit the last time is tested first; if it is hit again, the others are skipped. */
 void cAtariData::HitCheckBlockSavePolyDataPointer(f32 *from, f32 *to, u32 kind, u16 no, cAtmPoly **last)
 {
     VEC pos;
@@ -443,7 +445,7 @@ void cAtariData::HitCheckBlockSavePolyDataPointer(f32 *from, f32 *to, u32 kind, 
     }
 }
 
-/* Turns the corners of a polygon and its normal, and moves the corners. */
+/* Rotates the vertices and the normal of a polygon, and moves the vertices. */
 void cAtariData::RotateObj(MTX corner, f32 *normal, f32 *pos, f32 *ang)
 {
     MTX rot;
@@ -461,7 +463,7 @@ void cAtariData::RotateObj(MTX corner, f32 *normal, f32 *pos, f32 *ang)
     normal[3] = 1.0f;
 }
 
-/* The polygons of one object. Says whether one of the kind objKind was hit; only those of the kind `kind` are noted. */
+/* Tests the polygons of one object. Returns whether one of the kind objKind was hit; only hits on the kind `kind` are recorded. */
 int cAtariData::HitCheckBlock_Poly(f32 *from, f32 *to, u32 kind, u8 *data, f32 *pos, f32 *ang, u32 objKind)
 {
     VEC corner[4];
@@ -539,7 +541,7 @@ void cAtariData::HitCheckBlock_Obj2(f32 *from, f32 *to, u32 kind, u16 no, u32 ob
     }
 }
 
-/* The same: the objects do not use last. */
+/* The same; last is not used for objects. */
 void cAtariData::HitCheckBlock_Obj2SavePolyPointer(f32 *from, f32 *to, u32 kind, u16 no, u32 objKind, int *objNum,
                                                    cObj **obj, cAtmPoly **last)
 {
@@ -565,7 +567,7 @@ void cAtariData::HitCheckBlock_Obj2SavePolyPointer(f32 *from, f32 *to, u32 kind,
     }
 }
 
-/* The place of the value that divides the list for the sort, -1 when all are equal. */
+/* Returns the index of the value that divides the list for the sort, -1 if all values are equal. */
 int cAtariData::SortDivide(f32 *dist, u16 first, u16 last)
 {
     u16 i = first + 1;
@@ -618,7 +620,7 @@ void cAtariData::QuickSort(MTX pos, cHitPoly *poly, f32 *dist, u16 first, u16 la
     }
 }
 
-/* Puts what was hit in order, the nearest first: along the first axis on which the places differ. */
+/* Sorts the hits, the nearest first, by the distance along the first axis on which their positions differ. */
 void cAtariData::SortData(f32 *from)
 {
     f32 dist[ATARI_HIT_MAX];
@@ -643,7 +645,7 @@ void cAtariData::SortData(f32 *from)
     QuickSort(hitPos, hitPoly, dist, 0, hitNum - 1);
 }
 
-/* What a line hits on its way: the polygons of the stage, and of the objects that stand in the same squares. */
+/* Finds what a line hits: the polygons of the stage, and those of the objects in the same cells. */
 u32 *cAtariData::HitCheck(u32 &num, f32 *from, f32 *to, u32 kind, u32 kind2, u32 objKind, int *objNum, cObj **obj)
 {
     A_BLOCK_DATA line;
@@ -691,8 +693,8 @@ u32 *cAtariData::HitCheck(u32 &num, f32 *from, f32 *to, u32 kind, u32 kind2, u32
     return (u32 *)this;
 }
 
-/* The same; the polygon that was hit is kept for the next time. A slip: for a polygon of an object nothing
-   sets cHitPoly::poly, so that an older one is kept. */
+/* The same, but keeps the polygon that was hit for the next call. A slip: cHitPoly::poly is not set for a polygon of
+   an object, so an older one is kept. */
 u32 *cAtariData::HitCheckPointerSave(u32 &num, f32 *from, f32 *to, u32 kind, u32 kind2, cAtmPoly **last, u32 objKind,
                                      int *objNum, cObj **obj)
 {
@@ -745,7 +747,7 @@ u32 *cAtariData::HitCheckPointerSave(u32 &num, f32 *from, f32 *to, u32 kind, u32
     return (u32 *)this;
 }
 
-/* From here on: is anything at all in the way? The line is turned into the object's own space. */
+/* The functions from here on only test whether anything is in the way. The line is transformed into the space of the object. */
 int cAtariData::HitCheckBlock_Poly_One(f32 *from, f32 *to, u32 kind, u8 *data, f32 *pos, f32 *ang)
 {
     VEC out;
@@ -800,7 +802,7 @@ int cAtariData::HitCheckBlock_Obj2_One(f32 *from, f32 *to, u32 kind, u16 no)
     return 0;
 }
 
-/* The same: last is not used. */
+/* The same; last is not used. */
 int cAtariData::HitCheckBlock_Obj2_OneSavePolyDataPointer(f32 *from, f32 *to, u32 kind, u16 no, cAtmPoly **last)
 {
     for (int i = 0; i < block[no].num; i++) {
@@ -911,7 +913,7 @@ int cAtariData::HitCheckPointerSaveBool(f32 *from, f32 *to, u32 kind, u32 kind2,
     return 0;
 }
 
-/* These read the result of HitCheck: the place, the normal and the flags of what was hit. 0 = it is there. */
+/* These read the result of HitCheck: the position, the normal and the flags of a hit. They return 0 if it exists. */
 int cAtariData::getKoten(u32 *result, u32 no, f32 *out)
 {
     cAtariData *data = (cAtariData *)result;
@@ -944,7 +946,7 @@ f32 cAtariData::getHankei(void *data)
     return ((ATARI_OBJ *)data)->radius;
 }
 
-/* Does a circle around a point in the square "from" reach into the square "no", one of the eight around it? */
+/* Whether a circle around a point in the cell "from" reaches into the cell "no", one of its eight neighbours. */
 int cAtariData::Get_BlockPoint(u16 from, u16 no, f32 *pos, f32 radius)
 {
     VEC point = { 0.0f, 0.0f, 0.0f, 1.0f };
@@ -982,10 +984,10 @@ int cAtariData::Get_BlockPoint(u16 from, u16 no, f32 *pos, f32 radius)
     return 0;
 }
 
-/* Notes the objects that reach into a square, out of the squares around it. */
+/* Stores the objects that reach into a cell, from the cells around it. */
 void cAtariData::Check_BlockAndBlock(A_BLOCK_DATA &around, u16 no)
 {
-    cScrSetMdl *found[28]; /* nothing tests that there are not more */
+    cScrSetMdl *found[28]; /* the number of objects is not checked */
     int num = 0;
 
     for (u32 i = 0; i < around.num; i++) {

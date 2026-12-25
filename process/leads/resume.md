@@ -50,10 +50,6 @@ Make `scratch/README_final.md` anew (it still names two missing functions). Smal
 
 **One wording.** The word list at the top of `style.md` holds everywhere, also for the steps: "attack", "attacks", "stunned", "charges up" in place of "blow", "strikes", "dizzy", "gathering strength". Bring `steps.md` and the step comments into line, each place judged, not by a blind replacement.
 
-**N43b, lane 4** (not built, not landed). 432 comments rewritten in 74 files, 144 fall throughs marked. Before landing: take out the wrong mark in CockpitParts_Counter.cpp in front of `case ACTION_STOP:` (behind the wrapped `switch (SetAction_Reverse(... false)) {`);
-scroll.cpp "No square in this place of" is "No cell in this entry of"; cScrSet.cpp has a double blank line before `SKY_SPEED_NUM`; check the half from cMovie.cpp to sub_floor.cpp against the code, it was written after a short look only.
-Then about 100 head comments (`scratch/heads.py` lists them) and the comments left alone (libgs, main, mc, sub_vram, cVram, cRoom, cPlSub, otw, pad). `scratch/vs.py show | apply` works on `src/`; `e1.txt`, `e2.txt` are applied already.
-
 **N43c, lane 5** (landed 1bed192: weapons, heads of cPl00 to cPl10). To do: insert the heads of cEPl06 to cEPl20, r000 to r012, MovePolygon from the lane's `scratch/heads.txt` (cEPl06.cpp has CRLF line ends, the script stopped there); then the comments of the rooms and of cPl00 to cPl10, cEPl00, 13, 14.
 Check a sample of the heads: the names of cPl00 to cPl10 come from the stage messages. `include/cPlWep0700.h`: "a second one" is an arrow. `scratch/v5.py`, `scratch/ft.py`.
 **From N43c (done), for lanes 3 and 10.** The English name of each player: pictures 16 to 31 of the menu file 0x125, in the order of the class numbers (0 to 15), and the texts 0 to 0x14 of 0x517 (`msgview.py 0x517 0x51A`):

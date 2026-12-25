@@ -1,3 +1,4 @@
+/* Loads and unloads the modules: rooms, menus, characters, weapons. */
 #include "cDLLManager.h"
 #include "cMemory.h"
 #include "eekernel.h"
@@ -26,7 +27,7 @@ void cDLLManager::init()
         dll[i].data = NULL;
 }
 
-/* A slip: with DLL_MAX modules there it writes behind the list. */
+/* A slip: with DLL_MAX modules loaded it writes behind the end of the list. */
 void cDLLManager::loadDLL(u32 fileNo)
 {
     u32 i;

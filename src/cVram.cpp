@@ -1,4 +1,4 @@
-/* The memory of the graphics synthesizer: which part of it belongs to whom, and the textures in it. */
+/* GS memory: how it is divided, and the textures in it. */
 #include "cVram.h"
 #include "cMemory.h"
 #include "libc.h"
@@ -209,12 +209,12 @@ void classVRAM::initIDMap()
         VinfoSub[i].loadClutNo = VinfoSub[i].clutNo;
 }
 
-/* Loads the textures of a file, if they are not there yet. kind: VRAM_..., whose part of the memory they go to.
-   Returns the first entry in Vinfo. */
+/* Loads the textures of a file, if they are not loaded yet. kind: VRAM_..., the part of the memory for them. Returns
+   the first entry in Vinfo. */
 u32 classVRAM::Mem2vram_addr_id(int fileNo, u32 *file, VRAM_SEND_TYPE type, u32 addr, u32 clutNo, int kind, u32 flag)
 {
     int sent = 0;
-    int addOn; /* 1 = the file goes behind the others of its kind */
+    int addOn; /* 1 = the file is added after the others of its kind */
     int no;
     int texNo;
 
@@ -295,7 +295,7 @@ u32 classVRAM::Mem2vram_addr_id(int fileNo, u32 *file, VRAM_SEND_TYPE type, u32 
     return texNo;
 }
 
-/* Is a new file put behind the last one? In the other parts it takes the place of the old one. */
+/* Whether a new file is added after the last one. In the other parts it replaces the old one. */
 int classVRAM::isAddOnArea(int kind)
 {
     int addOn;
@@ -398,7 +398,7 @@ void classVRAM::ResetVramInfo(int kind, int fileNo)
     }
 }
 
-/* The entry of a texture that is already there, or -1 */
+/* The entry of a texture that is already loaded, or -1 */
 s16 classVRAM::Tex_dat_ck(int fileNo, u32 *file)
 {
     VRAM_INFO *info = Vinfo;

@@ -1,3 +1,4 @@
+/* A cell of the ground. */
 #include "objScroll.h"
 #include "global.h"
 

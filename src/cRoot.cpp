@@ -1,3 +1,4 @@
+/* Finds the shortest route between two points of a stage, with Dijkstra's algorithm. */
 #include "cMemory.h"
 #include "cRoot.h"
 #include "cObj.h"

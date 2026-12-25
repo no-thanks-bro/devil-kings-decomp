@@ -1,3 +1,4 @@
+/* The spawn points of a stage, from its file, and the grid cells in which they are. */
 #include "cSetGene.h"
 #include "cObj.h"
 #include "cScrSet.h"

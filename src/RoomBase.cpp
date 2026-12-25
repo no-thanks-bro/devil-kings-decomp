@@ -1,3 +1,5 @@
+/* What all rooms have in common: the cutscenes and scripted events, the start and the end of the battle, messages, music,
+   spawn points. */
 #include "RoomBase.h"
 #include "cCamera.h"
 #include "cEffSys.h"
@@ -33,9 +35,9 @@ enum
     CAMERA_STAGE_CLEAR = 1857,    /* one for each character */
     CAMERA_PL_DEAD = 1873,
     CAMERA_START_EVT = 2264,      /* one for each stage */
-    STREAM_HONNOUJI_A = 166,      /* what is heard before the battle */
+    STREAM_HONNOUJI_A = 166,      /* played before the battle */
     STREAM_HONNOUJI_B = 168,
-    EFF_EVENT = 1012              /* it runs as long as a scene */
+    EFF_EVENT = 1012              /* runs as long as a cutscene */
 };
 
 /* A sound of cEmCtrl::seBankNo */
@@ -44,7 +46,7 @@ enum
     SE_KILL_COUNT_2 = 32 /* 50, 100 ... are beaten: one time in four together with SE_BATTLE_FEAT */
 };
 
-/* Where the player stands after a victory, one place for each room. */
+/* The position of the player after a victory, one for each room. */
 VEC win_pos_tbl[48] = {
     { 2070.0f, 2.7f, 481.0f, 1.0f },
     { 4100.0f, 95.0f, 2950.0f, 1.0f },
@@ -67,7 +69,7 @@ VEC win_pos_tbl[48] = {
     { 2516.0f, 375.0f, 1425.0f, 1.0f },
 };
 
-/* The same for the player from the snow. */
+/* The same for Yukimura. */
 VEC yuki_win_pos_tbl[48] = {
     { 2070.0f, 2.7f, 481.0f, 1.0f },
     { 4100.0f, 95.0f, 2950.0f, 1.0f },
@@ -90,10 +92,10 @@ VEC yuki_win_pos_tbl[48] = {
     { 2516.0f, 375.0f, 1425.0f, 1.0f },
 };
 
-/* The pictures of the mission panel that a room uses. */
+/* The images of the mission panel that a room uses. */
 struct PANEL_WORK
 {
-    int num;   /* how many; nothing in the game reads the table */
+    int num;   /* the number of images; nothing in the game reads the table */
     int no[2];
 };
 
@@ -120,7 +122,7 @@ PANEL_WORK Paneru_work[48] = {
     { 1, { 11, 0 } },
 };
 
-/* Loads the scene, then its camera; 1 = both are there. */
+/* Loads the cutscene, then its camera; returns 1 when both are loaded. */
 int cREvt::Event_Load()
 {
     switch (loadStep) {
@@ -131,6 +133,7 @@ int cREvt::Event_Load()
             break;
         }
         loadStep++;
+        /* fall through */
     case LOAD_SCENE:
         if (Scenario->eventLoad(eventNo))
             loadStep++;
@@ -141,6 +144,7 @@ int cREvt::Event_Load()
             break;
         }
         loadStep++;
+        /* fall through */
     case LOAD_CAMERA:
         if (Scenario->eventCamLoad(cameraNo))
             loadStep++;
@@ -360,6 +364,7 @@ void RoomBase::move_BossDieEvt()
             pPl->plCameraReq(10, 1);
         pPl->emflg |= EMFLG_NO_HIT;
         Game.get_pRoom()->get_pCockpit()->hideALLCockpit(true);
+        /* fall through */
     case BOSS_DIE_CAMERA:
         if (!CamWork.IsEvCamPlaying())
             bossDieStep++;
@@ -397,6 +402,7 @@ void RoomBase::move_MissionPanel()
             break;
         }
         missionPanelStep++;
+        /* fall through */
     case PANEL_WAIT_EVENT:
         Flg_on(Sys.stopFlag, STOP_SCENARIO);
         Flg_on(Sys.sysFlag, SYS_EVENT_WAIT);
@@ -408,6 +414,7 @@ void RoomBase::move_MissionPanel()
         missionPanelLoadStep = 0;
         missionPanelLoadId = 0;
         missionPanelStep++;
+        /* fall through */
     case PANEL_LOAD:
         if (loadMissonPanel(missionPanelNo))
             missionPanelStep++;
@@ -437,6 +444,7 @@ void RoomBase::move_MissionPanel()
             missionPanelNo + FILE_MISSION_PANEL_TEX);
         timer = 0;
         missionPanelStep++;
+        /* fall through */
     case PANEL_BLACK:
         if (++timer > 20) {
             Flg_on(Sys.stopFlag, STOP_PL_DISP);
@@ -541,6 +549,7 @@ void RoomBase::move_StartEvt()
             Adx.pauseStream(startEvtChannel, 0);
         }
         startEvtStep = START_EVT_INIT;
+        /* fall through */
     case START_EVT_INIT:
         Flg_off(Sys.stopFlag, STOP_ENEMY);
         Flg_on(Sys.sysFlag, SYS_EVENT_PLAY);
@@ -845,7 +854,8 @@ void RoomBase::move_SpecialFlag()
         Flg_off(Sys.roomFlag, ROOM_FLAG_SPECIAL);
 }
 
-/* A line of one of the eight speakers (COMMON_MSG) by chance; for one who is beaten the lord of the enemies speaks. Nothing calls it. */
+/* Shows a random line of one of the eight speakers (COMMON_MSG); if that speaker is defeated, the lord of the enemies
+   speaks instead. Never called. */
 void RoomBase::killMsgCall(u32 no, u32 num)
 {
     u32 speaker = GameRnd() % 8;
@@ -869,7 +879,7 @@ void RoomBase::killMsgCall(u32 no, u32 num)
     }
 }
 
-/* The line of the next one of the eight speakers (COMMON_MSG) who is not beaten. num: how many lines each of them has from no on. */
+/* Returns the line of the next of the eight speakers (COMMON_MSG) who is not defeated. num: the number of lines of each speaker from no on. */
 int RoomBase::get_killMsg(u32 no, u32 num)
 {
     killMsgNo++;
@@ -886,7 +896,7 @@ int RoomBase::get_killMsg(u32 no, u32 num)
     return killMsgNo * num + no + killMsgKind % num;
 }
 
-/* Whether the number of beaten enemies has reached count in this frame. */
+/* Whether the number of defeated enemies reached count in this frame. */
 int RoomBase::plDieCntMatagiCk(u32 count)
 {
     if (PlCtrl.pPl->emDieCounter >= count && PlCtrl.pPl->preEmDieCounter < count)
@@ -894,7 +904,7 @@ int RoomBase::plDieCntMatagiCk(u32 count)
     return 0;
 }
 
-/* For a scene: the battle stands still, */
+/* For a cutscene: stops the battle. */
 void RoomBase::StopCharactor()
 {
     stopped = 0;
@@ -911,7 +921,7 @@ void RoomBase::StopCharactor()
     WorldLight.KillPointLight(1);
 }
 
-/* and nobody is seen. */
+/* For a cutscene: hides the characters, the effects, the messages and the display. */
 void RoomBase::HideCharactor()
 {
     Flg_on(Sys.stopFlag, STOP_PL_DISP);
@@ -961,7 +971,7 @@ void RoomBase::set_Generater(u32 num, GENESETONLY *data)
     }
 }
 
-/* No more enemies come from a place whose leader is beaten. */
+/* Switches off the spawn points whose leader is defeated; the player gets experience for each. */
 void RoomBase::ch_GeneDie()
 {
     if (!generater)
@@ -980,7 +990,7 @@ void RoomBase::Move_Generater(u32 no)
         Output_BaseGene(no);
 }
 
-/* Makes a group of enemies when the player is near the place. */
+/* Creates a group of enemies when the player is near the spawn point. */
 int RoomBase::Output_BaseGene(u32 no)
 {
     if (!&generater[no] || !generater[no].gene || !pPl)
@@ -1005,7 +1015,7 @@ int RoomBase::Output_BaseGene(u32 no)
     return 1;
 }
 
-/* Whether the leaders of all places are beaten. */
+/* Whether the leaders of all spawn points are defeated. */
 int RoomBase::check_Generater()
 {
     for (u32 i = 0; i < generaterNum; i++) {
@@ -1015,7 +1025,7 @@ int RoomBase::check_Generater()
     return 1;
 }
 
-/* 0 = he is beaten; a message says so. */
+/* Returns 0 if the enemy is defeated, and shows a message about it. */
 int RoomBase::check_EmDeadorAlive(cEmGroupInfo::EM_INFO *info)
 {
     if (!info)
@@ -1188,7 +1198,7 @@ void RoomBase::check_Chara_range(u32 no)
     }
 }
 
-/* The event is over: those who have waited for it can now be hit. */
+/* The event has finished: the enemies that waited for it can be hit from now on. */
 void RoomBase::flagoff_Chara_range(u32 eventNo)
 {
     for (u32 i = 0; i < charaRangeNum; i++) {
@@ -1284,7 +1294,7 @@ void RoomBase::set_Evt_Spflag(u32 eventNo, u8 flag, u8 on)
         allEvent[eventNo]->set_Spflag(flag, on);
 }
 
-/* Looks at the flag of one event in each frame, and runs the event until it is over. */
+/* Runs the event whose flag is set until it has finished; each frame checks the flag of one event. */
 void RoomBase::check_Event()
 {
     if (!Flg_ck(Sys.sysFlag, SYS_EVENT)) {
@@ -1354,6 +1364,7 @@ int RoomBase::move_Event(cREvt *evt, u8 last)
         StopCharactor();
         timer = 0;
         eventStep++;
+        /* fall through */
     case EVENT_LOAD:
         if (evt->Event_Load())
             eventStep++;
@@ -1538,7 +1549,7 @@ void RoomBase::call_Msg(u32 no, u32 num)
         Game.get_pRoom()->get_pCockpit()->sendMsg(no + GameRnd() % num, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
 }
 
-/* When the player is beaten, no event starts any more. */
+/* When the player is defeated: no more events start, and the battle is lost. */
 void RoomBase::check_Player()
 {
     if (!pPl)
@@ -1566,7 +1577,7 @@ void RoomBase::set_StMsg(u32 no, int unitNo)
     stMsgNum++;
 }
 
-/* The messages of set_StMsg(). */
+/* Shows the messages requested by set_StMsg(). */
 void RoomBase::move_StMsg()
 {
     for (u32 i = 0; i < stMsgNum; i++)
@@ -1634,7 +1645,7 @@ int RoomBase::isMissionPanelMode()
     return missionPanelStep;
 }
 
-/* Other music; back: the old one comes back after the next event. */
+/* Changes the music. back: the previous music returns after the next event. */
 void RoomBase::change_StageBGM(u32 no, u32 fadeOutTime, u32 fadeInTime, u8 back)
 {
     if (PlCtrl.ckPlEquipBit(PL_EQUIP_OWN_BGM) == 1)
@@ -1721,6 +1732,7 @@ int RoomBase::loadMissonPanel(u32 no)
         if (missionPanelLoadId < -1)
             return 0;
         missionPanelLoadStep++;
+        /* fall through */
     case 1:
         if (Adx.isAsyncReadAllocEnd(missionPanelLoadId, &missionPanelTex[no], &size) == 1) {
             missionPanelLoadStep = 0;
@@ -1731,7 +1743,7 @@ int RoomBase::loadMissonPanel(u32 no)
     return 0;
 }
 
-/* Whether a place is less than 200 from the player in both directions. */
+/* Whether a position is less than 200 away from the player on both axes. */
 int RoomBase::isInternalCameraSquare(f32 *pos)
 {
     VEC plPos;
@@ -1748,7 +1760,7 @@ int RoomBase::isInternalCameraSquare(f32 *pos)
     return 1;
 }
 
-/* Whether the player is in a rectangle: the smallest x, the largest x, the same for z. */
+/* Whether the player is in a rectangle: the smallest x, the largest x, the smallest z, the largest z. */
 int RoomBase::isInternalSquare(f32 *square)
 {
     VEC plPos;
@@ -1765,7 +1777,7 @@ int RoomBase::isInternalSquare(f32 *square)
     return 1;
 }
 
-/* For the sound of a place: 2 = the player is in the inner rectangle, 1 = in the outer one, 0 = in neither. */
+/* For a sound that belongs to an area: 2 = the player is in the inner rectangle, 1 = in the outer one, 0 = in neither. */
 int RoomBase::checkSquareSE(f32 *outer, f32 *inner)
 {
     if (isInternalSquare(inner))
@@ -1775,7 +1787,7 @@ int RoomBase::checkSquareSE(f32 *outer, f32 *inner)
     return 0;
 }
 
-/* The last commander falls: from now on nothing can happen to the player. */
+/* The last commander is defeated: from now on the player cannot be hit. */
 void RoomBase::BossDie_Second()
 {
     set_Common_Flag(COMMON_LAST_EVENT, 1);

@@ -1,4 +1,4 @@
-/* A developer's menu; nothing of it is left in the finished game. */
+/* A menu for the developers; nothing of it is left in the finished game. */
 #include "kdebug.h"
 #include "cObj.h"
 #include "cScrSet.h"

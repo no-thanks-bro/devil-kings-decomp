@@ -1,3 +1,4 @@
+/* The spheres of a model that an attack can hit. */
 #include "cEnemy.h"
 #include "cEmCtrl.h"
 #include "cYarare.h"

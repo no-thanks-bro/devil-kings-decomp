@@ -1,3 +1,5 @@
+/* The pieces of models as they are in the file: creates the packets with which the vector unit draws them, and manages
+   their memory. */
 #include "cOriginParts.h"
 #include "cObj.h"
 #include "cScrSet.h"
@@ -49,7 +51,7 @@ cOriginParts *g_pOriginPartsListEndScrObj[2];
 /* How many vertices are sent to the vector unit at once. W2: the models with one vector of weights for a vertex; SCR: the scenery. */
 enum
 {
-    VERTEX_MAX = 34,    /* two of them are the last ones of the packet before */
+    VERTEX_MAX = 34,    /* two of them are the last ones of the previous packet */
     VERTEX_MAX_W2 = 35,
     VERTEX_MAX_SCR = 42,
     VERTEX_STEP = 32,
@@ -64,7 +66,7 @@ enum
     VU1_ADDR_HEAD_SCR = 0x18
 };
 
-/* The last packet of a chain that goes to the GIF: in the number of vertices. */
+/* The flag EOP of a GIF tag: the packet ends here. Added to the number of vertices. */
 enum { SCE_GIF_EOP = 0x8000 };
 
 #define DMA_REF(addr, num) ((u32)((num) | DMATAG_REF) | DMA_ADDR(addr))
@@ -127,7 +129,7 @@ int GetOriginPartsListSize(cOriginParts *top, int no)
 
 void OriginPartsListPushBack(cOriginParts *top, cOriginParts **end, cOriginParts *parts, int no)
 {
-    /* A slip: the number is missing. This is the address of the array, never NULL. */
+    /* A slip: the index is missing. This is the address of the array, never NULL. */
     if (top->next != NULL) {
         (*end)->next[no] = parts;
         *end = parts;
@@ -137,7 +139,7 @@ void OriginPartsListPushBack(cOriginParts *top, cOriginParts **end, cOriginParts
     }
 }
 
-/* Returns the one behind it. */
+/* Returns the element after it. */
 cOriginParts *OriginPartsListErase(cOriginParts *top, cOriginParts **end, cOriginParts *parts, int no)
 {
     cOriginParts *prev;
@@ -260,7 +262,7 @@ void cOriginParts::SetDrawListScrBlk(cOriginParts *parts, int no)
     }
 }
 
-/* Gives back the memory of the parts that the last picture drew and this one does not. */
+/* Frees the memory of the pieces that were drawn in the last frame but are not drawn in this one. */
 void cOriginParts::ReturnSObjPrimMemoryScrBlk()
 {
     int no = Sys.bufferNo;
@@ -447,7 +449,7 @@ void cOriginParts::CalcUsePrimMemorySize()
     primSize = data.getPacketSize() * (data.getVertexNum() / step + 1) + (sizeof(PARTS_ENV_NC_TAGS) + sizeof(PARTS_PRIM_HEAD)) / 16 + 1;
 }
 
-/* Room for num packets more. */
+/* Adds room for num packets. */
 static inline void AddPrimSize(int &size, int num)
 {
     size += num;
@@ -665,7 +667,7 @@ void cOriginParts::PrepareRefBoneNo()
         refBoneNo[i] = getRefBoneNo(i);
 }
 
-/* The chain sends the two programs of the vector unit, then calls the packets of the part. */
+/* The chain sends the two programs of the vector unit, then calls the packets of the piece. */
 void cOriginParts::InitDMATag(PARTS_TAGS *tags, QWORD *prog0, QWORD *prog0End, QWORD *prog1, QWORD *prog1End, int)
 {
     PARTS_TRANS_TAGS *trans = &tags->trans[Sys.bufferNo];
@@ -684,7 +686,7 @@ void cOriginParts::InitDMATag(PARTS_TAGS *tags, QWORD *prog0, QWORD *prog0End, Q
     trans->tag[5].w[3] = VIF_FLUSH;
 }
 
-/* A tag of the drawing chain with the two commands for the vector unit behind it. */
+/* A tag of the drawing chain, followed by the two commands for the vector unit. */
 static inline void SetDmaTag(QWORD *p, u64 tag, u32 vif0, u32 vif1)
 {
     p->d[0] = tag;
@@ -692,7 +694,7 @@ static inline void SetDmaTag(QWORD *p, u64 tag, u32 vif0, u32 vif1)
     p->w[3] = vif1;
 }
 
-/* The strips of a part, VERTEX_MAX vertices at once, from the memory of the model straight to the vector unit. */
+/* Creates the packets of a piece: its strips go, VERTEX_MAX vertices at once, from the model straight to the vector unit. */
 QWORD *cOriginParts::CreateDmaPrimData(int, int abe, int fge)
 {
     PARTS_PRIM_HEAD *head = (PARTS_PRIM_HEAD *)m_pstPrimObj;

@@ -1,3 +1,4 @@
+/* The background colour, a black frame buffer, and a stack on the scratchpad. */
 #include "main_sub.h"
 #include "cMemory.h"
 #include "eekernel.h"

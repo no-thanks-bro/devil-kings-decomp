@@ -1,3 +1,4 @@
+/* The effects that draw a thin trail behind a flying particle. */
 #include "cObj.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
@@ -81,7 +82,7 @@ void cEFF_LINE::lineDisp(u8 on, u32 no, u32 kind, MTX *mat, cObj *obj)
     }
 }
 
-/* 0 = it has ended. */
+/* Returns 0 when the effect has finished. */
 int cEFF_LINE::move()
 {
     if (!ckEffBeFlg(EFF_BE_USE))
@@ -119,7 +120,7 @@ void cEFF_LINE::end()
 {
 }
 
-/* Falls, and jumps up from the ground twice. */
+/* Falls, and bounces off the ground twice. */
 void cEFF_LINE::common_move()
 {
     if (rno0 == 0) {

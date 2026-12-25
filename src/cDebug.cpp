@@ -1,3 +1,4 @@
+/* Tests and logs for the developers, among them a run through all stages by itself. */
 #include "cObj.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
@@ -31,7 +32,7 @@
 enum
 {
     DEBUG_TEXT_SIZE = 256,
-    FILE_COCKPIT_TEST = 725, /* a picture for cockpitTest_init() */
+    FILE_COCKPIT_TEST = 725, /* an image for cockpitTest_init() */
     LOOP_STAGE_NUM = 18,
     LOOP_WEAPON_NUM = 6,
     LOOP_PLAYER_NUM = 16,
@@ -130,7 +131,7 @@ char *cDebug::ftoa(f32 value, char *fill, int width, int digits)
     int fillNum = 0;
     if (fill) {
         int num = highNum + digits;
-        int other = minusNum + 1; /* the point and the minus */
+        int other = minusNum + 1; /* the point and the minus sign */
         if (width >= num + other) {
             int last = width - 1;
             fillNum = last - num;
@@ -374,7 +375,7 @@ void cDebug::autoLoopStageInitProc()
     Game.roomNo = stageNo;
     Game.data.player[Game.selectPlayerNo].difficulty[Game.mode] = difficulty;
 
-    /* The two special moves with the largest files of sounds */
+    /* The two special attacks with the largest sound files */
     u32 num = Game.levelData[Game.playerNo][PL_LEVEL_MAX - 1].ryuhaNum;
     for (i = 0; i < num; i++) {
         sceSnprintf(message, DEBUG_TEXT_SIZE - 1, "d:/muhon/data/se/sp%02d%d.bd", Game.playerNo, i);

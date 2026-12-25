@@ -1,3 +1,4 @@
+/* Creates the joints of a model from its file, or from another model. */
 #include "cObj.h"
 #include "_model.h"
 #include "caplib.h"

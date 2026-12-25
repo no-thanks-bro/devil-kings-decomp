@@ -1,3 +1,4 @@
+/* The vibration of the controller. */
 #include "cVib.h"
 #include "ps2.h"
 

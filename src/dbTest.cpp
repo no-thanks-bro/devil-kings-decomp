@@ -1,3 +1,4 @@
+/* Background and frame for the texts of the developers' menus. */
 #include "cObj.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"

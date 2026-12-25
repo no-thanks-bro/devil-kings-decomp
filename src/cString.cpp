@@ -1,3 +1,4 @@
+/* A character string of variable length. */
 #include "cString.h"
 #include "libc.h"
 

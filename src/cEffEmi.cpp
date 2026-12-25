@@ -1,3 +1,4 @@
+/* The emitters: each one creates the effects of its file, at once or again and again. */
 #include "cObj.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
@@ -133,7 +134,7 @@ void cEFF_EMI::emiDisp(u8 on, u32 no, u32 kind, MTX *mat, cObj *obj)
     }
 }
 
-/* 0 = it has ended. */
+/* Returns 0 when the emitter has finished. */
 int cEFF_EMI::move()
 {
     if (!ckEffBeFlg(EFF_BE_USE))
@@ -158,7 +159,7 @@ void cEFF_EMI::emitter_data_main()
         emitter_dt_move();
 }
 
-/* One emitter: makes the effects. */
+/* One emitter: creates the effects. */
 void cEFF_EMI::emi_main()
 {
     if (rno0 == 0)

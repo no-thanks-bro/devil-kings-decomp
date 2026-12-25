@@ -1,3 +1,4 @@
+/* Capcom's memory card library: checks, formats, saves and loads. One step in each frame. */
 #include "mc.h"
 #include "libc.h"
 #include "libmc.h"
@@ -783,10 +784,12 @@ static void execFirstCheck(void)
     case 0:
         mcWork.port = 0;
         mcWork.step++;
+        /* fall through */
     case 1:
         startOp();
         mcWork.status = MC_CHECK_CARD;
         mcWork.step++;
+        /* fall through */
     case 2:
         if (checkCardStatus(mcWork.port) == RESULT_BUSY) {
             break;
@@ -829,6 +832,7 @@ static void execFirstCheck(void)
             mcWork.step = STEP_NEXT_CARD;
             break;
         }
+        /* fall through */
     case 3:
         mcWork.file_no = mcWork.req.file;
         mcWork.offset = 0;
@@ -837,6 +841,7 @@ static void execFirstCheck(void)
         mcWork.status = MC_LOAD_SYSTEM;
         startOp();
         mcWork.step++;
+        /* fall through */
     case 4:
         if (opRead(mcWork.port, mcWork.file_no, mcWork.buf, mcWork.offset, mcWork.size) == RESULT_BUSY) {
             break;
@@ -855,6 +860,7 @@ static void execFirstCheck(void)
             mcWork.card[mcWork.port] |= CARD_INVALID_DATA;
             mcWork.step = STEP_NEXT_CARD;
         }
+        /* fall through */
     case STEP_NEXT_CARD:
         mcWork.port++;
         if (mcWork.port < MC_CARD_NUM) {
@@ -869,6 +875,7 @@ static void execFirstCheck(void)
         startOp();
         mcWork.watch_port = 0;
         mcWork.step++;
+        /* fall through */
     case STEP_ASK + 1:
         if (watchCardStatus(mcWork.watch_port) == RESULT_BUSY) {
             break;
@@ -914,6 +921,7 @@ static void execSave(void)
         mcWork.port = -1;
         mcWork.select = 0; /* the player is not asked: always the first card */
         mcWork.step++;
+        /* fall through */
     case 1:
         if (mcWork.select == SELECT_NONE) {
             break;
@@ -927,6 +935,7 @@ static void execSave(void)
         startOp();
         mcWork.status = MC_CHECK_CARD;
         mcWork.step++;
+        /* fall through */
     case 2:
         if (checkCardStatus(mcWork.port) == RESULT_BUSY) {
             break;
@@ -957,6 +966,7 @@ static void execSave(void)
             mcWork.step = STEP_LOAD_HEADER;
             break;
         }
+        /* fall through */
     case 3:
         mcWork.status = MC_CREATE_ASK;
         clearSelect();
@@ -964,6 +974,7 @@ static void execSave(void)
         menu_cursor[0] = SELECT_NO;
         appWork.cursor = SELECT_NO;
         mcWork.step++;
+        /* fall through */
     case 4:
         if (watchCardStatus(mcWork.port) == RESULT_BUSY) {
             break;
@@ -993,6 +1004,7 @@ static void execSave(void)
         mcWork.buf = mcWork.req.data->header;
         startOp();
         mcWork.step++;
+        /* fall through */
     case STEP_LOAD_HEADER + 1:
         if (opRead(mcWork.port, mcWork.file_no, mcWork.buf, mcWork.offset, mcWork.size) == RESULT_BUSY) {
             break;
@@ -1019,12 +1031,14 @@ static void execSave(void)
             mcWork.step = STEP_ERROR;
             break;
         }
+        /* fall through */
     case STEP_SELECT:
         mcWork.status = MC_SELECT_DATA;
         mcWork.file_no = mcWork.req.file;
         clearSelect();
         startOp();
         mcWork.step++;
+        /* fall through */
     case STEP_SELECT + 1:
         if (watchCardStatus(mcWork.port) == RESULT_BUSY) {
             break;
@@ -1060,6 +1074,7 @@ static void execSave(void)
             mcWork.step = STEP_ERROR;
             break;
         }
+        /* fall through */
     case STEP_SELECT + 2:
         if (watchCardStatus(mcWork.port) == RESULT_BUSY) {
             break;
@@ -1094,6 +1109,7 @@ static void execSave(void)
         clearSelect();
         startOp();
         mcWork.step++;
+        /* fall through */
     case STEP_FORMAT + 1:
         if (watchCardStatus(mcWork.port) == RESULT_BUSY) {
             break;
@@ -1115,10 +1131,12 @@ static void execSave(void)
             mcWork.step = STEP_ERROR;
             break;
         }
+        /* fall through */
     case STEP_FORMAT + 2:
         startOp();
         mcWork.status = MC_FORMAT;
         mcWork.step++;
+        /* fall through */
     case STEP_FORMAT + 3:
         if (opFormat(mcWork.port) == RESULT_BUSY) {
             break;
@@ -1136,6 +1154,7 @@ static void execSave(void)
         mcWork.status = MC_CREATE;
         startOp();
         mcWork.step++;
+        /* fall through */
     case STEP_CREATE + 1:
         if (opMakeFolder(mcWork.port) == RESULT_BUSY) {
             break;
@@ -1149,6 +1168,7 @@ static void execSave(void)
             mcWork.step = STEP_ERROR;
             break;
         }
+        /* fall through */
     case STEP_CREATE_FILE:
         file = &mcWork.file[mcWork.file_no];
         if (file->type != MC_FILE_SAVE) {
@@ -1186,6 +1206,7 @@ static void execSave(void)
         mcWork.status = MC_CREATE;
         startOp();
         mcWork.step++;
+        /* fall through */
     case STEP_CREATE_FILE + 1:
         file = &mcWork.file[mcWork.file_no];
         if (file->type != MC_FILE_SAVE) {
@@ -1226,6 +1247,7 @@ static void execSave(void)
         mcWork.status = MC_SAVE;
         startOp();
         mcWork.step++;
+        /* fall through */
     case STEP_SAVE + 1:
         if (opWrite(mcWork.port, mcWork.file_no, mcWork.buf, mcWork.offset, mcWork.size) == RESULT_BUSY) {
             break;
@@ -1247,6 +1269,7 @@ static void execSave(void)
             mcWork.select = SELECT_CHECK;
             break;
         }
+        /* fall through */
     case STEP_SAVE + 2:
         if (opWrite(mcWork.port, mcWork.file_no, mcWork.buf, mcWork.offset, mcWork.size) == RESULT_BUSY) {
             break;
@@ -1267,6 +1290,7 @@ static void execSave(void)
         mcWork.buf = data->header;
         startOp();
         mcWork.step++;
+        /* fall through */
     case STEP_SAVE + 3:
         if (opWrite(mcWork.port, mcWork.file_no, mcWork.buf, mcWork.offset, mcWork.size) == RESULT_BUSY) {
             break;
@@ -1306,6 +1330,7 @@ static void execLoad(void)
         mcWork.port = -1;
         mcWork.select = 0; /* the player is not asked: always the first card */
         mcWork.step++;
+        /* fall through */
     case 1:
         if (mcWork.select == SELECT_NONE) {
             break;
@@ -1319,6 +1344,7 @@ static void execLoad(void)
         startOp();
         mcWork.status = MC_CHECK_CARD;
         mcWork.step++;
+        /* fall through */
     case 2:
         if (checkCardStatus(mcWork.port) == RESULT_BUSY) {
             break;
@@ -1373,6 +1399,7 @@ static void execLoad(void)
         mcWork.buf = mcWork.req.data->header;
         startOp();
         mcWork.step++;
+        /* fall through */
     case STEP_LOAD_HEADER + 1:
         if (opRead(mcWork.port, mcWork.file_no, mcWork.buf, mcWork.offset, mcWork.size) == RESULT_BUSY) {
             break;
@@ -1409,6 +1436,7 @@ static void execLoad(void)
         mcWork.file_no = mcWork.req.file;
         startOp();
         mcWork.step++;
+        /* fall through */
     case STEP_SELECT + 1:
         if (watchCardStatus(mcWork.port) == RESULT_BUSY) {
             break;
@@ -1438,6 +1466,7 @@ static void execLoad(void)
             mcWork.step = STEP_ERROR;
             break;
         }
+        /* fall through */
     case STEP_SELECT + 2:
         if (watchCardStatus(mcWork.port) == RESULT_BUSY) {
             break;
@@ -1451,6 +1480,7 @@ static void execLoad(void)
             mcWork.step = STEP_ERROR;
             break;
         }
+        /* fall through */
     case STEP_LOAD:
         mcWork.file_no = mcWork.req.file;
         file = &mcWork.file[mcWork.file_no];
@@ -1461,6 +1491,7 @@ static void execLoad(void)
         mcWork.status = MC_LOAD;
         startOp();
         mcWork.step++;
+        /* fall through */
     case STEP_LOAD + 1:
         if (opRead(mcWork.port, mcWork.file_no, mcWork.buf, mcWork.offset, mcWork.size) == RESULT_BUSY) {
             break;
@@ -1577,11 +1608,13 @@ int checkCardStatus(int port)
             file++;
         } while (file < &mcWork.file[MC_FILE_NUM]);
         mcWork.op_step++;
+        /* fall through */
     case 1:
         if (sceMcGetInfo(port, 0, &mcWork.type, &mcWork.free, &mcWork.format) != 0) {
             break;
         }
         mcWork.op_step++;
+        /* fall through */
     case 2:
         if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) != 1) {
             break;
@@ -1618,12 +1651,14 @@ int checkCardStatus(int port)
             }
             break;
         }
+        /* fall through */
     case 3:
         sceSnprintf(path, sizeof(path), "/%s/*", mcWork.folder);
         if (sceMcGetDir(port, 0, path, 0, DIR_MAX, dirTable) != 0) {
             break;
         }
         mcWork.op_step++;
+        /* fall through */
     case 4:
         if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) != 1) {
             break;
@@ -1670,11 +1705,13 @@ int watchCardStatus(int port)
             break;
         }
         mcWork.op_step++;
+        /* fall through */
     case 1:
         if (sceMcGetInfo(port, 0, &mcWork.type, &mcWork.free, &mcWork.format) != 0) {
             break;
         }
         mcWork.op_step++;
+        /* fall through */
     case 2:
         if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) != 1) {
             break;
@@ -1728,17 +1765,20 @@ static int opRead(int port, int no, u8 *buf, int offset, int size)
         }
         mcWork.broken = 0;
         mcWork.op_step++;
+        /* fall through */
     case 1:
         if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
         }
         mcWork.op_step++;
+        /* fall through */
     case 2:
         sceSnprintf(path, sizeof(path), "/%s/%s", mcWork.folder, file->name);
         if (sceMcOpen(port, 0, path, SCE_RDONLY) != 0) {
             break;
         }
         mcWork.op_step++;
+        /* fall through */
     case 3:
         if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
@@ -1754,11 +1794,13 @@ static int opRead(int port, int no, u8 *buf, int offset, int size)
             }
             break;
         }
+        /* fall through */
     case 4:
         if (sceMcSeek(mcWork.fd, offset, SCE_SEEK_SET) != 0) {
             break;
         }
         mcWork.op_step++;
+        /* fall through */
     case 5:
         if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
@@ -1777,11 +1819,13 @@ static int opRead(int port, int no, u8 *buf, int offset, int size)
             }
             break;
         }
+        /* fall through */
     case 6:
         if (sceMcRead(mcWork.fd, buf, size) != 0) {
             break;
         }
         mcWork.op_step++;
+        /* fall through */
     case 7:
         if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
@@ -1799,11 +1843,13 @@ static int opRead(int port, int no, u8 *buf, int offset, int size)
             }
             break;
         }
+        /* fall through */
     case 8:
         if (sceMcClose(mcWork.fd) != 0) {
             break;
         }
         mcWork.op_step++;
+        /* fall through */
     case 9:
         if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
@@ -1857,17 +1903,20 @@ static int opWrite(int port, int no, u8 *buf, int offset, int size)
         }
         mcWork.broken = 0;
         mcWork.op_step++;
+        /* fall through */
     case 1:
         if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
         }
         mcWork.op_step++;
+        /* fall through */
     case 2:
         sceSnprintf(path, sizeof(path), "/%s/%s", mcWork.folder, file->name);
         if (sceMcOpen(port, 0, path, SCE_WRONLY) != 0) {
             break;
         }
         mcWork.op_step++;
+        /* fall through */
     case 3:
         if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
@@ -1880,11 +1929,13 @@ static int opWrite(int port, int no, u8 *buf, int offset, int size)
             setError(mcWork.ret);
             break;
         }
+        /* fall through */
     case 4:
         if (sceMcSeek(mcWork.fd, offset, SCE_SEEK_SET) != 0) {
             break;
         }
         mcWork.op_step++;
+        /* fall through */
     case 5:
         if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
@@ -1900,11 +1951,13 @@ static int opWrite(int port, int no, u8 *buf, int offset, int size)
             setError(mcWork.ret);
             break;
         }
+        /* fall through */
     case 6:
         if (sceMcWrite(mcWork.fd, buf, size) != 0) {
             break;
         }
         mcWork.op_step++;
+        /* fall through */
     case 7:
         if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
@@ -1919,11 +1972,13 @@ static int opWrite(int port, int no, u8 *buf, int offset, int size)
             setError(mcWork.ret);
             break;
         }
+        /* fall through */
     case 8:
         if (sceMcClose(mcWork.fd) != 0) {
             break;
         }
         mcWork.op_step++;
+        /* fall through */
     case 9:
         if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
@@ -1963,17 +2018,20 @@ static int opMakeFolder(int port)
         }
         mcWork.broken = 0;
         mcWork.op_step++;
+        /* fall through */
     case 1:
         if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
         }
         mcWork.op_step++;
+        /* fall through */
     case 2:
         sceSnprintf(path, sizeof(path), "/%s", mcWork.folder);
         if (sceMcMkdir(port, 0, path) != 0) {
             break;
         }
         mcWork.op_step++;
+        /* fall through */
     case 3:
         if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
@@ -2008,17 +2066,20 @@ static int opCreateFile(int port, int no)
         }
         mcWork.broken = 0;
         mcWork.op_step++;
+        /* fall through */
     case 1:
         if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
         }
         mcWork.op_step++;
+        /* fall through */
     case 2:
         sceSnprintf(path, sizeof(path), "/%s/%s", mcWork.folder, file->name);
         if (sceMcOpen(port, 0, path, SCE_WRONLY | SCE_CREAT) != 0) {
             break;
         }
         mcWork.op_step++;
+        /* fall through */
     case 3:
         if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
@@ -2033,11 +2094,13 @@ static int opCreateFile(int port, int no)
             setError(mcWork.ret);
             break;
         }
+        /* fall through */
     case 4:
         if (sceMcWrite(mcWork.fd, mcWork.buf, mcWork.size) != 0) {
             break;
         }
         mcWork.op_step++;
+        /* fall through */
     case 5:
         if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
@@ -2058,11 +2121,13 @@ static int opCreateFile(int port, int no)
             setError(mcWork.ret);
             break;
         }
+        /* fall through */
     case 6:
         if (sceMcClose(mcWork.fd) != 0) {
             break;
         }
         mcWork.op_step++;
+        /* fall through */
     case 7:
         if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
@@ -2106,17 +2171,20 @@ static int opCreateSaveFile(int port, int no)
         }
         mcWork.broken = 0;
         mcWork.op_step++;
+        /* fall through */
     case 1:
         if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
         }
         mcWork.op_step++;
+        /* fall through */
     case 2:
         sceSnprintf(path, sizeof(path), "/%s/%s", mcWork.folder, file->name);
         if (sceMcOpen(port, 0, path, SCE_WRONLY | SCE_CREAT) != 0) {
             break;
         }
         mcWork.op_step++;
+        /* fall through */
     case 3:
         if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
@@ -2129,6 +2197,7 @@ static int opCreateSaveFile(int port, int no)
             setError(mcWork.ret);
             break;
         }
+        /* fall through */
     case 4:
         mcWork.data_no = -1;
         mcWork.size = 0;
@@ -2144,11 +2213,13 @@ static int opCreateSaveFile(int port, int no)
         mcWork.buf = req->sys;
         mcWork.offset = 0;
         mcWork.op_step++;
+        /* fall through */
     case 5:
         if (sceMcSeek(mcWork.fd, mcWork.offset, SCE_SEEK_SET) != 0) {
             break;
         }
         mcWork.op_step++;
+        /* fall through */
     case 6:
         if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
@@ -2160,11 +2231,13 @@ static int opCreateSaveFile(int port, int no)
             setError(mcWork.ret);
             break;
         }
+        /* fall through */
     case 7:
         if (sceMcWrite(mcWork.fd, mcWork.buf, mcWork.size) != 0) {
             break;
         }
         mcWork.op_step++;
+        /* fall through */
     case 8:
         if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
@@ -2179,6 +2252,7 @@ static int opCreateSaveFile(int port, int no)
             setError(mcWork.ret);
             break;
         }
+        /* fall through */
     case 9:
         mcWork.data_no++;
         if (mcWork.data_no < file->data_num) {
@@ -2189,11 +2263,13 @@ static int opCreateSaveFile(int port, int no)
             break;
         }
         mcWork.op_step++;
+        /* fall through */
     case 10:
         if (sceMcClose(mcWork.fd) != 0) {
             break;
         }
         mcWork.op_step++;
+        /* fall through */
     case 11:
         if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
@@ -2227,16 +2303,19 @@ static int opFormat(int port)
         }
         mcWork.broken = 0;
         mcWork.op_step++;
+        /* fall through */
     case 1:
         if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;
         }
         mcWork.op_step++;
+        /* fall through */
     case 2:
         if (sceMcFormat(port, 0) != 0) {
             break;
         }
         mcWork.op_step++;
+        /* fall through */
     case 3:
         if (sceMcSync(MC_NO_WAIT, &mcWork.cmd, &mcWork.ret) == 0) {
             break;

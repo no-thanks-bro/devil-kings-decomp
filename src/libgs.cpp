@@ -1,3 +1,4 @@
+/* Drawing: turns chains of small packets into packets for the GS, and loads textures (TIM2 and T32) into its memory. */
 #include "libgs.h"
 #include "cVram.h"
 #include "eekernel.h"
@@ -13,7 +14,7 @@
    The second half names the registers, SCE_GIF_REG_..., one digit for each, the first one is the lowest. */
 #define GIF_TAG(loops, format, registers) ((u64)(registers) << 60 | (u64)(format) << 58 | 1 << 15 | (loops))
 
-/* The register TRXDIR: from where to where a picture is sent. */
+/* The register TRXDIR: the direction of a transfer. */
 enum
 {
     TRXDIR_HOST_TO_LOCAL = 0,
@@ -27,7 +28,7 @@ enum
     GIF_IMAGE = 2
 };
 
-/* The parts of the GS register TEX0. */
+/* The fields of the GS register TEX0. */
 #define TEX0_TBP0 0x3FFF
 #define TEX0_PSM(tex0) ((tex0) >> 20 & 0x3F)
 #define TEX0_TW(tex0) ((tex0) >> 26 & 0xF)
@@ -37,7 +38,7 @@ enum
 #define TEX0_SET_CBP(tex0, cbp) (((tex0) & ~((u64)0x3FFF << 37)) | ((cbp) & 0x3FFF) << 37)
 #define TEX0_SET_CLD(tex0, cld) (((tex0) & ~((u64)7 << 61)) | (u64)(cld) << 61)
 
-/* Its part CLD: when the palette is loaded. */
+/* The field CLD of TEX0: when the palette is loaded. */
 enum
 {
     CLD_LOAD = 1, /* always */
@@ -45,14 +46,14 @@ enum
     CLD_CBP1 = 5
 };
 
-/* The parts of the second word of a packet. */
+/* The fields of the second word of a packet. */
 #define PACKET_PRIM(code) ((code) & 0x7FF)
 #define PACKET_SIZE(code) ((code) >> 11 & 0x7FFF)
 #define PACKET_KIND(code) ((code) >> 26)
 
 enum
 {
-    PACKET_BUFFER_MAX = 32 /* DrawOt() sends at most so many quadwords at once */
+    PACKET_BUFFER_MAX = 32 /* the most quadwords that DrawOt() sends at once */
 };
 
 #define GS_XYZ(pos) ((u64)(pos).x | (u64)(pos).y << 16 | (u64)(pos).z << 32)
@@ -86,7 +87,7 @@ QWORD *CreatPacketPolyGT3(u32 *packet, QWORD *gif);
 QWORD *CreatPacketPolyGT4(u32 *packet, QWORD *gif);
 QWORD *CreatPacketPolyFT4UV(u32 *packet, QWORD *gif);
 
-/* Makes the packet of each kind. */
+/* Creates the packet of each kind. */
 CREAT_PACKET CreatPacketTbl[] = {
     CreatPacketNop,
     CreatPacketReg,
@@ -146,7 +147,7 @@ void AddPrim(u32 *ot, u32 *packet)
     *packet = (next & OT_ADDRESS) | (flag & OT_IS_PACKET);
 }
 
-/* Turns the chain into packets for the GS. They are made in one half of the scratchpad while the other is sent. */
+/* Turns the chain into packets for the GS. They are created in one half of the scratchpad while the other is sent. */
 void DrawOt(u32 *ot)
 {
     sceDmaSync((sceDmaChan *)D2_CHCR, 0, 0);
@@ -690,7 +691,7 @@ void LoadImageTim2(int no, void *file, u32 addr, u32 clutNo)
     }
 }
 
-/* Sends a picture and its smaller copies to addr, and returns the address behind them. */
+/* Sends a texture and its mipmaps to addr, and returns the address after them. */
 u32 Tim2LoadImage(TIM2_PICTUREHEADER *picture, u32 addr)
 {
     if (picture->MipMapTextures > 0) {
@@ -731,7 +732,7 @@ u32 Tim2LoadImage(TIM2_PICTUREHEADER *picture, u32 addr)
     return addr;
 }
 
-/* Sends the palettes of a picture to the places from clutNo on, and returns the number behind them. */
+/* Sends the palettes of a texture to the slots from clutNo on, and returns the number after them. */
 u32 Tim2LoadClut(TIM2_PICTUREHEADER *picture, u32 clutNo)
 {
     sceGsLoadImage packet;
@@ -800,7 +801,7 @@ u32 Tim2LoadClut(TIM2_PICTUREHEADER *picture, u32 clutNo)
     return clutNo;
 }
 
-/* Sends a picture in pieces: one transfer has 512 KB at most. */
+/* Sends an image in pieces: one transfer has at most 512 KB. */
 void Tim2LoadTexture(int psm, u32 addr, int bw, int w, int h, u32 image)
 {
     u32 line;
@@ -877,7 +878,7 @@ void Tim2LoadTexture(int psm, u32 addr, int bw, int w, int h, u32 image)
     }
 }
 
-/* In units of 64 pixels, as the GS counts it. */
+/* Returns the width in units of 64 pixels, as the GS counts it. */
 static int Tim2CalcBufWidth(int psm, int w)
 {
     switch (psm) {
@@ -903,7 +904,7 @@ static int Tim2CalcBufWidth(int psm, int w)
     return 0;
 }
 
-/* In units of 256 bytes. */
+/* Returns the size in units of 256 bytes. */
 int Tim2CalcBufSize(int psm, int w, int h)
 {
     switch (psm) {
@@ -928,7 +929,7 @@ int Tim2CalcBufSize(int psm, int w, int h)
     return 0;
 }
 
-/* The power of two that is not smaller than n. */
+/* The smallest exponent whose power of two is not smaller than n. */
 int Tim2GetLog2(int n)
 {
     int i;
@@ -953,7 +954,7 @@ void FlushTextureCache()
     gif->d[0] = 0;
     gif->d[1] = SCE_GS_TEXFLUSH;
     FlushCache(WRITEBACK_DCACHE);
-    sceDmaSend((sceDmaChan *)D2_CHCR, (void *)Ndc[0].w[0]); /* a slip: the first word of the packet, not its address */
+    sceDmaSend((sceDmaChan *)D2_CHCR, (void *)Ndc[0].w[0]); /* a slip: passes the first word of the packet, not its address */
     sceDmaSync((sceDmaChan *)D2_CHCR, 0, 0);
 }
 
@@ -1020,7 +1021,7 @@ void MoveImage2(u32 dbp, u32 dbw, u32 dpsm, u32 dx, u32 dy, u32 sbp, u32 sbw, u3
     sceDmaSend((sceDmaChan *)D2_CHCR, (void *)(SCRATCHPAD | SCRATCHPAD_DMA));
 }
 
-/* Moves a file that is loaded to another place in the memory of the GS. */
+/* Moves a loaded file to another address in GS memory. */
 void ChangeTbpT32(u32 no, u32 bp)
 {
     VRAM_INFO *info = &Vinfo[no];
@@ -1045,7 +1046,7 @@ void ResetTex(QWORD *file)
     gif[2].d[1] = SCE_GS_TRXPOS;
 }
 
-/* Lets image and clut end with a jump to the tag that returns to the drawing chain. */
+/* Makes image and clut end with a jump to the tag that returns to the drawing chain. */
 void SetEndTagVramInfo(VRAM_INFO *info)
 {
     info->imageEnd->d[0] = DMA_ADDR(&info->callImage[1]) | DMATAG_NEXT;
@@ -1122,7 +1123,7 @@ void MappingT32(int fileNo, u32 kind, u32 no, u32 *file, u32 addr, u32 clutNo, u
         u32 size = texture->size >> 8;
         info->size = size;
         first->totalSize += size;
-        tex0 = 0; /* put together anew: the address of the file comes on top of its own */
+        tex0 = 0; /* built again: the address of the file is added to the texture's own */
         info->width = 1 << (int)TEX0_TW(org);
         info->height = 1 << (int)TEX0_TH(org);
         int offset = org & TEX0_TBP0;
@@ -1227,7 +1228,7 @@ void LoadImageT32s(u32 no)
     }
 }
 
-/* The same from the drawing chain. */
+/* Sends image and clut from the drawing chain. */
 void OtSetImageT32s(VRAM_OT_SET_TAG *ot, u32 no)
 {
     VRAM_INFO *info = &Vinfo[no];
@@ -1245,7 +1246,7 @@ void OtSetImageT32s(VRAM_OT_SET_TAG *ot, u32 no)
     cOtw_tag.set_ot0((u32 *)&ot->tag[0], (u32 *)&ot->tag[1], OT_NUM - 2);
 }
 
-/* Notes the size of num palettes for textures of a format, and returns it. */
+/* Stores the size of num palettes for textures of a format, and returns it. */
 int RegistClutInfo(int kind, int no, int psm, int num)
 {
     int size = 0;
@@ -1275,7 +1276,7 @@ int CalcTotalClut()
     return total;
 }
 
-/* The address of a palette: those before it take the place that clutInfo says. */
+/* The address of a palette: clutInfo has the sizes of those before it. */
 int Get_clut_addr(int kind, int no)
 {
     no -= VinfoSub[kind].clutNo;
@@ -1292,10 +1293,10 @@ int Get_clut_addr16(int kind, u32 no, u32 page)
     return Get_clut_addr(kind, no) + page;
 }
 
-/* A free place in the main memory for a black picture. */
+/* Main memory that is used for a black image. */
 #define CLEAR_BUFFER ((u128 *)0x1000000)
 
-/* Makes the whole memory of the GS black, in 16 pieces. */
+/* Makes the whole GS memory black, in 16 pieces. */
 void Vram_clr()
 {
     sceGsLoadImage image;

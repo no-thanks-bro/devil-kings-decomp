@@ -1,4 +1,4 @@
-/* The sound library, as the game calls it: every function hands its work on to the file that does it. */
+/* The interface of the sound library: most functions only pass their work on to the file that does it. */
 #include "cse_.h"
 #include "cselib.h"
 #include "eflSifRpc.h"

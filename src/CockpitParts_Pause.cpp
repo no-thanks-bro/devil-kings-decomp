@@ -1,3 +1,4 @@
+/* The pause menu of a battle. */
 #include "CockpitParts_Pause.h"
 #include "cObj.h"
 #include "cScrSet.h"
@@ -45,11 +46,11 @@ struct BLOCK_BAR_POS
 
 struct CURSOR_BLINK
 {
-    f32 min;      /* 0x00: where it turns */
+    f32 min;      /* 0x00: the lower limit */
     f32 maxCheck; /* 0x04 */
     f32 max;      /* 0x08 */
     f32 minCheck; /* 0x0C */
-    f32 add;      /* 0x10: in a frame */
+    f32 add;      /* 0x10: per frame */
     f32 unused;   /* 0x14 */
 };
 
@@ -66,7 +67,7 @@ enum
     BGM_FADE_TIME = 45 /* back to the title */
 };
 
-/* The places in f_OptionMsg and f_ConfirmMsg: the lines that are always there, then the answers. */
+/* The indices in f_OptionMsg and f_ConfirmMsg: the lines that are always shown, then the answers. */
 enum
 {
     OPTION_MSG_MAX = 8,

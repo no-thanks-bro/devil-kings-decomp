@@ -1,3 +1,5 @@
+/* Reads a model file: its joints, its strips of triangles, and the pieces of clothes and armour from which some models
+   are assembled. */
 #include "cObj.h"
 #include "cEnemy.h"
 #include "cEmCtrl.h"
@@ -108,7 +110,7 @@ int cMdb::getRotFactor(int kind) const
     return (int)&getCombination(header)->rotFactor[kind];
 }
 
-/* Counts the strips of all pieces anew. */
+/* Counts the strips of all pieces again. */
 int cMdb::RecalcNumStrip()
 {
     u16 num = 0;
@@ -136,7 +138,7 @@ int cMdb::getTexOffset(int stripNo)
     return strip.getTextureNo();
 }
 
-/* The kind of the piece that has the strip. */
+/* Returns the kind of the piece that contains the strip. */
 int cMdb::getPartsKindByStripNo(int stripNo) const
 {
     int num = 0;
@@ -192,7 +194,7 @@ end:
     return (int)strip.strip;
 }
 
-/* The same as getStripPtr(), but 0 when there is none. */
+/* The same as getStripPtr(), but returns 0 if there is none. */
 int cMdb::getStripAddr(int stripNo)
 {
     int num = 0;
@@ -243,7 +245,7 @@ int cMdb::isExistMeshTbl() const
     return header->meshTbl != 0;
 }
 
-/* The piece that has the strip. */
+/* Returns the piece that contains the strip. */
 PMDL_HEADER *cMdb::getPMdlHeaderPointerbyStripNo(int stripNo) const
 {
     PMDL_HEADER *parts = NULL;

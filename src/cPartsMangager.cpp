@@ -1,3 +1,5 @@
+/* All pieces of models: loads the clothes and armour of the soldiers, and collects in each frame what is drawn with which
+   matrices. */
 #include "cObj.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
@@ -31,7 +33,7 @@
 enum
 {
     MATRIX_PACKET_SIZE = 217, /* in units of 16 bytes */
-    PRIM_OBJ_START0 = 0x13F9D, /* from m_pstPrimStart, for each of the two pictures */
+    PRIM_OBJ_START0 = 0x13F9D, /* from m_pstPrimStart, for each of the two frames */
     PRIM_OBJ_START1 = 0x84C0,
     PRIM_OBJ_MEMORY_MAX = 0xB1190,
     DRAW_PRIORITY = 39,
@@ -45,7 +47,7 @@ cPartsManager gPartsManager;
 cOriginParts *pgOriginParts = gOriginParts;
 cPartsManager *grPartsManager = &gPartsManager;
 
-/* The names of the files, for the machines of the developers. */
+/* The names of the files, for the developers' machines. */
 const char *partsFilePath[cPartsManager::PARTS_KIND_NUM][2] = {
     { "/muhon/room/Em/Parts/tea/", "/muhon/room/Em/Parts/tea/" },
     { "/muhon/room/Em/Parts/ude/", "/muhon/room/Em/Parts/ude/" },
@@ -158,7 +160,7 @@ int numInstTbl[39] = {
 u32 *pPartsMdlTbl[cPartsManager::PARTS_KIND_MAX][cPartsManager::PARTS_FILE_MAX] __attribute__((aligned(128)));
 u32 *pPartsTexTbl[cPartsManager::PARTS_KIND_MAX][cPartsManager::PARTS_FILE_MAX];
 
-/* Makes the pieces of all models that are loaded. */
+/* Creates the pieces of all loaded models. */
 void cPartsManager::RelateOriginPartsWithMdb()
 {
     int no = 0;
@@ -302,7 +304,7 @@ void cPartsManager::LoadPartsTextureDBM(u32 *mdbData, cMemory::HEAP_KIND heap, i
     }
 }
 
-/* The file that has the texture of a piece; texNo -1: none. */
+/* The file that contains the texture of a piece; texNo -1 = none. */
 void cPartsManager::GetPartsTexNo(int kind, int no, int *texKind, int *texNo)
 {
     if (kind >= PARTS_KIND_UNIQ) {
@@ -409,7 +411,7 @@ int cPartsManager::GetVramNoFromPRTSInfo(int partsNo)
     return vramNo;
 }
 
-/* Of several pieces with the same texture only the last one sends it. */
+/* If several pieces use the same texture, only the last one sends it. */
 void cPartsManager::PrepareRealTimeSendFlag()
 {
     realTimeSendFlag = new (cMemory::HEAP_DEFAULT, 1, SOURCE_FILE, 1117) u8[numOriginParts];
@@ -451,7 +453,7 @@ void ResetSpramMat()
     sprMatCt = 1;
 }
 
-/* The next free one. A slip: the -1 is taken from the address and not from the number, as it is below. Nobody calls it. */
+/* The next free matrix. A slip: the -1 is subtracted from the address and not from the index, as it is below. Never called. */
 MTX *GetSpramMat()
 {
     if (sprMatCt < SPR_MAT_MAX) {
@@ -469,7 +471,7 @@ MTX *GetSpramMat(int no)
     return &proxyMat[no - SPR_MAT_MAX];
 }
 
-/* Gives a model the pieces that were made from its file. */
+/* Gives a model the pieces that were created from its file. */
 void cPartsManager::SetDrawData(cObj *obj)
 {
     u32 data = obj->mdbData;
@@ -547,7 +549,7 @@ void cPartsManager::SetOriginParts(int no, cOriginParts *parts)
     }
 }
 
-/* The model obj wears the piece no in this picture. */
+/* The model obj uses the piece no in this frame. */
 void cPartsManager::AddInstanceParts(int no, cObj *obj, int alpha)
 {
     if (alpha == 0) {
@@ -566,7 +568,7 @@ void cPartsManager::AddInstanceParts(int no, cObj *obj, int alpha)
     numInstanceParts++;
 }
 
-/* Two tags of tags lead to the matrices: first the part behind the joints, then the packet from its start. */
+/* Two tags refer to the matrices: the first to the part after the joints, the second to the start of the packet. */
 void cPartsManager::SetGlobalMatrix2DMA(u8 refMeshNo, u8 numBone, QWORD *matrix, PARTS_TRANS_TAGS *tags)
 {
     if (refMeshNo == cOriginParts::NO_REF_MESH)
@@ -592,7 +594,7 @@ void cPartsManager::SetGlobalMatrix2DMA(u8 refMeshNo, u8 numBone, QWORD *matrix,
     matrix->w[3] = VIF_SET_UNPACK_V4_32(0, matOfs + 1);
 }
 
-/* How many models are drawn in this picture, and how many of them are effects. */
+/* How many models are drawn in this frame, and how many of them are effects. */
 int g_numDrawCObj = 0;
 int g_numDrawEfm = 0;
 PARTS_TRANS_TAGS testTag; /* not used. GUESS: the type */
@@ -606,7 +608,7 @@ static inline void SetMatrixPointers(cObj *obj, int &matNo)
     obj->lightDirMat = GetSpramMat(matNo++);
 }
 
-/* Makes the packets of all models: which piece is drawn how often, and with which matrices. */
+/* Creates the packets of all models: how often each piece is drawn, and with which matrices. */
 void cPartsManager::PrepareTrans()
 {
     int bufferNo = Sys.bufferNo;
@@ -911,7 +913,7 @@ void cPartsManager::SetOT()
             }
             if (realTimeSendFlag && realTimeSendFlag[i] && originParts[i]->numPartsTag == 0 && originParts[i]->numPartsTagAlpha != 0) {
                 int vramNo = GetVramNoFromPRTSInfo(i);
-                if (vramNo > 0) { /* leaves out the texture 0, unlike above */
+                if (vramNo > 0) { /* skips texture 0, unlike above */
                     VRAM_INFO *info = &Vinfo[vramNo];
                     if (info->callImage[0].w[0]) {
                         ChangeTbpT32(vramNo, VinfoSub[VRAM_RTRANS0].addr);

@@ -1,3 +1,5 @@
+/* The map of the display, with the units, the player and the markers; the bars and names over the enemies; the sign over
+   the player. */
 #include "CockpitParts_Map.h"
 #include "cObj.h"
 #include "cScrSet.h"
@@ -16,7 +18,7 @@
 #define DISPLAY_WIDTH 512.0f
 #define DISPLAY_HEIGHT 448.0f
 
-/* The part of a stage that is on its map. */
+/* The area of a stage that its map shows. */
 struct MAP_AREA
 {
     f32 left;
@@ -26,7 +28,7 @@ struct MAP_AREA
     f32 angle;
 };
 
-/* The last one: for rooms that are no stage. */
+/* The last entry is for rooms that are not stages. */
 static MAP_AREA f_MapArea[STAGE_NUM + 1] = {
     { -1672.3f, 229.3f, 3595.5f, 5497.1f, 0.0f },
     { 1273.0f, 442.7f, 4500.1f, 3669.9f, PI },
@@ -51,7 +53,7 @@ static MAP_AREA f_MapArea[STAGE_NUM + 1] = {
 };
 /* Of the texture with the names: a pixel is left out at each edge. */
 static f32 f_NameMargin = 0.00390625f;
-/* The bar of an enemy that is stronger for a while. */
+/* The bar of an enemy that is temporarily stronger. */
 VEC g_vLifeBar_Color_basara = { 230.0f, 185.0f, 32.0f, 128.0f };
 /* His frames: for each size, and without the bar. */
 static TEX f_BasaraFrameTex[cCockpit_EnemyGauge::BAR_KIND_MAX] = {
@@ -66,7 +68,7 @@ static VEC f_BasaraFrameXYWH[cCockpit_EnemyGauge::BAR_KIND_MAX] = {
     { 0.0f, -1.0f, 128.0f, 71.0f },
 };
 
-/* The effects when a point appears on the map or goes. */
+/* The effects when a point on the map appears or disappears. */
 enum
 {
     EFF_GENERATE_ENEMY = 702,
@@ -791,6 +793,7 @@ int cEventPoint::actEffect()
         switch (SetAction_Reverse(this, &act, pAction, true, false)) {
         case ACTION_START:
             poly->DrawOff();
+            /* fall through */
         case ACTION_IN:
         case ACTION_WAIT:
         case ACTION_OUT:
@@ -817,6 +820,7 @@ int cEventPoint::actEffect()
             }
             setAction(ACTION_END);
             poly->DrawOff();
+            /* fall through */
         case ACTION_END:
             poly->DrawOff();
             isUse = 0;

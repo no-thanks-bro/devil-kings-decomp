@@ -3,7 +3,7 @@
 #include "PlayerFixData.h"
 #include "eArmyId.h"
 
-/* All tables here go by LORD; the last one is a second Xavier. */
+/* All tables here are indexed by LORD; the last entry is a second Xavier. */
 
 /* The player: mdbNo, t32No, pkmNo, pksNo */
 PLAYER_FIX_DATA PlayerFixData[22] = {
@@ -31,7 +31,7 @@ PLAYER_FIX_DATA PlayerFixData[22] = {
     { 2751, 3767, 2583, 2627, 988 }
 };
 
-/* The same characters as enemies and friends */
+/* The same characters as enemies and allies */
 PLAYER_FIX_DATA EmPlayerFixData[22] = {
     { 2730, 3746, 2542, 2594, 988 },
     { 2731, 3747, 2543, 2595, 988 },

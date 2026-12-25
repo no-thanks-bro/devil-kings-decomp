@@ -1,8 +1,9 @@
+/* The sequence of a motion: which flags and sounds it has between two frames. */
 #include "cSequence.h"
 #include "cDebug.h"
 #include <new>
 
-/* The sound of an entry; if it has none, the one before stays. */
+/* The sound of an entry; if it has none, the previous one stays. */
 inline int NewSe(int se, int before)
 {
     if (se != SeqKey::NO_SE)
@@ -237,7 +238,7 @@ u32 cSequence::getFlag_Rev(f32 from, f32 to, u32 no, u32 *nextNo, u16 *se)
             return flag;
         }
         if (frame - nextFrame == info->interval) {
-            /* A slip: <= in the place of >=, so that the entry before counts only for the second one. */
+            /* A slip: <= in place of >=, so the previous entry counts only for the second one. */
             if (frame != to && (int)(no - 1) <= 0)
                 flag = first->flag & get(no - 1)->flag;
             else

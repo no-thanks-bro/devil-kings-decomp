@@ -1,3 +1,4 @@
+/* The voices of the characters. Other streams are quieter while one plays. */
 #include "cVoice.h"
 #include "cADX.h"
 

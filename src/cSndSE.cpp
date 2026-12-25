@@ -1,3 +1,4 @@
+/* The sound effects: loads the sound banks into the memory of the sound chip, places the listener, sets volume and reverb. */
 #include "cSndSE.h"
 #include "cMemory.h"
 
@@ -71,7 +72,7 @@ void cSndSE::main()
     if (isInit != 1)
         return;
     if (Flg_ck(Sys.sysFlag, SYS_STAGE)) {
-        /* the ear is between the camera and the player */
+        /* the listener is between the camera and the player */
         cQUATERNION q;
         VEC up;
         MTX rot;

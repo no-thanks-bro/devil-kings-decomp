@@ -1,3 +1,4 @@
+/* Which targets an attack hits: compares the sphere of the attack with the spheres of the bodies. */
 #include "Damage.h"
 #include "cEnemy.h"
 #include "cEmCtrl.h"
@@ -76,7 +77,7 @@ void cDamage::hit_param_set(cEnemy *target, cYarare *yarare)
     }
 }
 
-/* Looks whom the blow hits: the player, the enemies, what is thrown and the places of the rooms that can be hit. Returns whether it was somebody. */
+/* Checks what the attack hits: the player, the enemies, projectiles and the parts of the rooms that can be hit. Returns whether it hit anything. */
 int cDamage::attack_ck()
 {
     cYarare *yarare;
@@ -126,7 +127,7 @@ int cDamage::attack_ck()
                     for (i = 0; i < ATK_HIT_MAX; i++) {
                         if (length < hitLength[i]) {
                             hitLength[i] = length;
-                            hitEm[hitNum] = pl; /* behind the last place: the game means hitEm[i] */
+                            hitEm[hitNum] = pl; /* a slip: hitNum is behind the end of the array here; it should be hitEm[i] */
                         }
                     }
                 }

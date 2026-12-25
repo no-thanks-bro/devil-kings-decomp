@@ -1,3 +1,4 @@
+/* An image: a quad with one of several palettes of its texture, for letters. */
 #include "cIdPolyChar.h"
 #include "cObj.h"
 #include "cScrSet.h"
@@ -70,7 +71,7 @@ int cIdPolyChar::Trans(u32 *packet_, u32 *end)
     *p++ = SCE_GS_SET_TEX1(0, 0, SCE_GS_LINEAR, SCE_GS_LINEAR_MIPMAP_LINEAR, 1, 0, -200);
     *p++ = SCE_GS_TEX1_1;
     if (tex0.PSM == SCE_GS_PSMT4) {
-        /* loads all palettes at once, as if it were one with 256 colours */
+        /* loads all palettes at once, as if they were one with 256 colours */
         tex0.PSM = SCE_GS_PSMT8;
         tex0.CSA = 0;
         tex0.CLD = 1;

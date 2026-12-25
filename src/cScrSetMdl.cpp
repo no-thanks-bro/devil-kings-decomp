@@ -1,3 +1,4 @@
+/* A single model of the scenery. */
 #include "cScrSetMdl.h"
 #include "AtariCtrl.h"
 #include "cCamera.h"

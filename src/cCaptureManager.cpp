@@ -1,3 +1,4 @@
+/* Writes screenshots to a file on the developers' PC. */
 #include "cCaptureManager.h"
 #include "global.h"
 #include "libgs.h"
@@ -8,12 +9,12 @@
 enum
 {
     CAPTURE_WIDTH = 512,
-    CAPTURE_HEIGHT = 224, /* of one half */
+    CAPTURE_HEIGHT = 224, /* of one field */
     CAPTURE_NAME_SIZE = 64
 };
 
-/* The start of a picture file of Windows (BMP). Its numbers do not lie at even places, so they are written as bytes, the
-   lowest one first. */
+/* The header of a Windows image file (BMP). Its numbers are not aligned, so they are written as bytes, the lowest one
+   first. */
 struct BMP_HEADER
 {
     u8 type[2];
@@ -47,7 +48,7 @@ struct BMP_COLOR
 enum
 {
     BMP_INFO_SIZE = 40,   /* the header from infoSize on */
-    PELS_PER_METER = 3780 /* 96 in an inch */
+    PELS_PER_METER = 3780 /* 96 per inch */
 };
 
 struct BMP_FIELD
@@ -174,7 +175,7 @@ void cCaptureManager::capture1()
 
     StoreImage(CAPTURE_IMAGE, sys->draw1Now->frame1.FBP * 32, CAPTURE_WIDTH / 64, SCE_GS_PSMCT32, 0, 0, CAPTURE_WIDTH, CAPTURE_HEIGHT);
     CAPTURE_FIELD->header = BmpHeaderField;
-    /* The lines of the file go from the bottom to the top. */
+    /* The rows of the file go from the bottom to the top. */
     BMP_COLOR *line = CAPTURE_FIELD->color[CAPTURE_HEIGHT];
     for (u32 y = 0; y < CAPTURE_HEIGHT; y++) {
         line -= CAPTURE_WIDTH;

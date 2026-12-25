@@ -1,3 +1,5 @@
+/* A battle from loading to its end: loads the room, the characters and the sounds, runs everything in each frame, and
+   frees it. */
 #include "cObj.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"

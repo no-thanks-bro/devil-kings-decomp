@@ -1,3 +1,4 @@
+/* A class around the sound library cse_.c. */
 #include "Cse.h"
 #include "cse_.h"
 #include "eflSifRpc.h"

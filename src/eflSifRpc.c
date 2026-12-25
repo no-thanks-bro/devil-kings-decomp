@@ -1,4 +1,4 @@
-/* The requests to the I/O processor. */
+/* Sends the requests to the I/O processor. */
 #include "eflSifRpc.h"
 #include "cselib.h"
 #include "eekernel.h"
@@ -43,7 +43,7 @@ static u8 *receive_buffer;
 static u32 send_size;
 static u32 receive_size;
 
-static int rpc_sema; /* made, but never waited for */
+static int rpc_sema; /* created, but never waited for */
 
 int flSifRpcInit()
 {

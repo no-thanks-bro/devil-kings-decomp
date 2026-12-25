@@ -1,3 +1,5 @@
+/* An image of the menus or the display: position, colour, rotation, parent. Also the properties of an image in a file
+   (PolyData) and the textures (cTexManager). */
 #include "cIdObject.h"
 #include "cObj.h"
 #include "cScrSet.h"
@@ -219,7 +221,7 @@ void cIdObject::SetTrans(f32 *trans)
     pos[RIGHT_BOTTOM][1] += trans[1];
 }
 
-/* Around the point 0, 0. */
+/* Rotates the image around the point 0, 0. */
 void cIdObject::SetRot(f32 angle)
 {
     MTX mat;
@@ -231,7 +233,7 @@ void cIdObject::SetRot(f32 angle)
     sceVu0ApplyMatrix(pos[RIGHT_BOTTOM], mat[0], pos[RIGHT_BOTTOM]);
 }
 
-/* Around its middle. Turns that add up to 0 count as none. */
+/* Rotates the image around its centre. Angles that add up to 0 count as no rotation. */
 void cIdObject::SetRotation(f32 *rot)
 {
     f32 sum = rot[0] + rot[1] + rot[2];
@@ -338,7 +340,7 @@ void cIdObject::set(const f32 *rect, const f32 *rgba_, const f32 *rot_, int prio
     }
 }
 
-/* 0 or -1 leaves the value as it is */
+/* 0 or -1 leaves a value unchanged */
 void cIdObject::set_XYWH(const f32 *xywh, const f32 *rgba_, const f32 *rot_, int priority_, u32 center_, int blendType_)
 {
     if (center_ != 0xFFFFFFFF) {
@@ -377,7 +379,7 @@ void cIdObject::set_XYWH_rapid(const f32 *xywh, const f32 *rgba_, const f32 *rot
     }
 }
 
-/* As seen from the parent. In all four functions a pointer can be 0, and blendType is not given back. */
+/* The values relative to the parent. In all four functions a pointer can be 0, and blendType is not returned. */
 void cIdObject::get(f32 *rect, f32 *rgba_, f32 *rot_, int *priority_, u32 *center_, int *blendType_) const
 {
     if (rect) {
@@ -444,7 +446,7 @@ void cIdObject::get_XYWH(f32 *xywh, f32 *rgba_, f32 *rot_, int *priority_, u32 *
     }
 }
 
-/* The same as they are on the screen, not seen from the parent. */
+/* The same in screen coordinates, not relative to the parent. */
 void cIdObject::get_global(f32 *rect, f32 *rgba_, f32 *rot_, int *priority_, u32 *center_, int *blendType_) const
 {
     if (rect) {
@@ -495,7 +497,7 @@ void cIdObject::getParent(cIdObject **parent_)
     *parent_ = parent;
 }
 
-/* Moves it from its place seen from the parent to the one on the screen. */
+/* Converts the position relative to the parent to the position on the screen. */
 void cIdObject::update()
 {
     if (parent && isUpdate_XYWH()) {
@@ -1005,13 +1007,13 @@ int cTexManager::registTexureRealTimeSend(void *file, u32 fileNo, int vramKind)
 
 u32 cTexManager::getVinfoNo(u32 texNo)
 {
-    if (max < texNo) { /* one too far: max itself has no place */
+    if (max < texNo) { /* a slip: max itself is let through, but has no slot */
         return 0;
     }
     return vinfoNo[texNo];
 }
 
-/* The no-th texture (from 1) that is there; *texNo gets its number. It looks only at the first getRegistNum() places, not at all max. */
+/* Returns the no-th texture (from 1) that is registered; *texNo gets its index. Searches only the first getRegistNum() slots, not all max. */
 u32 cTexManager::getVinfoNoExist(u32 no, u32 *texNo)
 {
     u32 count = 0;

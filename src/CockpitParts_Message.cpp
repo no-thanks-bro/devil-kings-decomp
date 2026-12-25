@@ -1,3 +1,4 @@
+/* The messages of the display: who speaks, his face, the text and the voice. */
 #include "CockpitParts_Message.h"
 #include "cObj.h"
 #include "cScrSet.h"
@@ -42,7 +43,7 @@ static u8 RoomFaceKindTbl[28] = {
 };
 static f32 NameY = 52.0f;
 
-/* Does the speaker of prev go on speaking in next? */
+/* Whether next has the same speaker as prev. */
 static inline int isSameSpeaker(const MsgPageInfo *next, const MsgPageInfo *prev)
 {
     int isSame = 0;
@@ -271,6 +272,7 @@ void cCockpit_CharactorMessage::act_PopMessage()
         poly[POLY_FACE].xywh[3] = height;
         poly[POLY_NAME].xywh[1] = NameY;
         setAction(ACTION_FACE_IN);
+        /* fall through */
     case ACTION_FACE_IN: {
         ActionPeace act;
 
@@ -452,6 +454,7 @@ void cActSetEffect::move()
     case cActionCtrl::ACTION_START:
         room->get_pCockpit()->playEffectID(effectNo, pos, priority, cCockpit::EFFECT_KIND);
         action.setAction(cActionCtrl::ACTION_IN);
+        /* fall through */
     case cActionCtrl::ACTION_IN:
         if ((u32)action.getFrame() % REPEAT_TIME == 0)
             room->get_pCockpit()->playEffectID(effectNo, pos, priority, cCockpit::EFFECT_KIND);
@@ -580,6 +583,7 @@ void cCockpit_TacticsMessage::act_PopMessage()
         textWidth = pCockpit->getMsgManager()->getMsgDrawSize(msgNo, pageNo, 1.0f, 1.0f).w;
         inAction.setAction(ACTION_IN);
         popCtrl->setAction(ACTION_IN);
+        /* fall through */
     case ACTION_IN: {
         ActionPeace act;
 

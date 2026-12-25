@@ -1,3 +1,4 @@
+/* The effects with one image: smoke, sparks, shadows, ribbons. */
 #include "cObj.h"
 #include "cEnemyHuman.h"
 #include "cEffEsp.h"
@@ -15,7 +16,7 @@
 #include "sub_draw.h"
 #include "vu0.h"
 
-/* The depth in front of everything: the largest number of 16 bits. */
+/* The depth in front of everything: the largest 16-bit number. */
 #define DEPTH_FRONT 65535.0f
 
 /* The place in the order of drawing, 0 to 31, by the distance from the camera: 10 at the camera, one more for each 64, and after 31
@@ -37,13 +38,13 @@ enum
 
 enum
 {
-    BOUND_MAX = 3 /* MOVE_BOUND: how often it touches the ground */
+    BOUND_MAX = 3 /* MOVE_BOUND: the number of times it touches the ground */
 };
 
 /* GUESS: the type; it is 0 and nothing reads it. */
 f32 ofsofsofs = 0.0f;
 
-/* One picture: smoke, a spark, a shadow. NULL if its texture is not loaded. */
+/* An effect with one image: smoke, a spark, a shadow. Returns NULL if its texture is not loaded. */
 cEFF_ESP *cEFF_ESP::espSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u16 coreFlg, u16 kind, u8 group)
 {
     VEC effPos;
@@ -171,7 +172,7 @@ void cEFF_ESP::espDisp(u8 on, u32 no, u32 kind, MTX *mat, cObj *obj)
     }
 }
 
-/* 0 = it has ended. */
+/* Returns 0 when the effect has finished. */
 int cEFF_ESP::move()
 {
     if (!ckEffBeFlg(EFF_BE_USE))
@@ -236,7 +237,7 @@ void cEFF_ESP::common_move()
     }
 }
 
-/* Flies to the first joint of obj and hits it. For five seconds, faster and faster; after three it turns more sharply. */
+/* Flies to the first joint of obj and hits it. Lasts five seconds and gets faster and faster; after three seconds it turns more sharply. */
 void cEFF_ESP::esp_move06()
 {
     cObj *target = obj;
@@ -247,7 +248,7 @@ void cEFF_ESP::esp_move06()
             setRno01(1, 0);
             if (target)
                 effect_sys.emi_set(EFF_HOMING, NULL, NULL, getMyMatUniq(), NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-            copyVec(basePos, data->spd); /* here its speed: straight ahead */
+            copyVec(basePos, data->spd); /* used as its speed here: straight ahead */
             basePos[2] = 1.0f;
             ang[0] = -89.0f * PI / 180.0f;
             count = 0;
@@ -315,7 +316,7 @@ void cEFF_ESP::esp_move01()
     }
 }
 
-/* The same at the height of the one who hit obj. */
+/* The same at the height of the position where obj was hit. */
 void cEFF_ESP::esp_move07()
 {
     cEnemy *em = (cEnemy *)obj;
@@ -337,7 +338,7 @@ void cEFF_ESP::esp_move07()
     }
 }
 
-/* Turns around its emitter: size[1] in each frame. */
+/* Rotates around its emitter by size[1] per frame. */
 void cEFF_ESP::esp_move02()
 {
     MTX m;
@@ -387,7 +388,7 @@ void cEFF_ESP::esp_move03()
     }
 }
 
-/* Stands still and unseen until the player comes into its block. */
+/* Is stopped and hidden until the player enters its block. */
 void cEFF_ESP::esp_move04()
 {
     switch (rno0) {
@@ -408,7 +409,7 @@ void cEFF_ESP::esp_move04()
     }
 }
 
-/* Falls to the ground (the height of obj, or of what carries it) and ends when it hits it for the third time. */
+/* Falls to the ground (the height of obj, or of what carries it) and ends when it hits the ground for the third time. */
 void cEFF_ESP::esp_move05()
 {
     if (rno0 == 0) {
@@ -691,7 +692,7 @@ void cEFF_ESP::init_common()
     }
 }
 
-/* buf and end are the room for packets that polyline_draw() looks at. Returns the size of the packet, 0 = nothing to draw. */
+/* buf and end: the memory for packets that polyline_draw() checks. Returns the size of the packet, 0 = nothing to draw. */
 int cEFF_ESP::draw(u32 *buf, u32 *end)
 {
     if (beFlg & EFF_BE_DRAW) {
@@ -805,7 +806,7 @@ int cEFF_ESP::sprite_draw(cEFF_ESP *, u32 *, u32 *)
     corner[1][0] += x * (2.0f - anm->head->centerX);
     corner[1][1] += y * (2.0f - anm->head->centerY);
     corner[1][3] = 1.0f;
-    /* the picture as it is, both sides changed over, left and right, top and bottom */
+    /* the image as it is, mirrored in both directions, mirrored left to right, mirrored top to bottom */
     if (turnAxis == 0) {
         uv[0][0] = pat->uv[0];
         uv[0][1] = pat->uv[1];
@@ -913,7 +914,7 @@ int cEFF_ESP::poly2d_draw(cEFF_ESP *, u32 *, u32 *)
         corner[i][2] = axis[2];
         corner[i][3] = 1.0f;
     }
-    /* the picture as it is, both sides changed over, left and right, top and bottom */
+    /* the image as it is, mirrored in both directions, mirrored left to right, mirrored top to bottom */
     if (turnAxis == 0) {
         uv[0][0] = pat->uv[0];
         uv[0][1] = pat->uv[1];
@@ -1038,7 +1039,7 @@ int cEFF_ESP::poly3d_draw(cEFF_ESP *, u32 *, u32 *)
     return packetSize[Sys.bufferNo];
 }
 
-/* A band from pos to size, as wide as scale. buf and end are the room for its packet. */
+/* A ribbon from pos to size, as wide as scale. buf and end are the memory for its packet. */
 int cEFF_ESP::polyline_draw(cEFF_ESP *p, u32 *buf, u32 *end)
 {
     VEC cur;
@@ -1133,7 +1134,7 @@ int cEFF_ESP::polyline_draw(cEFF_ESP *p, u32 *buf, u32 *end)
     sceVu0FTOI0Vector(tagPtr->packet[Sys.bufferNo].vertex[0].rgba, color);
     sceVu0FTOI4Vector(tagPtr->packet[Sys.bufferNo].vertex[0].pos, corner[0]);
     tagPtr->packet[Sys.bufferNo].vertex[0].posHalf[1] |= EFF_NO_DRAW;
-    /* a triangle is only drawn when none of its three corners is outside */
+    /* a triangle is drawn only if none of its three corners is outside */
     bits = clip[0];
     sceVu0DivVector(tagPtr->packet[Sys.bufferNo].vertex[1].uv, uv[1], w[0]);
     sceVu0FTOI0Vector(tagPtr->packet[Sys.bufferNo].vertex[1].rgba, color);

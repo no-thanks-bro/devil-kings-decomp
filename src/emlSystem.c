@@ -1,3 +1,4 @@
+/* The settings for all sounds: stereo or mono, volumes, fades. */
 #include "emlSystem.h"
 #include "cselib.h"
 #include "eflSifRpc.h"

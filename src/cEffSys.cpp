@@ -1,3 +1,4 @@
+/* The effect system: loads the files, starts, stops and deletes effects, and runs and draws their lists. */
 #include "cEnemy.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
@@ -24,7 +25,7 @@
 
 #define SOURCE_FILE "D:/muhon/prog/cEffSys.cpp"
 
-/* The effects of the feet of a player: one line for each kind of ground. */
+/* The effects of the feet of a player: one row for each kind of ground. */
 LEG_EFF_TBL PlLegEffTbl[LEG_EFF_MAX] = {
     { { 5, 6, 578 } },
     { { 49, 50, 578 } },
@@ -38,7 +39,7 @@ LEG_EFF_TBL PlLegEffTbl[LEG_EFF_MAX] = {
     { { 258, 259, 578 } },
 };
 
-/* The effects of the feet of an enemy: one line for each kind of ground. */
+/* The effects of the feet of an enemy: one row for each kind of ground. */
 LEG_EFF_TBL EmLegEffTbl[LEG_EFF_MAX] = {
     { { 52, 6, 578 } },
     { { 508, 50, 578 } },
@@ -52,7 +53,7 @@ LEG_EFF_TBL EmLegEffTbl[LEG_EFF_MAX] = {
     { { 258, 259, 578 } },
 };
 
-/* The mud of each room: for the enemies, then for the players. */
+/* The mud effects of each room: for the enemies, then for the players. */
 NUKARUMI_TBL nukarumi_tbl[18] = {
     { { { 261, 173, 578 } }, { { 170, 173, 578 } } },
     { { { 706, 708, 578 } }, { { 707, 708, 578 } } },
@@ -257,7 +258,8 @@ void cEFF_SYSTEM::efmTexFree()
         break;
     }
 
-    u16 effTex = 1; /* the texture that goes to those of the effects, not to those of the enemies; no entry has it */
+    u16 effTex = 1; /* models with this texture file send it to the area of the effects (VRAM_EFF), the others to that
+                       of the enemies; no entry has it */
     for (int i = 0; i < efmMdlNum; i++) {
         cEfm *obj = new (cMemory::HEAP_EFFECT, 0, SOURCE_FILE, 439) cEfm;
         ObjLoad.t32Load(effect_sys.efmMdlTbl[i].t32No, cMemory::HEAP_DEFAULT);
@@ -871,7 +873,7 @@ void cEFF_SYSTEM::emi_move()
     }
 }
 
-/* Puts an emitter into the list of its group. */
+/* Adds an emitter to the list of its group. */
 inline void addEmiWork(cEFF_SYSTEM *sys, cEFF_EMI *p, u8 group, u16 isCtrl)
 {
     if (isCtrl == 0)
@@ -1526,7 +1528,7 @@ void cEFF_SYSTEM::pl_kage_disp(u8 on)
     eff_disp(on, PL_EFF_KAGE_BODY_2, EFF_NONE, NULL, NULL);
 }
 
-/* Ends the effects that were not asked for in this frame. */
+/* Ends the effects that were not requested in this frame. */
 void cEFF_SYSTEM::kiseki_move()
 {
     for (u32 i = 0; i < KEEP_MAX; i++) {
@@ -1729,7 +1731,7 @@ void cEFF_SYSTEM::blur_disp(u8, u32, u32, MTX *, cObj *)
 {
 }
 
-/* When all places are taken: one effect without EFF_CORE_PRIORITY ends. */
+/* When all slots are taken: ends one emitter without EFF_CORE_PRIORITY. */
 void cEFF_SYSTEM::emi_pri_kill()
 {
     for (u32 i = 0; i < GROUP_MAX; i++) {

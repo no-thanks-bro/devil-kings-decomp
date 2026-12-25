@@ -1,4 +1,4 @@
-/* The message during a battle that the controller is missing. */
+/* The message during a battle that the controller is not connected. */
 #include "cPadWarning.h"
 #include "cObj.h"
 #include "cScrSet.h"

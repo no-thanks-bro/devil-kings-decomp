@@ -1,3 +1,4 @@
+/* Creates the room of the battle, whose class is in the loaded module, and runs it. */
 #include "cObj.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"

@@ -1,3 +1,4 @@
+/* The sound output mode that the player selected. */
 #include "cSoundManager.h"
 #include "cADX.h"
 #include "cSndSE.h"

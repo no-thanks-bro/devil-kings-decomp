@@ -1,3 +1,4 @@
+/* A model: its joints, textures, pieces, light and transparency. */
 #include "cObj.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
@@ -38,7 +39,7 @@ void Trans_Clipmatrix_set()
     T_Wc[3][2] = -(2.0f * farZ * nearZ) / (farZ - nearZ);
     T_Wc[3][3] = 0.0f;
     capVu0MulMatrix2(T_Wc, T_Wc, view);
-    sceVu0InversMatrix(T_Iwc, T_Wc); /* not used: the next lines write another matrix there */
+    sceVu0InversMatrix(T_Iwc, T_Wc); /* not used: the next lines overwrite it */
 
     sceVu0UnitMatrix(T_Iwc);
     T_Iwc[0][0] = dist * aspectX * size / nearZ;

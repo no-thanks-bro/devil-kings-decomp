@@ -1,3 +1,4 @@
+/* The texts: loads the files with texts and fonts, reads the control codes, and draws the letters. */
 #include "cMsgManager.h"
 #include "cObj.h"
 #include "cScrSet.h"
@@ -18,10 +19,10 @@ VEC f_vColorTable[] = {
     { 196.0f, 196.0f, 96.0f, 128.0f },
 };
 
-/* The textures of the font have 256 x 256 pixels, from 0 to 255. */
+/* The font textures are 256 x 256 pixels, from 0 to 255. */
 #define FONT_UV_SCALE (1.0f / 255.0f)
 
-/* Added to the place of a letter in its texture: the lines above and below it stay out. */
+/* Added to the texture coordinates of a letter: leaves out the lines above and below it. */
 static VEC fontUvAdd = { 0.0f, 0.35f * FONT_UV_SCALE, -0.0f, -0.35f * FONT_UV_SCALE };
 
 /* The signs of MSG_TAG_EXTERNAL_CHAR */
@@ -465,7 +466,7 @@ int cMsgManager::loadTex(u32 file0, u32 file1, u32 file2, u32 file3, u32 file4, 
         grIdStrManager->RegistTexture(file0, texNo + 1, VRAM_RTRANS0, priority);
         texNum = 1;
     }
-    /* a slip: file0 in all the others too */
+    /* a slip: file0 is used for all the others too */
     if (file1 != FILE_NONE) {
         grIdStrManager->RegistTexture(file0, texNo + 2, VRAM_RTRANS0, priority);
         texNum = 2;
@@ -658,7 +659,7 @@ MsgType cMsgManager::getMsgType(u32 no)
     return type;
 }
 
-/* The code stands at the beginning, but others may come first. */
+/* The code is at the start of the text, but others may come before it. */
 #define MSG_PRIORITY_SEARCH 8
 
 int cMsgManager::getMsgPriority(u32 no)
@@ -748,7 +749,7 @@ int cMsgManager::getMsgInfo0(u32 no, MsgInfo *info, bool isReplace)
         }
     }
 
-    /* A page without a time takes that of the page before it and some more. */
+    /* A page without a time gets the default time; directly after a page with a time, it gets that time plus the default. */
     s16 time = 0;
     int isTimeSet = 0;
     for (s16 i = 0; i < info->pageNum; i++) {
@@ -1122,7 +1123,7 @@ f32 cMsgManager::drawFloat(f32 value, f32 x, f32 y, f32 scaleX, f32 scaleY, f32 
 {
     f32 w = 0.0f;
     if (isRight == true) {
-        /* a slip: 0 in the place of digits, so that the width of the part behind the point is wrong */
+        /* a slip: 0 in place of digits, so the width of the fractional part is wrong */
         x -= getValueW_float(value, scaleX, 0);
     }
     int whole = (int)value;
@@ -1133,7 +1134,7 @@ f32 cMsgManager::drawFloat(f32 value, f32 x, f32 y, f32 scaleX, f32 scaleY, f32 
         w += marginX;
         int part = (int)((value - whole) * powf(10.0f, digits));
         part = abs(part);
-        /* another one: 1.05 is shown as 1.5, the 0 is not drawn */
+        /* another slip: 1.05 is shown as 1.5, the 0 is not drawn */
         w += drawInt(part, x + w, y, scaleX, scaleY, rgba, false, 0, center);
         w += marginX;
     }

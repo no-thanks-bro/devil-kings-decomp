@@ -1,3 +1,4 @@
+/* The table of the sounds: starts a sound by its number, with the parameters from the table. */
 #include "emlTsb.h"
 #include "cselib.h"
 #include "emlSe.h"

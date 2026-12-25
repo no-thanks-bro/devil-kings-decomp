@@ -1,3 +1,4 @@
+/* Starts, stops and changes single sounds; each function puts a request into the queue. */
 #include "emlSe.h"
 #include "cselib.h"
 #include "eflSifRpc.h"

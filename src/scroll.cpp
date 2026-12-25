@@ -1,3 +1,4 @@
+/* The ground of a room: finds the cells that the camera sees, and draws them. */
 #include "cObj.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
@@ -19,15 +20,13 @@
 
 #define SOURCE_FILE "D:/muhon/prog/scroll.cpp"
 
-/* The size of a square of the ground. */
-
-/* The most parts of models that the ground of a room has. */
+/* The maximum number of pieces that the ground of a room has. */
 #define SCR_PARTS_MAX 600
 
-/* No square in this place of scrClipTblOfs. */
+/* No cell in this entry of scrClipTblOfs. */
 #define CLIP_OFS_NONE 15
 
-/* How far to the back the ground is in the order of drawing. */
+/* The priority of the ground in the drawing order: far behind. */
 #define SCROLL_OT_PRIORITY 750
 
 /* The memory for the packets of the drawing hardware (cOriginParts::PreparePrimMemory()), in units of 16 bytes. */
@@ -35,11 +34,11 @@
 #define SOBJ_PRIM_MEMORY (SOBJ_PRIM_MAX * SOBJ_PRIM_SIZE)
 enum
 {
-    PRIM_TEST_START0 = 0x212C5, /* from m_pstPrimStart, for each of the two pictures */
+    PRIM_TEST_START0 = 0x212C5, /* from m_pstPrimStart, for each of the two frames */
     PRIM_TEST_START1 = 0x1FA7A
 };
 
-/* The quarter of its square in which the camera stands. */
+/* The quarter of its cell in which the camera is. */
 enum
 {
     QUARTER_RIGHT = 1,
@@ -86,8 +85,8 @@ SCR_CLIP_DIST g_scrObjClipDist[] = {
     { 500.0f, 380.0f },
 };
 
-/* The squares that are drawn, seen from the one with the camera: for each direction of the camera and each quarter of
-   its square. */
+/* The cells that are drawn, relative to the one with the camera: for each direction of the camera and each quarter of
+   its cell. */
 int scrClipTblOfs[8][4][DRAW_BLOCK_MAX][2] = {
     {
         {
@@ -764,7 +763,7 @@ void cScroll::Move()
 
 void cScroll::CalcDrawObject() {}
 
-/* Finds the squares that the camera sees and prepares their packets. */
+/* Finds the cells that the camera sees and prepares their packets. */
 void cScroll::MoveTest()
 {
     VEC pos;
@@ -884,7 +883,7 @@ void cScroll::MoveTest()
     pScrSetWork->scrMdlTagSetTest();
 }
 
-/* Does the event leave this square out? */
+/* Whether the event leaves this cell out. */
 int cScroll::CheckClipData(int x, int z)
 {
     if (clipNo == -1 || clipNo >= CLIP_TABLE_MAX)
@@ -909,7 +908,7 @@ void cScroll::SetEvClip(int no)
     clipNo = no;
 }
 
-/* The square no of those that are drawn when the camera stands in the square x, z. -1 = none. */
+/* The cell no of those that are drawn when the camera is in the cell x, z. -1 = none. */
 int cScroll::GetDrawBlockIndexByIndex(int no, int x, int z)
 {
     if (no >= DRAW_BLOCK_MAX)
@@ -975,7 +974,7 @@ void cScroll::Trans()
     g_rScr->TransTest();
 }
 
-/* Puts what MoveTest() prepared into the drawing chain. */
+/* Adds what MoveTest() prepared to the drawing chain. */
 void cScroll::TransTest()
 {
     VEC pos;

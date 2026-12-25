@@ -1,3 +1,4 @@
+/* The base class of all parts of the display. */
 #include "cCockpitParts.h"
 #include "cObj.h"
 #include "cScrSet.h"

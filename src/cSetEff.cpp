@@ -1,3 +1,4 @@
+/* The effects that belong to the scenery, such as fires; they run only near the camera. */
 #include "cSetEff.h"
 #include "cObj.h"
 #include "cScrSet.h"
@@ -24,7 +25,7 @@ enum
     SCENERY_MAX = 32
 };
 
-/* The effects of a block run while its middle is nearer than this. */
+/* The effects of a block run while its centre is nearer than this. */
 #define EFF_DISTANCE 500.0f
 
 cSetEff cSEF;

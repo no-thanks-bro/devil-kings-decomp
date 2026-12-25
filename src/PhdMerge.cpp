@@ -1,11 +1,12 @@
+/* Merges several sound banks into one. Never called. */
 #include "PhdMerge.h"
 #include "emlPhd.h"
 #include "libc.h"
 
 enum { NO_PROG = 0xFFFFFFFF };
 
-/* Joins the headers of sound banks. Two of them must not have a program of the same number.
-   Returns the size of the new header, -1 = such a program. */
+/* Merges the headers of several sound banks. No two banks may contain a program with the same number. Returns the
+   size of the new header, -1 = a program number occurs twice. */
 int PhdMerge(void *out, void **phd, int num)
 {
     PHD_HEAD *head = (PHD_HEAD *)out;
@@ -103,7 +104,7 @@ int PhdMerge(void *out, void **phd, int num)
     smpls->size = pos;
     offset += pos;
 
-    /* the places of the sound data */
+    /* the positions of the sound data */
     head->vagi_offset = offset;
     PHD_VAGI_CHUNK *vagis = (PHD_VAGI_CHUNK *)((u8 *)head + offset);
     vagis->id = PHD_ID_VAGI;
@@ -133,7 +134,7 @@ int PhdMerge(void *out, void **phd, int num)
     return offset;
 }
 
-/* Joins the sound data of the banks; returns its size */
+/* Merges the sound data of the banks; returns its size */
 int BdMerge(void *out, void **phd, void **bd, int num)
 {
     int size = 0;

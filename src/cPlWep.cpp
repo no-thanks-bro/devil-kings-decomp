@@ -1,3 +1,4 @@
+/* The base class of the weapons of the playable characters. */
 #include "cObj.h"
 #include "cPlWep.h"
 #include "cCloth.h"

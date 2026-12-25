@@ -1,3 +1,4 @@
+/* An image: a textured quad with a colour for each vertex. */
 #include "cIdPoly4GT.h"
 #include "cObj.h"
 #include "cScrSet.h"

@@ -1,4 +1,4 @@
-/* The movies. */
+/* Plays the movies. */
 #include "cMovie.h"
 #include "cObj.h"
 #include "cScrSet.h"
@@ -119,7 +119,7 @@ void cMovie::playTextureMovie()
         rgba[2] = 128.0f;
         rgba[3] = 128.0f;
         poly->SetRgba(rgba);
-        poly->SetUV(0.0f, 0.0f, 1.0f, MOVIE_HEIGHT / 512.0f); /* the texture has 512 x 512 */
+        poly->SetUV(0.0f, 0.0f, 1.0f, MOVIE_HEIGHT / 512.0f); /* the texture is 512 x 512 */
         poly->DrawOff();
         poly->SetTexInfo(TEXTURE_ADDR, MOVIE_WIDTH, SCE_GS_PSMCT32, 9, 9);
     }

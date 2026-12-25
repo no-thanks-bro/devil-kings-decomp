@@ -1,3 +1,4 @@
+/* For the developers: files on their PC, the input of the controllers and the memory on the screen. */
 #include "sub_debug.h"
 #include "cObj.h"
 #include "cScrSet.h"

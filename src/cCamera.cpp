@@ -1,3 +1,5 @@
+/* The camera: follows the player, and plays the camera sequences of cutscenes, super combos and special attacks. Also the
+   matrices of the view. */
 #include "cObj.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
@@ -14,11 +16,11 @@
 
 #define RADIAN (PI / 180.0f)
 
-/* Nothing nearer or farther than this is in the picture. */
+/* Nothing nearer or farther than this is drawn. */
 #define NEAR_Z 2.0f
 #define FAR_Z 4096.0f
 
-/* The file of a camera motion: how many frames it has and where the lists of its values begin. */
+/* The file of a camera motion: the number of frames, and where the lists of its values start. */
 struct CAMERA_MOTION
 {
     enum
@@ -39,19 +41,19 @@ namespace
 void *pData_00 = NULL;
 }
 
-/* When the steps of the ride of a super combo end. */
+/* The frames at which the steps of the camera sequence of a super combo end. */
 static u32 scdTimeTbl[] = {35, 65, 95};
 
 /* The right stick moves the camera when it is pushed farther than this. */
 #define FREE_STICK_MIN 96
 
-/* By the number of the player: 0 = in his super combo the stick does not free the camera. */
+/* By the number of the character: 0 = the right stick does not free the camera during the super combo. */
 int freeCameraMoveTbl[] = {0, 1, 1, 1, 0, 1, 0, 0, 1, 1, 1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0};
 
-/* By the number of the player: 1 = the camera goes behind him when his super combo is skipped. */
+/* By the number of the character: 1 = the camera goes behind the player when the super combo is skipped. */
 int resetCameraSuperComboTbl[] = {0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
-/* By cCamera::koyuuNo and the number of the player: 1 = in his ryuha a free camera goes back to the usual view. */
+/* By cCamera::koyuuNo and the number of the character: 1 = during this special attack a free camera returns to the usual view. */
 int koyuuCamFlgs[16][23] = {
     {0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
     {0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
@@ -215,13 +217,13 @@ void cCamera::load_motion_data()
     }
 }
 
-/* The number of frames of the motion. */
+/* Returns the number of frames of the motion. */
 int cCamera::get_lastframe()
 {
     return motionFrameNum;
 }
 
-/* The mode before prepare_event() again. */
+/* Restores the mode from before prepare_event(). */
 void cCamera::return_event()
 {
     mode = saveMode;
@@ -231,7 +233,7 @@ void cCamera::return_event()
     fov = 50.0f;
 }
 
-/* MODE_EVENT begins; the mode before it is kept. */
+/* Switches to MODE_EVENT; the previous mode is kept. */
 void cCamera::prepare_event()
 {
     saveMode = mode;
@@ -263,7 +265,7 @@ void cCamera::set_motion(void *data)
     motionFirstFrame = list[1];
 }
 
-/* The value of this frame, and on to the next list: how many frames it has, their numbers, the values. */
+/* Reads the value of this frame and moves on to the next list. A list: how many frames it has, their numbers, the values. */
 #define MOTION_VALUE(result) \
     num = *(u16 *)p; \
     list = (u16 *)p + 1; \
@@ -272,7 +274,7 @@ void cCamera::set_motion(void *data)
     result = ((f32 *)value)[no]; \
     p = (u8 *)&((f32 *)value)[num]
 
-/* Puts the camera where it is in this frame of the motion. */
+/* Places the camera where this frame of the motion has it. */
 int cCamera::set_motion_frame(u16 frame)
 {
     VEC motionPos = {0.0f, 0.0f, 0.0f, 1.0f};
@@ -311,14 +313,14 @@ int cCamera::set_motion_frame(u16 frame)
         MOTION_VALUE(angle[2]);
         p = angleOfView;
         MOTION_VALUE(fov);
-        /* The file has it in radians, for a picture of 640 dots. */
+        /* The file has it in radians, for a screen 640 pixels wide. */
         fov = fov * 512.0f / 640.0f * (180.0f / PI);
         set_pos_view(motionPos, motionTarget);
     }
     return 1;
 }
 
-/* Puts the camera at once where a step of a ride has it. */
+/* Applies a step of a camera sequence at once. */
 void cCamera::ReflectEvCamData(EVCAM_DATA *data)
 {
     OFS_CAM_DATA *ofs = &ofs_cam_data;
@@ -429,13 +431,13 @@ void cCamera::SetSeqEventWorkEnd(int no)
     seqWork[no].kind = EV_CAMERA_WORK::KIND_END;
 }
 
-/* The value of this frame, on an even way of so many frames. */
+/* Linear interpolation: the value at `frame` out of `time` frames. */
 void cCamera::Liner(f32 *out, f32 from, f32 to, int frame, int time)
 {
     *out = from + (to - from) / time * frame;
 }
 
-/* Breaks a ride off and brings ofs_cam_data to these values in so many frames. */
+/* Stops the camera sequence and moves ofs_cam_data to these values within `time` frames. */
 void cCamera::StopSeqEvent(int time, f32 height, f32 dist, f32 targetY, f32 d, f32 fov)
 {
     memset(seqWork, 0, sizeof(seqWork));
@@ -470,13 +472,14 @@ void cCamera::SeqEventLiner(EV_CAMERA_WORK *work)
         ofs->startOfs[2] = ofs->ofs[2];
         work->frame = 1;
         work->step++;
+        /* fall through */
     case 1:
         Liner(&ofs->height, ofs->startHeight, work->height, work->frame, work->time);
         Liner(&ofs->dist, ofs->startDist, work->dist, work->frame, work->time);
         Liner(&ofs->targetY, ofs->startTargetY, work->targetY, work->frame, work->time);
         Liner(&ofs->field_0x14, ofs->startField_0x14, work->field_0x1c, work->frame, work->time);
         Liner(&ofs->fov, ofs->startFov, work->fov, work->frame, work->time);
-        Liner(&ofs->fov, ofs->startFov, work->fov, work->frame, work->time); /* once more */
+        Liner(&ofs->fov, ofs->startFov, work->fov, work->frame, work->time); /* the same line again */
         Liner(&ofs->ofs[0], ofs->startOfs[0], work->ofs[0], work->frame, work->time);
         Liner(&ofs->ofs[1], ofs->startOfs[1], work->ofs[1], work->frame, work->time);
         Liner(&ofs->ofs[2], ofs->startOfs[2], work->ofs[2], work->frame, work->time);
@@ -493,7 +496,7 @@ void cCamera::SeqEventLiner(EV_CAMERA_WORK *work)
     }
 }
 
-/* The camera stands still for a while. */
+/* The camera does not move for a while. */
 void cCamera::SeqEventStop(EV_CAMERA_WORK *work)
 {
     switch (work->step) {
@@ -501,6 +504,7 @@ void cCamera::SeqEventStop(EV_CAMERA_WORK *work)
         isFixed = 1;
         work->frame = 1;
         work->step++;
+        /* fall through */
     case 1:
         work->frame++;
         if (work->frame == work->time + 1) {
@@ -519,13 +523,14 @@ void cCamera::SeqEventStop(EV_CAMERA_WORK *work)
     }
 }
 
-/* Only the time goes by. */
+/* Only waits. */
 void cCamera::SeqEventWait(EV_CAMERA_WORK *work)
 {
     switch (work->step) {
     case 0:
         work->frame = 1;
         work->step = 1;
+        /* fall through */
     case 1:
         work->frame++;
         if (work->frame == work->time + 1)
@@ -571,7 +576,7 @@ void cCamera::EventRestart()
     evStop = 0;
 }
 
-/* Keeps the ride that a new one breaks off. */
+/* Keeps the camera sequence that a new one interrupts. */
 void cCamera::SaveCameraEvent()
 {
     saveEvFrame = evFrame;
@@ -581,8 +586,8 @@ void cCamera::SaveCameraEvent()
     copyVec(saveEvOfs, evOfs);
 }
 
-/* Begins that ride again, from its first step. It cannot work: evData points to the first step, not to the number before it.
-   Nothing calls it. */
+/* Restarts that sequence from its first step. It cannot work: evData points to the first step, not to the number of
+   steps before it. Never called. */
 void cCamera::ReqSaveEventCamera()
 {
     copyVec(beforeTarget, saveTarget);
@@ -590,8 +595,8 @@ void cCamera::ReqSaveEventCamera()
     ReqEventCameraAtPos((u8 *)saveEvData, saveEvOfs);
 }
 
-/* evOfs moves the target and the height of a step, EVCAM_DATA::pos stays. After the first step only EventCameraGL1() and
-   EventCameraShake() do it again. */
+/* evOfs moves the target and the height of a step, but not EVCAM_DATA::pos. After the first step only
+   EventCameraGL1() and EventCameraShake() apply it again. */
 #define ADD_EV_OFS()                  \
     {                                 \
         evNow.target[0] += evOfs[0];  \
@@ -608,7 +613,7 @@ void cCamera::ReqSaveEventCamera()
         evTo.height += evOfs[1];      \
     }
 
-/* Begins a ride; its places count from ofs. */
+/* Starts a camera sequence whose positions are relative to ofs. */
 void cCamera::ReqEventCameraAtPos(u8 *data, f32 *ofs)
 {
     if (evPlaying == 1)
@@ -651,7 +656,7 @@ void cCamera::ReqEventCameraAtPos(u8 *data, f32 *ofs)
     }
 }
 
-/* The same; ofs moves only the target of KIND_TRACE. */
+/* The same, but ofs moves only the target of KIND_TRACE. */
 void cCamera::ReqEventCameraViewOffset(u8 *data, f32 *ofs)
 {
     if (evPlaying == 1)
@@ -694,7 +699,7 @@ void cCamera::ReqEventCameraViewOffset(u8 *data, f32 *ofs)
     }
 }
 
-/* The same without moving anything. */
+/* The same without an offset. */
 void cCamera::ReqEventCamera(u8 *data)
 {
     if (evPlaying == 1)
@@ -739,7 +744,7 @@ void cCamera::ReqEventCamera(u8 *data)
     }
 }
 
-/* The same with the steps themselves; no is not used. */
+/* The same with the steps given directly; no is not used. */
 void cCamera::ReqEventCamera(int no, int num, EVCAM_DATA *data)
 {
     if (num < 2)
@@ -825,6 +830,7 @@ void cCamera::EventCameraPL(volatile EVCAM_DATA *data)
             isEvPl = 0;
             return;
         }
+        /* fall through */
     case 1:
         if (evTo.kind != EVCAM_DATA::KIND_PL_WAIT) {
             Liner(&evNow.height, evFrom.height, evTo.height, evFrame, evTime);
@@ -853,7 +859,7 @@ void cCamera::EventCameraPL(volatile EVCAM_DATA *data)
                 CopyEVCAM_DATA(&evFrom, &evData[evIndex]);
                 CopyEVCAM_DATA(&evTo, &evData[evIndex + 1]);
             } else {
-                /* A step that waits has no values of its own: go on from those of the step before it. */
+                /* A step that waits has no values of its own: continue from those of the step before it. */
                 CopyEVCAM_DATA(&evNow, &evData[evIndex - 1]);
                 CopyEVCAM_DATA(&evFrom, &evData[evIndex - 1]);
                 CopyEVCAM_DATA(&evTo, &evData[evIndex + 1]);
@@ -878,6 +884,7 @@ void cCamera::EventCameraPLWait(volatile EVCAM_DATA *data)
             isEvPl = 0;
             return;
         }
+        /* fall through */
     case 1:
         evFrame++;
         if (evFrame == evTime + 1) {
@@ -888,7 +895,7 @@ void cCamera::EventCameraPLWait(volatile EVCAM_DATA *data)
                 evPlaying = 0;
                 isEvPl = 0;
             } else {
-                /* A step that waits has no values of its own: go on from those of the step before it. */
+                /* A step that waits has no values of its own: continue from those of the step before it. */
                 CopyEVCAM_DATA(&evNow, &evData[evIndex - 1]);
                 CopyEVCAM_DATA(&evFrom, &evData[evIndex - 1]);
                 CopyEVCAM_DATA(&evTo, &evData[evIndex + 1]);
@@ -913,6 +920,7 @@ void cCamera::EventCameraGL0(volatile EVCAM_DATA *data)
         }
         evStep++;
         evFrame = 1;
+        /* fall through */
     case 1:
         Liner(&evNow.target[0], evFrom.target[0], evTo.target[0], evFrame, evTime);
         Liner(&evNow.target[1], evFrom.target[1], evTo.target[1], evFrame, evTime);
@@ -962,6 +970,7 @@ void cCamera::EventCameraGL1(volatile EVCAM_DATA *data)
         }
         evStep++;
         evFrame = 1;
+        /* fall through */
     case 1:
         Liner(&evNow.height, evFrom.height, evTo.height, evFrame, evTime);
         Liner(&evNow.dist, evFrom.dist, evTo.dist, evFrame, evTime);
@@ -1025,6 +1034,7 @@ void cCamera::EventCameraTrace(volatile EVCAM_DATA *data)
         }
         evStep++;
         evFrame = 1;
+        /* fall through */
     case 1:
         Liner(&evNow.height, evFrom.height, evTo.height, evFrame, evTime);
         Liner(&evNow.dist, evFrom.dist, evTo.dist, evFrame, evTime);
@@ -1060,7 +1070,7 @@ void cCamera::EventCameraTrace(volatile EVCAM_DATA *data)
     set_pos_view(pos, target);
 }
 
-/* Waits, then shakes. The step after it begins where the camera looks now. */
+/* Waits, then shakes the camera. The step after it starts from the current target. */
 void cCamera::EventCameraShake(volatile EVCAM_DATA *data)
 {
     switch (evStep) {
@@ -1076,6 +1086,7 @@ void cCamera::EventCameraShake(volatile EVCAM_DATA *data)
         }
         evStep++;
         evFrame = 1;
+        /* fall through */
     case 1:
         evFrame++;
         if (evFrame == evTime + 1) {
@@ -1139,7 +1150,7 @@ void cCamera::EventCameraMove()
     move_expl();
 }
 
-/* One frame of what StopSeqEvent() has begun. */
+/* One frame of the movement that StopSeqEvent() started. */
 void cCamera::SeqEventExecute()
 {
     if (seqPlaying == 0)
@@ -1169,14 +1180,15 @@ void cCamera::Sequence()
     EventCameraMove();
 }
 
-/* Back to the usual view in so many frames. */
+/* Returns to the usual view within `time` frames. */
 void cCamera::InterpolationDefaultCamera(int time)
 {
     CamWork.StopSeqEvent(time, ofs_cam_data.defHeight, ofs_cam_data.defDist, ofs_cam_data.defTargetY,
                          ofs_cam_data.defField_0x14, ofs_cam_data.fov);
 }
 
-/* A scene or a super combo was skipped: back to where the camera was before the ride. time is not used. */
+/* A cutscene or a super combo was skipped: moves the camera back to where it was before the sequence, or behind the
+   player (resetCameraSuperComboTbl). time is not used. */
 void cCamera::ResetCameraPosByFastForwarding(int time)
 {
     cPl *player = PlCtrl.pPl;
@@ -1216,7 +1228,7 @@ void cCamera::ResetCameraPosByFastForwarding(int time)
     CamWork.isFixed = 0;
 }
 
-/* While the button is held: 30 frames at once, so that the camera is already behind the player. */
+/* While the button is held: runs 30 frames at once, so that the camera is behind the player immediately. */
 void cCamera::DoFirstPerson()
 {
     if (Sys.pad[0].on & SCE_PADRright) {
@@ -1270,13 +1282,13 @@ void cCamera::move()
     SetCameraPosition();
 }
 
-/* All four values of a vector. */
+/* Copies all four values of a vector. */
 static inline void setVec(VEC &to, VEC &from)
 {
     to = from;
 }
 
-/* MODE_GATLING: turns behind the player and stays there, whatever the sticks do. */
+/* MODE_GATLING: turns behind the player and stays there; the sticks have no effect. */
 void cCamera::move_gatling()
 {
     VEC place = {0.0f, 0.0f, 0.0f, 1.0f};
@@ -1284,7 +1296,7 @@ void cCamera::move_gatling()
     behind[2] = -ofs_cam_data.dist;
     cPl *player = PlCtrl.pPl;
     cQUATERNION from;
-    f32 oldAngle = 0.0f; /* stays 0, move_back_rot() has the last angle here */
+    f32 oldAngle = 0.0f; /* always 0; in move_back_rot() this is the previous angle */
     cQUATERNION to;
     cQUATERNION now;
 
@@ -1341,6 +1353,7 @@ void cCamera::move_gatling()
         field_0x870 = 0;
         copyVec(gatlingGoal, place);
     }
+        /* fall through */
     case STEP_TURN: {
         f32 rate = (f32)(rotFrame + 5) / (f32)rotTime;
         if (rate > 1.0f)
@@ -1391,8 +1404,8 @@ void cCamera::execute()
     sceVu0Normalize(dir, view);
 }
 
-/* What hides the player fades out, and comes back when it does not hide him any more: the objects of CheckSeeThrough(), then
-   the horses. In a scene it is the same (both arms of the first if). */
+/* Objects that hide the player fade out, and fade in when they no longer hide him: the objects of CheckSeeThrough(),
+   then the horses. In a cutscene it is the same (both arms of the first if). */
 void cCamera::Set_Obj_Translucent()
 {
     int i;
@@ -1558,7 +1571,7 @@ void cCamera::Check_PlAction()
     }
 }
 
-/* The rides of the super combos: nothing sets scdPlaying, so they never begin. */
+/* The camera sequences of the super combos. Nothing sets scdPlaying, so they never start. */
 void cCamera::Set_SCD_FirstContact()
 {
     if (scdPlaying == 1)
@@ -1621,7 +1634,7 @@ void cCamera::MoveSuperComboDirection()
         scdPlaying = 0;
 }
 
-/* Looks from the one place to the other; mat turns the direction that is up. pos and target stay. */
+/* Looks from one position to another; mat rotates the up direction. pos and target do not change. */
 void cCamera::SettingCamera(f32 *cameraPos, f32 *cameraTarget, f32 (*mat)[4])
 {
     VEC diff = {0.0f, 0.0f, 0.0f, 1.0f};
@@ -1633,7 +1646,7 @@ void cCamera::SettingCamera(f32 *cameraPos, f32 *cameraTarget, f32 (*mat)[4])
     update();
 }
 
-/* The view changes with viewMode. Where the camera stands is found by Set_CameraPosition(). */
+/* Takes over the height and the distance of viewMode when it changes. Set_CameraPosition() finds the position itself. */
 void cCamera::SetCameraPosition()
 {
     if (viewMode == viewModeOld)
@@ -1652,7 +1665,7 @@ void cCamera::terminate()
 {
 }
 
-/* Puts the camera there, by its place and what it looks at. */
+/* Places the camera by its position and its target. */
 void cCamera::set_pos_view(f32 *cameraPos, f32 *cameraTarget)
 {
     MTX mat;
@@ -1669,7 +1682,7 @@ void cCamera::set_pos_view(f32 *cameraPos, f32 *cameraTarget)
     update();
 }
 
-/* The same by its place and angle; target is dist away. */
+/* The same by its position and angle; target is dist away. */
 void cCamera::set_pos_ang(f32 *cameraPos, f32 *cameraAngle)
 {
     VEC ofs = {0.0f, 0.0f, 0.0f, 1.0f};
@@ -1694,7 +1707,7 @@ void cCamera::set_pos_ang(f32 *cameraPos, f32 *cameraAngle)
     update();
 }
 
-/* The same by what it looks at and the angle; pos is dist away. */
+/* The same by its target and angle; pos is dist away. */
 void cCamera::set_view_ang(f32 *cameraTarget, f32 *cameraAngle)
 {
     VEC ofs = {0.0f, 0.0f, 0.0f, 1.0f};
@@ -1719,7 +1732,7 @@ void cCamera::set_view_ang(f32 *cameraTarget, f32 *cameraAngle)
     update();
 }
 
-/* Shakes the camera; power: how hard. */
+/* Shakes the camera; power: how strongly. */
 void cCamera::ReqExpl(int power)
 {
     explPower = power;
@@ -1727,7 +1740,7 @@ void cCamera::ReqExpl(int power)
     explKind = EXPL_POWER;
 }
 
-/* One frame of the shaking: to and fro on each axis, a little less each time. */
+/* One frame of the shaking: back and forth on each axis, a little weaker each time. */
 void cCamera::move_expl()
 {
     switch (explStep) {
@@ -1807,6 +1820,7 @@ void cCamera::move_expl()
             explPower = -explPower;
         shakeReverse ^= 1;
         explStep = EXPL_STEP_MOVE;
+        /* fall through */
     case EXPL_STEP_MOVE: {
         setVec(shakeTarget, target);
         setVec(shakePos, pos);
@@ -1825,7 +1839,7 @@ void cCamera::move_expl()
         if (shakeCountZ == 2) {
             shakeCountZ = 0;
             shakeSignZ ^= 1;
-            shakeAmp[2] *= shakeRate[0]; /* not [2], but both are always the same */
+            shakeAmp[2] *= shakeRate[0]; /* shakeRate[0], not [2], but both are always the same */
         }
         shakeCountZ++;
         if (shakeSignY)
@@ -1902,6 +1916,7 @@ void cCamera::move_back_rot()
         moveFlag &= ~MOVEFLG_RUN_START;
         waitTime = 0;
         turnSpeed = 0.0f;
+        /* fall through */
     case STEP_FOLLOW:
         stickAngle = 0.0f;
         Set_Pl_to_Cam();
@@ -1965,6 +1980,7 @@ void cCamera::move_back_rot()
             ofs_cam_data.height = ofs_cam_data.defHeight;
         step = STEP_TURN;
     }
+        /* fall through */
     case STEP_TURN: {
         f32 oldAngle = angle[1];
         f32 rate = (f32)(rotFrame + 5) / (f32)rotTime;
@@ -2046,7 +2062,7 @@ void cCamera::move_ev()
     Set_CameraPosition();
 }
 
-/* Follows the player without turning as long as he looks towards the camera, then comes MODE_NORMAL. Nothing calls it. */
+/* Follows the player without turning as long as he looks towards the camera, then switches to MODE_NORMAL. Never called. */
 void cCamera::move_dolly()
 {
     VEC plMove = {0.0f, 0.0f, 0.0f, 1.0f};
@@ -2069,6 +2085,7 @@ void cCamera::move_dolly()
         waitTime = 0;
         field_0x522 = 0;
         field_0x520 = 0;
+        /* fall through */
     case STEP_FOLLOW:
         stickAngle = 0.0f;
         if (Sys.pad[0].leftX == 0 && Sys.pad[0].leftY == 0) {
@@ -2115,6 +2132,7 @@ void cCamera::move_dolly()
         nowStickAngle = 0.0f;
         goalStickAngle = Sys.pad[0].angle;
         step = STEP_TURN;
+        /* fall through */
     case STEP_TURN: {
         f32 rate = rotFrame / 10.0f;
         f32 oldAngle = angle[1];
@@ -2241,7 +2259,7 @@ void cCamera::reset()
     viewKind = VIEW_NORMAL;
 }
 
-/* angle, dist and view from pos and target. */
+/* Calculates angle, dist and view from pos and target. */
 void cCamera::calc_rot()
 {
     MTX mat;
@@ -2272,7 +2290,7 @@ void cCamera::set_view_mat()
     sceVu0CameraMatrix(worldView, pos, view, rolledUp);
 }
 
-/* The matrices. */
+/* Calculates the matrices. */
 void cCamera::update()
 {
     set_view_mat();
@@ -2297,7 +2315,7 @@ void cCamera::update()
     capVu0MulMatrix2(worldClip, worldClip, mat);
 }
 
-/* Adds to the value, but not past the limit. */
+/* Adds to the value, but not beyond the limit. */
 void cCamera::checkOverPos(f32 &value, f32 add, f32 limit)
 {
     value += add;
@@ -2310,7 +2328,8 @@ void cCamera::checkOverPos(f32 &value, f32 add, f32 limit)
     }
 }
 
-/* What the camera looks at: a place in front of the player (ahead), a little nearer to it in each frame. */
+/* Moves the target a little closer to a point in front of the player (ahead). It stays where it is when he stands still
+   and nothing else happens. */
 void cCamera::Set_ViewPosition()
 {
     VEC ofs = {0.0f, 0.0f, 0.0f, 1.0f};
@@ -2428,7 +2447,7 @@ void cCamera::Set_ViewPosition()
     }
 }
 
-/* dist goes to that of ofs_cam_data, step by step. */
+/* Moves dist step by step towards the one of ofs_cam_data. */
 void cCamera::Set_Pl_to_Cam()
 {
     VEC flatPl = {0.0f, 0.0f, 0.0f, 1.0f};
@@ -2452,7 +2471,7 @@ void cCamera::Set_Pl_to_Cam()
     }
 }
 
-/* Two values mixed; rateB 0 = what is left of rateA to 1. */
+/* Mixes two values; rateB 0 = 1 - rateA. */
 void cCamera::SetFloatCompound(f32 &value, f32 a, f32 b, f32 rateA, f32 rateB)
 {
     if (rateB == 0.0f)
@@ -2460,7 +2479,7 @@ void cCamera::SetFloatCompound(f32 &value, f32 a, f32 b, f32 rateA, f32 rateB)
     value = a * rateA + b * rateB;
 }
 
-/* The same with vectors. a and b themselves are multiplied too. */
+/* The same with vectors. Also scales a and b themselves. */
 void cCamera::SetVectorCompound(VEC &value, f32 *a, f32 *b, f32 rateA, f32 rateB)
 {
     if (rateB == 0.0f)
@@ -2470,7 +2489,7 @@ void cCamera::SetVectorCompound(VEC &value, f32 *a, f32 *b, f32 rateA, f32 rateB
     capVu0AddVectorXYZ(value, a, b);
 }
 
-/* Is something between the two? Then `to` is moved to just in front of it. A ceiling does not count. */
+/* Whether something is between the two points. If so, `to` is moved to just in front of it. Ceilings do not count. */
 int cCamera::CheckShogai(f32 *from, f32 *to)
 {
     VEC koten;
@@ -2502,7 +2521,7 @@ int cCamera::CheckShogai(f32 *from, f32 *to)
     return 0;
 }
 
-/* The objects between the two that can become transparent, in hitObj. */
+/* Finds the objects between the two points that can become transparent, and stores them in hitObj. */
 int cCamera::CheckSeeThrough(f32 *from, f32 *to)
 {
     u32 num;
@@ -2514,7 +2533,7 @@ int cCamera::CheckSeeThrough(f32 *from, f32 *to)
     return num != 0;
 }
 
-/* Where the camera stands: dist behind the target, before every wall, and over the ground. */
+/* Places the camera dist behind the target, in front of every wall and above the ground. */
 void cCamera::Set_CameraPosition()
 {
     VEC ofs = {0.0f, 0.0f, 0.0f, 1.0f};
@@ -2625,7 +2644,7 @@ void cCamera::Set_CameraPosition()
     SettingCamera(pos, target, mat);
 }
 
-/* The height of what is at this place, -100 if there is nothing. */
+/* Returns the height of the surface at this position, -100 if there is none. */
 f32 cCamera::setCameraYpos(f32 *place)
 {
     VEC koten;
@@ -2645,7 +2664,7 @@ f32 cCamera::setCameraYpos(f32 *place)
     return -100.0f;
 }
 
-/* These return 1 if there is something, and its place in out. */
+/* These return 1 if something was hit, and store its position in out. */
 int cCamera::HitCheckPoints(f32 *from, f32 *to, f32 *out)
 {
     VEC koten;
@@ -2712,7 +2731,7 @@ int cCamera::HitCheckWall(f32 *from, f32 *to, f32 *out)
         cAD.getHosen(hit, 0, hosen);
         out[0] = koten[0] + hosen[0] * 0.5f;
         out[1] = koten[1];
-        out[2] = koten[2] + hosen[0] * 0.5f; /* [0] again, not [2] */
+        out[2] = koten[2] + hosen[0] * 0.5f; /* hosen[0] again, not [2] */
         return 1;
     }
     return 0;
@@ -2775,7 +2794,7 @@ void cCamera::SetCamPos_view_ang(f32 *cameraTarget, f32 *cameraAngle, f32 camera
     set_view_ang(cameraTarget, cameraAngle);
 }
 
-/* Is it in the picture? What is near always is; the farther from the middle, the farther it may be away. */
+/* Whether something is in view. What is near always is; the farther it is from the middle of the view, the farther away it may be. */
 int cCamera::CheckViewVolumeXZ(f32 *center, f32 radius, f32 nearDist, f32 addAngle)
 {
     VEC viewDir = {0.0f, 0.0f, 0.0f, 1.0f};
@@ -2803,7 +2822,7 @@ int cCamera::CheckViewVolumeXZ(f32 *center, f32 radius, f32 nearDist, f32 addAng
     return 0;
 }
 
-/* The same for the enemies. kind 0: not if it is more than 600 away. */
+/* The same for the enemies. kind 0: only if it is less than 600 away. */
 int cCamera::CheckViewVolumeXZEm(f32 *place, f32 size, u8 kind)
 {
     VEC viewDir = {0.0f, 0.0f, 0.0f, 1.0f};

@@ -1,3 +1,4 @@
+/* The numbers of the display: combo, defeated enemies, items, experience, timers. */
 #include "cObj.h"
 #include "CockpitParts_Counter.h"
 #include "cScrSet.h"
@@ -30,20 +31,20 @@ static inline void setVec(f32 *v, f32 x, f32 y, f32 z, f32 w)
     v[3] = w;
 }
 
-/* How long the number of the beaten enemies stays, in frames. */
+/* How long the number of defeated enemies is shown, in frames. */
 static f32 KillShowTime = 180.0f;
-/* Left, top, right, bottom: here a found item can appear. */
+/* The area of the screen where the counter of the found items can appear: left, top, right, bottom. */
 static VEC ItemLimit = { 52.0f, 52.0f, 460.0f, 396.0f };
 static u32 ItemFlashTime = 40;
 static VEC ItemFlashColor = { 255.0f, 255.0f, 255.0f, 127.0f };
 static VEC GetItemLimit = { 80.0f, 80.0f, 432.0f, 368.0f };
 /* Between the digits of the experience. */
 static f32 ExpNumberSpace = -2.0f;
-/* Frames from one place of the trail to the next. */
+/* The number of frames between two positions of the trail. */
 static u32 BlurInterval = 1;
 
 static VEC ItemSubFlashColor;
-/* The looks of the pictures for the combos. */
+/* The properties of the images for the combo. */
 static struct COMBO_POLY
 {
     PolyData base;
@@ -51,7 +52,7 @@ static struct COMBO_POLY
     PolyData combo[cComboEffectItem::RANK_MAX];
     PolyData inmortal;
 } ComboPoly;
-/* Their movements, and when they begin. */
+/* The movements of these images, and the frames at which they start. */
 static struct COMBO_WORK
 {
     Action3 slash;         /* 0x000 */
@@ -67,7 +68,7 @@ static struct COMBO_WORK
     u32 effectStart;       /* 0x3D8 */
     u32 field_0x3dc;       /* 0x3DC: only set to 25 */
     u32 combo1End;         /* 0x3E0 */
-    f32 combo2Rot;         /* 0x3E4: in each frame */
+    f32 combo2Rot;         /* 0x3E4: per frame */
     int field_0x3e8;       /* 0x3E8: only set to 3 */
 } ComboWork;
 
@@ -183,6 +184,7 @@ void cCockpit_ComboCounter::move()
     case ACTION_STOP:
         hide();
         setAction(ACTION_END);
+        /* fall through */
     case ACTION_END:
         hide();
         idle();
@@ -254,7 +256,7 @@ int cCockpit_ComboCounter::act_FrameOut()
     return ctrl->getAction() == ACTION_END;
 }
 
-/* Is another hundred full, from 500 on another 500? */
+/* Whether the combo has just passed 100, 200, 300 or 400, or another multiple of 500. */
 static int isComboFlash(u32 combo, u32 preCombo)
 {
     if (preCombo < 100 && combo >= 100)
@@ -807,6 +809,7 @@ void cCockpit_ItemCounter::move()
         copyVec(poly[POLY_ITEM].rgba, itemColor);
         copyVec(poly[POLY_ITEM_SUB].rgba, itemSubColor);
         setAction(ACTION_END);
+        /* fall through */
     case ACTION_END:
         itemPoly->DrawOff();
         itemSubPoly->DrawOff();
@@ -1326,6 +1329,7 @@ void cCockpit_ItemTimer::move()
         secondNumber.drawOff();
         centisecondNumber.drawOff();
         setAction(ACTION_END);
+        /* fall through */
     case ACTION_END:
         idle();
         break;
@@ -1501,6 +1505,7 @@ void cCockpit_EventTimer::move()
         number10.drawOff();
         number1.drawOff();
         setAction(ACTION_END);
+        /* fall through */
     case ACTION_END:
         number10.drawOff();
         number1.drawOff();
@@ -1902,7 +1907,7 @@ void cComboEffectItem::release()
     blurTime = 0;
 }
 
-/* rank: 1 to 4 = the picture for 100 to 400 blows in a row. */
+/* rank: 1 to 4 = the image for a combo of 100 to 400 hits. */
 void cComboEffectItem::start(u32 rank_)
 {
     rank = rank_;

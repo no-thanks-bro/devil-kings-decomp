@@ -1,3 +1,4 @@
+/* A light that the game does not use. */
 #include "cLight.h"
 #include <new>
 

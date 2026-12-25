@@ -1,3 +1,4 @@
+/* A single item: its model, its effects, and how it flies and falls to the ground. */
 #include "cObj.h"
 #include "cComboRewardItemBox.h"
 #include "caplib.h"
@@ -15,7 +16,7 @@
 /* The effects of the items. */
 enum
 {
-    EFF_ITEM_AURA = 41,       /* on each one, until the player gets it */
+    EFF_ITEM_AURA = 41,       /* on every item, until the player gets it */
     EFF_ITEM_LIFE = 75,       /* 75, 155 and 453: on the item itself */
     EFF_ITEM_GAUGE = 155,
     EFF_ITEM_WEAPON = 453,    /* on all that are not for life or gauge alone, and no coins */
@@ -31,9 +32,9 @@ enum
     ITEM_KIRA_MAX = 200    /* no sparks when there are more effects than this */
 };
 
-/* What CheckGround() gives back where there is no ground. */
+/* What CheckGround() returns where there is no ground. */
 #define NO_GROUND -1000.0f
-/* How far above the ground an item hangs. */
+/* The height of an item above the ground. */
 #define ITEM_HEIGHT 10.0f
 
 u16 ItemBaseData_Tbl[4] = {7500, 15000, 2000, 4000};
@@ -73,7 +74,7 @@ f32 cComboRewardItemBox::CheckGround(f32 *checkPos)
     return NO_GROUND;
 }
 
-/* Is there a wall between the player and setPos? Then newPos is a place in front of it. */
+/* Whether there is a wall between the player and setPos. If so, newPos is a position in front of it. */
 int cComboRewardItemBox::check_Wall(f32 *setPos, f32 *newPos)
 {
     VEC to;
@@ -342,7 +343,7 @@ void cComboRewardItemBox::Release()
     drawflag = 0;
 }
 
-/* Throws it in the direction angY. */
+/* Throws the item in the direction angY. */
 void cComboRewardItemBox::set_Move_value(f32 speedZ, f32 speedY, f32 grav, f32 angY)
 {
     VEC move;
@@ -359,7 +360,7 @@ void cComboRewardItemBox::set_Move_value(f32 speedZ, f32 speedY, f32 grav, f32 a
     sceVu0ApplyMatrix(spd, mat[0], move);
 }
 
-/* One frame of the throw: it bounces off walls and jumps on the ground until it lies still. */
+/* One frame of the throw: the item bounces off walls and jumps on the ground until it lies still. */
 void cComboRewardItemBox::move_Item()
 {
     VEC from;

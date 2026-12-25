@@ -1,3 +1,4 @@
+/* Turning by angles, and lines, polygons and simple bodies that are drawn for tests. */
 #include "sub_draw.h"
 #include "vector.h"
 #include "cObj.h"
@@ -11,7 +12,7 @@
 #include "libgs.h"
 #include "main.h"
 
-/* What is nearer to the camera than this is not drawn. */
+/* Anything nearer to the camera than this is not drawn. */
 #define NEAR_W 2.0f
 /* The coordinates of the GS go from 0 up to here. */
 #define GS_COORD_MAX 4095.9f
@@ -53,7 +54,7 @@ int Muki_ck_y(f32 a, f32 b, f32 range)
     return 1;
 }
 
-/* Turns now towards angle, by no more than range. */
+/* Turns now towards angle by no more than range. */
 static inline f32 turnAngle(f32 angle, f32 now, f32 range)
 {
     f32 diff = angle - now;

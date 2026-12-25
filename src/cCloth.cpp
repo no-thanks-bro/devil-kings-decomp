@@ -1,3 +1,4 @@
+/* Cloth and hair of a model: a net of joints that swings, is moved by the wind and is pushed out of the body. */
 #include "cObj.h"
 #include "cEnemy.h"
 #include "cCloth.h"
@@ -131,7 +132,7 @@ void PenClothMove3(cEnemy *em, CLOTH_INFO *info, u32 noWind)
     static f32 windDown = 0.01f;
     static f32 windMax = 0.4f;
     static f32 windMin = 0.0f;
-    VEC *base = (VEC *)SCRATCHPAD; /* where each joint is now */
+    VEC *base = (VEC *)SCRATCHPAD; /* the current position of each joint */
     MTX rot;
     VEC d;
     VEC dir;
@@ -229,7 +230,7 @@ void PenClothMove3(cEnemy *em, CLOTH_INFO *info, u32 noWind)
         return;
     }
 
-    /* none turns further than it may */
+    /* no joint turns further than its limit */
     if (info->limitAng) {
         no = info->partsNo;
         for (i = 0; i < info->num; i++, no++) {
@@ -273,7 +274,7 @@ void PenClothMove3(cEnemy *em, CLOTH_INFO *info, u32 noWind)
         }
     }
 
-    /* out of the body, and back to the right length */
+    /* pushes the joints out of the body, and pulls them back to the right distance */
     no = info->partsNo;
     for (i = 0; i < info->num; i++, no++) {
         parts = em->getPartsPtr(*no);

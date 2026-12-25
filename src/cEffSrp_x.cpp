@@ -1,4 +1,4 @@
-/* The ways in which an effect is mixed with the picture behind it. */
+/* How an effect is blended with the image behind it. */
 #include "cObj.h"
 #include "cEffCom.h"
 #include "libgraph.h"

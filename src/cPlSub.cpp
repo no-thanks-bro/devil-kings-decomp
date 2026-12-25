@@ -1,3 +1,4 @@
+/* The player: how he moves on the ground, along walls, in a jump and in a fall. */
 #include "cObj.h"
 #include "cPl.h"
 #include "AtariCtrl.h"
@@ -10,7 +11,7 @@
 #include "caplib.h"
 #include "global.h"
 
-/* Moves the player, but not through a wall: along it if it can. */
+/* Moves the player. A wall stops him or turns the move along it. */
 void cPl::moveXZ(VEC &speed, VEC &turn)
 {
     f32 rate = 1.0f;
@@ -93,7 +94,7 @@ void cPl::moveXZ(VEC &speed, VEC &turn)
                 f32 wallDir = getWorldDirY(normal);
                 f32 diff = ABS(Adjust_theta(ang[1] - wallDir));
 
-                diff = 1.0f - diff / PI; /* the more it goes against the wall, the slower */
+                diff = 1.0f - diff / PI; /* the more directly he moves against the wall, the slower */
                 capVu0ScaleVector(along, along, length * diff);
                 copyVec(move, along);
                 if (move[0] < 1e-8f && move[0] > -1e-8f)
@@ -115,7 +116,7 @@ void cPl::moveXZ(VEC &speed, VEC &turn)
     }
 }
 
-/* Height: jump, fall or the ground; and where the shadow lies. */
+/* The height: jump, fall or ground; also the height of the shadow. */
 void cPl::moveY()
 {
     VEC from;
@@ -167,7 +168,7 @@ void cPl::moveY_jumpU()
     }
 }
 
-/* 1 = it begins to fall. */
+/* Returns 1 when the fall starts. */
 int cPl::moveY_jumpU_sub()
 {
     VEC from;
@@ -241,7 +242,7 @@ void cPl::moveY_jumpD()
     moveY_jumpD_sub();
 }
 
-/* 1 = it stands on the ground now. */
+/* Returns 1 when he is on the ground. */
 int cPl::moveY_jumpD_sub()
 {
     VEC from;
@@ -320,7 +321,7 @@ void cPl::moveY_ground()
     }
 }
 
-/* Does it keep its attack when the ground is gone? */
+/* Whether he keeps his action when the ground is gone. */
 static inline int isFallAttack(cPl *pl)
 {
     int ret = 0;
@@ -348,7 +349,7 @@ void cPl::moveY_ground_to_jumpD(f32 y)
     }
 }
 
-/* Slides down from ground that is too steep. */
+/* Slides down a polygon that is a wall for the player. */
 void cPl::moveY_noride_proc(u32 *poly)
 {
     VEC normal;

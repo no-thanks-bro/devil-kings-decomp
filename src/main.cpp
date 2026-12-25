@@ -1,3 +1,5 @@
+/* The start of the program and its main loop: once for each frame, with the change of the frame buffers. Also the random
+   numbers. */
 #include "cObj.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
@@ -36,7 +38,7 @@
 
 #define SOURCE_FILE "D:/muhon/prog/main.cpp"
 
-/* The place of the picture on the screen. A pixel is 5 clocks of the display wide, a line of a field 2 lines high. */
+/* The position of the image on the screen. A pixel is 5 clocks of the display wide, a line of a field 2 lines high. */
 enum
 {
     DISPLAY_X = 636,
@@ -71,7 +73,7 @@ int hit_check_num;
 int g_haiti_num;
 int g_poly_num;
 
-/* The state of everything when the program begins. */
+/* Sets everything to its state at the start of the program. */
 static void Main_init(SYSTEM_WORK *sys);
 
 int main()
@@ -147,7 +149,7 @@ int Main_Get_Vsync(int cause)
     return 1;
 }
 
-/* While something is loaded the vertical blank itself shows the picture for it. */
+/* While something is loaded, the handler of the vertical blank draws the loading screen. */
 static void Main_loading_vsync()
 {
     VSync_flg = 0;
@@ -168,7 +170,7 @@ static void Main_loading_vsync()
     Sys.bufferNo = 0;
 }
 
-/* The handler of the timer that counts one line of the picture. */
+/* The handler of the timer that counts one line of the display. */
 static int Main_Get_Hsync(int cause)
 {
     HSyncFlag = 1;
@@ -224,7 +226,7 @@ void Main_draw_test()
 {
 }
 
-/* The picture that is drawn now, as a texture. */
+/* The frame buffer with this number, as a texture. */
 inline VRAM_INFO *getFrameInfo(u32 no)
 {
     if (no)
@@ -283,7 +285,7 @@ void Main_draw_ot()
     }
 }
 
-/* Shows a picture. */
+/* Shows a frame buffer. */
 inline void putDispEnv(capGsDBuffDc *dbuff, int no)
 {
     *GS_PMODE = *(u64 *)&dbuff->disp[no].env.pmode;
@@ -342,7 +344,7 @@ void MainGsSwapDBuffDc(capGsDBuffDc *dbuff, int no)
         u64 start = GetTimerSystemTime();
         ((tT_MODE *)T0_MODE)->CUE = 1;
         while (HSyncFlag == 0) {
-            if (GetTimerSystemTime() - start >= 28141) { /* three lines have passed: once more */
+            if (GetTimerSystemTime() - start >= 28141) { /* three lines have passed: tries again */
                 start = GetTimerSystemTime();
                 *T0_COUNT = 0;
             }
@@ -364,7 +366,7 @@ void MainGsSwapDBuffDc(capGsDBuffDc *dbuff, int no)
     }
 }
 
-/* rect: the second circuit is on; frame: whole pictures in place of halves. */
+/* rect: the second circuit is on; frame: full frames instead of fields. */
 void MainGsSetDefDBuffDc(capGsDBuffDc *dbuff, s16 psm, s16 w, s16 h, s16 ztest, s16 zpsm, s16 clear, u32 rect, u32 frame)
 {
     sceGsDBuffDc org;
@@ -442,10 +444,10 @@ void MainResetRect()
     dbuff->disp[1].env.pmode.EN1 = 0;
 }
 
-/* The register TEX0 for a picture without a palette. */
+/* The register TEX0 for an image without a palette. */
 #define VRAM_TEX0(addr, width, format, log2w, log2h) SCE_GS_SET_TEX0(addr, width, format, log2w, log2h, 1, 0, 0, 0, 0, 0, 0)
 
-/* The pictures that the GS itself draws, as textures. */
+/* The buffers that the GS itself draws into, as textures. */
 void Vram_info_init()
 {
     VRAM_INFO *info = Vinfo;
@@ -527,13 +529,13 @@ u32 GameRnd()
     return Rnd();
 }
 
-/* From -1 to 1. */
+/* A random number from -1 to 1. */
 f32 GameRand_set_sp1_1()
 {
     return Rand_set_sp1_1();
 }
 
-/* From 0 to 1. */
+/* A random number from 0 to 1. */
 f32 GameRand_set_sp0_1()
 {
     return Rand_set_sp0_1();

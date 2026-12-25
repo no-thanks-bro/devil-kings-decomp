@@ -1,3 +1,4 @@
+/* Reads the header of a sound bank: finds the parameters of a sound. */
 #include "emlPhd.h"
 #include "cselib.h"
 #include "libc.h"

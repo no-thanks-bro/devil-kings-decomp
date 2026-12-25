@@ -1,3 +1,4 @@
+/* Rotations as quaternions. */
 #include "quaternion.h"
 #include "caplib.h"
 #include "libc.h"
@@ -11,7 +12,7 @@ cQUATERNION::cQUATERNION()
     copyVec(q, zeroQuaternion);
 }
 
-/* A turn by an angle around an axis. */
+/* A rotation by an angle around an axis. */
 void cQUATERNION::quaternion_set(f32 *axis, f32 angle)
 {
     f32 half = angle * 0.5f;

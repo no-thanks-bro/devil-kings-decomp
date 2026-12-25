@@ -1,3 +1,4 @@
+/* Hands out the images of the menus and the display, and draws them. */
 #include "cIdDrawManager.h"
 #include "cObj.h"
 #include "cScrSet.h"
@@ -409,7 +410,7 @@ cIdPoly4FTM *cIdDrawManager::ReqIdPoly4FTM()
     return poly;
 }
 
-/* A slip: it looks for a free one in the wrong list, poly4FTM. */
+/* A slip: it searches for a free image in the wrong list, poly4FTM. */
 cIdPoly4FTi *cIdDrawManager::ReqIdPoly4FTI()
 {
     cIdPoly4FTi *poly = NULL;

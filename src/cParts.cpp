@@ -1,3 +1,4 @@
+/* A joint of a model. */
 #include "cParts.h"
 #include "cMemory.h"
 #include "cObj.h"

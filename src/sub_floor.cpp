@@ -1,3 +1,4 @@
+/* Lines and squares for tests, on the ground and on the screen. */
 #include "sub_floor.h"
 #include "vector.h"
 #include "cObj.h"
@@ -15,7 +16,7 @@
 #define GIF_PRIM_TAG(loops, prim, regs) (((loops) | 1 << 15) | ((u64)(regs) << 60 | (u64)(prim) << 47 | (u64)1 << 46))
 #define CHANNEL_GIF ((sceDmaChan *)D2_CHCR)
 
-/* the screen and 200 points around it: only lines with both ends in there are drawn */
+/* the screen and 200 pixels around it: only lines with both ends inside are drawn */
 #define CLIP_LEFT 1592.0f
 #define CLIP_RIGHT 2504.0f
 #define CLIP_TOP 1736.0f

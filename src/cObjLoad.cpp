@@ -1,3 +1,4 @@
+/* Loads the models, motions, sequences and textures of a battle. */
 #include "cEnemy.h"
 #include "cGame.h"
 #include "cMemory.h"
@@ -13,7 +14,7 @@
 
 #define SOURCE_FILE "D:/muhon/prog/cObjLoad.cpp"
 
-/* Several files in one: tables of what is in it, by kind. */
+/* Several files in one: tables of its contents, by kind. */
 struct PACK_ENTRY
 {
     u32 fileNo; /* 0x00 */
@@ -47,9 +48,9 @@ struct T32_PACK
     u32 emNum;       /* 0x10 */
     u32 effOffset;   /* 0x14 */
     u32 effNum;      /* 0x18 */
-    u32 keepOffset;  /* 0x1C: not sent to the GS at once */
+    u32 keepOffset;  /* 0x1C: not sent to the GS immediately */
     u32 keepNum;     /* 0x20 */
-    u32 partsOffset; /* 0x24: PARTS_PTR_TBL, and one more with the file numbers */
+    u32 partsOffset; /* 0x24: PARTS_PTR_TBL, and another one with the file numbers */
 };
 
 struct PARTS_PTR_TBL

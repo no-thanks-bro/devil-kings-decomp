@@ -20,7 +20,7 @@ int RotateSignal_sce;
 
 static int stackSize[TASK_MAX] = { 0x20000, 0x2000, 0x8000, 0x2000 };
 
-/* Nothing is loaded in the finished game. */
+/* Loads nothing in the finished game. */
 static void OverLay_load(void *address, u32 fileNo)
 {
 }
@@ -44,6 +44,7 @@ void scheduler_main()
             if (--task->wait != 0)
                 break;
             WakeupThread(task->thread);
+            /* fall through */
         case TASK_WAKE:
         run:
             task->status = TASK_RUN;

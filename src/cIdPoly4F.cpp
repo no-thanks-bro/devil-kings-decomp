@@ -1,3 +1,4 @@
+/* An image: a quad in one colour. */
 #include "cIdPoly4F.h"
 #include "cObj.h"
 #include "cScrSet.h"

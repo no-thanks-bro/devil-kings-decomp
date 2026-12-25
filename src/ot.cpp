@@ -1,3 +1,4 @@
+/* A chain of packets in the order in which they are added. */
 #include "ot.h"
 #include "eeregs.h"
 #include "global.h"
@@ -12,7 +13,7 @@ void classOT_TAG::initialize()
     ot_tag.lastSize = 0;
 }
 
-/* Lets the packet before this one lead to it. */
+/* Links the previous packet to this one. */
 void classOT_TAG::ot_set(u64 *packet, u32 size)
 {
     if (last != NULL)
@@ -21,7 +22,7 @@ void classOT_TAG::ot_set(u64 *packet, u32 size)
     last = packet;
 }
 
-/* Ends the chain and waits until nothing is on its way. */
+/* Ends the chain and waits until no transfer is running. */
 void classOT_TAG::draw_ot()
 {
     if (last != NULL) {

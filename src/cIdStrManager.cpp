@@ -1,3 +1,5 @@
+/* Textures that are sent to the GS again in every frame, and the letters and images that use them; loads such textures in
+   the background. */
 #include "cIdStrManager.h"
 #include "cObj.h"
 #include "cScrSet.h"

@@ -1,3 +1,4 @@
+/* The scenery of a room: loads its models, moves the sky, the wind and the moving textures, and draws it. */
 #include "cEmCtrl.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
@@ -17,8 +18,6 @@
 #define SOURCE_FILE "D:/muhon/prog/cScrSet.cpp"
 
 #define RAD(degrees) ((degrees) * 0.017453292f)
-
-/* The size of a square of the ground. */
 
 enum { SKY_SPEED_NUM = 20 };
 
@@ -523,6 +522,7 @@ void cScrSet::MoveWind()
     switch (w->state) {
     case SCR_WIND::STATE_START:
         w->now[0] = 0.0f;
+        /* fall through */
     case SCR_WIND::STATE_NORMAL:
         w->power = wind.stagePower * 1.6f * 0.125f;
         w->speed = (int)((int)(wind.stageSpeed * 4.0f) * 0.75f);
@@ -890,7 +890,7 @@ void cScrSet::scrMdlTagSet()
         }
     }
 
-    /* how fast the sky turns in each stage */
+    /* how fast the sky rotates in each stage */
     f32 skySpeed[SKY_SPEED_NUM] = {
         0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f,
         0.0003f, 0.0003f, 0.0003f, 0.00015f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f,
@@ -988,7 +988,7 @@ void cScrSet::scrMdlTagSetTest()
         }
     }
 
-    /* how fast the sky turns in each stage */
+    /* how fast the sky rotates in each stage */
     f32 skySpeed[SKY_SPEED_NUM] = {
         0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f,
         0.0003f, 0.0003f, 0.0003f, 0.00015f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f, 0.0003f,

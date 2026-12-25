@@ -1,3 +1,4 @@
+/* The base class of a mode of the program (a menu or a battle), and the files with the images of a screen. */
 #include "cIdBase.h"
 #include "cObj.h"
 #include "cScrSet.h"
@@ -38,7 +39,7 @@ void cIdBase::playSE(u32 no, int kind)
     SndSE.seReq2D(seBankNo, no, kind);
 }
 
-/* pos: on a screen of 512 x 448 */
+/* pos: in pixels of a screen of 512 x 448 */
 void cIdBase::playEffectID(u32 no, f32 *pos, s8 priority, u32 kind)
 {
     VEC effPos;

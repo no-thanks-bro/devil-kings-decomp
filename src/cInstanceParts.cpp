@@ -1,3 +1,4 @@
+/* One piece of a model as it is drawn: fills in the matrices of the model that uses it. */
 #include "cObj.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
@@ -23,7 +24,7 @@ int cInstanceParts::GetClutNo()
     return clutOffset[obj->GetClutNo()];
 }
 
-/* Fills the matrices of the packet: those of the joints that the piece hangs on, and those of the model. */
+/* Fills the matrices of the packet: those of the joints that the piece is attached to, and those of the model. */
 void cInstanceParts::PrepareTrans(MTX *boneMat, G_MATS *mats)
 {
     int num = originParts->getNumRefBone();

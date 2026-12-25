@@ -1,3 +1,4 @@
+/* Text on the screen for the developers. */
 #include "eprintf.h"
 #include "cMemory.h"
 #include "cVram.h"
@@ -19,7 +20,7 @@ enum
     FILE_MOJI = 0x9CC
 };
 
-/* A picture from a texture whose places are given in pixels; alpha: it is mixed with what is behind it. */
+/* A sprite whose texture coordinates are given in pixels; alpha: it is blended with what is behind it. */
 #define SPRT_CODE(alpha) PACKET_CODE(PACKET_KIND_SPRT_UV, 5, (u32)SCE_GS_SET_PRIM(SCE_GS_PRIM_SPRITE, 0, 1, 0, alpha, 0, 1, 1, 0))
 
 /* The letters of a picture, and where the next one goes. */

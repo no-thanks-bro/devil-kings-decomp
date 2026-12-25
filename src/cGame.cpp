@@ -1,3 +1,4 @@
+/* The modes of the game, from the logos to a battle and its result, and the data of the player that they share. */
 #include "cObj.h"
 #include "cGame.h"
 #include "cADX.h"
@@ -47,7 +48,7 @@
 
 #define SOURCE_FILE "D:/muhon/prog/cGame.cpp"
 
-/* Ends the part of the game that ran. */
+/* Deletes the mode that has finished. */
 #define DELETE_ID_BASE(line)                                                                \
     Memory.set_heapKindCheckFlag(1);                                                        \
     Memory.freeHeapKindCheck(idBase, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, line);          \
@@ -62,7 +63,7 @@ enum
     FILE_ID_MODULE = 6545 /* the module with the menus */
 };
 
-/* Which place in the gallery a piece of music has. */
+/* The gallery entry of a piece of music. */
 struct MUSIC_GALLERY_CONVERT
 {
     u8 no;    /* GALLERY_NONE = not in the gallery */
@@ -77,7 +78,7 @@ enum
     MOVIE_FILE_MAX = 40
 };
 
-/* For each piece of music, from GALLERY_FILE_FIRST on: its place in the gallery, and whether it opens only after the result. */
+/* For each piece of music, from GALLERY_FILE_FIRST on: its gallery entry, and whether it is unlocked only after the result. */
 MUSIC_GALLERY_CONVERT MusicGalleryConvertData[] = {
     { 2, 0 }, { 1, 0 }, { 0, 0 }, { 2, 0 }, { 3, 0 }, { 36, 0 },
     { GALLERY_NONE, 0 }, { GALLERY_NONE, 0 }, { GALLERY_NONE, 0 }, { 13, 1 }, { 16, 1 }, { 17, 1 },
@@ -90,7 +91,7 @@ MUSIC_GALLERY_CONVERT MusicGalleryConvertData[] = {
     { 33, 1 }, { 34, 1 }, { GALLERY_NONE, 1 }
 };
 
-/* The same for the films. */
+/* The same for the movies. */
 u8 MovieGalleryConvertData[] = {
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
     10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
@@ -98,7 +99,7 @@ u8 MovieGalleryConvertData[] = {
     30, 31, 32, 33, 34, 35, 36, 37, 38, 39
 };
 
-/* The file of each film in the gallery. */
+/* The file of each movie in the gallery. */
 static u32 MovieGalleryCode[GALLERY_MOVIE_MAX] = {
     2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
     12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
@@ -446,7 +447,7 @@ int cGame::isRainyStage(u16 no)
     return rainy;
 }
 
-/* Back to the title. */
+/* Returns to the title. */
 void cGame::softReset()
 {
     idBase->toRelease();
@@ -475,7 +476,7 @@ void cGame::loadingDispInit()
     Flg_on(Sys.stopFlag, STOP_COCKPIT_DISP);
 }
 
-/* The picture becomes brighter and darker. */
+/* The loading image becomes brighter and darker. */
 void cGame::loadingDispMove()
 {
     if (loadingFade == LOADING_BRIGHTER) {
@@ -501,7 +502,7 @@ void cGame::loadingDispRelease()
     grIdDrawManager->ReturnIdObject(loadingObj);
 }
 
-/* The memory, the textures and the sounds for the menus. */
+/* Prepares the memory, the textures and the sounds for the menus. */
 void cGame::systemChangeToID()
 {
     grIdDrawManager->SetWriteBuffToID();
@@ -552,7 +553,7 @@ u32 cGame::getShowLifeBar()
     return showLifeBar;
 }
 
-/* all: also what a new game does not change */
+/* all: also resets the settings that a new game does not change */
 void cGame::setDefaultOption(bool all)
 {
     Vib.setVibOnOff(1);
@@ -619,7 +620,7 @@ int cGame::CheckLastBattle()
     return Game.data.player[Game.selectPlayerNo].stageRest == 1;
 }
 
-/* A piece of music was heard. */
+/* Records that a piece of music was heard, which unlocks it in the gallery. */
 void cGame::RecordMusicGalleryData(u32 fileNo)
 {
     int no = fileNo - GALLERY_FILE_FIRST;
@@ -640,7 +641,7 @@ void cGame::RecordMusicGalleryData(u32 fileNo)
     }
 }
 
-/* A film was seen. */
+/* Records that a movie was seen, which unlocks it in the gallery. */
 void cGame::RecordMovieGalleryData(u32 fileNo)
 {
     int no = fileNo - GALLERY_FILE_FIRST;
@@ -749,8 +750,8 @@ u8 cGame::GetRealDifficulty()
     return now;
 }
 
-/* Has the player seen the end of the story of the character no? difficulty: DIFFICULTY_..., ENDING_ANY.
-   For DIFFICULTY_HARD the answer is always no: its case is missing. */
+/* Whether the player has seen the ending of the character no. difficulty: DIFFICULTY_..., ENDING_ANY. For
+   DIFFICULTY_HARD the answer is always no: its case is missing. */
 int cGame::CheckEndingData(u16 no, u8 difficulty)
 {
     switch (difficulty) {

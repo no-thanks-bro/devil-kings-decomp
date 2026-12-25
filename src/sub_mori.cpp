@@ -1,3 +1,5 @@
+/* Helpers of the menus and the display: the states of an animated image, archives, options, shaking, blending, and screen
+   coordinates. */
 #include "sub_mori.h"
 #include "cObj.h"
 #include "cEnemyHuman.h"
@@ -978,6 +980,7 @@ u32 SetAction_Reverse(cActionCtrl *ctrl, ActionPeace *out, f32 startTime, Action
     case cActionCtrl::ACTION_START:
         *out = *start;
         ctrl->setAction(cActionCtrl::ACTION_IN);
+        /* fall through */
     case cActionCtrl::ACTION_IN:
     case cActionCtrl::ACTION_OUT:
         time = ctrl->getAction() == cActionCtrl::ACTION_IN ? startTime : endTime;
@@ -1013,6 +1016,7 @@ u32 SetAction_Reverse(cActionCtrl *ctrl, ActionPeace *out, f32 startTime, Action
             *out = *end;
             break;
         }
+        /* fall through */
     case cActionCtrl::ACTION_END:
         *out = *end;
         break;
@@ -1053,6 +1057,7 @@ u32 SetAction_Loop(cActionCtrl *ctrl, ActionPeace *out, f32 time, ActionPeace *a
         break;
     case cActionCtrl::ACTION_STOP:
         ctrl->setAction(cActionCtrl::ACTION_END);
+        /* fall through */
     case cActionCtrl::ACTION_END:
         *out = *b;
         break;

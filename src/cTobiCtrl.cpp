@@ -1,3 +1,4 @@
+/* The projectiles: gives each one a slot, readies it, shoots it and removes it. */
 #include "cObj.h"
 #include "cTobiCtrl.h"
 #include "caplib.h"
@@ -10,7 +11,7 @@
 
 enum
 {
-    EMFLG_TEKI = EMFLG_ENEMY | EMFLG_10 | EMFLG_EMPL | EMFLG_EMPL_WEP /* all that fight against the player */
+    EMFLG_TEKI = EMFLG_ENEMY | EMFLG_10 | EMFLG_EMPL | EMFLG_EMPL_WEP /* everything that fights against the player */
 };
 
 cTobiCtrl TobiCtrl;
@@ -137,7 +138,7 @@ int cTobiCtrl::Tobi_Standby(eEmId id, cEnemy *em, u8 partsNo)
     if (top != TOBI_PL_TOP)
         return -1;
 
-    /* No place is free for the player: the shot that has flown the farthest makes room */
+    /* No slot is free for the player: the shot that has flown the farthest is removed */
     f32 maxDist = -1000.0f;
     int far = -1;
 

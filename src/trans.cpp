@@ -1,3 +1,4 @@
+/* Draws a frame of a battle or of the menus, and can stop the battle for the developers. */
 #include "trans.h"
 #include "cObj.h"
 #include "cScrSet.h"

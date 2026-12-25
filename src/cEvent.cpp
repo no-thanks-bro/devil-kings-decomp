@@ -1,3 +1,5 @@
+/* Plays the cutscenes: loads their files, moves the models and the camera, plays the music, and restores the battle
+   afterwards. */
 #include "cEvent.h"
 #include "cScrSet.h"
 #include "cCamera.h"
@@ -35,19 +37,19 @@ enum
     FILE_VIB = 0x958,       /* the first file with vibrations */
     FILE_CINEMA_TEX = 0x11A,
     LIGHT_CHR_NUM = 23,
-    STREAM_WAIT_MAX = 600,  /* frames until a scene begins without its music */
+    STREAM_WAIT_MAX = 600,  /* the frames after which a cutscene starts without its music */
     SE_DOOR = 207,          /* a sound of cEmCtrl::seBankNo */
     FLOOR_ALL = 0xFFFF,     /* for GetPosY(): every kind of ground */
     ALPHA_FULL = 0x80
 };
 
-/* The numbers of effects that end before their scene */
+/* The numbers of effects that end before their cutscene */
 enum
 {
     EFF_HONNOUJI_A = 321
 };
 
-/* The scenes whose effects end before they do, by their camera. */
+/* The cutscenes whose effects end before they do, by their camera. */
 enum
 {
     CAMERA_VIEW_OFFSET = 0x743,
@@ -55,7 +57,7 @@ enum
     CAMERA_91D = 0x91D
 };
 
-/* The bars above and below the picture: not when the player has lost. */
+/* Whether the bars above and below the image are shown: not when the player has lost. */
 inline int evtCockpitCinemaScope(int type)
 {
     if (type != EVENT_PLAYER_LOSE)
@@ -76,7 +78,7 @@ int door_evt_type[43] = {
     2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
 };
 
-/* The first file with motions for scenes of each player; motions and sequence of a set follow each other. */
+/* The first motion file for the cutscenes of each character; the motions and the sequence of a set follow each other. */
 int event_mot_index[22] = {
     0x754, 0x75E, 0x766, 0x76E, 0x776, 0x77E, 0x786, 0x78E, 0x796, 0x79E, 0x7A8,
     0x7B0, 0x7B8, 0x7C0, 0x7C8, 0x7D0, 0x7DA, 0x7E2, 0x7EA, 0x7F2, 0x7FA, 0x7B0
@@ -92,7 +94,7 @@ cEvent::~cEvent()
 {
 }
 
-/* Nothing is loaded yet. */
+/* Resets the state of the loading. */
 void cEvent::evtDataLoadInit()
 {
     streamWait = 0;
@@ -117,7 +119,7 @@ void cEvent::evtDataLoadInit()
     cameraNo = CAMERA_NONE;
 }
 
-/* 1 = everything is there. */
+/* Returns 1 when everything is loaded. */
 int cEvent::evtDataLoad(u32 no)
 {
     u32 size;
@@ -136,6 +138,7 @@ int cEvent::evtDataLoad(u32 no)
         }
         loadErrorCnt = 0;
         loadState++;
+        /* fall through */
     case 1:
         if (Adx.isAsyncReadAllocEnd(loadId, (void **)&file[0].list, &size) != 1)
             return 0;
@@ -149,6 +152,7 @@ int cEvent::evtDataLoad(u32 no)
         }
         loadErrorCnt = 0;
         loadState++;
+        /* fall through */
     case 3:
         if (Adx.isAsyncReadAllocEnd(loadId, (void **)&file[0].sound, &size) != 1)
             return 0;
@@ -183,6 +187,7 @@ int cEvent::evtDataLoad(u32 no)
                 }
                 loadErrorCnt = 0;
                 loadSubState++;
+                /* fall through */
             case 1:
                 if (Adx.isAsyncReadAllocEnd(loadSubId, (void **)&file[0].vib, &size) != 1)
                     return 0;
@@ -193,6 +198,7 @@ int cEvent::evtDataLoad(u32 no)
             }
             break;
         }
+        /* fall through */
     case 5:
         file[0].list->work = (EVT_WORK *)(file[0].list + 1);
         evtDataLoadSub(file[0].list);
@@ -205,6 +211,7 @@ int cEvent::evtDataLoad(u32 no)
             loadState++;
             break;
         }
+        /* fall through */
     case 6:
         switch (loadSubState) {
         case 0:
@@ -215,6 +222,7 @@ int cEvent::evtDataLoad(u32 no)
             }
             loadErrorCnt = 0;
             loadSubState++;
+            /* fall through */
         case 1:
             if (Adx.isAsyncReadAllocEnd(loadSubId, &motFile[motFileCnt].mot, &size) == 1)
                 loadSubState++;
@@ -227,6 +235,7 @@ int cEvent::evtDataLoad(u32 no)
             }
             loadErrorCnt = 0;
             loadSubState++;
+            /* fall through */
         case 3:
             if (Adx.isAsyncReadAllocEnd(loadSubId, &motFile[motFileCnt].seq, &size) != 1)
                 return 0;
@@ -260,6 +269,7 @@ int cEvent::evtDataLoad(u32 no)
                 if (!Game.get_pRoom()->get_pCockpit()->get_Event()->initEvent((EventType)cockpitType, cockpitNo))
                     return 0;
                 loadSubState++;
+                /* fall through */
             case 1:
                 if (Game.get_pRoom()->get_pCockpit()->get_Event()->isEndInit() != 1)
                     return 0;
@@ -269,6 +279,7 @@ int cEvent::evtDataLoad(u32 no)
                 if (!Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->CinemaScopeEv_init(cockpitNo))
                     return 0;
                 loadSubState++;
+                /* fall through */
             case 3:
                 if (Game.get_pRoom()->get_pCockpit()->get_CinemaScope()->CinemaScopeEv_isEndInit() != 1)
                     return 0;
@@ -277,6 +288,7 @@ int cEvent::evtDataLoad(u32 no)
             }
             break;
         }
+        /* fall through */
     case 8:
         if (!useDoor) {
             loadSubState = 0;
@@ -286,6 +298,7 @@ int cEvent::evtDataLoad(u32 no)
             case 0:
                 Game.get_pRoom()->get_pCockpit()->get_DoorEvent()->DoorEvent_init(doorNo, (DoorEventType)doorType);
                 loadSubState++;
+                /* fall through */
             case 1:
                 if (Game.get_pRoom()->get_pCockpit()->get_DoorEvent()->DoorEvent_isEndInit() != 1)
                     return 0;
@@ -295,6 +308,7 @@ int cEvent::evtDataLoad(u32 no)
             }
             break;
         }
+        /* fall through */
     case 9:
         if (useCinemaScope) {
             if (!useDoor)
@@ -310,6 +324,7 @@ int cEvent::evtDataLoad(u32 no)
                 }
                 loadErrorCnt = 0;
                 loadSubState++;
+                /* fall through */
             case 1:
                 if (Adx.isAsyncReadAllocEnd(loadId, &cinemaTex, &size) != 1)
                     return 0;
@@ -389,7 +404,7 @@ void cEvent::evtCallAtPos(u32, u32 cameraNo, f32 *pos)
     evtSet(file[0].list);
 }
 
-/* 1 = the camera of the scene is there. */
+/* Returns 1 when the camera of the cutscene is loaded. */
 int cEvent::evtCamDataLoad(u32 no)
 {
     u32 size;
@@ -403,6 +418,7 @@ int cEvent::evtCamDataLoad(u32 no)
         }
         loadErrorCnt = 0;
         camLoadState++;
+        /* fall through */
     case 1:
         if (Adx.isAsyncReadAllocEnd(camLoadId, (void **)&camFile[0].data, &size) != 1)
             return 0;
@@ -474,7 +490,7 @@ void *cEvent::getPksPtr(u32 fileNo)
     return NULL;
 }
 
-/* Notes the motions that a line needs, each file once. */
+/* Lists the motion files that an entry of the cutscene needs, each file only once. */
 void cEvent::loadPkmSet(EVT_WORK *w)
 {
     u32 i;
@@ -518,7 +534,7 @@ void cEvent::loadPkmSet(EVT_WORK *w)
     }
 }
 
-/* Takes the player or an enemy into the scene and starts its first motion. */
+/* Adds the player or an enemy to the cutscene and starts the first motion. */
 void cEvent::evtObjMdlInit(EVT_WORK *w)
 {
     u32 i;
@@ -695,8 +711,7 @@ void cEvent::evtObjMdlInit(EVT_WORK *w)
     modelNum++;
 }
 
-/* Takes the player or an enemy into the scene and starts its first motion.
-   The files are loaded here. */
+/* The same, but loads the files here. */
 void cEvent::evtObjMdlInitDebug(EVT_WORK *w)
 {
     u32 i;
@@ -865,7 +880,7 @@ void cEvent::evtObjMdlInitDebug(EVT_WORK *w)
     modelNum++;
 }
 
-/* Takes a model of the scenery into the scene. */
+/* Adds a scenery model to the cutscene. */
 void cEvent::evtScrMdlInit(EVT_WORK *w)
 {
     if (!pScrSetWork->mdl[w->no]) {
@@ -899,7 +914,7 @@ void cEvent::evtScrMdlInit(EVT_WORK *w)
     modelNum++;
 }
 
-/* One frame of the scene; nothing moves when move is 0. Gives back 1 when the scene is over. */
+/* Runs one frame of the cutscene; nothing moves when move is 0. Returns 1 when it has finished. */
 int cEvent::evtMove(u32 move)
 {
     u32 num;
@@ -981,6 +996,7 @@ int cEvent::evtMove(u32 move)
             evtCamCallAtPos(cameraNo, pos);
         moveState++;
     }
+        /* fall through */
     case MOVE_PLAY:
         if (!ending) {
             u32 modelNo = 0;
@@ -1092,6 +1108,7 @@ int cEvent::evtMove(u32 move)
             endState++;
             if (cameraNo == CAMERA_91D)
                 effect_sys.eff_del(EFF_R010_START, cEFF_SYSTEM::EFF_NONE, NULL, NULL, 0);
+            /* fall through */
         case 4:
             if (Game.get_pRoom()->get_pCockpit()->isALLEventInitOK() != 1)
                 return 0;
@@ -1266,6 +1283,7 @@ int cEvent::evtScrMdlMove(EVT_WORK *w, u32 no, u32 move)
         case 0:
             model[no].scrMdl->motion.setMotion(model[no].mot, w->motNo[model[no].motIdx], NULL, 0, model[no].seq, w->motNo[model[no].motIdx], 0.0f, 0.0f, 0);
             model[no].motSet++;
+            /* fall through */
         case 1:
             if (model[no].scrMdl->motion.moveMotion()) {
                 model[no].motIdx++;
@@ -1282,7 +1300,7 @@ int cEvent::evtScrMdlMove(EVT_WORK *w, u32 no, u32 move)
     return 0;
 }
 
-/* Puts everything back to where it was before the scene. */
+/* Restores everything to its state before the cutscene. */
 void cEvent::evtExit()
 {
     EVT_WORK *w = work;
@@ -1410,7 +1428,7 @@ void cEvent::evtExit()
     pEmGroupInfo->gameStart = 1;
 }
 
-/* The model no of the scene; partsNo: 0 = itself, else one of its weapons. */
+/* The model no of the cutscene; partsNo: 0 = the model itself, otherwise one of its weapons. */
 cObj *cEvent::getEvtMdlPtrEff(u32 no, u32 partsNo)
 {
     if (no >= modelNum || model[no].cmd != EVT_CMD_MDL)
@@ -1474,7 +1492,7 @@ void cEvent::pkmFree()
 {
 }
 
-/* Whether a picture hides the battle now. */
+/* Whether the screen shows the image of a defeated player or of a boss that appears. */
 int cEvent::plEventCk()
 {
     if (!Flg_ck(Sys.sysFlag, SYS_MOT_EVENT))
@@ -1484,7 +1502,7 @@ int cEvent::plEventCk()
     return 0;
 }
 
-/* The light of before the scene; chrNo keeps the one it has. */
+/* Restores the light from before the cutscene, except for the character chrNo. */
 void cEvent::evtEndLight(int chrNo)
 {
     WorldLight.SetFogCol(fogR, fogG, fogB, 1);

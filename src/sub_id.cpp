@@ -1,3 +1,4 @@
+/* Helpers for the images of the menus and the display: groups of images, and numbers made of digits. */
 #include "sub_id.h"
 #include "cObj.h"
 #include "cScrSet.h"

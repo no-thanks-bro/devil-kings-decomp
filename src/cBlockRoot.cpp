@@ -1,3 +1,4 @@
+/* The routes on which the units move through the stage, from a file for each stage. */
 #include "cObj.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"

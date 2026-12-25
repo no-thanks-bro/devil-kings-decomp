@@ -1,3 +1,4 @@
+/* What all kinds of effects have in common: the settings from their data, the matrices, the lifetime. */
 #include "cObj.h"
 #include "cEffCom.h"
 #include "cEffSys.h"
@@ -8,7 +9,7 @@
 
 #define LIFE_MAX 999
 
-/* Counts dieTime down; at its end the effect ends too. */
+/* Counts dieTime down; when it has passed, the effect ends too. */
 void cEFF_COM::dieCk()
 {
     if (dieTime >= 0) {
@@ -30,7 +31,7 @@ void cEFF_COM::eff_def_init()
     tagReady = 0;
 }
 
-/* What all kinds of effects take from their data. */
+/* The settings that all kinds of effects take from their data. */
 void cEFF_COM::eff_param_set(EMI_DATA *data)
 {
     copyVec(spd, data->spd);
@@ -97,19 +98,19 @@ void cEFF_COM::eff_rotMatrix(MTX &out, MTX &m, VEC &angle)
     sceVu0RotMatrixZ(out, m, angle[2]);
 }
 
-/* The matrix for the picture that is made now. */
+/* The matrix for the current frame. */
 MTX *cEFF_COM::getMyMat()
 {
     return &mat[Sys.bufferNo];
 }
 
-/* The first one, for an effect that has only one. */
+/* The first matrix, for an effect that has only one. */
 MTX *cEFF_COM::getMyMatUniq()
 {
     return &mat[0];
 }
 
-/* The matrix of the last picture. */
+/* The matrix of the previous frame. */
 MTX *cEFF_COM::getMyMatOld()
 {
     return &mat[Sys.bufferNo ^ 1];

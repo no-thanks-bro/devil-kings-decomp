@@ -1,3 +1,4 @@
+/* An image: a textured quad. */
 #include "cIdPoly4FT.h"
 #include "cObj.h"
 #include "cScrSet.h"

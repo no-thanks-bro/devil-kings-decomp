@@ -1,3 +1,4 @@
+/* Small functions for characters: angles, the height of the ground, a line through a sphere. */
 #include "em_sub.h"
 #include "cEnemy.h"
 #include "caplib.h"

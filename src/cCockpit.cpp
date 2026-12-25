@@ -1,3 +1,4 @@
+/* The display during a battle: loads its textures and its parts, runs them, and passes messages and effects on to them. */
 #include "cObj.h"
 #include "cCockpit.h"
 #include "cScrSet.h"
@@ -15,19 +16,19 @@
 
 enum
 {
-    ROOM_FILE_MAX = 18, /* the stages behind it share their files */
+    ROOM_FILE_MAX = 18, /* the stages after these share their files */
     PLAYER_NO_MAX = 16,
     TEX_MAX = 40
 };
 
-/* Files. */
+/* The numbers of the files. */
 enum
 {
-    FILE_COCKPIT_TEX = 47,          /* the textures that are always there */
-    FILE_COCKPIT_TEX_PL = 48,       /* behind it one for each character */
-    FILE_COCKPIT_TEX_ROOM = 64,     /* behind it one for each stage */
-    FILE_COCKPIT_TEX_DEFENCE_2 = 83, /* STAGE_DEFENCE for Nobunaga and his two */
-    FILE_COCKPIT_ID = 284,          /* the looks and the work data of all parts */
+    FILE_COCKPIT_TEX = 47,          /* the textures that are always loaded */
+    FILE_COCKPIT_TEX_PL = 48,       /* followed by one for each character */
+    FILE_COCKPIT_TEX_ROOM = 64,     /* followed by one for each stage */
+    FILE_COCKPIT_TEX_DEFENCE_2 = 83, /* STAGE_DEFENCE for Nobunaga, Nouhime and Ranmaru */
+    FILE_COCKPIT_ID = 284,          /* the properties and the work data of all parts */
     FILE_PAUSE_ID = 289,
     FILE_MSG = 907,                 /* the texts, for each character one for each stage */
     FILE_MSG_OTHER = 1233
@@ -61,7 +62,7 @@ enum
     PARTS_PAUSE = 24
 };
 
-/* Reads the looks and the work data of a part. */
+/* Reads the properties and the work data of a part. */
 #define READ_PARTS(no, parts) \
     IDSave_ReadIDPartsData(file, no, parts.getPolyDataPtr(), parts.getPolyNum(), parts.getWorkDataPtr(), parts.getWorkSize())
 
@@ -144,7 +145,7 @@ void cCockpit::setMsgMargin()
     ::setMsgMargin(&msgManager, -3.0f, -10.0f);
 }
 
-/* The second argument of registTexure() is the number by which the parts name the texture, PolyData::ft.texNo. */
+/* The second argument of registTexure() is the texture number that the parts use, PolyData::ft.texNo. */
 void cCockpit::loadFiles()
 {
     texManager.init(TEX_MAX);

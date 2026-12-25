@@ -1,7 +1,8 @@
+/* A colour over the whole screen that fades slowly to another one. */
 #include "fade.h"
 #include "libgraph.h"
 
-/* a rectangle in one colour, mixed with the picture */
+/* a rectangle in one colour, blended with the image behind it */
 #define TILE_CODE PACKET_CODE(PACKET_KIND_TILE, 3, (u32)SCE_GS_SET_PRIM(SCE_GS_PRIM_SPRITE, 0, 0, 0, 1, 0, 0, 1, 0))
 
 enum
@@ -101,7 +102,7 @@ void classFADE::trans()
             test.data = SCE_GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, SCE_GS_DEPTH_GREATER); /* only what is in front */
         AddPrim(Fade_ot, &test.tag);
 
-        /* the depth of the picture stays as it is */
+        /* the depth buffer does not change */
         zbuf.tag = OT_IS_PACKET;
         zbuf.code = PACKET_REG_CODE(SCE_GS_ZBUF_2);
         zbuf.data = SCE_GS_SET_ZBUF(VinfoSub[VRAM_ZBUFF].addr >> 5, SCE_GS_PSMZ16S & 0xF, 1);

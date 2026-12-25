@@ -1,3 +1,4 @@
+/* A window for the developers that shows the textures in GS memory. */
 #include "sub_vram.h"
 #include "eekernel.h"
 #include "eprintf.h"
@@ -8,19 +9,19 @@
 #include "multitask.h"
 #include "tim2.h"
 
-/* A place on the screen, for a packet. */
+/* A position on the screen, for a packet. */
 #define SCREEN_XY(x, y) (((((x) << 4) + (SCREEN_LEFT << 4)) & 0xFFFF) | (((y) << 3) + (SCREEN_TOP << 4)) << 16)
 /* The start of a packet, for its address. */
 #define SET_PACKET(p, kind) ((p)->tag = OT_IS_PACKET, (p)->code = (kind))
 #define SET_SPRITE(p) (SET_PACKET(p, PRIM_SPRT), (p)->clut = 0)
-/* The four parts of the colour of a packet, as one word. */
+/* The four components of the colour of a packet, as one word. */
 #define SET_RGBA(p, value) (RGBA_WORD((p)->rgba) = (value))
-/* A corner of a packet; place: as SCREEN_XY() makes it; depth: 0xFFFF less the depth of eprintf(). */
+/* A corner of a packet; place: made by SCREEN_XY(); depth: 0xFFFF minus the depth of eprintf(). */
 #define SET_POINT(p, place, depth) ((p)->xy = (place), (p)->z = (depth))
 #define TEXTURE_UV(u, v) ((u) << 4 | (v) << 20)
 #define SET_UV(vertex, u, v) ((vertex)->uv = TEXTURE_UV(u, v))
 #define RGBA(r, g, b, a) ((r) | (g) << 8 | (b) << 16 | (a) << 24)
-/* How many blocks of the GS a palette with 256 colours has: 4 with 32 bits for each colour, 2 with 16. */
+/* The number of GS blocks of a palette with 256 colours: 4 with 32 bits per colour, 2 with 16. */
 #define CLUT_BLOCKS(cpsm) (4 - ((cpsm) & 3))
 
 enum
@@ -31,7 +32,7 @@ enum
     PRIM_BLEND = 0x40, /* bit of the code: transparent */
     CLUT_WIDTH = 16,
     CLUT_LINES = 32,
-    CLUT_X = 450, /* where the palettes stand */
+    CLUT_X = 450, /* the position of the palettes */
     CLUT_Y = 200
 };
 
@@ -42,7 +43,7 @@ static u32 clutBuffer[CLUT_WIDTH * CLUT_LINES] __attribute__((aligned(64)));
 static VRAM_INFO colorTex;
 static PACKET_SPRT_UV colorSprite;
 static VRAMVIEW2 Vview;
-/* The part of the texture that is shown, and its place in the window. */
+/* The part of the texture that is shown, and its position in the window. */
 u32 U0;
 u32 V0;
 u32 U1;
@@ -698,7 +699,7 @@ void CLUT_disp(VRAMVIEW2 *view)
     VRAMVIEW_CONTROL *ctrl = &view->ctrl;
     VRAMVIEW_DISPLAY *disp = &view->disp;
 
-    /* i: counted from the chosen palette, which stands at CLUT_SELECT = 3 */
+    /* i: counted from the selected palette, which is at CLUT_SELECT = 3 */
     for (int i = -3; i < 4; i++) {
         PACKET_SPRT_UV *sprite = &disp->clut[i + 3];
         SET_SPRITE(&disp->clut[i + 3]);
@@ -836,7 +837,7 @@ void Color_edit_disp(VRAMVIEW2 *view)
     sceGsSyncPath(0, 0);
 }
 
-/* The frames around the chosen colour and around the chosen part of it. */
+/* The frames around the selected colour and around its selected component. */
 void Color_edit_cursol_disp(VRAMVIEW2 *view)
 {
     VRAMVIEW_CONTROL *ctrl = &view->ctrl;
@@ -845,12 +846,12 @@ void Color_edit_cursol_disp(VRAMVIEW2 *view)
     int y;
 
     if (ctrl->is8bit) {
-        s16 row = ctrl->colorY * 16; /* its first colour */
+        s16 row = ctrl->colorY * 16; /* the first colour of the row */
         x = ctrl->colorX * 8 + 208;
         y = ctrl->colorY * 8 + 258;
         ctrl->colorNo = ctrl->colorX + row;
     } else {
-        s16 row = ctrl->colorY * 8; /* its first colour */
+        s16 row = ctrl->colorY * 8; /* the first colour of the row */
         x = ctrl->colorX * 8 + 208;
         y = ctrl->colorY * 8 + 258;
         ctrl->colorNo = ctrl->colorX + row;
@@ -870,7 +871,7 @@ void Color_edit_cursol_disp(VRAMVIEW2 *view)
     AddPrim(Sys.ot, &disp->rgbaCursor.tag);
 }
 
-/* A colour in the memory of the GS. */
+/* A colour in GS memory. */
 struct COLOR16
 {
     u16 r : 5;

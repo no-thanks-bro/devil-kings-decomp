@@ -1,3 +1,5 @@
+/* The sounds of the game on top of the sound library: volume and panning by the position, small random changes, repeated
+   sounds. */
 #include "CseDmc.h"
 #include <new>
 #include "cSndSE.h"
@@ -26,7 +28,7 @@ enum
     PITCH_OCTAVE = 1200 /* 100 = a semitone */
 };
 
-/* The first line is as loud everywhere, the others end at different distances. */
+/* The first row does not fade with the distance; the others reach 0 at different distances. */
 static ATT_POINT AttTbl[][ATT_POINT_NUM] = {
     { { 0, 100 }, { 0, 100 }, { 0, 100 }, { 0, 100 }, { 0, 100 }, { 0, 100 }, { 0, 100 }, { 0, 100 } },
     { { 50, 100 }, { 100, 80 }, { 150, 50 }, { 200, 30 }, { 300, 15 }, { 400, 10 }, { 600, 0 }, { 800, 0 } },
@@ -66,7 +68,7 @@ SndEffectAttr StageFxTbl[] = {
 
 CCseDmc CseDmc;
 
-/* A distance that is exactly one of the points between the first and the last gives 0: neither side of it takes it. */
+/* A distance that is exactly one of the points between the first and the last gives 0: neither interval includes it. */
 f32 CalcAtt(f32 distance, u32 no)
 {
     ATT_POINT *tbl = AttTbl[no];
@@ -82,7 +84,7 @@ f32 CalcAtt(f32 distance, u32 no)
     return 0.0f;
 }
 
-/* Called before a sound starts: changes its pitch and volume a little, as its table says */
+/* Called before a sound starts: varies its pitch and volume a little, as its table says */
 static void randomize(SE_PARAM *se, TSB_DATA *data)
 {
     if (data->param.se.pitch_random != 0) {
@@ -208,7 +210,7 @@ void CCseDmc::SeReq2D(u32 bank, u32 no, int pan)
     cseTsbRequest(bank, no, 1, TSB_ARG_PAN, pan / 16);
 }
 
-/* Starts a sound at a place: its volume and side come from where the listener is */
+/* Starts a sound at a position: its volume and panning depend on the listener */
 void CCseDmc::SeReq3D(u32 bank, u32 no, f32 *pos, u32 prog, u32 id1, u32 id2, bool low)
 {
     TSB_DATA *data = (TSB_DATA *)CCse::GetTsbDataAddr(bank, no);
@@ -269,7 +271,7 @@ void CCseDmc::ResetReverb()
     ResetEffect(1);
 }
 
-/* The banks of the fight are not heard while a menu is open */
+/* The sound banks of the battle are silent while a menu is open */
 enum
 {
     MENU_FADE_TIME = (CCseDmc::VOLUME_MAX << 24) / 250 /* GUESS: a step of the volume, with 24 bits behind the point */
@@ -299,7 +301,7 @@ void CCseDmc::MenuFadeReset()
     ResetBankFade(8);
 }
 
-/* Starts a sound and repeats it `count` times in all, every `interval` frames; returns the number for SeLoopReqStop(), -1 = no room */
+/* Starts a sound and plays it `count` times in total, every `interval` frames; returns the number for SeLoopReqStop(), -1 = no free slot */
 int CCseDmc::SeLoopReq2D(s16 interval, s16 count, u32 bank, u32 no, int pan)
 {
     SELOOPREQ *req = NULL;

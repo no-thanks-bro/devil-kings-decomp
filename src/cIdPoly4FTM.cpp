@@ -1,3 +1,4 @@
+/* An image: a textured quad whose vertices are given directly, for the movies. */
 #include "cIdPoly4FTM.h"
 #include "cObj.h"
 #include "cScrSet.h"

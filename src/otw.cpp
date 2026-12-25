@@ -1,3 +1,4 @@
+/* The ordering tables: they sort the packets of a frame by depth and send them. */
 #include "otw.h"
 #include "eekernel.h"
 #include "eeregs.h"
@@ -90,7 +91,7 @@ void classOTW_TAG::initializeGame()
     cOtw_tag.workID[1].end.pad = 0;
 }
 
-/* Empties the tables that are filled next. */
+/* Clears the tables that are filled next. */
 void classOTW_TAG::initialize()
 {
     tagVec *p;
@@ -137,7 +138,7 @@ void classOTW_TAG::initialize()
     }
 }
 
-/* The same for the menus and displays. */
+/* Clears those of the menus and the cockpit. */
 void classOTW_TAG::initializeID()
 {
     tagVec *p;
@@ -184,7 +185,7 @@ void classOTW_TAG::initializeID()
     }
 }
 
-/* Sends the tables that were filled last to the drawing hardware. */
+/* Sends the tables that were filled last to the GS. */
 void classOTW_TAG::draw_ot()
 {
     sceDmaSync((sceDmaChan *)D1_CHCR, 0, 0);
@@ -234,7 +235,7 @@ void classOTW_TAG::draw_otID2()
     *D1_CHCR = DMA_CHAIN_TTE | DMA_START;
 }
 
-/* Puts a chain of packets, from first to last, behind the tag. The last packet keeps its size and goes on to where the tag pointed. */
+/* Inserts a chain of packets, from first to last, after the tag. The last packet keeps its size and continues where the tag pointed. */
 static inline void addPrim(tagVec *tag, u32 *first, u32 *last)
 {
     u64 next = ((u32 *)tag)[1];
@@ -243,7 +244,7 @@ static inline void addPrim(tagVec *tag, u32 *first, u32 *last)
     *(u64 *)last |= next << 32;
 }
 
-/* A larger pri is drawn earlier. With 0 the packets come behind the first tag of filter. */
+/* A larger pri is drawn earlier. With 0 the packets come after the first tag of filter. */
 void classOTW_TAG::set_ot0(u32 *first, u32 *last, u32 pri)
 {
     tagVec *tag;
@@ -256,7 +257,7 @@ void classOTW_TAG::set_ot0(u32 *first, u32 *last, u32 pri)
     addPrim(tag, first, last);
 }
 
-/* The same for filter. Here 0 is not allowed: the packets would take the place of the end tag. */
+/* As set_ot0(), for filter. Here 0 is not allowed: the packets would replace the end tag. */
 void classOTW_TAG::set_fil_ot(u32 *first, u32 *last, u32 pri)
 {
     tagVec *tag;
@@ -269,7 +270,7 @@ void classOTW_TAG::set_fil_ot(u32 *first, u32 *last, u32 pri)
     addPrim(tag, first, last);
 }
 
-/* As set_ot0(), for the menus and displays. */
+/* As set_ot0(), for the menus and the cockpit. */
 void classOTW_TAG::set_ot_id(u32 *first, u32 *last, u32 pri)
 {
     tagVec *tag;

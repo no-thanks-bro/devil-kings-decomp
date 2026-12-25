@@ -1,3 +1,4 @@
+/* The effects with many small particles in one packet: sparks of a fire, rain. */
 #include "cObj.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
@@ -16,7 +17,7 @@
 #include "sub.h"
 #include "sub_draw.h"
 
-/* 0 to 0xFFF. */
+/* A random number from 0 to 0xFFF. */
 #define RND_12() (((Rnd() & 0xF) << 8) | Rnd())
 
 /* What starts where a drop hits the ground. */
@@ -26,7 +27,7 @@ enum
     EFF_SPLASH = 0x9D
 };
 
-/* NULL if its texture is not loaded. */
+/* Returns NULL if its texture is not loaded. */
 cEFF_PAR *cEFF_PAR::parSet(u32 no, u16 coreFlg, u16 kind, u8 group)
 {
     head = effect_sys.emiTbl[no].data;
@@ -239,7 +240,7 @@ void cEFF_PAR::fire_init()
 void cEFF_PAR::fire_main_move()
 {
     VEC camPos;
-    VEC camPosOld; /* this one and the two targets are not used */
+    VEC camPosOld; /* camPosOld and the two targets are not used */
     VEC camAng;
     VEC camTarget;
     VEC camTargetOld;
@@ -729,7 +730,7 @@ void cEFF_PAR::ame_init3()
 void cEFF_PAR::ame_main_move()
 {
     VEC camPos;
-    VEC camPosOld; /* this one and the two targets are not used */
+    VEC camPosOld; /* camPosOld and the two targets are not used */
     VEC camAng;
     VEC camTarget;
     VEC camTargetOld;

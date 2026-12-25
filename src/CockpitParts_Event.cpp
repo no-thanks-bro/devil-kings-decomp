@@ -1,3 +1,5 @@
+/* The large images of the display that announce something, and the black bars and names of a cutscene. Their textures are
+   loaded when they are needed. */
 #include "CockpitParts_Event.h"
 #include "cObj.h"
 #include "cScrSet.h"
@@ -54,7 +56,7 @@ static inline void SetVector(int *out, int x, int y, int z, int w)
     out[3] = w;
 }
 
-/* All pictures of the event from the beginning. */
+/* Restarts all images of the event. */
 static inline void startEventPoly(Work_EventBase *event)
 {
     for (u32 i = 0; i < event->getPolyNum(); i++)
@@ -195,7 +197,7 @@ void cCockpit_CinemaScope::act_EvName()
 {
     cActionTex *ctrl = &evNameAction;
 
-    /* a step that ends at once jumps back here, so that the next one begins in the same frame */
+    /* a state that ends immediately jumps back here, so that the next one starts in the same frame */
 top:
     u32 action = ctrl->getAction();
     switch (action) {
@@ -203,6 +205,7 @@ top:
         ctrl->isEndInit = 0;
         ctrl->isStarted = 1;
         ctrl->setAction(ACTION_LOAD);
+        /* fall through */
     case ACTION_LOAD: {
         int isLoaded = loadAsync_EvNameTex();
         if (isLoaded == 1) {
@@ -254,6 +257,7 @@ void cCockpit_CinemaScope::act_CinemaScope()
         topPoly->DrawOn();
         bottomPoly->DrawOn();
         ctrl->setAction(ACTION_IN);
+        /* fall through */
     case ACTION_IN:
         topPoly->DrawOn();
         bottomPoly->DrawOn();
@@ -264,6 +268,7 @@ void cCockpit_CinemaScope::act_CinemaScope()
         topPoly->DrawOff();
         bottomPoly->DrawOff();
         ctrl->setAction(ACTION_END);
+        /* fall through */
     case ACTION_END:
         topPoly->DrawOff();
         bottomPoly->DrawOff();
@@ -275,7 +280,7 @@ void cCockpit_CinemaScope::act_CinemaScopeEv()
 {
     cActionTex *ctrl = &evAction;
 
-    /* a step that ends at once jumps back here, so that the next one begins in the same frame */
+    /* a state that ends immediately jumps back here, so that the next one starts in the same frame */
 top:
     u32 action = ctrl->getAction();
     switch (action) {
@@ -283,6 +288,7 @@ top:
         ctrl->isEndInit = 0;
         ctrl->isStarted = 1;
         ctrl->setAction(ACTION_LOAD);
+        /* fall through */
     case ACTION_LOAD: {
         int isLoaded = loadAsync_EvTex();
         if (isLoaded == 1) {
@@ -634,7 +640,7 @@ void cCockpit_CinemaScope::update_BlackOut()
     edgePoly3->update();
 }
 
-/* How the pictures of the events move. */
+/* Sets how the images of the events move. */
 void global_SettingEventData()
 {
     EventPoly *poly;
@@ -960,6 +966,7 @@ void cCockpit_Event::move()
     case ACTION_STOP:
         if (move_end() == 1)
             setAction(ACTION_END);
+        /* fall through */
     case ACTION_END:
         idle();
         break;
@@ -1072,7 +1079,7 @@ int cCockpit_Event::move_run_boss()
                                               cIdObject::CENTER_X | cIdObject::CENTER_Y);
         }
     }
-    /* a slip, here and in the other events: with <= the last round is behind the end of poly */
+    /* a slip, here and in the other events: with <= the last pass reads behind the end of poly */
     for (u32 i = 1; i <= work->getPolyNum(); i++) {
         if (work->poly[i].delay <= frame) {
             int state = SetAction_Reverse(&work->poly[i].ctrl, &act, &work->poly[i].action, false, false);
@@ -1316,12 +1323,13 @@ void cCockpit_MissionPanel::move_START()
 
 void cCockpit_MissionPanel::act_MissionPanel()
 {
-    /* a step that ends at once jumps back here, so that the next one begins in the same frame */
+    /* a state that ends immediately jumps back here, so that the next one starts in the same frame */
 top:
     switch (getAction()) {
     case ACTION_START:
         endInit = 0;
         setAction(ACTION_LOAD);
+        /* fall through */
     case ACTION_LOAD:
         if (loadAsync_Tex() == 1) {
             setAction(ACTION_READY);
@@ -1528,7 +1536,7 @@ int cCockpit_DoorEvent::loadAsync_Tex()
 
 void cCockpit_DoorEvent::act_DoorEvent()
 {
-    /* a step that ends at once jumps back here, so that the next one begins in the same frame */
+    /* a state that ends immediately jumps back here, so that the next one starts in the same frame */
 top:
     switch (getAction()) {
     case ACTION_START:
@@ -1627,7 +1635,7 @@ top:
             xywh1[3] *= act.rect[3] * 0.01f;
             copyVec(rgba1, act.rgba);
         } else {
-            /* a slip: the first half once more, not the second */
+            /* a slip: scales the first half again, not the second */
             xywh0[2] *= in.end.rect[2] * 0.01f;
             xywh0[3] *= in.end.rect[3] * 0.01f;
             copyVec(rgba1, in.end.rgba);

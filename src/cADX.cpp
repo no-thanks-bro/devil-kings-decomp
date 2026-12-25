@@ -244,7 +244,7 @@ void *cADX::afsReadAlloc(int fileNo, cMemory::HEAP_KIND kind, u32 *size)
     return buffer;
 }
 
-/* Begins to read a file; the result is the number for isAsyncReadAllocEnd(), -1 = the last one is not finished. */
+/* Starts reading a file. Returns the number for isAsyncReadAllocEnd(), -1 = another file is still being read. */
 int cADX::asyncReadAlloc(int fileNo, cMemory::HEAP_KIND kind)
 {
     if (asyncFlag & ASYNC_READING)
@@ -258,7 +258,7 @@ int cADX::asyncReadAlloc(int fileNo, cMemory::HEAP_KIND kind)
     return asyncId;
 }
 
-/* id is not looked at: only one file is read at a time. */
+/* id is ignored: only one file is read at a time. */
 int cADX::isAsyncReadAllocEnd(int id, void **data, u32 *size)
 {
     if (ADXF_GetStat(asyncFile) != ADXF_STAT_READEND)
@@ -345,7 +345,7 @@ void cADX::initStream()
     }
 }
 
-/* Plays a piece in the place of the one with the same purpose, which fades out. */
+/* Plays a stream in place of the current one with the same purpose, which fades out. */
 cADX::ADXT_CHANNEL cADX::changeStream(ADXT_WORK_PURPOSE purpose, u32 no, u32 fadeOutTime, u32 fadeInTime, u32 flag, u32 volumeRate, f32 fadeOutRate, f32 fadeInRate)
 {
     for (u32 i = 0; i < CHANNEL_NUM; i++) {

@@ -1,3 +1,4 @@
+/* The log for the developers: its last lines are shown on the screen for a while. */
 #include <new>
 #include "dbLog.h"
 #include "cDebug.h"

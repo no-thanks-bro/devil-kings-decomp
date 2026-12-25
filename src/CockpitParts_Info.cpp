@@ -1,3 +1,4 @@
+/* The bars of the display: health and gauge of the player, health of the enemies. */
 #include "CockpitParts_Info.h"
 #include "cObj.h"
 #include "cScrSet.h"
@@ -13,7 +14,7 @@
 #include "libgs.h"
 #include "main.h"
 
-/* From 0 to 1. */
+/* A sine wave between 0 and 1. */
 static inline f32 getWaveRate(f32 angle)
 {
     return sinf(angle) * 0.5f + 0.5f;
@@ -1378,7 +1379,7 @@ void cCockpit_EnemyInfo::release()
     field_0x114 = 0;
 }
 
-/* The strong ones have more life when the game is hard: the bar does not grow with it. */
+/* The scale of an enemy's health bar, by the difficulty: the enemies have more health on some difficulties, but their bars do not get longer. */
 static f32 DifficultyScaleTbl[4] = { 1.0f, 0.44974008f, 0.21968617f, 1.0f };
 static VEC LifeBarColor = { 192.0f, 16.0f, 16.0f, 128.0f };
 
