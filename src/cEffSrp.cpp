@@ -610,8 +610,8 @@ int cEFF_SRP::draw(u32 *a, u32 *b)
 
 /* Writes the packet of the ribbon and returns its size. First all points are projected to the screen, in the
    scratchpad: pos, the distance w and whether the point is outside (clip), two for each link. Then follow four corners
-   for each link, those of the next one twice. Their texture coordinates are divided by w[i] and w[i + 1], as if there
-   was only one w for each link. */
+   for each link: its own two points and those of the next link. Their texture coordinates are divided by w[i] and
+   w[i + 1], as if there was only one w for each link. */
 int cEFF_SRP::srp_3d_draw(cEFF_SRP *p, u32 *, u32 *)
 {
     VEC color; /* written, but not read */

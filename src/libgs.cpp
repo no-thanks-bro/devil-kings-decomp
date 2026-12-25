@@ -1013,7 +1013,7 @@ void MoveImage2(u32 dbp, u32 dbw, u32 dpsm, u32 dx, u32 dy, u32 sbp, u32 sbw, u3
     sceDmaSend((sceDmaChan *)D2_CHCR, (void *)(SCRATCHPAD | SCRATCHPAD_DMA));
 }
 
-/* Moves a loaded file to another address in GS memory. */
+/* Changes the address in GS memory to which a loaded file is sent the next time. */
 void ChangeTbpT32(u32 no, u32 bp)
 {
     VRAM_INFO *info = &Vinfo[no];

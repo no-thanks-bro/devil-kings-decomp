@@ -16,7 +16,7 @@
 /* The effects of the items. */
 enum
 {
-    EFF_ITEM_KAGE = 41,       /* the shadow under every item, until the player gets it */
+    EFF_ITEM_KAGE = 41,       /* the shadow under every item; if it did not fall, only until the player comes near */
     EFF_ITEM_LIFE = 75,       /* 75, 155 and 453: on the item itself */
     EFF_ITEM_GAUGE = 155,
     EFF_ITEM_WEAPON = 453,    /* on all that are not for life or gauge alone, and no coins */
@@ -29,7 +29,7 @@ enum
     ITEM_GET_TIME = 1460,  /* once so many frames are left the player can have it */
     ITEM_GET_TIME_MAX = 60, /* so long it flies to him at the most */
     ITEM_LIGHT_MAX = 127,
-    ITEM_KIRA_MAX = 200    /* no sparks when there are more effects than this */
+    ITEM_KIRA_MAX = 200    /* no sparks when there are this many effects or more */
 };
 
 /* What CheckGround() returns where there is no ground. */

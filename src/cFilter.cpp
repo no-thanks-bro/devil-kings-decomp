@@ -591,7 +591,7 @@ void cFILTER::MoveBlurCommon()
     }
 }
 
-/* Thin triangles from all around to the player, set anew in each frame. */
+/* Thin triangles from outside the screen towards the player, from the angles startAngle to startAngle + angleRange; made again every frame. */
 void cFILTER::MoveLinesBlur()
 {
     f32 angle = 0.0f;

@@ -25,7 +25,7 @@ enum
 {
     ACT_SMALL = 1,
     ACT_LARGE = 2,
-    ACT_FADE = 4 /* the power of the large motor is still to be worked out */
+    ACT_FADE = 4 /* the power of the large motor changes from PAD_ACT::from to PAD_ACT::to; cleared when it starts */
 };
 
 /* Frames until a held button counts again: the first time, then each time. */

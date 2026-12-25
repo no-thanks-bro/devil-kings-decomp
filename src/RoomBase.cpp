@@ -43,7 +43,7 @@ enum
 /* A sound of cEmCtrl::seBankNo */
 enum
 {
-    SE_KILL_COUNT_2 = 32 /* 50, 100 ... are beaten: one time in four together with SE_BATTLE_FEAT */
+    SE_KILL_COUNT_2 = 32 /* 50, 100 ... enemies are defeated: one time in four together with SE_BATTLE_FEAT */
 };
 
 /* The position of the player after a victory, one for each room. */
@@ -921,7 +921,7 @@ void RoomBase::StopCharactor()
     WorldLight.KillPointLight(1);
 }
 
-/* For a cutscene: hides the characters, the effects, the messages and the display. */
+/* For a cutscene: hides the characters, the effects of group 0, the messages and the display. */
 void RoomBase::HideCharactor()
 {
     Flg_on(Sys.stopFlag, STOP_PL_DISP);
@@ -1294,7 +1294,8 @@ void RoomBase::set_Evt_Spflag(u32 eventNo, u8 flag, u8 on)
         allEvent[eventNo]->set_Spflag(flag, on);
 }
 
-/* Runs the event whose flag is set until it has finished; each frame checks the flag of one event. */
+/* Runs the event whose flag is set until it has finished; each frame checks the flag of one event. The cutscenes of a
+   victory and of a defeat come before all others. */
 void RoomBase::check_Event()
 {
     if (!Flg_ck(Sys.sysFlag, SYS_EVENT)) {

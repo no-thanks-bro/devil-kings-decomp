@@ -30,3 +30,7 @@ Not tested: the download of the compiler, `dk.sh --build` (since then `docker/Do
 **From N43c (done), for lanes 3 and 10.** The English name of each player: pictures 16 to 31 of the menu file 0x125, in the order of the class numbers (0 to 15), and the texts 0 to 0x14 of 0x517 (`msgview.py 0x517 0x51A`):
 11 Q-Ball, 12 Zaan, 13 Iron OX, 14 Bramble, 15 Venus, 16 Orwik, 17 Kahz, 18 Irdene, 19 Arslan, 20 Muri. The headers of the rooms still say "friends", "beaten", "scene";
 `r000.h`: the three units that come out of the gate (`FLAG_ENEMY_DIE_0`, `FLAG_ENEMY_PANEL`) are messengers on the way to Shingen.
+
+**From N61 (lane 1), left: the full reading of the comments in `src/`.** Done: libgs, RoomBase, cEffSrp, cEffPar, cFilter, cComboRewardCtrl, cComboRewardItemBox, pad, eprintf, cADX.
+Left: cPartsMangager, cEffEsp, AtariCtrl, cObjLoad, cGame, emlSe.c, cOriginParts, scroll, cMotion2, cEffEfm, CockpitParts_Counter, CockpitParts_Pause, CockpitParts_Event, sub_vram, main.
+The marks `fall through` of all 25 files are checked. Not tested in RoomBase: which of the eight speakers is the lord (`killMsgCall()`).

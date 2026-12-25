@@ -239,8 +239,8 @@ void cComboRewardCtrl::set_NewItem(u8 no, f32 *pos, u8 isGround)
     }
 }
 
-/* Places an item. When all slots are taken, it replaces the one that would disappear first. As soon as the search finds one
-   of ITEM_LIFE_GAUGE to ITEM_EXP_500, it looks only at these. */
+/* Places an item. When all slots are taken, it replaces the one that would disappear first. Once the first one so far
+   in the search is one of ITEM_LIFE_GAUGE to ITEM_EXP_500, only these are looked at. */
 cComboRewardItemBox *cComboRewardCtrl::Set_CRItem(u8 kind, f32 *pos, u8 isGround)
 {
     int oldNo = 0;

@@ -22,7 +22,7 @@ enum
 /* A sprite whose texture coordinates are given in pixels; alpha: it is blended with what is behind it. */
 #define SPRT_CODE(alpha) PACKET_CODE(PACKET_KIND_SPRT_UV, 5, (u32)SCE_GS_SET_PRIM(SCE_GS_PRIM_SPRITE, 0, 1, 0, alpha, 0, 1, 1, 0))
 
-/* The letters of a picture, and where the next one goes. */
+/* The letters of a frame, and where the next one goes. */
 struct MOJI_WORK
 {
     PACKET_REG tex0[3];
@@ -161,7 +161,7 @@ static void moji_print(const char *text, int x, int y, u32 color, int depth)
     Moji.next = p;
 }
 
-/* The arrows are letters of the font. */
+/* The characters 1 to 4 are the circle, the cross, the triangle and the square of the controller; the font has them in place of these letters. */
 static int moji_code(char c)
 {
     switch (c) {
