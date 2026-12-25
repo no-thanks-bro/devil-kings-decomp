@@ -220,7 +220,7 @@ enum EM_TYPE
     EM_TYPE_BUSYOU_11 = 11,
     EM_TYPE_BUSYOU_12 = 12,
     EM_TYPE_BUSYOU_13 = 13,
-    EM_TYPE_BUSYOU_14 = 14,  /* the last two of them count only sometimes (cEmBase::busyouCk) */
+    EM_TYPE_BUSYOU_14 = 14,  
     EM_TYPE_BUSYOU_15 = 15,
     EM_TYPE_SHIELD = 16,     /* one with a shield (cEm16) */
     EM_TYPE_HORN = 17,       /* one with a horn who calls others, or a messenger (cEm17) */
@@ -270,16 +270,19 @@ class cEnemy : public cObjMove
 {
 public:
     virtual void CalcWorldLight();
-    void lifeDownSet(int);
+    void lifeDownSet(int down);
+    /* Whether it was hit; asks only once for each blow. */
     int isDamaged();
     void setDmCnt(s16 cnt);
     void moveDmCnt();
-    cEnemyHuman *getAtkHitEmPtr(int);
-    void setAtkHitEmPtr(int, cEnemy *);
-    void createYarareAtWork(u16, u16, f32, f32, f32, f32);
+    cEnemyHuman *getAtkHitEmPtr(int no);
+    void setAtkHitEmPtr(int no, cEnemy *em);
+    /* A ball at a part where a blow can hit it. */
+    void createYarareAtWork(u16 partsNo, u16 flag, f32 radius, f32 x, f32 y, f32 z);
     void freeYarareAtWork();
     void ckBlockNoTblMake();
     int seqCallfreeChk(u32, u32);
+    /* What the blow in dm does to it: ATK_PARAM, or what is usual for its kind. */
     void setDamageParamDmCnt();
     void setDamageParamFlyParam();
     void setDamageParamBlockTime();
@@ -287,12 +290,15 @@ public:
     void setDamageParamAngY();
     void motStopMotMove();
     void conboGaugeSet(int, u32);
+    /* The combo of the player grows by num; at 100, 200 ... blows an item appears. */
     void conboCountSet(int damage, u32 num);
-    int dmCalc(u32);
-    void loadClothData(u32);
+    /* The damage of the blow in dm. */
+    int dmCalc(u32 defence);
+    void loadClothData(u32 fileNo);
     void releaseClothData();
-    void stopCloth(u32);
-    int get_HitYarare(f32 *, u16 &);
+    void stopCloth(u32 no);
+    /* The part that can be hit and is nearest to from; 0 = it has no more than one. */
+    int get_HitYarare(f32 *from, u16 &partsNo);
     virtual void setId(eEmId a) { id = a; }
     virtual int getId() const { return id; }
     u32 *getEmflg() { return &emflg; }
@@ -419,7 +425,7 @@ public:
     f32 scale;                /* 0x5E0 */
     u8 field_0x5e4[0x1];      /* 0x5E4: not used */
     s8 fireKill;              /* 0x5E5: the fire on it can take its last life */
-    s16 basaraUpTime;         /* 0x5E6 */
+    s16 basaraUpTime;         /* 0x5E6: so long blows do more damage and count more for the combo */
     f32 kageY;                /* 0x5E8: the height of its shadow */
     s16 battleWait;           /* 0x5EC: frames until it may attack again */
     u8 emType;                /* 0x5EE: EM_TYPE */
@@ -437,7 +443,7 @@ public:
     u16 ckId;                 /* 0x60E */
     CLOTH_INFO *clothInfoTbl; /* 0x610 */
     CLOTH_FILE *clothDataPtr; /* 0x614 */
-    cEnemy *atkHitEm[8];      /* 0x618: whom its blow has hit */
+    cEnemy *atkHitEm[cDamage::ATK_HIT_MAX];    /* 0x618: whom its blow has hit */
     s8 atkHitEmNum;           /* 0x638 */
     s8 workType;              /* 0x639: WORK_TYPE */
     u16 workId;               /* 0x63A */

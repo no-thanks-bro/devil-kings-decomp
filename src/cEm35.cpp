@@ -980,12 +980,12 @@ void cEm35::em35_r1_move_run_start()
     }
 }
 
-void cEm35::em_base_seq_move(u32 half)
+void cEm35::em_base_seq_move(u32 isEvent)
 {
     if (get_motStopTimer())
         return;
     u32 seqFlag = motion.motion[MOTION_HALF_0].seqFlag;
-    int effGroup = half == 1;
+    int effGroup = isEvent == 1;
     f32 (*mat)[4];
     if (seqFlag & SEQ_UMA_STEP_L) {
         mat = getPartsPtr(UMA_PARTS_LEG_L)->getWMat2();

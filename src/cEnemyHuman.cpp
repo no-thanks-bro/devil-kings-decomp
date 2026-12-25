@@ -18,7 +18,9 @@
 enum
 {
     BLOCK_NUM_X = 60, /* how many blocks of the stage lie side by side */
-    ATTR_DAMAGE = 300 /* what thunder and ice take from the life */
+    ATTR_DAMAGE = 300, /* what thunder and ice take from the life */
+    DARK_HIT_HP = 250, /* what a blow with darkness gives back to the one who struck */
+    DARK_HIT_HP_WEAK = 10
 };
 
 /* The effects */
@@ -36,8 +38,7 @@ enum
     EFF_ICE_BREAK = 0x19A,
     EFF_HIT_NO_MARK = 0x1FF,
     EFF_LAST_HIT_PL = 0x32B,
-    EFF_HIT_BASARA_UP = 0x4E8,
-    EFF_ALL = 0xFFF
+    EFF_HIT_BASARA_UP = 0x4E8
 };
 
 /* The sounds of cEmCtrl::call_DmCheck_SE */
@@ -117,10 +118,8 @@ int cEnemyHuman::SetTarget_Captain(f32 *out, f32 *from, f32 *to)
         return 0;
     }
     u32 flag = EMBASEFLG_ROOT;
-    if (emBaseFlg & flag) {
-        if (!(get_Vu0LengthAB(from, out) < 80.0f))
-            return 0;
-    }
+    if ((emBaseFlg & flag) && !(get_Vu0LengthAB(from, out) < 80.0f))
+        return 0;
     if (!(emBaseFlg & flag)) {
         rootBlockNo = getRootBlockNo(EmCtrl.root, from);
         emBaseFlg |= flag;
@@ -454,8 +453,8 @@ void cEnemyHuman::zokusei_mark_eff_call()
                 effect_sys.emi_set(EFF_FIRE, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 effect_sys.emi_set(EFF_FIRE_START, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
             } else {
-                effect_sys.emi_set(EFF_FIRE, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
-                effect_sys.emi_set(EFF_FIRE_START, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
+                effect_sys.emi_set(EFF_FIRE, NULL, NULL, partsMat(getPartsPtr(PARTS_BODY)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
+                effect_sys.emi_set(EFF_FIRE_START, NULL, NULL, partsMat(getPartsPtr(PARTS_BODY)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
             }
         }
         EmCtrl.call_DmCheck_SE(pos, EmCtrl.dmSeBankNo, DM_SE_FIRE, 0);
@@ -485,7 +484,7 @@ void cEnemyHuman::zokusei_mark_eff_call()
                 if (emType == EM_TYPE_MACHINE) {
                     effect_sys.emi_set(EFF_ICE_BREAK, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 } else {
-                    effect_sys.emi_set(EFF_ICE_BREAK, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
+                    effect_sys.emi_set(EFF_ICE_BREAK, NULL, NULL, partsMat(getPartsPtr(PARTS_BODY)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                 }
             }
             attrEffTime = -1;
@@ -505,7 +504,7 @@ void cEnemyHuman::zokusei_mark_eff_call()
                     if (emType == EM_TYPE_MACHINE) {
                         effect_sys.emi_set(EFF_ICE, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                     } else {
-                        effect_sys.emi_set(EFF_ICE, NULL, NULL, partsMat(getPartsPtr(0)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
+                        effect_sys.emi_set(EFF_ICE, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                     }
                 }
             } else {
@@ -514,7 +513,7 @@ void cEnemyHuman::zokusei_mark_eff_call()
                     if (emType == EM_TYPE_MACHINE) {
                         effect_sys.emi_set(EFF_ICE_BREAK, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                     } else {
-                        effect_sys.emi_set(EFF_ICE_BREAK, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
+                        effect_sys.emi_set(EFF_ICE_BREAK, NULL, NULL, partsMat(getPartsPtr(PARTS_BODY)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                     }
                 }
             }
@@ -531,7 +530,7 @@ void cEnemyHuman::zokusei_mark_eff_call()
                         if (emType == EM_TYPE_MACHINE) {
                             effect_sys.emi_set(EFF_DARK, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                         } else {
-                            effect_sys.emi_set(EFF_DARK, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
+                            effect_sys.emi_set(EFF_DARK, NULL, NULL, partsMat(getPartsPtr(PARTS_BODY)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                         }
                     }
                 } else {
@@ -539,16 +538,16 @@ void cEnemyHuman::zokusei_mark_eff_call()
                     if (emType == EM_TYPE_MACHINE) {
                         effect_sys.emi_set(EFF_DARK, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                     } else {
-                        effect_sys.emi_set(EFF_DARK, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
+                        effect_sys.emi_set(EFF_DARK, NULL, NULL, partsMat(getPartsPtr(PARTS_BODY)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
                     }
                 }
             }
             if (dm.emflg & EMFLG_PL) {
                 if (dieTime == 0) {
                     if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_WEAK)
-                        PlCtrl.pPl->addDarkHitHP(10);
+                        PlCtrl.pPl->addDarkHitHP(DARK_HIT_HP_WEAK);
                     else
-                        PlCtrl.pPl->addDarkHitHP(250);
+                        PlCtrl.pPl->addDarkHitHP(DARK_HIT_HP);
                 }
             } else {
                 int found = 0;
@@ -558,9 +557,9 @@ void cEnemyHuman::zokusei_mark_eff_call()
                         if (info->info[j].emId == dm.uniqueId) {
                             if (info->info[j].em) {
                                 if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_WEAK)
-                                    info->info[j].em->addDarkHitHP(10);
+                                    info->info[j].em->addDarkHitHP(DARK_HIT_HP_WEAK);
                                 else
-                                    info->info[j].em->addDarkHitHP(250);
+                                    info->info[j].em->addDarkHitHP(DARK_HIT_HP);
                             }
                             found = 1;
                             break;
@@ -574,9 +573,9 @@ void cEnemyHuman::zokusei_mark_eff_call()
             if (dm.emflg & EMFLG_PL) {
                 if (dieTime == 0) {
                     if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_WEAK)
-                        PlCtrl.pPl->addDarkHitHP(10);
+                        PlCtrl.pPl->addDarkHitHP(DARK_HIT_HP_WEAK);
                     else
-                        PlCtrl.pPl->addDarkHitHP(250);
+                        PlCtrl.pPl->addDarkHitHP(DARK_HIT_HP);
                 }
             } else {
                 int found = 0;
@@ -587,11 +586,11 @@ void cEnemyHuman::zokusei_mark_eff_call()
                             cEnemyHuman *em = info->info[j].em;
                             if (em) {
                                 if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_WEAK)
-                                    em->addDarkHitHP(10);
+                                    em->addDarkHitHP(DARK_HIT_HP_WEAK);
                                 else
-                                    em->addDarkHitHP(250);
+                                    em->addDarkHitHP(DARK_HIT_HP);
                             }
-                            break;
+                            break; /* found stays 0 here: the other groups are searched too */
                         }
                     }
                     if (found == 1)
@@ -609,7 +608,7 @@ void cEnemyHuman::zokusei_mark_eff_call()
             if (emType == EM_TYPE_MACHINE) {
                 effect_sys.emi_set(EFF_THUNDER, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
             } else {
-                effect_sys.emi_set(EFF_THUNDER, NULL, NULL, partsMat(getPartsPtr(0)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
+                effect_sys.emi_set(EFF_THUNDER, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
             }
         }
         attrEff = ATK_CK_WORK::ATK_ATTR_THUNDER;
@@ -653,7 +652,7 @@ void cEnemyHuman::zokusei_mark_eff_call()
             if (emType == EM_TYPE_MACHINE) {
                 effect_sys.emi_set(EFF_ATTR_4, NULL, NULL, partsMat(getPartsPtr(dm.partsNo)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
             } else {
-                effect_sys.emi_set(EFF_ATTR_4, NULL, NULL, partsMat(getPartsPtr(0)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
+                effect_sys.emi_set(EFF_ATTR_4, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
             }
         }
         attrEff = ATK_CK_WORK::ATK_ATTR_4;
@@ -693,14 +692,14 @@ void cEnemyHuman::zokusei_mark_eff_move()
         }
         if (!(emBaseFlg & EMBASEFLG_CLIP) && isShow()) {
             if ((Game.get_pRoom()->gameNonStopCnt & 7) == 0)
-                effect_sys.emi_set(EFF_FIRE, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_3, 0, 0);
+                effect_sys.emi_set(EFF_FIRE, NULL, NULL, partsMat(getPartsPtr(PARTS_BODY)), this, 0, cEFF_SYSTEM::EFF_KIND_3, 0, 0);
         }
         break;
     case ATK_CK_WORK::ATK_ATTR_ICE:
         if (attrEffTime <= 0) {
             emBaseFlg &= ~EMBASEFLG_ATTR_EFF;
             if (!(emBaseFlg & EMBASEFLG_CLIP))
-                effect_sys.emi_set(EFF_ICE_BREAK, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
+                effect_sys.emi_set(EFF_ICE_BREAK, NULL, NULL, partsMat(getPartsPtr(PARTS_BODY)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
             EmCtrl.call_DmCheck_SE(pos, EmCtrl.dmSeBankNo, DM_SE_ICE_BREAK, 0);
             attrEff = ATK_CK_WORK::ATK_ATTR_NONE;
         }
@@ -708,7 +707,7 @@ void cEnemyHuman::zokusei_mark_eff_move()
     default:
         if (attrEffTime <= 0) {
             emBaseFlg &= ~EMBASEFLG_ATTR_EFF;
-            effect_sys.eff_del(EFF_ALL, cEFF_SYSTEM::EFF_KIND_3, NULL, this, 0);
+            effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_KIND_3, NULL, this, 0);
             attrEff = ATK_CK_WORK::ATK_ATTR_NONE;
         }
         break;
@@ -774,7 +773,7 @@ void cEnemyHuman::yukidamaEndSet()
     onMatPartsNo = 0;
     copyVec(oldPos, pos);
     emBaseFlg &= ~EMBASEFLG_YUKIDAMA;
-    emBaseFlg &= ~(u32)EMBASEFLG_ON_MAT;
+    emBaseFlg &= ~EMBASEFLG_ON_MAT;
     emBaseFlg &= ~EMBASEFLG_FIXED;
     emflg &= ~EMFLG_ALWAYS_MOVE;
     PartsInit();
@@ -800,7 +799,7 @@ void cEnemyHuman::suitoriEndSet()
     onMatPartsNo = 0;
     PartsInit();
     emBaseFlg &= ~EMBASEFLG_SUITORI;
-    emBaseFlg &= ~(u32)EMBASEFLG_ON_MAT;
+    emBaseFlg &= ~EMBASEFLG_ON_MAT;
     emBaseFlg &= ~EMBASEFLG_FIXED;
     emflg &= ~EMFLG_ALWAYS_MOVE;
 }

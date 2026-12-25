@@ -285,7 +285,7 @@ public:
     int searchTurn;                      /* 0xD68: 0 to 7: whose turn it is to look for a target */
     cListCtrl<EM_MOVEING> umaList;       /* 0xD6C: the horses and objects of this frame, for the camera */
     int attackWait;                      /* 0xD7C: frames until the next enemy may attack */
-    u32 basaraUpNum;                     /* 0xD80: how many enemies that are drawn get stronger (cEnemyHuman::basaraUpKeizokuTime) */
+    u32 basaraUpNum;                     /* 0xD80: how many enemies that are drawn have a basaraUpKeizokuTime */
     u32 comboRank;                       /* 0xD84: the combo of the player: 1 = 100 blows, 2 = 200 ... 4 */
     u32 comboRankOld;                    /* 0xD88: the same in the last frame */
     int field_0xd8c;                     /* 0xD8C: only set to 0 */

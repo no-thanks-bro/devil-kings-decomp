@@ -77,7 +77,7 @@ public:
     void em35_r1_move_huttobi();
     void em35_r1_move_long_taiki();
     void em35_r1_move_run_start();
-    virtual void em_base_seq_move(u32);
+    virtual void em_base_seq_move(u32 isEvent);
     void setHitSe();
     cEm35() : rider(NULL) {}
     virtual ~cEm35() {}

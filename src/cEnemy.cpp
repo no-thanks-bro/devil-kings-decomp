@@ -65,14 +65,14 @@ void cEnemy::moveDmCnt()
 
 cEnemyHuman *cEnemy::getAtkHitEmPtr(int no)
 {
-    if (no < 8 && no < atkHitEmNum)
+    if (no < cDamage::ATK_HIT_MAX && no < atkHitEmNum)
         return (cEnemyHuman *)atkHitEm[no];
     return NULL;
 }
 
 void cEnemy::setAtkHitEmPtr(int no, cEnemy *em)
 {
-    if (no < 8)
+    if (no < cDamage::ATK_HIT_MAX)
         atkHitEm[no] = em;
 }
 
@@ -232,7 +232,7 @@ void cEnemy::setDamageParamAngY()
     case ATK_CK_WORK::ATK_KIND_HUTTOBI:
     case ATK_CK_WORK::ATK_KIND_FLY_FAR:
     case ATK_CK_WORK::ATK_KIND_HUTTOBI_2:
-        if (Dest_ck(pos, ang[1], dm.pos, 0.34906584f)) {
+        if (Dest_ck(pos, ang[1], dm.pos, PI / 180.0f * 20.0f)) {
             VEC dir;
             capVu0SubVectorXYZ(dir, pos, dm.pos);
             dmAngY = atan2f(dir[0], dir[2]);
@@ -265,30 +265,30 @@ void cEnemy::conboCountSet(int damage, u32 num)
             PlCtrl.pPl->addComboCounter(num, damage, basaraUp);
         else if (PlCtrl.ckPlEquipBit(PL_EQUIP_COMBO_FRIEND) == 1)
             PlCtrl.pPl->addComboCounter(num, damage, basaraUp);
-        if (EmCtrl.comboItemOn == 0 && PlCtrl.pPl->comboCounter < 99999) {
+        if (EmCtrl.comboItemOn == 0 && PlCtrl.pPl->comboCounter < cPl::COMBO_MAX) {
             u32 add = PlCtrl.pPl->get_addComboCounter();
-            int item = 0;
+            int item = cComboRewardCtrl::TABLE_NONE;
             u32 itemNum = 1;
 
             if (PlCtrl.pPl->comboCounter + add >= 100 && PlCtrl.pPl->comboCounter < 100)
-                item = 16;
+                item = cComboRewardCtrl::TABLE_EXP_50;
             if (PlCtrl.pPl->comboCounter + add >= 200 && PlCtrl.pPl->comboCounter < 200)
-                item = 17;
+                item = cComboRewardCtrl::TABLE_EXP_500;
             if (PlCtrl.pPl->comboCounter + add >= 300 && PlCtrl.pPl->comboCounter < 300) {
-                item = 17;
+                item = cComboRewardCtrl::TABLE_EXP_500;
                 itemNum = 2;
             }
             if (PlCtrl.pPl->comboCounter + add >= 400 && PlCtrl.pPl->comboCounter < 400) {
                 if (EmCtrl.comboItemNum < 10) {
-                    item = 7;
+                    item = cComboRewardCtrl::TABLE_WEAPON;
                     EmCtrl.comboItemNum++;
                 } else {
-                    item = 11;
+                    item = cComboRewardCtrl::TABLE_LIFE;
                 }
             } else if (PlCtrl.pPl->comboCounter > 500) {
                 u32 next = (PlCtrl.pPl->comboCounter / 500 + 1) * 500;
                 if (PlCtrl.pPl->comboCounter + add >= next && PlCtrl.pPl->comboCounter < next)
-                    item = 17;
+                    item = cComboRewardCtrl::TABLE_EXP_500;
             }
             if (item) {
                 VEC itemPos;

@@ -49,10 +49,7 @@ enum
     EFF_ATK_UP = 0x41F,    /* it gathers its strength (atkUpTime) */
     EFF_DEVIL_MODE = 0x420,
     EFF_DM_REPEAT = 0x4E8, /* one blow hits it again and again */
-    EFF_DEVIL_START = 0x4F1,
-    EFF_ALL = 0xFFF,
-    EFF_KIND_ALL = 0xFFF,
-    EFF_KIND_PIYO = 4
+    EFF_DEVIL_START = 0x4F1
 };
 
 /* What the sequence of a motion starts (_Motion::seqFlag). */
@@ -73,14 +70,38 @@ enum
 /* The sounds of cEmCtrl::dmSeBankNo */
 enum
 {
+    SE_FLOOR_EARTH = 60, /* the first number for each kind of ground */
+    SE_FLOOR_MUD = 80,
+    SE_FLOOR_WATER = 100,
+    SE_FLOOR_GRASS = 120,
+    SE_FLOOR_40 = 140,
     SE_STEP_L = 12, /* these four behind the number for the ground */
     SE_STEP_R = 13,
     SE_FALL = 14,
     SE_FALL_2 = 15,
+    SE_HIT_UMA = 0x32,
     SE_HIT_CRITICAL = 0x3A,
     SE_HIT_BASARA_UP = 0xBE,
     SE_DEVIL_START = 0xBF,
+    SE_HIT_SWORD = 0xC9, /* and the next one */
+    SE_HIT_SPEAR = 0xCC, /* and the next one */
+    SE_HIT_WEP005 = 0xD1,
+    SE_HIT_WEP010 = 0xD2,
+    SE_HIT_WEP003 = 0xD5,
+    SE_HIT_WEP015 = 0xD8,
+    SE_HIT_WEP009 = 0xDA,
     SE_GUARD = 0xDB /* and the next one */
+};
+
+/* The sounds of RoomBase::stageBankNo */
+enum
+{
+    STAGE_SE_HIT_SMALL_GEAR = 4,
+    STAGE_SE_HIT_GEAR_4 = 6, /* in room 4 */
+    STAGE_SE_HIT_GEAR = 7,
+    STAGE_SE_WAIT = 0x26,    /* a soldier who waits; and the next one */
+    STAGE_SE_HIT_ASHI = 0x34,
+    STAGE_SE_HIT_KAMA = 0x35
 };
 
 enum
@@ -164,7 +185,7 @@ void cEmBase::Main()
     }
     if (Game.GetRealDifficulty() == DIFFICULTY_HARD && (emflg & EMFLG_ENEMY) && !(emflg & EMFLG_NO_TARGET) && busyouCk(1)
         && devilTimer == 0 && EmCtrl.devilModeWait == 0 && !(emBaseFlg & EMBASEFLG_CLIP)
-        && EmCtrl.devilModeNum < DEVIL_MODE_MAX && (u32)Game.get_pRoom()->gameNonStopCnt % 20u == 0
+        && EmCtrl.devilModeNum < DEVIL_MODE_MAX && Game.get_pRoom()->gameNonStopCnt % 20u == 0
         && GameRnd() < 10 && (emBaseFlg & EMBASEFLG_TARGET_PL) && !(emBaseFlg2 & EMBASEFLG2_ATTACK)) {
         devilTimer = DEVIL_MODE_TIME;
         battleWait = 120;
@@ -183,7 +204,7 @@ void cEmBase::Main()
     if (isBukaAtkStart(&EmCtrl))
         emBaseFlg |= EMBASEFLG_FEVER;
     if (!(emBaseFlg & EMBASEFLG_CLIP) && ((emBaseFlg2 & EMBASEFLG2_DEVIL_EFF) || devilTimer > 0)) {
-        if ((u32)Game.get_pRoom()->gameNonStopCnt % 3 == 0)
+        if (Game.get_pRoom()->gameNonStopCnt % 3u == 0)
             effect_sys.emi_set(EFF_DEVIL_MODE, NULL, NULL, partsMat(getPartsPtr(PARTS_ROOT)), this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
     }
@@ -353,7 +374,7 @@ void cEmBase::em_base_initialize()
     tobiNo = -1;
     wallHitTime = 0;
     u8 type = emType;
-    if (type < 29) {
+    if (type < 29) { /* em_scale_tbl ends at 26 */
         scale = em_scale_tbl[type];
         if (nameId != -1)
             scale = em_scale_tbl[type] + 0.03f;
@@ -366,25 +387,26 @@ void cEmBase::em_base_initialize()
     u8 kind = emType;
     height = heightTbl[kind] * 0.1f * cObj::scale[1];
     emExt = &EmCtrl.emExt[kind];
+    /* every other soldier moves as in a mirror */
     defMotFlg = 0;
     switch (kind) {
-    case 2:
-    case 3:
-    case 4:
-    case 17:
-    case 18:
-    case 19:
-    case 20:
-    case 21:
-    case 22:
-    case 23:
-    case 24:
-    case 25:
-    case 26:
+    case EM_TYPE_YUMI:
+    case EM_TYPE_YUMI_RENSYA:
+    case EM_TYPE_TEPPOU:
+    case EM_TYPE_HORN:
+    case EM_TYPE_CANNON:
+    case EM_TYPE_HAMMER:
+    case EM_TYPE_TOSSHIN:
+    case EM_TYPE_FIRE:
+    case EM_TYPE_BOMB:
+    case EM_TYPE_NIGE:
+    case EM_TYPE_MACHINE:
+    case EM_TYPE_OBJECT:
+    case EM_TYPE_KIBA:
     case 27:
     case 28:
-    case 35:
-    case 36:
+    case EM_TYPE_UMA:
+    case EM_TYPE_EMPL:
         break;
     default:
         if ((workId & 1) && emType != EM_TYPE_MACHINE)
@@ -741,6 +763,7 @@ void cEmBase::R0_damage_base()
 
 int cEmBase::busyouCk(u32 all)
 {
+    /* the switch below has these two as well */
     if (all) {
         switch (emType) {
         case EM_TYPE_BUSYOU_14:
@@ -766,7 +789,7 @@ int cEmBase::busyouCk(u32 all)
 void cEmBase::piyo_stop()
 {
     emBaseFlg &= ~EMBASEFLG_PIYO;
-    effect_sys.eff_del(EFF_ALL, EFF_KIND_PIYO, NULL, this, 0);
+    effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_KIND_PIYO, NULL, this, 0);
 }
 
 int cEmBase::guard_move()
@@ -783,13 +806,10 @@ int cEmBase::guard_move()
             emBaseFlg &= ~EMBASEFLG_GUARD;
             if (dm.atk.powerType == ATK_CK_WORK::POWER_HEAVY) {
                 if (busyouCk(1)) {
-                    int breakRate;
-                    int rate;
-
                     if (dm.emflg & EMFLG_PL)
                         isBreak = PlCtrl.ckPlEquipBit(PL_EQUIP_GUARD_BREAK) == 1;
-                    breakRate = 0;
-                    rate = 16;
+                    int breakRate = 0;
+                    int rate = 16;
                     if (isBreak)
                         breakRate = guardCnt < 3 ? 0 : 255;
                     if (nameId != -1)
@@ -840,13 +860,10 @@ int cEmBase::guard_move()
                     }
                     break;
                 default: {
-                    int breakRate;
-                    int rate;
-
                     if (dm.emflg & EMFLG_PL)
                         isBreak = PlCtrl.ckPlEquipBit(PL_EQUIP_GUARD_BREAK) == 1;
-                    breakRate = 0;
-                    rate = 16;
+                    int breakRate = 0;
+                    int rate = 16;
                     if (isBreak)
                         breakRate = guardCnt < 3 ? 0 : 255;
                     if (nameId != -1)
@@ -906,6 +923,7 @@ void cEmBase::Dm_ck()
     if (emflg & EMFLG_DIE_EVENT) {
         dieTime++;
     } else {
+        /* one that flew away has fallen against it */
         if ((emBaseFlg & EMBASEFLG_DM_PUSHED) && !(emflg & EMFLG_NO_HIT)) {
             VEC dir;
 
@@ -935,7 +953,7 @@ void cEmBase::Dm_ck()
         atkUpTime = 0;
         emBaseFlg &= ~EMBASEFLG_ATK_UP;
         emBaseFlg2 &= ~EMBASEFLG2_DEVIL_EFF;
-        effect_sys.eff_del(EFF_ATK_UP, EFF_KIND_ALL, partsMat(this), this, 0);
+        effect_sys.eff_del(EFF_ATK_UP, cEFF_SYSTEM::EFF_NONE, partsMat(this), this, 0);
         piyo_stop();
         dmComboTime = 0;
         dmComboNum++;
@@ -969,6 +987,7 @@ void cEmBase::Dm_ck()
             if (emBaseFlg & EMBASEFLG_PIYO)
                 return;
         }
+        /* only these reach one that lies still */
         if (emBaseFlgDm & DMFLG_LIE) {
             switch (dmKind) {
             case ATK_CK_WORK::ATK_KIND_FLY_HIGH:
@@ -1003,7 +1022,7 @@ void cEmBase::Dm_ck()
                 lifeDownSet(40);
             else
                 lifeDownSet(damage);
-        } else if (hp > initHp / 2) {
+        } else if (hp > initHp / 2) { /* the player's friends take only half of its life */
             if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_WEAK)
                 lifeDownSet(40);
             else
@@ -1089,24 +1108,24 @@ void cEmBase::Dm_ck()
             if (GameRnd() % voiceRate == 0 && !(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_WEAK)) {
                 if (dmKind == ATK_CK_WORK::ATK_KIND_HUTTOBI || dmKind == ATK_CK_WORK::ATK_KIND_HUTTOBI_2) {
                     if (voiceNo == VOICE_NO_COMMON)
-                        SndSE.seReq3D(voiceBank(), (GameRnd() & 1) + 0xE6, pos, 0, 0, 0, 0);
+                        SndSE.seReq3D(voiceBank(), (GameRnd() & 1) + VOICE_NAME_DM_HUTTOBI, pos, 0, 0, 0, 0);
                     else
-                        SndSE.seReq3D(voiceBank(), voiceNo + 5, pos, 0, 0, 0, 0);
+                        SndSE.seReq3D(voiceBank(), voiceNo + VOICE_DM_HUTTOBI, pos, 0, 0, 0, 0);
                 } else if (dmKind == ATK_CK_WORK::ATK_KIND_WEAK || dmKind == ATK_CK_WORK::ATK_KIND_RENDA) {
                     if (voiceNo == VOICE_NO_COMMON)
-                        SndSE.seReq3D(voiceBank(), GameRnd() % 6 + 0xDC, pos, 0, 0, 0, 0);
+                        SndSE.seReq3D(voiceBank(), GameRnd() % 6 + VOICE_NAME_DM_WEAK, pos, 0, 0, 0, 0);
                     else
                         SndSE.seReq3D(voiceBank(), voiceNo + GameRnd() % 3, pos, 0, 0, 0, 0);
                 } else {
                     if (voiceNo == VOICE_NO_COMMON)
-                        SndSE.seReq3D(voiceBank(), (GameRnd() & 3) + 0xE2, pos, 0, 0, 0, 0);
+                        SndSE.seReq3D(voiceBank(), (GameRnd() & 3) + VOICE_NAME_DM, pos, 0, 0, 0, 0);
                     else
-                        SndSE.seReq3D(voiceBank(), voiceNo + 3 + (GameRnd() & 1), pos, 0, 0, 0, 0);
+                        SndSE.seReq3D(voiceBank(), voiceNo + VOICE_DM + (GameRnd() & 1), pos, 0, 0, 0, 0);
                 }
             }
         } else if (dieTime == 0) {
             if (nameId != -1) {
-                SndSE.seReq3D(voiceBank(), GameRnd() % 5 + 0xE8, pos, 0, 0, 0, 0);
+                SndSE.seReq3D(voiceBank(), GameRnd() % 5 + VOICE_NAME_DIE, pos, 0, 0, 0, 0);
             } else {
                 u32 rand = GameRnd();
                 int voiceOn;
@@ -1117,9 +1136,9 @@ void cEmBase::Dm_ck()
                 else
                     voiceOn = rand % 5 == 0;
                 if (voiceOn == 1) {
-                    u32 no = voiceNo + 6;
+                    u32 no = voiceNo + VOICE_DIE;
                     if (getEmType() == EM_TYPE_CANNON || getEmType() == EM_TYPE_HAMMER) {
-                        no = rand & 1 ? no : voiceNo + 9;
+                        no = rand & 1 ? no : voiceNo + VOICE_DIE_BIG;
                     }
                     SndSE.seReq3D(voiceBank(), no, pos, 0, 0, 0, 0);
                 }
@@ -1207,7 +1226,7 @@ void cEmBase::Dm_ck()
             tobiNo = -1;
         }
         if (!(GameRnd() & 7) && dm.atk.type == cPl::CPL_ATK_TYPE_L && !(emBaseFlg & EMBASEFLG_ATTR_EFF)) {
-            f32 (*mat)[4] = getPartsPtr(1)->getWMat2();
+            f32 (*mat)[4] = getPartsPtr(PARTS_BODY)->getWMat2();
             if (!(emflg & EMFLG_DIE_EVENT))
                 effect_sys.emi_set(EFF_DM_BLOOD, mat[3], NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         }
@@ -1254,6 +1273,7 @@ void cEmBase::Dm_ck()
             dmKind = ATK_CK_WORK::ATK_KIND_SUITORI;
         if (emBaseFlg & EMBASEFLG_YUKIDAMA)
             dmKind = ATK_CK_WORK::ATK_KIND_YUKIDAMA;
+        /* its next state: it has no life left */
         if (emflg & EMFLG_DIE_EVENT) {
             if ((emBaseFlgDm & DMFLG_NO_STAND) || (emBaseFlg2 & EMBASEFLG2_JUMP)) {
                 if (dmKind == ATK_CK_WORK::ATK_KIND_MEGUMI)
@@ -1398,6 +1418,7 @@ void cEmBase::Dm_ck()
                 }
             }
         } else if (!(emBaseFlgDm & DMFLG_NO_STAND) && !(emBaseFlg2 & EMBASEFLG2_JUMP)) {
+            /* it stands */
             if (nameId == -1 && dmKind != ATK_CK_WORK::ATK_KIND_SUITORI)
                 ang[1] = Adjust_theta(ang[1] + GameRand_set_sp1_1() * (PI / 180.0f * 20.0f));
             speedY = dmFlySpeedY;
@@ -1544,6 +1565,7 @@ void cEmBase::Dm_ck()
                 break;
             }
         } else if ((emBaseFlgDm & DMFLG_AIR) || (emBaseFlg2 & EMBASEFLG2_JUMP)) {
+            /* it is in the air */
             if (dmKind == ATK_CK_WORK::ATK_KIND_MEGUMI)
                 ComboRewardCtrl.create_Roulette(pos);
             speedY = dmFlySpeedY2;
@@ -1634,6 +1656,7 @@ void cEmBase::Dm_ck()
                 break;
             }
         } else if (emBaseFlgDm & DMFLG_DOWN) {
+            /* it has just hit the ground */
             if (dmKind == ATK_CK_WORK::ATK_KIND_MEGUMI)
                 ComboRewardCtrl.create_Roulette(pos);
             speedY = dmFlySpeedY;
@@ -1700,6 +1723,7 @@ void cEmBase::Dm_ck()
                 break;
             }
         } else if (emBaseFlgDm & DMFLG_LIE) {
+            /* it lies still */
             speedY = dmFlySpeedY;
             gravity = dmFlyAddY;
             switch (dmKind) {
@@ -1753,29 +1777,29 @@ void cEmBase::Pl_Item_Kouka(int &damage)
     case EM_TYPE_YUMI:
     case EM_TYPE_YUMI_RENSYA:
     case EM_TYPE_TEPPOU:
-        if (PlCtrl.ckPlEquipBit(PL_EQUIP_ANTI_2))
+        if (PlCtrl.ckPlEquipBit(PL_EQUIP_ANTI_YUMI))
             damage = (int)(damage * 1.5f);
         break;
     case EM_TYPE_SHINOBI:
     case EM_TYPE_SHINOBI_2:
-        if (PlCtrl.ckPlEquipBit(PL_EQUIP_ANTI_6))
+        if (PlCtrl.ckPlEquipBit(PL_EQUIP_ANTI_SHINOBI))
             damage = (int)(damage * 1.5f);
         break;
     case EM_TYPE_HAMMER:
-        if (PlCtrl.ckPlEquipBit(PL_EQUIP_ANTI_19))
+        if (PlCtrl.ckPlEquipBit(PL_EQUIP_ANTI_HAMMER))
             damage = (int)(damage * 2.0f);
         break;
     case EM_TYPE_TOSSHIN:
     case EM_TYPE_FIRE:
-        if (PlCtrl.ckPlEquipBit(PL_EQUIP_ANTI_20))
+        if (PlCtrl.ckPlEquipBit(PL_EQUIP_ANTI_TOSSHIN))
             damage = (int)(damage * 2.0f);
         break;
     case EM_TYPE_BOMB:
-        if (PlCtrl.ckPlEquipBit(PL_EQUIP_ANTI_22))
+        if (PlCtrl.ckPlEquipBit(PL_EQUIP_ANTI_BOMB))
             damage = (int)(damage * 1.5f);
         break;
     case EM_TYPE_MACHINE:
-        if (PlCtrl.ckPlEquipBit(PL_EQUIP_ANTI_24))
+        if (PlCtrl.ckPlEquipBit(PL_EQUIP_ANTI_MACHINE))
             damage = (int)(damage * 3.0f);
         break;
     case EM_TYPE_OBJECT:
@@ -2088,7 +2112,7 @@ void cEmBase::em_kage_del()
 
     emflg &= ~EMFLG_KAGE;
     effect_sys.eff_del(EFF_KAGE, cEFF_SYSTEM::EFF_KIND_2, mat, this, 0);
-    effect_sys.eff_del(EFF_ALL, EFF_KIND_ALL, NULL, this, 0);
+    effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_NONE, NULL, this, 0);
     attrEff = ATK_CK_WORK::ATK_ATTR_NONE;
     emBaseFlg &= ~EMBASEFLG_ATTR_EFF;
     attrEffTime = 0;
@@ -2096,7 +2120,7 @@ void cEmBase::em_kage_del()
 
 void cEmBase::kageDispSet(u8 on)
 {
-    effect_sys.eff_disp(on, EFF_KAGE, EFF_KIND_ALL, NULL, this);
+    effect_sys.eff_disp(on, EFF_KAGE, cEFF_SYSTEM::EFF_NONE, NULL, this);
 }
 
 void cEmBase::hit_se_call()
@@ -2120,96 +2144,96 @@ void cEmBase::hit_se_call()
             }
         }
     }
-    u8 kind = 0;
+    u8 often = 0;
     if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_CRITICAL) {
         bankNo = EmCtrl.dmSeBankNo;
         no = SE_HIT_CRITICAL;
     } else if (basaraUpTime != 0 && dm.atk.type != ATK_CK_WORK::ATK_TYPE_L2) {
         bankNo = EmCtrl.dmSeBankNo;
         no = SE_HIT_BASARA_UP;
-        kind = 1;
+        often = 1;
     } else {
-        u8 hitNum = dm.atk.hitSe;
+        u8 hitSe = dm.atk.hitSe;
         switch (dm.atk.se) {
-        case 0:
-        case 1:
-        case 2:
-            pl->getlAttackHitCode(dm.atk.no, rand, hitNum, &bankNo, &no);
+        case ATK_CK_WORK::ATK_SE_PL_L:
+        case ATK_CK_WORK::ATK_SE_PL_JUMP_H:
+        case ATK_CK_WORK::ATK_SE_PL_JUMP_L:
+            pl->getlAttackHitCode(dm.atk.no, rand, hitSe, &bankNo, &no);
             break;
-        case 3:
+        case ATK_CK_WORK::ATK_SE_PL_L2:
             pl->getl2AttackHitCode(dm.atk.no, &bankNo, &no);
             break;
-        case 4:
+        case ATK_CK_WORK::ATK_SE_PL_SP:
             pl->getSpHitCode(dm.atk.no, &bankNo, &no);
             break;
-        case 5:
-        case 6:
-        case 7:
-        case 8:
-        case 9:
-        case 10:
-        case 11:
-        case 12:
-        case 13:
-        case 14:
-            pl->getRyuhaHitCode(dm.atk.se - 5, dm.atk.no, &bankNo, &no);
+        case ATK_CK_WORK::ATK_SE_PL_RYUHA0:
+        case ATK_CK_WORK::ATK_SE_PL_RYUHA1:
+        case ATK_CK_WORK::ATK_SE_PL_RYUHA2:
+        case ATK_CK_WORK::ATK_SE_PL_RYUHA3:
+        case ATK_CK_WORK::ATK_SE_PL_RYUHA4:
+        case ATK_CK_WORK::ATK_SE_PL_RYUHA5:
+        case ATK_CK_WORK::ATK_SE_PL_RYUHA6:
+        case ATK_CK_WORK::ATK_SE_PL_RYUHA7:
+        case ATK_CK_WORK::ATK_SE_PL_RYUHA8:
+        case ATK_CK_WORK::ATK_SE_PL_RYUHA9:
+            pl->getRyuhaHitCode(dm.atk.se - ATK_CK_WORK::ATK_SE_PL_RYUHA0, dm.atk.no, &bankNo, &no);
             break;
-        case 15:
+        case ATK_CK_WORK::ATK_SE_PL_GUARD_HAJIKI:
             bankNo = pl->wepBankNo;
             no = rand + 8;
             break;
         case ATK_CK_WORK::ATK_SE_SWORD:
             bankNo = EmCtrl.dmSeBankNo;
-            no = (GameRnd() & 1) + 0xC9;
+            no = (GameRnd() & 1) + SE_HIT_SWORD;
             break;
         case ATK_CK_WORK::ATK_SE_SPEAR:
             bankNo = EmCtrl.dmSeBankNo;
-            no = (GameRnd() & 1) + 0xCC;
+            no = (GameRnd() & 1) + SE_HIT_SPEAR;
             break;
         case ATK_CK_WORK::ATK_SE_WEP002:
             return;
         case ATK_CK_WORK::ATK_SE_WEP005:
             bankNo = EmCtrl.dmSeBankNo;
-            no = 0xD1;
+            no = SE_HIT_WEP005;
             break;
         case ATK_CK_WORK::ATK_SE_WEP015:
             bankNo = EmCtrl.dmSeBankNo;
-            no = 0xD8;
+            no = SE_HIT_WEP015;
             break;
         case ATK_CK_WORK::ATK_SE_WEP009:
             bankNo = EmCtrl.dmSeBankNo;
-            no = 0xDA;
+            no = SE_HIT_WEP009;
             break;
         case ATK_CK_WORK::ATK_SE_WEP003:
             bankNo = EmCtrl.dmSeBankNo;
-            no = 0xD5;
+            no = SE_HIT_WEP003;
             break;
         case ATK_CK_WORK::ATK_SE_ASHI:
             bankNo = Game.get_pRoom()->stageBankNo;
-            no = 0x34;
+            no = STAGE_SE_HIT_ASHI;
             break;
         case ATK_CK_WORK::ATK_SE_KAMA:
             bankNo = Game.get_pRoom()->stageBankNo;
-            no = 0x35;
+            no = STAGE_SE_HIT_KAMA;
             break;
         case ATK_CK_WORK::ATK_SE_WEP010:
             bankNo = EmCtrl.dmSeBankNo;
-            no = 0xD2;
+            no = SE_HIT_WEP010;
             break;
         case ATK_CK_WORK::ATK_SE_SMALL_GEAR:
             bankNo = Game.get_pRoom()->stageBankNo;
-            no = 4;
+            no = STAGE_SE_HIT_SMALL_GEAR;
             break;
         case ATK_CK_WORK::ATK_SE_GEAR:
             bankNo = Game.get_pRoom()->stageBankNo;
             if (Game.get_pRoom()->scrNo == 4)
-                no = 6;
+                no = STAGE_SE_HIT_GEAR_4;
             else
-                no = 7;
+                no = STAGE_SE_HIT_GEAR;
             break;
         case ATK_CK_WORK::ATK_SE_UMA:
             bankNo = EmCtrl.dmSeBankNo;
-            no = 0x32;
+            no = SE_HIT_UMA;
             break;
         default:
             bankNo = pl->wepBankNo;
@@ -2217,7 +2241,7 @@ void cEmBase::hit_se_call()
             break;
         }
     }
-    EmCtrl.call_DmCheck_SE(pos, bankNo, no, kind);
+    EmCtrl.call_DmCheck_SE(pos, bankNo, no, often);
 }
 
 void cEmBase::em_atk_set(u16 type, u8 attr, u8 se, u16 no, u16 flag, u16 offFlag)
@@ -2241,36 +2265,36 @@ void cEmBase::em_atk_set(u16 type, u8 attr, u8 se, u16 no, u16 flag, u16 offFlag
     }
 }
 
-void cEmBase::em_base_seq_move(u32 half)
+void cEmBase::em_base_seq_move(u32 isEvent)
 {
     if (get_motStopTimer())
         return;
     u32 seqFlag = motion.motion[MOTION_HALF_0].seqFlag;
-    u32 group = half == 1 ? 2 : 0;
+    u32 group = isEvent == 1 ? 2 : 0;
     u32 seNo = 0;
     int seOn = 0;
     if ((floorFlag & FLOOR_EARTH) || (floorFlag & FLOOR_2)) {
-        seNo = 60;
+        seNo = SE_FLOOR_EARTH;
         seOn = 1;
     }
     if (floorFlag & FLOOR_MUD) {
-        seNo = 80;
+        seNo = SE_FLOOR_MUD;
         seOn = 1;
     }
     if (floorFlag & FLOOR_SNOW) {
-        seNo = 60;
+        seNo = SE_FLOOR_EARTH;
         seOn = 1;
     }
     if ((floorFlag & FLOOR_SHORE) || (floorFlag & FLOOR_WATER)) {
-        seNo = 100;
+        seNo = SE_FLOOR_WATER;
         seOn = 1;
     }
     if (floorFlag & FLOOR_40) {
-        seNo = 140;
+        seNo = SE_FLOOR_40;
         seOn = 1;
     }
     if ((floorFlag & FLOOR_GRASS) || (floorFlag & FLOOR_20)) {
-        seNo = 120;
+        seNo = SE_FLOOR_GRASS;
         seOn = 1;
     }
     if (seqFlag & SEQ_STEP_L) {
@@ -2282,7 +2306,7 @@ void cEmBase::em_base_seq_move(u32 half)
             effPos[1] = y;
             effPos[2] = mat[3][2];
             effect_sys.emi_set(EFF_STEP_WATER, effPos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, group);
-        } else if (effect_sys.emLefEffCall(0, floorFlag) != EFF_ALL) {
+        } else if (effect_sys.emLefEffCall(0, floorFlag) != cEFF_SYSTEM::EFF_NONE) {
             effect_sys.emi_set(effect_sys.emLefEffCall(0, floorFlag), mat[3], NULL, NULL, this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, group);
         }
@@ -2300,7 +2324,7 @@ void cEmBase::em_base_seq_move(u32 half)
             effPos[1] = y;
             effPos[2] = mat[3][2];
             effect_sys.emi_set(EFF_STEP_WATER, effPos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, group);
-        } else if (effect_sys.emLefEffCall(0, floorFlag) != EFF_ALL) {
+        } else if (effect_sys.emLefEffCall(0, floorFlag) != cEFF_SYSTEM::EFF_NONE) {
             effect_sys.emi_set(effect_sys.emLefEffCall(0, floorFlag), mat[3], NULL, NULL, this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, group);
         }
@@ -2318,7 +2342,7 @@ void cEmBase::em_base_seq_move(u32 half)
             effPos[1] = y;
             effPos[2] = mat[3][2];
             effect_sys.emi_set(EFF_FALL_WATER, effPos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, group);
-        } else if (effect_sys.emLefEffCall(1, floorFlag) != EFF_ALL) {
+        } else if (effect_sys.emLefEffCall(1, floorFlag) != cEFF_SYSTEM::EFF_NONE) {
             effect_sys.emi_set(effect_sys.emLefEffCall(1, floorFlag), mat[3], NULL, NULL, this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, group);
         }
@@ -2529,7 +2553,7 @@ void cEmBase::em_r1_move_wait00()
                     && Game.GetRealDifficulty() == DIFFICULTY_HARD && EmCtrl.emDrawNumOld >= 6 && GameRnd() % 10 < emExt->bukaAtkRate
                     && nameId != -1) {
                     if (EmCtrl.bukaAtkOn == 0)
-                        SndSE.seReq3D(voiceBank(), 0xC5 + (GameRnd() & 3), pos, 0, 0, 0, 0);
+                        SndSE.seReq3D(voiceBank(), VOICE_KAKARE + (GameRnd() & 3), pos, 0, 0, 0, 0);
                     EmCtrl.setBukaAtk(90);
                 }
             } else {
@@ -2548,7 +2572,7 @@ void cEmBase::em_r1_move_wait00()
                     atkUpTime = 180;
                     if (demonType == DEMON_TYPE_KAMA && (u8)GameRnd() < 0x80) {
                         setRno01(R0_MOVE, R1_JUMP_ATK_UP);
-                        effect_sys.eff_del(EFF_ATK_UP, EFF_KIND_ALL, partsMat(this), this, 0);
+                        effect_sys.eff_del(EFF_ATK_UP, cEFF_SYSTEM::EFF_NONE, partsMat(this), this, 0);
                         EmCtrl.bukaAtkKind = 0;
                     } else {
                         setRno01(R0_MOVE, R1_B_ATK01);
@@ -2578,25 +2602,25 @@ void cEmBase::em_r1_move_wait00()
             }
             if (nameId == -1 && (emflg & EMFLG_ENEMY) && Game.get_pRoom()->gameNonStopCnt % 20u == uniqueId % 20
                 && GameRnd() < 2) {
-                u32 no = 0x37;
+                u32 no = VOICE_WAIT;
                 u32 bank = voiceBank();
                 switch ((u8)(GameRnd() % 5)) {
                 case 0:
                     break;
                 case 1:
-                    no = 0x38;
+                    no = VOICE_WAIT + 1;
                     bank = voiceBank();
                     break;
                 case 2:
-                    no = 0x39;
+                    no = VOICE_WAIT + 2;
                     bank = voiceBank();
                     break;
                 case 3:
-                    no = 0x26;
+                    no = STAGE_SE_WAIT;
                     bank = Game.get_pRoom()->stageBankNo;
                     break;
                 case 4:
-                    no = 0x27;
+                    no = STAGE_SE_WAIT + 1;
                     bank = Game.get_pRoom()->stageBankNo;
                     break;
                 }
@@ -2813,6 +2837,7 @@ void cEmBase::em_r1_move_ukagai_r()
     case 1:
         if (get_motStopTimer())
             break;
+        /* em_r1_move_ukagai_l() takes targetPos */
         ang[1] = Muki_plus_y(pos, movePos, ang[1], turnStep);
         if (motion.moveMotion()) {
             if (--timer < 0)
@@ -2834,6 +2859,7 @@ void cEmBase::em_r1_sub_battle_bk()
 {
     int canAtk = 1;
 
+    /* not from behind, but when the player has not fought for a long time */
     if (emBaseFlg & EMBASEFLG_TARGET_PL) {
         if (!Dest_ck(PlCtrl.pPl->pos, PlCtrl.pPl->ang[1], pos, PI / 180.0f * 80.0f))
             canAtk = 0;
@@ -2958,7 +2984,8 @@ void cEmBase::em_r1_move_nige()
         if (nameId != -1)
             rate = 2;
         if (GameRnd() % rate == 0)
-            SndSE.seReq3D(voiceBank(), GameRnd() % 5 + 0x32, pos, 0, 0, 0, 0);
+            SndSE.seReq3D(voiceBank(), GameRnd() % 5 + VOICE_NIGE, pos, 0, 0, 0, 0);
+        /* the other sign, not the opposite direction */
         nigeAng = -Muki_plus_y(pos, targetPos, ang[1], PI);
         rno2++;
     }
@@ -3798,7 +3825,7 @@ void cEmBase::em_r1_dm_piyo()
         if (!(emBaseFlg & EMBASEFLG_CLIP)) {
             if ((Game.get_pRoom()->gameNonStopCnt & 1) == 0)
                 effect_sys.emi_set(EFF_PIYO, NULL, NULL, partsMat(getPartsPtr(PARTS_HEAD)), this, 0,
-                                   (cEFF_SYSTEM::EFF_KIND)EFF_KIND_PIYO, 0, 0);
+                                   cEFF_SYSTEM::EFF_KIND_PIYO, 0, 0);
         }
         if (get_motStopTimer())
             break;
@@ -4492,14 +4519,14 @@ void cEmBase::em_r1_dm_hikiyose()
                     break;
             }
         }
-        capVu0LengthAB(dm.pos, pos);
+        capVu0LengthAB(dm.pos, pos); /* not used */
         dmMove[0] = 0.0f;
         dmMove[1] = 0.0f;
         dmMove[2] = 2.0f;
         dmMove[3] = 1.0f;
         dmZmove = 0.0f;
         timer = 0;
-        timer1 = GameRnd();
+        timer1 = GameRnd(); /* not used */
         rno2++;
     case 1:
         emBaseFlgDm |= DMFLG_LOW;
@@ -4527,7 +4554,7 @@ void cEmBase::em_r1_dm_hikiyose()
             }
         }
         break;
-    case 2:
+    case 2: /* nothing leads here */
         motion.setMotion(motionPtr, MOT_DM_BOUND_AO, NULL, 0, sequencePtr, MOT_DM_BOUND_AO, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
@@ -4764,8 +4791,7 @@ void cEmBase::em_r1_dm_noke()
 
     switch (rno2) {
     case 0: {
-        int no = GameRnd() & 1;
-        switch (no) {
+        switch (GameRnd() & 1) {
         case 0:
             motion.setMotion(motionPtr, MOT_DM_NOKE, NULL, 0, sequencePtr, MOT_DM_NOKE, 0.0f, 0.0f,
                              defMotFlg | MOT_FLG_DEFAULT);
@@ -4779,7 +4805,7 @@ void cEmBase::em_r1_dm_noke()
         dmMove[1] = 0.0f;
         dmMove[2] = dmZmove;
         dmMove[3] = 1.0f;
-        timer1 = 1;
+        timer1 = 1; /* 1 = it may guard again before the end */
         if ((emBaseFlgDmOld & (DMFLG_KNEEL | DMFLG_KNEEL_WAIT)) || (emBaseFlgDmOld & (DMFLG_SIT | DMFLG_SIT_WAIT)))
             timer1 = 0;
         em_original();
@@ -4853,8 +4879,7 @@ void cEmBase::em_r1_dm_noke_big()
 
     switch (rno2) {
     case 0: {
-        int no = GameRnd() & 1;
-        switch (no) {
+        switch (GameRnd() & 1) {
         case 0:
             motion.setMotion(motionPtr, MOT_DM_NOKE_BIG, NULL, 0, sequencePtr, MOT_DM_NOKE_BIG, (int)(GameRnd() % 5),
                              0.0f, defMotFlg | MOT_FLG_DEFAULT);
@@ -4869,7 +4894,7 @@ void cEmBase::em_r1_dm_noke_big()
         dmMove[2] = dmZmove;
         dmMove[3] = 1.0f;
         timer = 0;
-        timer1 = 1;
+        timer1 = 1; /* 1 = it may guard again before the end */
         if ((emBaseFlgDmOld & (DMFLG_KNEEL | DMFLG_KNEEL_WAIT)) || (emBaseFlgDmOld & (DMFLG_SIT | DMFLG_SIT_WAIT)))
             timer1 = 0;
         em_original();
@@ -4913,7 +4938,7 @@ void cEmBase::em_r1_dm_noke_big()
                     effPos[1] = y;
                     effPos[2] = partsPos[3][2];
                     effect_sys.emi_set(EFF_STEP_WATER, effPos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-                } else if (effect_sys.emLefEffCall(0, floorFlag) != EFF_ALL) {
+                } else if (effect_sys.emLefEffCall(0, floorFlag) != cEFF_SYSTEM::EFF_NONE) {
                     effect_sys.emi_set(effect_sys.emLefEffCall(0, floorFlag), partsPos[3], NULL, NULL, this, 0,
                                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 }
@@ -4927,7 +4952,7 @@ void cEmBase::em_r1_dm_noke_big()
                     effPos[1] = y;
                     effPos[2] = partsPos[3][2];
                     effect_sys.emi_set(EFF_STEP_WATER, effPos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-                } else if (effect_sys.emLefEffCall(0, floorFlag) != EFF_ALL) {
+                } else if (effect_sys.emLefEffCall(0, floorFlag) != cEFF_SYSTEM::EFF_NONE) {
                     effect_sys.emi_set(effect_sys.emLefEffCall(0, floorFlag), partsPos[3], NULL, NULL, this, 0,
                                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 }
@@ -5034,7 +5059,7 @@ void cEmBase::em_r1_dm_noke_big_yoroke()
                     effPos[1] = y;
                     effPos[2] = partsPos[3][2];
                     effect_sys.emi_set(EFF_STEP_WATER, effPos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-                } else if (effect_sys.emLefEffCall(0, floorFlag) != EFF_ALL) {
+                } else if (effect_sys.emLefEffCall(0, floorFlag) != cEFF_SYSTEM::EFF_NONE) {
                     effect_sys.emi_set(effect_sys.emLefEffCall(0, floorFlag), partsPos[3], NULL, NULL, this, 0,
                                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 }
@@ -5048,7 +5073,7 @@ void cEmBase::em_r1_dm_noke_big_yoroke()
                     effPos[1] = y;
                     effPos[2] = partsPos[3][2];
                     effect_sys.emi_set(EFF_STEP_WATER, effPos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-                } else if (effect_sys.emLefEffCall(0, floorFlag) != EFF_ALL) {
+                } else if (effect_sys.emLefEffCall(0, floorFlag) != cEFF_SYSTEM::EFF_NONE) {
                     effect_sys.emi_set(effect_sys.emLefEffCall(0, floorFlag), partsPos[3], NULL, NULL, this, 0,
                                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 }
@@ -5090,7 +5115,7 @@ void cEmBase::em_r1_dm_noke_big_yoroke()
                     effPos[1] = y;
                     effPos[2] = partsPos[3][2];
                     effect_sys.emi_set(EFF_STEP_WATER, effPos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-                } else if (effect_sys.emLefEffCall(0, floorFlag) != EFF_ALL) {
+                } else if (effect_sys.emLefEffCall(0, floorFlag) != cEFF_SYSTEM::EFF_NONE) {
                     effect_sys.emi_set(effect_sys.emLefEffCall(0, floorFlag), partsPos[3], NULL, NULL, this, 0,
                                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 }
@@ -5104,7 +5129,7 @@ void cEmBase::em_r1_dm_noke_big_yoroke()
                     effPos[1] = y;
                     effPos[2] = partsPos[3][2];
                     effect_sys.emi_set(EFF_STEP_WATER, effPos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-                } else if (effect_sys.emLefEffCall(0, floorFlag) != EFF_ALL) {
+                } else if (effect_sys.emLefEffCall(0, floorFlag) != cEFF_SYSTEM::EFF_NONE) {
                     effect_sys.emi_set(effect_sys.emLefEffCall(0, floorFlag), partsPos[3], NULL, NULL, this, 0,
                                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 }
@@ -5418,9 +5443,9 @@ void cEmBase::em_r1_dm_hajikare()
             rate = 2;
         if (GameRnd() % rate == 0) {
             if (voiceNo == VOICE_NO_COMMON)
-                SndSE.seReq3D(voiceBank(), 0xF7, pos, 0, 0, 0, 0);
+                SndSE.seReq3D(voiceBank(), VOICE_NAME_HAJIKARE, pos, 0, 0, 0, 0);
             else
-                SndSE.seReq3D(voiceBank(), voiceNo + 13, pos, 0, 0, 0, 0);
+                SndSE.seReq3D(voiceBank(), voiceNo + VOICE_HAJIKARE, pos, 0, 0, 0, 0);
         }
         rno2++;
     }
@@ -6376,9 +6401,9 @@ void cEmBase::call_GuardSE()
 void cEmBase::call_GuardVoice()
 {
     if (voiceNo == VOICE_NO_COMMON)
-        SndSE.seReq3D(voiceBank(), 0xF6, pos, 0, 0, 0, 0);
+        SndSE.seReq3D(voiceBank(), VOICE_NAME_GUARD, pos, 0, 0, 0, 0);
     else
-        SndSE.seReq3D(voiceBank(), voiceNo + 12, pos, 0, 0, 0, 0);
+        SndSE.seReq3D(voiceBank(), voiceNo + VOICE_GUARD, pos, 0, 0, 0, 0);
 }
 
 void cEmBase::setKakare()
@@ -6386,7 +6411,7 @@ void cEmBase::setKakare()
     if (!(emflg & EMFLG_FRIEND) && (dm.emflg & EMFLG_PL) && EmCtrl.emDrawNumOld >= 6
         && GameRnd() % 10 < emExt->bukaAtkRate && nameId != -1) {
         if (EmCtrl.bukaAtkOn == 0)
-            SndSE.seReq3D(voiceBank(), 0xC5 + (GameRnd() & 3), pos, 0, 0, 0, 0);
+            SndSE.seReq3D(voiceBank(), VOICE_KAKARE + (GameRnd() & 3), pos, 0, 0, 0, 0);
         EmCtrl.setBukaAtk(90);
     }
 }

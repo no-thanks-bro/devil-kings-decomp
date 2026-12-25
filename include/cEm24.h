@@ -56,7 +56,7 @@ public:
     int arrow_atk_set();
     virtual void Search_Target();
     virtual void hit_mark_eff_call();
-    virtual void em_base_seq_move(u32 half);
+    virtual void em_base_seq_move(u32 isEvent);
     cEm24() {}
     virtual ~cEm24() {}
 

@@ -652,22 +652,22 @@ void cPlCtrl::setPlEquipData()
             setPlEquipBit(PL_EQUIP_ANTI_SOLDIER);
             break;
         case 7:
-            setPlEquipBit(PL_EQUIP_ANTI_2);
+            setPlEquipBit(PL_EQUIP_ANTI_YUMI);
             break;
         case 8:
-            setPlEquipBit(PL_EQUIP_ANTI_22);
+            setPlEquipBit(PL_EQUIP_ANTI_BOMB);
             break;
         case 9:
-            setPlEquipBit(PL_EQUIP_ANTI_6);
+            setPlEquipBit(PL_EQUIP_ANTI_SHINOBI);
             break;
         case 10:
-            setPlEquipBit(PL_EQUIP_ANTI_19);
+            setPlEquipBit(PL_EQUIP_ANTI_HAMMER);
             break;
         case 11:
-            setPlEquipBit(PL_EQUIP_ANTI_20);
+            setPlEquipBit(PL_EQUIP_ANTI_TOSSHIN);
             break;
         case 12:
-            setPlEquipBit(PL_EQUIP_ANTI_24);
+            setPlEquipBit(PL_EQUIP_ANTI_MACHINE);
             break;
         case 13:
             setPlEquipBit(PL_EQUIP_ANTI_NAME);

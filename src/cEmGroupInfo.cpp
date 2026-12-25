@@ -472,7 +472,7 @@ int cEmGroupInfo::defaultEnemyCk(u32 id, u32 side)
     return 0;
 }
 
-/* Whether this kind of soldier can fight harder for a while. */
+/* Whether this kind of soldier can get into a panic. */
 int cEmGroupInfo::kyoukouEnemyCk(u32 id, u32 side)
 {
     if (EmCtrl.ck_DemonArmy(side) == 1)
@@ -1225,7 +1225,7 @@ void cEmGroupInfo::move_act()
                 if (p->info[i].flag & EM_INFO_BOSS) {
                     unitWork[p->unitNo].bossDead = 1;
                     if (ckTekiBusyou(p->info[i].nameId)) {
-                        if (!(p->info[i].flag & EM_INFO_ANGRY)) {
+                        if (!(p->info[i].flag & EM_INFO_PANIC)) {
                             unitWork[p->unitNo].kyoukouTime = 3600;
                             for (EM_GROUP_INFO **it = unitWork[p->unitNo].group.begin(); it != unitWork[p->unitNo].group.end(); it++) {
                                 EM_GROUP_INFO *g = *it;
@@ -1255,7 +1255,7 @@ void cEmGroupInfo::move_act()
                                     }
                                 }
                             }
-                            p->info[i].flag |= EM_INFO_ANGRY;
+                            p->info[i].flag |= EM_INFO_PANIC;
                         }
                         if (!(p->info[i].flag & EM_INFO_NO_LAST_MSG)) {
                             int speaker = 0xFFFF;
@@ -2728,7 +2728,7 @@ void cEmGroupInfo::setKyoukouMituhide()
     kyoukouSide = KYOUKOU_BOTH;
 }
 
-/* A unit fights harder for time frames. */
+/* A unit is in panic for time frames. */
 void cEmGroupInfo::setKyoukou(u32 unitNo, int time)
 {
     unitWork[unitNo].kyoukouTime = time;

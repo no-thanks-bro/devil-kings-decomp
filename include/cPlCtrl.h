@@ -15,12 +15,12 @@ enum PL_EQUIP
     PL_EQUIP_EXP = 0, /* more experience */
     /* more damage to one kind of enemy (cEmBase::Pl_Item_Kouka) */
     PL_EQUIP_ANTI_SOLDIER = 1,
-    PL_EQUIP_ANTI_2 = 2,
-    PL_EQUIP_ANTI_22 = 3,
-    PL_EQUIP_ANTI_6 = 4,
-    PL_EQUIP_ANTI_19 = 5,
-    PL_EQUIP_ANTI_20 = 6,
-    PL_EQUIP_ANTI_24 = 7,
+    PL_EQUIP_ANTI_YUMI = 2,     /* archers and guns */
+    PL_EQUIP_ANTI_BOMB = 3,
+    PL_EQUIP_ANTI_SHINOBI = 4,
+    PL_EQUIP_ANTI_HAMMER = 5,
+    PL_EQUIP_ANTI_TOSSHIN = 6,  /* and those with fire */
+    PL_EQUIP_ANTI_MACHINE = 7,
     PL_EQUIP_ANTI_NAME = 8,     /* those with a name */
     PL_EQUIP_UMA_SPEED = 9,     /* a horse runs faster */
     PL_EQUIP_SHINGEN = 10,

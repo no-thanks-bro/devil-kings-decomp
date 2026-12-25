@@ -200,7 +200,9 @@ public:
     virtual ~cDamage() {}
     /* The blow of em from start to end (NULL: at one place); parent = what em hangs on, it is not hit either. */
     void init_atk(cEnemy *em, f32 *start, f32 *end, ATK_CK_WORK *atk, cEnemy *parent);
-    void hit_param_set(cEnemy *em, cYarare *yarare);
+    /* The blow has hit target at yarare: fills its dm. */
+    void hit_param_set(cEnemy *target, cYarare *yarare);
+    /* Looks whom it hits; returns whether it was somebody. */
     int attack_ck();
 
     VEC start;        /* 0x00 */

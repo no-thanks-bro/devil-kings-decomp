@@ -135,25 +135,38 @@ public:
     virtual void Dm_ck() {}
     virtual void r0_init() {}
     virtual void r0_move() {}
+    /* The next point on the way through the block blockNo; 1 = it is the last one, -1 = there is no way. */
     int getRoot(f32 *out, f32 *from, f32 *to, u8 blockNo);
+    /* The next point of the leader of a group: straight on, or by getRoot() around walls; 1 = the way has ended. */
     int SetTarget_Captain(f32 *out, f32 *from, f32 *to);
+    /* That of the others: their place in the group, or the goal itself when it is near. */
     int SetTarget_Member(f32 *out, f32 *to);
+    /* Sets movePos on the way to that place; 1 = the way has ended. */
     int SearchRoot(f32 *to);
     void plus_randam_pos(f32 *p);
+    /* It goes with its unit along the way of that. */
     void Search_EventRoot();
+    /* Whom it goes for and where it walks; one of eight looks for it in each frame. */
     virtual void Search_Target();
+    /* Whether p lies at most range blocks away from basePos. */
     int emSearchBlockCk(f32 *p, int range);
+    /* A sound, but not again before interval is over. */
     void EH_call_Timing_SE(u32 bankNo, u32 no, f32 *p, u32 interval);
+    /* The leader is dead: the first one that lives takes his place. */
     void changeGroupManager();
     void setGroupManagerPtr_2(cEnemyHuman *em);
     void allClearGroupMemberPtr();
+    /* The first one that lives. */
     cEnemyHuman *getGroupMemberPtr();
     cEnemyHuman *getGroupMemberPtr(s8 no);
     void setGroupMemberPtr(cEnemyHuman *em);
     void ckCamDist();
+    /* A part swings after a blow that it bears (gamanAng). */
     void gamanDm();
+    /* What fire, ice, darkness and thunder do when they hit it, and then in each frame. */
     void zokusei_mark_eff_call();
     void zokusei_mark_eff_move();
+    /* Before and after it moves: it goes with its horse, or with what it sticks to. */
     void umaMaeProc();
     void yukidamaEndSet();
     void yukidamaStartSet();
@@ -162,10 +175,12 @@ public:
     void umaAtoProc();
     virtual void kageDispSet(u8 on);
     void groupSetPlOkkake();
+    /* Life for one that has struck with darkness. */
     void addDarkHitHP(int add);
     void setOnMat(cObj *obj, u32 partsNo, f32 *p, f32 *angle, u8 *flag);
     void setYukidama(cObj *obj, u32 partsNo, u8 *flag);
     int setSuitori(cObj *obj, u32 partsNo, u8 *flag);
+    /* The distance along the ground. */
     f32 get_Vu0LengthAB(f32 *a, f32 *b);
     virtual void moveBasaraUpTimer();
     EM_EXT *getEmExt() { return emExt; }
@@ -194,7 +209,7 @@ public:
     void em_Hide_OldSet() { hideOld = hide; }
     bool check_em_Hide() { return hide != 0; }
     bool check_em_Hide_Old() { return hideOld != 0; }
-    /* It fights harder for time frames. */
+    /* It panics for time frames: it runs away, and each blow does four times the damage. */
     void setKyoukou(int time)
     {
         kyoukouTime = time;
@@ -272,16 +287,16 @@ public:
     u8 *onMatFlag;            /* 0x72C: a flag of what it sticks to */
     cObj *onMatObj;           /* 0x730: what it sticks to */
     u8 onMatPartsNo;          /* 0x734 */
-    u8 moveArea;              /* 0x735: where it may walk */
+    u8 moveArea;              /* 0x735: so many blocks away from basePos it goes for a target */
     u8 getting;               /* 0x736: somebody gets on it */
     u8 field_0x737[0x1];      /* 0x737: padding */
     s16 wallHitTime;          /* 0x738: frames that it has walked against a wall */
     s16 wallTurnWait;         /* 0x73A: frames until it may turn back from a wall again */
     s16 attrEffTime;          /* 0x73C: how long the fire, ice... stays */
     u8 lifeBarType;           /* 0x73E: LIFE_BAR_TYPE */
-    u8 kyoukou;               /* 0x73F: it fights harder */
+    u8 kyoukou;               /* 0x73F: it is in panic */
     s16 kyoukouTime;          /* 0x740 */
-    u16 basaraUpKeizokuTime;  /* 0x742: how long it has been getting stronger */
+    u16 basaraUpKeizokuTime;  /* 0x742: for how long basaraUpTime has been running without a break; the combo counts more then */
     cEnemyHuman *groupManager; /* 0x744: the leader of its group; NULL for the leader */
     cEnemyHuman *groupMember[GROUP_MEMBER_MAX]; /* 0x748 */
     u8 criticalRate;          /* 0x758: how many of 100 blows are critical ones */

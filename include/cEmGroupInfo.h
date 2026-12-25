@@ -71,7 +71,7 @@ public:
         EM_INFO_NO_HIT = 0x400,    /* EMFLG_NO_HIT */
         EM_INFO_NO_LAST_MSG = 0x200, /* it says nothing when it is beaten */
         EM_INFO_EVENT_WAIT = 0x800, /* EMFLG_EVENT_WAIT */
-        EM_INFO_ANGRY = 0x1000,    /* its men already fight harder because it was beaten */
+        EM_INFO_PANIC = 0x1000,    /* its men are already in panic because it was beaten */
         EM_INFO_4000 = 0x4000,       /* on horses; nothing reads it */
         EM_INFO_NO_DIE_MSG = 0x2000 /* nothing is said when this friend is beaten */
     };
@@ -188,7 +188,7 @@ public:
         u8 rootKind;           /* 0x1E: ROOT_KIND */
         u8 naviEffectIndex;    /* 0x1F */
         u32 naviEffectTime;    /* 0x20 */
-        int kyoukouTime;       /* 0x24: so long it fights harder */
+        int kyoukouTime;       /* 0x24: so long it is in panic */
         f32 okRange;           /* 0x28: so near is at the goal */
         UNIT_ROOT_DATA root;   /* 0x2C: the way that it follows */
         _EM_UNIT_DATA data;    /* 0x38 */
@@ -378,7 +378,7 @@ public:
     virtual ~cEmGroupInfo() {}
 
     int full;            /* 0x000: a group could not come, there are too many */
-    int kyoukouTime;     /* 0x004: so long all of kyoukouSide fight harder */
+    int kyoukouTime;     /* 0x004: so long all of kyoukouSide are in panic */
     int kyoukouSide;     /* 0x008: UNIT_SIDE, or KYOUKOU_BOTH */
     cBlock<EM_GROUP_INFO> block; /* 0x00C: the groups that wait, by their place */
     cListCtrl<cEnemyHuman> stock[1]; /* 0x02C: soldiers without a group, to be used again */

@@ -20,21 +20,21 @@ public:
     };
     enum /* rno1 of r0_move() */
     {
-        R1_WAIT00,
-        R1_WAIT01,
-        R1_MOVE,
-        R1_MOVE2,
-        R1_UKAGAI_L,
+        R1_WAIT00,       /* it stands; a general gathers his strength here (EMBASEFLG_ATK_UP) */
+        R1_WAIT01,       /* it stands */
+        R1_MOVE,         /* it walks to movePos */
+        R1_MOVE2,        /* it walks straight on as long as the motion lasts */
+        R1_UKAGAI_L,     /* it walks around its target and waits for its chance */
         R1_UKAGAI_R,
-        R1_B_ATK01,
+        R1_B_ATK01,      /* the strong blows */
         R1_B_ATK02,
         R1_B_ATK03,
         R1_B_ATK04,
-        R1_S_ATK01,
+        R1_S_ATK01,      /* the weak ones */
         R1_S_ATK02,
         R1_S_ATK03,
         R1_S_ATK04,
-        R1_ATK_DASH,
+        R1_ATK_DASH,     /* it runs at its target and strikes */
         R1_JUMP_UP,
         R1_JUMP_TOP,
         R1_JUMP_DOWN,
@@ -43,43 +43,43 @@ public:
         R1_JUMP_ATK_DOWN,
         R1_JUMP_ATK_GROUND,
         R1_GUARD = 23,
-        R1_NIGE = 25
+        R1_NIGE = 25     /* it runs away in panic */
     };
     enum /* rno1 of R0_damage_base() */
     {
-        R1_DM_BACK,
-        R1_DM_HIKIYOSE,
-        R1_DM_NOKE,
-        R1_DM_NOKE_BIG,
-        R1_DM_NOKE_BIG_YOROKE,
-        R1_DM_DOWN,
-        R1_DM_DOWN_UTU,
-        R1_DM_DOWN_AO,
-        R1_DM_HUTTOBI,
-        R1_DM_KAITEN_HUTTOBI,
-        R1_DM_HUTTOBI_S,
-        R1_DM_DOWN_UTU_OKI = 12,
+        R1_DM_BACK,             /* it staggers from a blow in its back */
+        R1_DM_HIKIYOSE,         /* it is pulled to the one who struck */
+        R1_DM_NOKE,             /* it staggers */
+        R1_DM_NOKE_BIG,         /* it staggers from a heavy blow */
+        R1_DM_NOKE_BIG_YOROKE,  /* the same, but it reels on for a while */
+        R1_DM_DOWN,             /* it sinks down where it stands */
+        R1_DM_DOWN_UTU,         /* it lies face down */
+        R1_DM_DOWN_AO,          /* it lies face up */
+        R1_DM_HUTTOBI,          /* it flies away */
+        R1_DM_KAITEN_HUTTOBI,   /* the same, spinning */
+        R1_DM_HUTTOBI_S,        /* only the end of the flight; nothing sets it */
+        R1_DM_DOWN_UTU_OKI = 12, /* it gets up */
         R1_DM_DOWN_AO_OKI,
-        R1_DM_PIYO,
-        R1_DM_TATAKITUKE,
-        R1_DM_KABE_DOWN,
-        R1_DM_HAJIKI_L,
+        R1_DM_PIYO,             /* it is dizzy */
+        R1_DM_TATAKITUKE,       /* it hits the ground on its back; nothing sets it */
+        R1_DM_KABE_DOWN,        /* it has flown against a wall and sinks down */
+        R1_DM_HAJIKI_L,         /* its guard holds; it may strike back */
         R1_DM_HAJIKI_R,
-        R1_DM_HAJIKARE,
-        R1_DM_UKI_UTU_START,
-        R1_DM_UKI_AO_START,
-        R1_DM_UKI_AO_LOOP,
+        R1_DM_HAJIKARE,         /* its guard is broken */
+        R1_DM_UKI_UTU_START,    /* it is thrown up, face down */
+        R1_DM_UKI_AO_START,     /* and face up */
+        R1_DM_UKI_AO_LOOP,      /* it is hit again in the air */
         R1_DM_UKI_UTU_LOOP,
-        R1_DM_UKI_AO_LOOP_KAITEN,
-        R1_DM_HIZA_TUKI_START,
-        R1_DM_HIZA_TUKI_END,
-        R1_DM_SIRI_MOTI_START,
-        R1_DM_SIRI_MOTI_END,
-        R1_DM_MEGUMI,
-        R1_DM_KUSI,
-        R1_DM_YUKIDAMA,
-        R1_DM_SUITORI,
-        R1_DM_HIKIYOSE2
+        R1_DM_UKI_AO_LOOP_KAITEN, /* it is thrown up from the ground, spinning */
+        R1_DM_HIZA_TUKI_START,  /* it falls on its knees */
+        R1_DM_HIZA_TUKI_END,    /* it kneels and stands up */
+        R1_DM_SIRI_MOTI_START,  /* it falls on its seat */
+        R1_DM_SIRI_MOTI_END,    /* it sits and stands up */
+        R1_DM_MEGUMI,           /* it turns round and round and fades away */
+        R1_DM_KUSI,             /* it is run through and hangs there for a while */
+        R1_DM_YUKIDAMA,         /* it sticks to a snowball (onMatObj) */
+        R1_DM_SUITORI,          /* it is held by one that sucks its life out */
+        R1_DM_HIKIYOSE2         /* it stumbles towards the one who struck */
     };
     enum EM_ATK_TYPE
     {
@@ -107,9 +107,9 @@ public:
         DMFLG_HUTTOBI = 0x1000000,   /* it flies away */
         DMFLG_AIR_AO = 0x2000000,    /* in the air face up */
         DMFLG_AIR = DMFLG_AIR_UTU | DMFLG_AIR_AO, /* it is in the air */
-        DMFLG_DOWN_UTU = 0x10000000, /* it lies face down */
-        DMFLG_DOWN_AO = 0x20000000,  /* it lies face up */
-        DMFLG_DOWN = DMFLG_DOWN_UTU | DMFLG_DOWN_AO, /* it lies on the ground */
+        DMFLG_DOWN_UTU = 0x10000000, /* it has just hit the ground, face down */
+        DMFLG_DOWN_AO = 0x20000000,  /* and face up */
+        DMFLG_DOWN = DMFLG_DOWN_UTU | DMFLG_DOWN_AO,
         DMFLG_COLLAPSE = 0x40000000, /* it sinks down where it stands */
         DMFLG_LOW = 0x80000000,      /* it reels, kneels or sits, but does not fall */
         DMFLG_NO_STAND = DMFLG_AIR | DMFLG_LIE | DMFLG_DOWN, /* one of these: it does not stand on its feet */
@@ -132,19 +132,38 @@ public:
     };
     enum /* voiceNo */
     {
-        VOICE_NO_COMMON = 0xDC
+        VOICE_NO_COMMON = 0xDC /* one with a name: VOICE_NAME_... */
+    };
+    enum /* the same for all, in the same bank */
+    {
+        VOICE_NIGE = 0x32,  /* it runs away in panic; 5 of them */
+        VOICE_WAIT = 0x37,  /* a soldier talks while he waits; 3 */
+        VOICE_KAKARE = 0xC5 /* a general sends his men forward; 4 */
     };
     enum /* the voices of a soldier, counted from voiceNo */
     {
+        VOICE_DM_WEAK = 0, /* a light blow; 3 of them */
+        VOICE_DM = 3,      /* any other blow; 2 */
+        VOICE_DM_HUTTOBI = 5,
+        VOICE_DIE = 6,
+        VOICE_DIE_BIG = 9, /* another one of EM_TYPE_CANNON and EM_TYPE_HAMMER */
         VOICE_S_ATK = 7,   /* 3 of them */
         VOICE_B_ATK = 10,  /* 2 */
+        VOICE_GUARD = 12,
+        VOICE_HAJIKARE = 13,
         VOICE_DASH_ATK = 14,
         VOICE_JUMP_ATK = 15
     };
     enum /* the same for one with a name */
     {
+        VOICE_NAME_DM_WEAK = VOICE_NO_COMMON, /* 6 of them */
+        VOICE_NAME_DM = 0xE2,         /* 4 */
+        VOICE_NAME_DM_HUTTOBI = 0xE6, /* 2 */
+        VOICE_NAME_DIE = 0xE8,        /* 5 */
         VOICE_NAME_S_ATK = 0xED, /* 5 of them */
         VOICE_NAME_B_ATK = 0xF2, /* 4 */
+        VOICE_NAME_GUARD = 0xF6,
+        VOICE_NAME_HAJIKARE = 0xF7,
         VOICE_NAME_DASH_ATK = 0xF8,
         VOICE_NAME_JUMP_ATK = 0xF9
     };
@@ -159,26 +178,41 @@ public:
     void em_base_initialize();
     void em_base_init();
     void em_base_wep_init();
+    /* The ATK_CK_WORK::ATK_SE of its weapon. */
     u8 em_check_WepType_SE();
     virtual void r0_move();
-    int busyouCk(u32);
+    /* Whether it is a general; all makes no difference. */
+    int busyouCk(u32 all);
     void piyo_stop();
+    /* What a blow does while it guards; returns whether the guard has taken it. */
     int guard_move();
+    /* Works on the blow that it took: life, sound, effects, combo and its next state. */
     virtual void Dm_ck();
-    void Pl_Item_Kouka(int &);
-    int set_moveXZ_jumping(f32 *, f32 *);
-    void set_moveXZ_jumping_Direct(f32 *, f32 *);
+    /* More damage through what the player wears. */
+    void Pl_Item_Kouka(int &damage);
+    /* Sets jumpMove for a jump to that place; 0 = it is too far away or too high. */
+    int set_moveXZ_jumping(f32 *from, f32 *to);
+    void set_moveXZ_jumping_Direct(f32 *out, f32 *move);
     void moveXZ_jumping();
     void moveY_jumpU();
+    /* Whether it is past the top; it does not go through a ceiling. */
     int moveY_jumpU_sub();
+    /* Whether it has reached the ground. */
     int moveY_jumpD_sub();
-    void em_moveY_noride_proc(u32 *);
+    /* It slides down poly, a slope too steep to stand on. */
+    void em_moveY_noride_proc(u32 *poly);
+    /* The height of one that does not jump. */
     void em_pos_setY();
-    f32 getPosY_2(u32, f32 *);
+    /* getPosY() that also gives the direction in which the ground faces. */
+    f32 getPosY_2(u32 kind, f32 *normal);
     virtual void kageDispSet(u8);
+    /* The sound of the blow that it took. */
     void hit_se_call();
+    /* The trail of its weapon. */
     void em_atk_eff_call();
-    int atari_Check(f32 *, f32 *, f32 &);
+    /* Whether something stands in the way; angle is then a direction away from it. */
+    int atari_Check(f32 *from, f32 *to, f32 &angle);
+    /* The fire on one that flies away; it burns others. */
     void em_r1_dm_hinotama_eff_ctrl();
     void deleteWepWork();
     u8 mot_no_ret_wait00();
@@ -202,9 +236,11 @@ public:
     u8 mot_no_ret_s_atk_2();
     u8 mot_no_ret_s_atk_3();
     u8 mot_no_ret_s_atk_4();
-    f32 capVu0LengthABnotY(f32 *, f32 *);
+    /* The distance along the ground. */
+    f32 capVu0LengthABnotY(f32 *a, f32 *b);
     void call_GuardSE();
     void call_GuardVoice();
+    /* A general who fights with the player may send his men forward. */
     void setKakare();
     virtual void motStopTimerMove();
     virtual void moveBasaraUpTimer();
@@ -214,11 +250,14 @@ public:
     virtual void r0_init() = 0;
     virtual void R0_die() {}
     virtual void R0_scenario() {}
-    virtual int Guard_ck();
+    virtual int Guard_ck(); /* guard_move() */
     virtual void sub_main();
-    virtual void em_base_seq_move(u32);
+    /* What the motion starts in this frame: steps, sounds, blows, shots. */
+    virtual void em_base_seq_move(u32 isEvent);
     virtual void evtReturn() { setRno01(R0_MOVE, R1_WAIT00); }
+    /* The same for one kind of enemy; group is that of the effects. */
     virtual void check_Seq_Original(u32, u32) {}
+    /* For one kind of enemy, at the start of a blow and when it staggers. */
     virtual void em_original() {}
     virtual void em_kage_set();
     virtual void em_kage_del();
@@ -231,8 +270,9 @@ public:
     u8 get_act_flag() { return act_flag; }
     virtual void em_Tobi_Shot() {}
     virtual void moveY_jumpD();
-    virtual void em_oba_hit_ck();
-    virtual void em_hit_ck();
+    virtual void em_oba_hit_ck(); /* other bodies */
+    virtual void em_hit_ck();     /* walls */
+    /* Whether it strikes, guards or gathers its strength now. */
     virtual void em_r1_sub_battle_bk();
     void setKyoukouRtn()
     {
@@ -257,7 +297,8 @@ public:
     virtual void em_r1_move_guard();
     virtual void em_r1_move_nige();
     virtual void em_r1_move_side_step_l() { setRno01(R0_MOVE, R1_WAIT01); }
-    virtual void em_atk_set(u16, u8, u8, u16, u16, u16);
+    /* Its blow: EM_ATK_TYPE, ATK_ATTR, ATK_SE, which one of a row from 1 on, ATK_FLAG to add and to take away. */
+    virtual void em_atk_set(u16 type, u8 attr, u8 se, u16 no, u16 flag, u16 offFlag);
     virtual void R0_damage_base();
     virtual void em_r1_dm_back();
     virtual void em_r1_dm_hikiyose();
@@ -336,8 +377,8 @@ public:
     s16 noGroundTime;         /* 0x7F0: frames without ground under it */
     u8 field_0x7f2[0x2];      /* 0x7F2: padding */
     int tobiNo;               /* 0x7F4: what it is about to throw (cTobiCtrl), -1 = nothing */
-    s16 scrSetTime;           /* 0x7F8 ? */
-    s16 scrSetTimeMax;        /* 0x7FA ? */
+    s16 scrSetTime;           /* 0x7F8: frames until it looks at the walls again */
+    s16 scrSetTimeMax;        /* 0x7FA */
     f32 turnStep;             /* 0x7FC: how far it turns in a frame */
     ATK_CK_WORK atk;          /* 0x800: its blow */
     int field_0x838;          /* 0x838: only set to 0 */

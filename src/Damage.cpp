@@ -29,15 +29,15 @@ void cDamage::init_atk(cEnemy *em, f32 *start, f32 *end, ATK_CK_WORK *atk, cEnem
     this->parent = parent;
 }
 
-void cDamage::hit_param_set(cEnemy *em, cYarare *yarare)
+void cDamage::hit_param_set(cEnemy *target, cYarare *yarare)
 {
     VEC effDir;
 
-    em->dm.isHit = 1;
-    em->dm.partsNo = yarare->partsNo;
-    em->dm.atk = *atk;
-    if (this->em) {
-        cObj *top = cObj::get_pParentObj(this->em);
+    target->dm.isHit = 1;
+    target->dm.partsNo = yarare->partsNo;
+    target->dm.atk = *atk;
+    if (em) {
+        cObj *top = cObj::get_pParentObj(em);
         if (top) {
             cObj *last;
             do {
@@ -46,35 +46,35 @@ void cDamage::hit_param_set(cEnemy *em, cYarare *yarare)
             } while (top);
             top = last;
         } else {
-            top = this->em;
+            top = em;
         }
-        copyVec(em->dm.pos, top->pos);
-        em->dm.ang = top->ang[1];
-        em->dm.emflg = this->em->emflg;
-        em->dm.uniqueId = top->uniqueId;
+        copyVec(target->dm.pos, top->pos);
+        target->dm.ang = top->ang[1];
+        target->dm.emflg = em->emflg;
+        target->dm.uniqueId = top->uniqueId;
     } else {
         VEC dir;
-        copyVec(em->dm.pos, start);
-        capVu0SubVectorXYZ(dir, em->getWMat2()[3], em->dm.pos);
-        em->dm.ang = atan2f(dir[0], dir[2]);
-        em->dm.emflg = emflg;
-        em->dm.uniqueId = 0;
+        copyVec(target->dm.pos, start);
+        capVu0SubVectorXYZ(dir, target->getWMat2()[3], target->dm.pos);
+        target->dm.ang = atan2f(dir[0], dir[2]);
+        target->dm.emflg = emflg;
+        target->dm.uniqueId = 0;
     }
     if (pEnd) {
         capVu0SubVectorXYZ(effDir, start, end);
-        em->dm.effAng = atan2f(effDir[2], effDir[0]);
-        em->dm.effAng = Adjust_theta(em->dm.effAng - em->ang[1]);
-        em->dm.effAng = Adjust_theta(em->dm.effAng + PI);
+        target->dm.effAng = atan2f(effDir[2], effDir[0]);
+        target->dm.effAng = Adjust_theta(target->dm.effAng - target->ang[1]);
+        target->dm.effAng = Adjust_theta(target->dm.effAng + PI);
     } else {
-        em->dm.effAng = 0.0f;
+        target->dm.effAng = 0.0f;
     }
-    if ((atk->flag & ATK_CK_WORK::ATK_FLAG_NO_FRIEND) && (em->emflg & EMFLG_FRIEND)) {
-        em->dm.atk.power = 0.0f;
-        em->dm.atk.basaraUpTime = 0;
+    if ((atk->flag & ATK_CK_WORK::ATK_FLAG_NO_FRIEND) && (target->emflg & EMFLG_FRIEND)) {
+        target->dm.atk.power = 0.0f;
+        target->dm.atk.basaraUpTime = 0;
     }
-    if ((atk->flag & ATK_CK_WORK::ATK_FLAG_NO_ENEMY) && (em->emflg & EMFLG_ENEMY)) {
-        em->dm.atk.power = 0.0f;
-        em->dm.atk.basaraUpTime = 0;
+    if ((atk->flag & ATK_CK_WORK::ATK_FLAG_NO_ENEMY) && (target->emflg & EMFLG_ENEMY)) {
+        target->dm.atk.power = 0.0f;
+        target->dm.atk.basaraUpTime = 0;
     }
 }
 
