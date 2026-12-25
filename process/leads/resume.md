@@ -1,6 +1,6 @@
 # Left at the usage limit, 25 December 2026, about 5:15 am
 
-Read with `process/queue.md`. Delete a point when it is done. Lanes 2, 3, 6, 10 hold nothing unfinished. Lanes 4, 5, 8, 12 (N43b, N43c, N43d, N48) had not reported when this was written: look at `git status` and `git log` there first.
+Read with `process/queue.md`. Delete a point when it is done. Lanes 1, 2, 3, 5, 6, 10, 12 hold nothing unfinished; lane 4 has 76 changed files, lane 9 its test copy. Lane 8 (N43d, 6 changed files) had not reported: look at `git status` there first.
 
 **Rulings of the main session.** `move_act_wait` (cEmGroupInfo): the `goto` is original, the mark goes. `move_Inmortal_end` (CockpitParts_Counter): the mark stays, the text says the test is most likely `now == ACTION_OUT`.
 `plCameraReq` (cPl), `SetOT` (cPartsMangager), r007 / r009 `room_TimeEffect`: marks stay, with the evidence of the fourth pass in the text. The step enums the menus already have stay; no new ones.
@@ -30,3 +30,14 @@ Numbers to look up on the disc: `EFF_DM_KAITEN`, `MOT_168`, `EFF_SP_COMBO_HAND`,
 **F9, lane 9** (nothing landed; the lane holds unfinished work). `scratch/finish_test/` is the finished copy; its clean build passed, made before the last two functions. Not run: selftest, the tool tests, `check_headers`, `get_compilers.sh`, `dk.sh --build`.
 Never call `dk.sh` in that copy without the stand-in `stub/docker`: a clone calls itself `devilkings-main`. Next: tool tests, write `process/finish.patch` anew (without README.md), is `tools/push.sh` needed for the last push?
 Make `scratch/README_final.md` anew (it still names two missing functions). Small things: `include/cPartsManager.h` is included nowhere, `docker/dk-exec` serves a script that does not exist, `.gitignore` has double and unused entries.
+
+**One wording.** The word list at the top of `style.md` holds everywhere, also for the steps: "attack", "attacks", "stunned", "charges up" in place of "blow", "strikes", "dizzy", "gathering strength". Bring `steps.md` and the step comments into line, each place judged, not by a blind replacement.
+
+**N43b, lane 4** (not built, not landed). 432 comments rewritten in 74 files, 144 fall throughs marked. Before landing: take out the wrong mark in CockpitParts_Counter.cpp in front of `case ACTION_STOP:` (behind the wrapped `switch (SetAction_Reverse(... false)) {`);
+scroll.cpp "No square in this place of" is "No cell in this entry of"; cScrSet.cpp has a double blank line before `SKY_SPEED_NUM`; check the half from cMovie.cpp to sub_floor.cpp against the code, it was written after a short look only.
+Then about 100 head comments (`scratch/heads.py` lists them) and the comments left alone (libgs, main, mc, sub_vram, cVram, cRoom, cPlSub, otw, pad). `scratch/vs.py show | apply` works on `src/`; `e1.txt`, `e2.txt` are applied already.
+
+**N43c, lane 5** (landed 1bed192: weapons, heads of cPl00 to cPl10). To do: insert the heads of cEPl06 to cEPl20, r000 to r012, MovePolygon from the lane's `scratch/heads.txt` (cEPl06.cpp has CRLF line ends, the script stopped there); then the comments of the rooms and of cPl00 to cPl10, cEPl00, 13, 14.
+Check a sample of the heads: the names of cPl00 to cPl10 come from the stage messages, some weapon heads from header comments and models only. `include/cPlWep0700.h`: "a second one" is an arrow. `scratch/v5.py`, `scratch/ft.py`.
+
+**N48, lane 12** (part A landed b2a4c8e). B and C (enemies, cTobiBase, cPlCtrl) from the start; strike out the cEffPar / cEffSrp line in `style.md`. `scratch/v12.py show | apply`.
