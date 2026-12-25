@@ -18,7 +18,6 @@
 
 enum
 {
-    WALL_BATTLE_END = 0x400, /* GUESS: a wall that shows a sign when one runs against it */
     DIE_ALPHA_STEP = 16,
     ALPHA_OPAQUE = 128,
     /* The effects */
@@ -108,7 +107,7 @@ void cEm35::em_hit_ck()
         wallHitTime = 0;
     }
     if (rider && !rider->check_EmPl()) {
-        u32 no = (flag & WALL_BATTLE_END) ? 4 : 0;
+        u32 no = (flag & ATARI_BATTLE_END) ? cCockpit_Stop::STOP_NO_WAY : cCockpit_Stop::STOP_NONE;
         Game.get_pRoom()->pCockpit->stopPicture.setPop(no);
     }
 }

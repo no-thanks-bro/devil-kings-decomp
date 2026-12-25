@@ -682,11 +682,11 @@ void cEnemyHuman::zokusei_mark_eff_move()
             dm.isHit = 1;
             dm.emflg = EMFLG_PL;
             dm.effAng = Adjust_theta(ang[1]);
-            dm.atk.flag |= 0x48080;
+            dm.atk.flag |= ATK_CK_WORK::ATK_FLAG_40000 | ATK_CK_WORK::ATK_FLAG_8000 | ATK_CK_WORK::ATK_FLAG_80;
             dm.atk.no = 1;
             dm.atk.power = 0.0f;
             dm.atk.gauge = 0;
-            dm.atk.kind = 0;
+            dm.atk.kind = ATK_CK_WORK::ATK_KIND_WEAK;
             dm.atk.attr = ATK_CK_WORK::ATK_ATTR_NONE;
             dm.atk.se = ATK_CK_WORK::ATK_SE_NONE;
             setDmCnt(0);

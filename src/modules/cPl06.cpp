@@ -253,25 +253,25 @@ void cPl06::r0_init()
 {
     motion.setMotion(motionPtr, 0, NULL, 0, sequencePtr, 0, 0.0f, 0.0f, _Motion::FLAG_LOOP);
     rno0 = 1;
-    effect_sys.emi_set(10, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_ROOT])->worldMat, this, 0x10,
+    effect_sys.emi_set(PL_EFF_BODY, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_ROOT])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    effect_sys.emi_set(12, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_ROOT])->worldMat, this, 0x10,
+    effect_sys.emi_set(PL_EFF_BODY_2, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_ROOT])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    effect_sys.emi_set(11, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_SHIN_L])->worldMat, this, 0x10,
+    effect_sys.emi_set(PL_EFF_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_SHIN_L])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    effect_sys.emi_set(11, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_ARM_L])->worldMat, this, 0x10,
+    effect_sys.emi_set(PL_EFF_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_ARM_L])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    effect_sys.emi_set(11, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_FOREARM_L])->worldMat, this, 0x10,
+    effect_sys.emi_set(PL_EFF_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_FOREARM_L])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    effect_sys.emi_set(11, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_SHIN_R])->worldMat, this, 0x10,
+    effect_sys.emi_set(PL_EFF_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_SHIN_R])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    effect_sys.emi_set(11, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_FOOT_R])->worldMat, this, 0x10,
+    effect_sys.emi_set(PL_EFF_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_FOOT_R])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    effect_sys.emi_set(11, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_SHIN_L])->worldMat, this, 0x10,
+    effect_sys.emi_set(PL_EFF_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_SHIN_L])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
     VEC effPos = {0.0f, -2.4f, 0.0f, 1.0f};
-    effect_sys.emi_set(11, effPos, NULL, getPartsPtr(19)->worldMat, this, 0x10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    effect_sys.emi_set(11, effPos, NULL, getPartsPtr(16)->worldMat, this, 0x10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    effect_sys.emi_set(PL_EFF_LIMB, effPos, NULL, getPartsPtr(19)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    effect_sys.emi_set(PL_EFF_LIMB, effPos, NULL, getPartsPtr(16)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
 }
 
 void cPl06::r1_lAttack()
@@ -1020,11 +1020,11 @@ void cPl06::plCk()
     }
     if (wepKind == 2) {
         if (seqCallfreeChk(seq, SEQ_WEP_EFF) && wepEffTimer % 4 == 0)
-            effect_sys.emi_set(EFF_WEP2, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, this, 8, kind, 0, group);
+            effect_sys.emi_set(EFF_WEP2, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, this, EFF_CORE_PRIORITY, kind, 0, group);
     }
     if (wepKind == 5) {
         if (seqCallfreeChk(seq, SEQ_WEP_EFF) && wepEffTimer % 7 == 0)
-            effect_sys.emi_set(EFF_WEP5, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, this, 8, kind, 0, group);
+            effect_sys.emi_set(EFF_WEP5, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, this, EFF_CORE_PRIORITY, kind, 0, group);
     }
     wepEffTimer++;
     wepEffTimer %= 100;
@@ -1033,7 +1033,7 @@ void cPl06::plCk()
             if (seqCallfreeChk(seq, SEQ_WEP_EFF)) {
                 if (!wepEffOn) {
                     wepEffOn = WEP_EFF_ON;
-                    effect_sys.emi_set(EFF_WEP3, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, this, 8, kind, 0,
+                    effect_sys.emi_set(EFF_WEP3, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, this, EFF_CORE_PRIORITY, kind, 0,
                                        group);
                 }
             } else {
@@ -1047,7 +1047,7 @@ void cPl06::plCk()
             if (seqCallfreeChk(seq, SEQ_WEP_EFF)) {
                 if (!wepEffOn) {
                     wepEffOn = WEP_EFF_ON;
-                    effect_sys.emi_set(EFF_WEP4, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, this, 8, kind, 0,
+                    effect_sys.emi_set(EFF_WEP4, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, this, EFF_CORE_PRIORITY, kind, 0,
                                        group);
                 }
             } else {
@@ -1064,7 +1064,7 @@ void cPl06::plCk()
             if (seqCallfreeChk(seq, SEQ_WEP_EFF)) {
                 if (!wepEffOn) {
                     wepEffOn = WEP_EFF_EVENT;
-                    effect_sys.emi_set(EFF_WEP3, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, this, 8, kind, 0,
+                    effect_sys.emi_set(EFF_WEP3, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, this, EFF_CORE_PRIORITY, kind, 0,
                                        group);
                 }
             } else {
@@ -1078,7 +1078,7 @@ void cPl06::plCk()
             if (seqCallfreeChk(seq, SEQ_WEP_EFF)) {
                 if (!wepEffOn) {
                     wepEffOn = WEP_EFF_EVENT;
-                    effect_sys.emi_set(EFF_WEP4, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, this, 8, kind, 0,
+                    effect_sys.emi_set(EFF_WEP4, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, this, EFF_CORE_PRIORITY, kind, 0,
                                        group);
                 }
             } else {

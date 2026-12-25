@@ -18,7 +18,7 @@ Names that nobody can prove yet, with what is known: `cPl::field_0x1628`, `field
 ## Second part of the names: found, nothing renamed yet
 
 - **Ground:** the bits of `floorFlag` / `cAtmPoly::flag` are `FLOOR_...` and `ATARI_...` in `AtariCtrl.h`. Read from the entry `ATM` of the files `st0/r0xx.dat` on the disc (list of 0x60-byte polygons): 8 is 74% of room 1 (snow),
-  4 is 97% of room 0xc (rain) and 72% of 4, 0x100 is only in the rooms for which `seqFootEffect()` has an effect. Names still local: `WALL_BATTLE_END` (0x400). Plain numbers left: `cCamera.cpp` (0x10000, 0x20000: what stops the camera), `cEmGroupInfo`, `cEmCtrl`,
+  4 is 97% of room 0xc (rain) and 72% of 4, 0x100 is only in the rooms for which `seqFootEffect()` has an effect. Plain numbers left: `cCamera.cpp` (0x10000, 0x20000: what stops the camera), `cEmGroupInfo`, `cEmCtrl`,
   `cEm06`, `cEnemyHuman`, `cTobiBase`, `RoomBase`, r006, r007, r009 (0x1000, 0x2000, 0x100000, 0x200000).
 - **Kinds of effects:** named. Plain numbers left in `cEvent.cpp` (99, 5, 6, 180) and `r001.cpp` (180).
 - **`ATK_KIND_...`**: named by the step they lead to in `cEmBase::em_dm_ck` and `cPl::Dm_ck()`.

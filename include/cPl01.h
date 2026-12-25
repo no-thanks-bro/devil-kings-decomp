@@ -87,7 +87,6 @@ public:
                 return 1;
             return 0;
         }
-
     }
     virtual int get_jumpLand_motNo() { return ck_PlFlag(CK_PLFLG_ROKU) == 1 ? 156 : 4; }
     virtual int get_jumpD_motNo() { return ck_PlFlag(CK_PLFLG_ROKU) == 1 ? 155 : 3; }

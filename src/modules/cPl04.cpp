@@ -12,7 +12,6 @@
 #include "cVoice.h"
 #include "caplib.h"
 #include "global.h"
-#include "include_asm.h"
 #include "libc.h"
 #include "main.h"
 #include "pad.h"
@@ -51,6 +50,7 @@ enum
 /* The bits of a sequence that only this player has */
 enum
 {
+    SEQ_SHOT = 0x4000,
     SEQ_SHOT_R = 0x1000000,
     SEQ_SHOT_L = 0x2000000,
     SEQ_NEXT = 0x8000000,      /* the attack can go on from here */
@@ -267,25 +267,25 @@ void cPl04::r0_init()
 {
     motion.setMotion(motionPtr, 0, NULL, 0, sequencePtr, 0, 0.0f, 0.0f, _Motion::FLAG_LOOP);
     rno0 = 1;
-    effect_sys.emi_set(10, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_ROOT])->worldMat, this, 0x10,
+    effect_sys.emi_set(PL_EFF_BODY, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_ROOT])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    effect_sys.emi_set(12, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_ROOT])->worldMat, this, 0x10,
+    effect_sys.emi_set(PL_EFF_BODY_2, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_ROOT])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    effect_sys.emi_set(11, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_SHIN_L])->worldMat, this, 0x10,
+    effect_sys.emi_set(PL_EFF_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_SHIN_L])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    effect_sys.emi_set(11, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_ARM_L])->worldMat, this, 0x10,
+    effect_sys.emi_set(PL_EFF_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_ARM_L])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    effect_sys.emi_set(11, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_FOREARM_L])->worldMat, this, 0x10,
+    effect_sys.emi_set(PL_EFF_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_FOREARM_L])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    effect_sys.emi_set(11, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_SHIN_R])->worldMat, this, 0x10,
+    effect_sys.emi_set(PL_EFF_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_SHIN_R])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    effect_sys.emi_set(11, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_FOOT_R])->worldMat, this, 0x10,
+    effect_sys.emi_set(PL_EFF_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_FOOT_R])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    effect_sys.emi_set(11, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_SHIN_L])->worldMat, this, 0x10,
+    effect_sys.emi_set(PL_EFF_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_SHIN_L])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
     VEC effPos = {0.0f, -2.4f, 0.0f, 1.0f};
-    effect_sys.emi_set(11, effPos, NULL, getPartsPtr(19)->worldMat, this, 0x10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    effect_sys.emi_set(11, effPos, NULL, getPartsPtr(16)->worldMat, this, 0x10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    effect_sys.emi_set(PL_EFF_LIMB, effPos, NULL, getPartsPtr(19)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    effect_sys.emi_set(PL_EFF_LIMB, effPos, NULL, getPartsPtr(16)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
 }
 
 void cPl04::r1_lAttack()
@@ -1384,12 +1384,12 @@ void cPl04::plCk()
             kind = cEFF_SYSTEM::EFF_KIND_0;
         }
         if (wepKind == 2 && wepEffTime % 5 == 0) {
-            effect_sys.emi_set(EFF_WEP2, NULL, NULL, plWep[WEP_GUN_R]->getPartsPtr(0)->worldMat, this, 8, kind, 0, group);
-            effect_sys.emi_set(EFF_WEP2, NULL, NULL, plWep[WEP_GUN_L]->getPartsPtr(0)->worldMat, this, 8, kind, 0, group);
+            effect_sys.emi_set(EFF_WEP2, NULL, NULL, plWep[WEP_GUN_R]->getPartsPtr(0)->worldMat, this, EFF_CORE_PRIORITY, kind, 0, group);
+            effect_sys.emi_set(EFF_WEP2, NULL, NULL, plWep[WEP_GUN_L]->getPartsPtr(0)->worldMat, this, EFF_CORE_PRIORITY, kind, 0, group);
         }
         if (wepKind == 4 && wepEffTime % 5 == 0) {
-            effect_sys.emi_set(EFF_WEP4, NULL, NULL, plWep[WEP_GUN_R]->getPartsPtr(0)->worldMat, this, 8, kind, 0, group);
-            effect_sys.emi_set(EFF_WEP4, NULL, NULL, plWep[WEP_GUN_L]->getPartsPtr(0)->worldMat, this, 8, kind, 0, group);
+            effect_sys.emi_set(EFF_WEP4, NULL, NULL, plWep[WEP_GUN_R]->getPartsPtr(0)->worldMat, this, EFF_CORE_PRIORITY, kind, 0, group);
+            effect_sys.emi_set(EFF_WEP4, NULL, NULL, plWep[WEP_GUN_L]->getPartsPtr(0)->worldMat, this, EFF_CORE_PRIORITY, kind, 0, group);
         }
         wepEffTime++;
         wepEffTime %= 100;
@@ -1413,7 +1413,7 @@ void cPl04::plCk()
                 CamWork.SetNormalMode();
         }
     }
-    if (seq & 0x4000) {
+    if (seq & SEQ_SHOT) {
         plWep[WEP_GUN_R]->wepFlag |= cPlWep::WEP_FLAG_SHOT;
         plWep[WEP_GUN_L]->wepFlag |= cPlWep::WEP_FLAG_SHOT;
         if (nowAttackType == CPL_ATK_TYPE_RYUHA2)

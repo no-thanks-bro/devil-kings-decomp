@@ -111,10 +111,10 @@ void cPl::moveXZ(VEC &speed, VEC &turn)
     if (!blocked)
         motion.addNullMove(move, turn);
     if (!check_EmPl()) {
-        u32 stop = 0;
+        u32 stop = cCockpit_Stop::STOP_NONE;
 
-        if (wallFlag & 0x400)
-            stop = 4;
+        if (wallFlag & ATARI_BATTLE_END)
+            stop = cCockpit_Stop::STOP_NO_WAY;
         Game.get_pRoom()->pCockpit->stopPicture.setPop(stop);
     }
 }

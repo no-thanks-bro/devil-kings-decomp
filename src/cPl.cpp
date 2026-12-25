@@ -252,11 +252,13 @@ void cPl::commonInitialize()
     for (j = 0; j < 8; j++) {
         if (check_EmPl()) {
             if (emflg & EMFLG_ENEMY)
-                attackFlag[CPL_ATK_TYPE_GUARD_HAJIKI][j] = 0x8D;
+                attackFlag[CPL_ATK_TYPE_GUARD_HAJIKI][j] = ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_04 |
+                                                            ATK_CK_WORK::ATK_FLAG_01;
             else
-                attackFlag[CPL_ATK_TYPE_GUARD_HAJIKI][j] = 0x8E;
+                attackFlag[CPL_ATK_TYPE_GUARD_HAJIKI][j] = ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_04 |
+                                                            ATK_CK_WORK::ATK_FLAG_02;
         } else {
-            attackFlag[CPL_ATK_TYPE_GUARD_HAJIKI][j] = 0x8E;
+            attackFlag[CPL_ATK_TYPE_GUARD_HAJIKI][j] = ATK_CK_WORK::ATK_FLAG_80 | ATK_CK_WORK::ATK_FLAG_08 | ATK_CK_WORK::ATK_FLAG_04 | ATK_CK_WORK::ATK_FLAG_02;
         }
     }
     for (i = 0; i < 10; i++) {
@@ -825,13 +827,13 @@ void cPl::sub_move()
     setPlPadData();
     padOn = 0;
     if (!seqNoButtonChk(motion.motion[MOTION_HALF_0].seqFlag)) {
-        if (padBitTrg & 0x40) {
+        if (padBitTrg & PL_PAD_BIT_JUMP) {
             padTrg |= PL_PAD_JUMP;
             padTrg &= ~(PL_PAD_L_ATTACK | PL_PAD_L2_ATTACK);
         }
         if (padBit & PL_PAD_BIT_L1)
             padOn |= PL_PAD_GUARD;
-        if (padBitTrg & 0x80) {
+        if (padBitTrg & PL_PAD_BIT_ATTACK) {
             if (!(plFlag & PLFLG_AIR)) {
                 if (padBit & PL_PAD_BIT_R1) {
                     padTrg |= PL_PAD_RYUHA0;
@@ -845,7 +847,7 @@ void cPl::sub_move()
                 padTrg |= PL_PAD_L_ATTACK;
             }
         }
-        if (padBitTrg & 0x10) {
+        if (padBitTrg & PL_PAD_BIT_ATTACK_2) {
             if (!(plFlag & PLFLG_AIR)) {
                 if (padBit & PL_PAD_BIT_R1) {
                     padTrg |= PL_PAD_RYUHA1;
@@ -860,7 +862,7 @@ void cPl::sub_move()
             }
         }
     }
-    if (padBitTrg & 0x20)
+    if (padBitTrg & PL_PAD_BIT_SPECIAL)
         padTrg |= PL_PAD_SP_COMBO;
     padOnAll |= padOn;
 }
@@ -1262,7 +1264,7 @@ void cPl::r1_lDamage()
             set_SpStatData_1(SP_STAT_SPEED, 1.2f);
             sceVu0RotMatrixY(mat, unitMat, dmAngY);
             sceVu0ApplyMatrix(pushMove, mat[0], dmMove);
-            if (check_EmPl() && (kaihiDir & 0x80))
+            if (check_EmPl() && (kaihiDir & PL_KAIHI_DM))
                 dm_to_normal();
             plDmCancelActionCk();
         }

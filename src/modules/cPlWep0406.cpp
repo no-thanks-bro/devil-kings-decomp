@@ -72,8 +72,11 @@ void cPlWep0406::attackPosScale(u32, VEC &, ATK_CK_WORK &)
 
 void cPlWep0406::plWepCk()
 {
-    if (parentPl->motion.getMotionNo(MOTION_HALF_0) == cPl04::MOT_RYUHA1 || parentPl->motion.getMotionNo(MOTION_HALF_0) == cPl04::MOT_RYUHA1_WALK || parentPl->motion.getMotionNo(MOTION_HALF_0) == cPl04::MOT_RYUHA1_END ||
-        parentPl->motion.getMotionNo(MOTION_HALF_0) == cPl04::MOT_RYUHA1_SHOT || parentPl->motion.getMotionNo(MOTION_HALF_0) == cPl04::MOT_RYUHA1_SHOT_END) {
+    if (parentPl->motion.getMotionNo(MOTION_HALF_0) == cPl04::MOT_RYUHA1 ||
+        parentPl->motion.getMotionNo(MOTION_HALF_0) == cPl04::MOT_RYUHA1_WALK ||
+        parentPl->motion.getMotionNo(MOTION_HALF_0) == cPl04::MOT_RYUHA1_END ||
+        parentPl->motion.getMotionNo(MOTION_HALF_0) == cPl04::MOT_RYUHA1_SHOT ||
+        parentPl->motion.getMotionNo(MOTION_HALF_0) == cPl04::MOT_RYUHA1_SHOT_END) {
         switch (parentPl->get_attackStep()) {
         case 0:
         case 1:

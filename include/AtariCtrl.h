@@ -27,6 +27,7 @@ enum
 /* The same: whom it stops, or who can stand on it. HitCheck() and GetPosY() look only for the kinds they are given. */
 enum
 {
+    ATARI_BATTLE_END = 0x400,   /* GUESS: with ATARI_WALL_PL: the end of the battlefield, shows a sign */
     ATARI_WALL_PL = 0x1000,     /* for the player; also a slope that is too steep for him */
     ATARI_WALL = 0x2000,        /* for the enemies */
     ATARI_GROUND_PL = 0x100000, /* for the player */

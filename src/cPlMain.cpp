@@ -569,7 +569,7 @@ void cPl::Dm_ck()
             resurrectNum--;
             plResurrect();
         }
-        if (dm.atk.flag & 0x4000) {
+        if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_NO_DIE) {
             hp = 0;
             emflg &= ~EMFLG_DIE_EVENT;
         }
@@ -1323,7 +1323,7 @@ int cPl::getAtkFlagSub(CPL_ATK_TYPE type, int step)
         break;
     }
     if (get_PlId() == 1 && (plStatus & PL_STATUS_SP_COMBO))
-        on |= 0x20000 | ATK_CK_WORK::ATK_FLAG_80;
+        on |= ATK_CK_WORK::ATK_FLAG_20000 | ATK_CK_WORK::ATK_FLAG_80;
     if (equipFlag & PL_EQUIPFLG_FRIEND) {
         on |= ATK_CK_WORK::ATK_FLAG_NO_FRIEND;
         off = ATK_CK_WORK::ATK_FLAG_04;
@@ -2637,7 +2637,7 @@ void cPl::eplSubMove()
                         padTrg = 0;
                         padOn = 0;
                         padBit = 0;
-                        kaihiDir |= 0x80;
+                        kaihiDir |= PL_KAIHI_DM;
                         resetEmplActTblNo();
                     } else {
                         if (dm.atk.type != CPL_ATK_TYPE_SP)
@@ -2923,5 +2923,3 @@ u32 cPl::get_addComboCounter()
         num *= 3;
     return num;
 }
-
-

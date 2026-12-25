@@ -296,13 +296,22 @@ enum PL_MOT
     PL_MOT_FLY_BOUND = 104
 };
 
+/* The effects that are on every player from the beginning (r0_init). */
+enum PL_EFF
+{
+    PL_EFF_BODY = 10, /* on the root */
+    PL_EFF_LIMB = 11, /* on arms and legs */
+    PL_EFF_BODY_2 = 12
+};
+
 /* cPl::kaihiDir: where the computer lets it get out of the way to */
 enum PL_KAIHI_DIR
 {
     PL_KAIHI_L = 1,
     PL_KAIHI_R = 2,
     PL_KAIHI_M = 4,
-    PL_KAIHI_B = 8
+    PL_KAIHI_B = 8,
+    PL_KAIHI_DM = 0x80 /* out of a blow that has hit it */
 };
 
 /* What the player wants to do (cPl::getPlPadStat). */

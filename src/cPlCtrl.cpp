@@ -11,7 +11,6 @@
 #include "cSndSE.h"
 #include "global.h"
 #include "hdd.h"
-#include "include_asm.h"
 #include "libc.h"
 
 #define SOURCE_FILE "D:/muhon/prog/cPlCtrl.cpp"
@@ -520,9 +519,9 @@ void cPlCtrl::umaRideCk()
     if (!pPl->uma) {
         if (EmCtrl.ckPlUma(pPl, &kind)) {
             if (kind == 1)
-                Game.get_pRoom()->pCockpit->stopPicture.setPop(1);
+                Game.get_pRoom()->pCockpit->stopPicture.setPop(cCockpit_Stop::STOP_UMA);
             else
-                Game.get_pRoom()->pCockpit->stopPicture.setPop(2);
+                Game.get_pRoom()->pCockpit->stopPicture.setPop(cCockpit_Stop::STOP_NO_UMA);
         }
     }
 }
