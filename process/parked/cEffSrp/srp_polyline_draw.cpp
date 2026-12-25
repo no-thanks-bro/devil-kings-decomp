@@ -4,7 +4,11 @@
    So something that is gone in the finished code uses that address once more, or the sum for the root stands in the life of the second.
    Excluded: every place and order of the two lines of oldDir, the sum in a variable or an inline function, two of the steps in one line,
    do { } while (0) around or behind the lines of otPri (it stays visible as another order), permute.py (14,000 versions). gcse.py: the same table for every form.
-   srp_3d_draw_tnd is not proven to have the same cause: there linkNo behind otPri is what is wrong.
+   srp_3d_draw_tnd was solved by an `int` with two lives (see the source). Here `work = Sys.bufferNo; otPri[work] &= 0x1F;` with `work` as the size of the packet at the end does give the
+   address of `+= 10` its $v1, but then the last address has $v1 too and the index $v0: 97.4%. All three steps of the last address are $a0 in the game.
+   Without effect: `work` for `no - 1`, for the index or the value of `+= 10`; the squares in one or two float variables with two lives; a local pointer to effect_sys, CamWork or worldScreen
+   at five places (it is pulled to the start of the function, or changes other code); 1 to 5 addresses that vanish. 6 of them change the order of the floats.
+   Next idea: a value of this block with 4 uses in 2 instructions, in $v1 between the last two steps of otPri, that is gone in the finished code.
    Needs in the head of the file: SCREEN_X (512.0f / 640.0f), SCREEN_Y (224.0f / 480.0f). */
 int cEFF_SRP::srp_polyline_draw(cEFF_SRP *p, u32 *, u32 *)
 {
