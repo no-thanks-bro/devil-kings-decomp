@@ -13,3 +13,5 @@ Match values of `tools/try.py`; "without" = the forced line simply left out.
 - r007 (and r009, same code, no mark) `room_TimeEffect`: `time = gameFrame; time += 230;`, `time += 230`, a local for `gameFrame`: 69%. Next: a getter for `gameFrame` (the test did not compile, the reason was not read).
 - Not looked at: cEmGroupInfo `move_act_wait` (next: `do { } while (p)` or `while (p)` with `p = next; continue;`), cPl02 `r1_Attack_ryuha2`, `include/cParts.h`.
 - cDebug `ftoa`, the `goto end` that all length checks share: `return text;` at each place 81%, also through a local; the first check in the `for` 97.2%.
+- cWeaponSelect type09 (`cell`), once more: the index through a cast, `& 3`, set inside of the brackets, in `i`, `no % 4`, a pointer to the row: 49 to 94.4%. The table's address needs its own register there ($a1).
+- cMemoryCard, cGallery: a variable that another file uses too must not be declared `extern` in a header that its owner includes: the order of `.bss` follows the first declaration. So `MPoly` is declared in cTitle, and `mcapp.h` has a guard.

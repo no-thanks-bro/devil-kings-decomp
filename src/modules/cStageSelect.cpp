@@ -1439,7 +1439,7 @@ void cStageSelect::move()
             Game.selectStage = convert_stage_name_data[selectLord];
             special = Setup_SpecialCombination();
         } while (0);
-        if (special != 0xFF) {
+        if (special != STAGE_NONE) {
             stage = special;
             Game.selectRoom = special;
         }
@@ -3576,10 +3576,10 @@ void cStageSelect::SetupStageName()
     }
 }
 
-/* Returns the stage when a character has one of his own against this lord, 0xFF = none. */
+/* Returns the stage when a character has one of his own against this lord, else STAGE_NONE. */
 int cStageSelect::Setup_SpecialCombination()
 {
-    int stage = 0xFF;
+    int stage = STAGE_NONE;
 
     if (selectLord == LORD_KENSHIN) {
         if (Game.selectPlayerNo == LORD_SHINGEN || Game.selectPlayerNo == LORD_YUKIMURA || Game.selectPlayerNo == LORD_SASUKE)
