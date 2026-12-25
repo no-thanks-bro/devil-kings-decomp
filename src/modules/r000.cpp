@@ -35,7 +35,20 @@ enum
 {
     EM_YUKIMURA = 141,
     EM_SASUKE = 167,
-    EM_SHINGEN = 177
+    EM_SHINGEN = 177,
+    /* the leaders of the three units that come out of the gate */
+    EM_ENEMY_0 = 413,
+    EM_ENEMY_1 = 416,
+    EM_ENEMY_2 = 417
+};
+
+enum
+{
+    EFF_FOG_0 = 636,
+    EFF_FOG_1 = 637,
+    /* The sounds of the stage */
+    SE_FOREST_BORDER = 32,
+    SE_FOREST = 33
 };
 
 /* Global_EventFlag */
@@ -122,10 +135,10 @@ void cEv000_ApprShingen_1::Event_End()
 void cEv000_DisaYukimura::Event_End()
 {
     if (Gr00_Dead_or_Escape == 1) {
-        Game.get_pRoom()->get_pCockpit()->sendMsg(208, 209, 0xffff);
+        Game.get_pRoom()->get_pCockpit()->sendMsg(208, 209, cCockpit::MSG_NONE);
         gl_r000_ckYuki = 209;
     } else {
-        Game.get_pRoom()->get_pCockpit()->sendMsg(236, 237, 0xffff);
+        Game.get_pRoom()->get_pCockpit()->sendMsg(236, 237, cCockpit::MSG_NONE);
         gl_r000_ckYuki = 237;
     }
     if (!(Global_EventFlag & EVT_URA_GATE)) {
@@ -137,7 +150,7 @@ void cEv000_DisaYukimura::Event_End()
 void cEv000_DisaSasuke::Event_End()
 {
     if (Gr00_Dead_or_Escape == 1) {
-        Game.get_pRoom()->get_pCockpit()->sendMsg(223, 0xffff, 0xffff);
+        Game.get_pRoom()->get_pCockpit()->sendMsg(223, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
         gl_r000_ckmsg = 223;
     } else {
         gl_r000_ckmsg = 92;
@@ -152,7 +165,7 @@ void cEv000_DisaSasuke::Event_End()
 void cEv000_DisaShingen::Event_End()
 {
     if (Gr00_Dead_or_Escape == 1) {
-        Game.get_pRoom()->get_pCockpit()->sendMsg(234, 0xffff, 0xffff);
+        Game.get_pRoom()->get_pCockpit()->sendMsg(234, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
         Scenario->set_WinCkMsg(234);
     }
     roomFlgOn(ROOM_FLAG_WIN);
@@ -172,7 +185,7 @@ void cEv000_GT_OP_00::Event_End()
 
 void cEv000_GT_OP_00::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(2, 0, true);
+    pEmGroupInfo->Set_MaviWall(r000::MDL_GATE_EVT, 0, true);
     if (!(Global_EventFlag & EVT_SHINGEN)) {
         Scenario->Set_TimeEvent(r000::FLAG_EVT_ENEMY, 60);
         pEmGroupInfo->unitDispSet(UNIT_ENEMY_0, 1);
@@ -225,10 +238,10 @@ void cEv000_Denrei_Arrive::Event_End()
     pEmGroupInfo->unitDispSet(UNIT_GUARD + 3, 1);
     pEmGroupInfo->unitDispSet(UNIT_GUARD + 4, 1);
     pEmGroupInfo->unitDispSet(UNIT_GUARD + 5, 1);
-    Game.get_pRoom()->get_pCockpit()->sendMsg(216, 0xffff, 0xffff);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(216, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
     if (!(Global_EventFlag & EVT_FOG_OUT)) {
-        Game.get_pRoom()->get_pCockpit()->sendMsg(217, 0xffff, 0xffff);
-        Game.get_pRoom()->get_pCockpit()->sendMsg(218, 0xffff, 0xffff);
+        Game.get_pRoom()->get_pCockpit()->sendMsg(217, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+        Game.get_pRoom()->get_pCockpit()->sendMsg(218, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
     }
     pEmGroupInfo->unitDispSet(UNIT_ENEMY_0, 0);
     pEmGroupInfo->unitDispSet(UNIT_ENEMY_1, 0);
@@ -264,8 +277,8 @@ void cEv000_Fog_In::Event_End()
     Fog_flag = 1;
     Scenario->revive_Hit_Obj_Event(r000::FLAG_FOG_IN, 0);
     Scenario->Set_TimeEvent(r000::FLAG_MIKATA_START_0, 600);
-    Game.get_pRoom()->get_pCockpit()->sendMsg(219, 0xffff, 0xffff);
-    Game.get_pRoom()->get_pCockpit()->sendMsg(220, 0xffff, 0xffff);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(219, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(220, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
     SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
     g_rScr->alphaFogOfs = 30.0f;
 }
@@ -274,8 +287,8 @@ void cEv000_Fog_Out::Event_Init()
 {
     if (!(Global_EventFlag & EVT_SHINGEN))
         Scenario->change_StageBGM(28, 150, 580, 1);
-    effect_sys.eff_del(637, 0, NULL, NULL, 0);
-    effect_sys.eff_del(636, 0, NULL, NULL, 0);
+    effect_sys.eff_del(EFF_FOG_1, cEFF_SYSTEM::EFF_KIND_0, NULL, NULL, 0);
+    effect_sys.eff_del(EFF_FOG_0, cEFF_SYSTEM::EFF_KIND_0, NULL, NULL, 0);
     WorldLight.ResetToInitFogOfs(1);
     Fog_flag = 0;
     EmCtrl.emDrawMax = 18;
@@ -283,9 +296,9 @@ void cEv000_Fog_Out::Event_Init()
 
 void cEv000_Fog_Out::Event_End()
 {
-    Game.get_pRoom()->get_pCockpit()->sendMsg(224, 0xffff, 0xffff);
-    Game.get_pRoom()->get_pCockpit()->sendMsg(225, 0xffff, 0xffff);
-    Game.get_pRoom()->get_pCockpit()->sendMsg(226, 0xffff, 0xffff);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(224, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(225, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(226, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
     Global_EventFlag |= EVT_FOG_OUT;
     roomFlgOn(r000::FLAG_RESCUE_2);
     g_rScr->alphaFogOfs = 0.0f;
@@ -305,7 +318,7 @@ void cEv000_Ura_Gate::Event_End()
 
 void cEv000_Ura_Gate::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(2, 0, true);
+    pEmGroupInfo->Set_MaviWall(r000::MDL_GATE_EVT, 0, true);
 }
 
 r000::r000()
@@ -364,24 +377,35 @@ void r000::r_Initialize()
     set_Event(FLAG_FOG_IN, &evFogIn, 2056, 2338, NULL);
     set_Event(FLAG_EVT_FOG_OUT, &evFogOut, 2060, 2284, NULL);
     set_Event(FLAG_URA_GATE, &evUraGate, 2172, 2283, NULL);
-    set_Evt_Spflag(FLAG_DISA_SHINGEN, 1, 1);
+    set_Evt_Spflag(FLAG_DISA_SHINGEN, cREvt::SPFLAG_LAST_EVENT, 1);
 
-    CHRCHCKSETONLY charaRange[4] = { { EM_YUKIMURA, FLAG_APPR_YUKIMURA, 1 }, { EM_SASUKE, FLAG_APPR_SASUKE, 1 }, { EM_SHINGEN, FLAG_EVT_APPR_SHINGEN, 1 }, { EM_SHINGEN, FLAG_APPR_SHINGEN1, 0 } };
+    CHRCHCKSETONLY charaRange[4] = {
+        { EM_YUKIMURA, FLAG_APPR_YUKIMURA, CHR_CHECK_ON },
+        { EM_SASUKE, FLAG_APPR_SASUKE, CHR_CHECK_ON },
+        { EM_SHINGEN, FLAG_EVT_APPR_SHINGEN, CHR_CHECK_ON },
+        { EM_SHINGEN, FLAG_APPR_SHINGEN1, 0 }
+    };
     set_Chara_range(4, charaRange);
 
     CHRCHCKSETONLY deadOrAlive[8] = {
-        { EM_YUKIMURA, FLAG_DISA_YUKIMURA, 3 },
-        { EM_SASUKE, FLAG_DISA_SASUKE, 1 },
-        { EM_SHINGEN, FLAG_DISA_SHINGEN, 1 },
-        { 52, FLAG_RESCUE_0, 1 },
-        { 68, FLAG_RESCUE_1, 1 },
-        { 413, FLAG_ENEMY_DIE_0, 0 },
-        { 416, FLAG_ENEMY_DIE_1, 0 },
-        { 417, FLAG_ENEMY_DIE_2, 0 },
+        { EM_YUKIMURA, FLAG_DISA_YUKIMURA, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_SASUKE, FLAG_DISA_SASUKE, CHR_CHECK_ON },
+        { EM_SHINGEN, FLAG_DISA_SHINGEN, CHR_CHECK_ON },
+        { 52, FLAG_RESCUE_0, CHR_CHECK_ON },
+        { 68, FLAG_RESCUE_1, CHR_CHECK_ON },
+        { EM_ENEMY_0, FLAG_ENEMY_DIE_0, 0 },
+        { EM_ENEMY_1, FLAG_ENEMY_DIE_1, 0 },
+        { EM_ENEMY_2, FLAG_ENEMY_DIE_2, 0 }
     };
     set_Dead_or_Alive(8, deadOrAlive);
 
-    HOESETONLY hitObj[5] = { { FLAG_FOG_IN, 3, 3 }, { FLAG_FOG_IN, 4, 3 }, { FLAG_FOG_IN, 5, 3 }, { FLAG_FOG_IN, 7, 3 }, { FLAG_URA_GATE, 9, 3 } };
+    HOESETONLY hitObj[5] = {
+        { FLAG_FOG_IN, 3, HIT_OBJ_NORMAL },
+        { FLAG_FOG_IN, 4, HIT_OBJ_NORMAL },
+        { FLAG_FOG_IN, 5, HIT_OBJ_NORMAL },
+        { FLAG_FOG_IN, 7, HIT_OBJ_NORMAL },
+        { FLAG_URA_GATE, 9, HIT_OBJ_NORMAL }
+    };
     set_Hit_Obj_Event(5, hitObj);
 
     ROOTMOVEONLY rootMove[3] = { { UNIT_ENEMY_0, 3, 0 }, { UNIT_ENEMY_1, 3, 0 }, { UNIT_ENEMY_2, 3, 0 } };
@@ -394,7 +418,7 @@ void r000::r_Initialize()
     mdl->Forced_Hide_On();
     mdl = pScrSetWork->mdl[MDL_GATE_EVT];
     mdl->Forced_Hide_On();
-    pEmGroupInfo->Set_MaviWall(2, 1, false);
+    pEmGroupInfo->Set_MaviWall(MDL_GATE_EVT, 1, false);
     for (u32 i = 0; i < UNIT_GUARD_NUM; i++) {
         pEmGroupInfo->unitDispSet(UNIT_GUARD + i, 0);
         pEmGroupInfo->unitNaviMapDispSet(UNIT_GUARD + i, 0, 0);
@@ -412,9 +436,9 @@ void r000::r_Initialize()
     fogPos[1] = 0.0f;
     fogPos[2] = 1965.0f;
     fogPos[3] = 1.0f;
-    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(413, cEmGroupInfo::KEY_GATE, 1);
-    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(416, cEmGroupInfo::KEY_GATE, 1);
-    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(417, cEmGroupInfo::KEY_GATE, 1);
+    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(EM_ENEMY_0, cEmGroupInfo::KEY_GATE, 1);
+    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(EM_ENEMY_1, cEmGroupInfo::KEY_GATE, 1);
+    pEmGroupInfo->set_EmInfo_KeyFlag_uniq(EM_ENEMY_2, cEmGroupInfo::KEY_GATE, 1);
     pEmGroupInfo->set_NaviDraw_Unit(UNIT_ENEMY_0, cEmGroupInfo::NAVI_DRAW_GATE, 1);
     pEmGroupInfo->set_NaviDraw_Unit(UNIT_ENEMY_1, cEmGroupInfo::NAVI_DRAW_GATE, 1);
     pEmGroupInfo->set_NaviDraw_Unit(UNIT_ENEMY_2, cEmGroupInfo::NAVI_DRAW_GATE, 1);
@@ -453,7 +477,7 @@ void r000::r_Move()
             WorldLight.SetFogOfs(fogStep * -50, 40);
             if (fogEffect == 1) {
                 if (fogStep == 0) {
-                    effect_sys.eff_del(636, 0, NULL, NULL, 0);
+                    effect_sys.eff_del(EFF_FOG_0, cEFF_SYSTEM::EFF_KIND_0, NULL, NULL, 0);
                     fogEffect = 0;
                 }
             } else if (fogStep != 0) {
@@ -462,7 +486,7 @@ void r000::r_Move()
         }
         if (fogStep != 0 && Game.get_pRoom()->get_gameFrameCnt() % 30 == 0) {
             VEC pos = { 0.0f, 0.0f, 0.0f, 1.0f };
-            effect_sys.emi_set(637, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            effect_sys.emi_set(EFF_FOG_1, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         }
     }
     if (G_Root_start == 1) {
@@ -474,7 +498,7 @@ void r000::r_Move()
         }
         if (roomFlgCk(FLAG_ENEMY_DIE_0) && roomFlgCk(FLAG_ENEMY_DIE_1) &&
             roomFlgCk(FLAG_ENEMY_DIE_2)) {
-            Game.get_pRoom()->get_pCockpit()->sendMsg(235, 0xffff, 0xffff);
+            Game.get_pRoom()->get_pCockpit()->sendMsg(235, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
             roomFlgOff(FLAG_ENEMY_DIE_0);
             roomFlgOff(FLAG_ENEMY_DIE_1);
             roomFlgOff(FLAG_ENEMY_DIE_2);
@@ -499,8 +523,8 @@ void r000::r_Move()
         pEmGroupInfo->setNaviMapEffect(UNIT_ENEMY_0, cEmGroupInfo::NAVI_EFFECT_OFF);
         pEmGroupInfo->setNaviMapEffect(UNIT_ENEMY_1, cEmGroupInfo::NAVI_EFFECT_OFF);
         pEmGroupInfo->setNaviMapEffect(UNIT_ENEMY_2, cEmGroupInfo::NAVI_EFFECT_OFF);
-        Game.get_pRoom()->get_pCockpit()->sendMsg(211, 0xffff, 0xffff);
-        Game.get_pRoom()->get_pCockpit()->sendMsg(212, 0xffff, 0xffff);
+        Game.get_pRoom()->get_pCockpit()->sendMsg(211, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+        Game.get_pRoom()->get_pCockpit()->sendMsg(212, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
     }
     if (roomFlgCk(FLAG_YUKIMURA_MSG)) {
         if (!Game.get_pRoom()->get_pCockpit()->isMsgStacked(gl_r000_ckYuki)) {
@@ -541,11 +565,11 @@ void r000::set_StageSE()
         };
 
         if (isInternalSquare(forest[0]) || isInternalSquare(forest[1]) || isInternalSquare(forest[2])) {
-            SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), 33, 0);
+            SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), SE_FOREST, 0);
             seFrame = frame;
         } else if (isInternalSquare(border[0]) || isInternalSquare(border[1]) || isInternalSquare(border[2]) ||
                    isInternalSquare(border[3]) || isInternalSquare(border[4])) {
-            SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), 32, 0);
+            SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), SE_FOREST_BORDER, 0);
             seFrame = frame;
         }
     }

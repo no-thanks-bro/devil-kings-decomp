@@ -125,7 +125,7 @@ void cEv00a_OpenGate02::Event_End()
 
 void cEv00a_OpenGate02::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(1, 0, true);
+    pEmGroupInfo->Set_MaviWall(r00a::MDL_GATE_1, 0, true);
 }
 
 void cEv00a_BossAppear::Event_Init()
@@ -241,18 +241,35 @@ void r00a::r_Initialize()
     set_Event(FLAG_MSG_0, &evAkechiMessage, 0xffffffff, 0xffffffff, NULL);
     set_Event(FLAG_MSG_1, &evAkechiMessage, 0xffffffff, 0xffffffff, NULL);
     set_Event(FLAG_AKECHI_MESSAGE, &evAkechiMessage, 0xffffffff, 0xffffffff, NULL);
-    set_Evt_Spflag(FLAG_EVT_BOSS_DIE, 1, 1);
-    set_Evt_Spflag(FLAG_BOSS_DIE, 1, 1);
+    set_Evt_Spflag(FLAG_EVT_BOSS_DIE, cREvt::SPFLAG_LAST_EVENT, 1);
+    set_Evt_Spflag(FLAG_BOSS_DIE, cREvt::SPFLAG_LAST_EVENT, 1);
 
-    CHRCHCKSETONLY deadOrAlive[4] = { { 20, FLAG_OPEN_GATE02, 3 }, { 108, FLAG_EVT_BOSS_DIE, 0 }, { 20, FLAG_DESTROY01_A, 1 }, { 75, FLAG_DESTROY06_A, 1 } };
+    CHRCHCKSETONLY deadOrAlive[4] = {
+        { 20, FLAG_OPEN_GATE02, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { 108, FLAG_EVT_BOSS_DIE, 0 },
+        { 20, FLAG_DESTROY01_A, CHR_CHECK_ON },
+        { 75, FLAG_DESTROY06_A, CHR_CHECK_ON }
+    };
     set_Dead_or_Alive(4, deadOrAlive);
 
-    CHRCHCKSETONLY charaRange[1] = { { 108, FLAG_BOSS_APPEAR, 1 } };
+    CHRCHCKSETONLY charaRange[1] = { { 108, FLAG_BOSS_APPEAR, CHR_CHECK_ON } };
     set_Chara_range(1, charaRange);
 
     HOESETONLY hitObj[14] = {
-        { FLAG_HIT + 0, 6, 3 }, { FLAG_HIT + 1, 7, 3 }, { FLAG_HIT + 2, 8, 3 }, { FLAG_HIT + 3, 9, 3 }, { FLAG_HIT + 4, 10, 3 }, { FLAG_HIT + 5, 11, 3 }, { FLAG_HIT + 6, 12, 3 }, { FLAG_HIT + 7, 13, 3 }, { FLAG_HIT + 8, 14, 3 },
-        { FLAG_HIT + 9, 15, 3 }, { FLAG_HIT + 10, 16, 3 }, { FLAG_HIT + 11, 17, 3 }, { FLAG_DISP_FRONT, 20, 3 }, { FLAG_DISP_CASTLE, 21, 3 }
+        { FLAG_HIT + 0, 6, HIT_OBJ_NORMAL },
+        { FLAG_HIT + 1, 7, HIT_OBJ_NORMAL },
+        { FLAG_HIT + 2, 8, HIT_OBJ_NORMAL },
+        { FLAG_HIT + 3, 9, HIT_OBJ_NORMAL },
+        { FLAG_HIT + 4, 10, HIT_OBJ_NORMAL },
+        { FLAG_HIT + 5, 11, HIT_OBJ_NORMAL },
+        { FLAG_HIT + 6, 12, HIT_OBJ_NORMAL },
+        { FLAG_HIT + 7, 13, HIT_OBJ_NORMAL },
+        { FLAG_HIT + 8, 14, HIT_OBJ_NORMAL },
+        { FLAG_HIT + 9, 15, HIT_OBJ_NORMAL },
+        { FLAG_HIT + 10, 16, HIT_OBJ_NORMAL },
+        { FLAG_HIT + 11, 17, HIT_OBJ_NORMAL },
+        { FLAG_DISP_FRONT, 20, HIT_OBJ_NORMAL },
+        { FLAG_DISP_CASTLE, 21, HIT_OBJ_NORMAL }
     };
     set_Hit_Obj_Event(14, hitObj);
 
@@ -270,7 +287,7 @@ void r00a::r_Initialize()
     u32 hideMdl[2] = { MDL_GATE_OPEN, MDL_GATE_1 };
     for (u32 i = 0; i < 2; i++)
         pScrSetWork->mdl[hideMdl[i]]->Forced_Hide_On();
-    pEmGroupInfo->Set_MaviWall(1, 1, false);
+    pEmGroupInfo->Set_MaviWall(MDL_GATE_1, 1, false);
     seTimer = 0;
     SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 0);
 }

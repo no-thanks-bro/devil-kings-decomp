@@ -1281,7 +1281,7 @@ void RoomBase::check_Event()
     if (Flg_ck(Sys.roomFlag, eventNow)) {
         int start = 1;
         if (!Flg_ck(Sys.sysFlag, SYS_EVENT) && ck_Common_Flag(COMMON_LAST_EVENT))
-            if (!allEvent[eventNow]->ck_Spflag(1))
+            if (!allEvent[eventNow]->ck_Spflag(cREvt::SPFLAG_LAST_EVENT))
                 start = 0;
         if (start) {
             if (!Flg_ck(Sys.sysFlag, SYS_EVENT))

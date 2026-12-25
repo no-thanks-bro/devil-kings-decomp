@@ -123,7 +123,7 @@ void cEv009_UMA_OTI::Event_End()
         EmCtrl.umaOri(EM_MASAMUNE, EM_UMA);
     Scenario->revive_Dead_or_Alive(r009::FLAG_DIE00, 1);
     Scenario->revive_Dead_or_Alive(r009::FLAG_DIE01, 0);
-    Game.get_pRoom()->get_pCockpit()->sendMsg(217, 0xffff, 0xffff);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(217, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
     Flg_off(Sys.roomFlag, r009::FLAG_MASA_RIDE);
     pEmGroupInfo->Event_RootCancel_Unit(UNIT_MASAMUNE);
     cEmGroupInfo::EM_INFO *info = pEmGroupInfo->getEmGroup_Unique_em_id(EM_MASAMUNE);
@@ -157,7 +157,7 @@ cEv009_MASA_TOUJOU_00::cEv009_MASA_TOUJOU_00()
 
 void cEv009_MASA_TOUJOU_00::Event_End()
 {
-    Game.get_pRoom()->get_pCockpit()->sendMsg(202, 0xffff, 0xffff);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(202, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
 }
 
 cEv009_MASA_TOUJOU_01::cEv009_MASA_TOUJOU_01()
@@ -179,12 +179,12 @@ void cEv009_MASA_TOUJOU_02::Event_Init()
 
 void cEv009_MASA_TOUJOU_02::Event_End()
 {
-    Game.get_pRoom()->get_pCockpit()->sendMsg(218, 0xffff, 0xffff);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(218, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
     pEmGroupInfo->unitDispSet(20, 1);
     pEmGroupInfo->unitDispSet(21, 1);
     pEmGroupInfo->unitDispSet(22, 1);
-    Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_MASA_GUARD, 0xffff, 0xffff);
-    Game.get_pRoom()->get_pCockpit()->sendMsg(216, 0xffff, 0xffff);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_MASA_GUARD, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(216, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
     cEmGroupInfo::EM_INFO *info = pEmGroupInfo->getEmGroup_Unique_em_id(EM_MASAMUNE);
     info->flag &= ~cEmGroupInfo::EM_INFO_NO_HIT;
     info->flag &= ~cEmGroupInfo::EM_INFO_EVENT_WAIT;
@@ -211,9 +211,9 @@ void cEv009_DOOR::Event_Init()
 void cEv009_DOOR::Event_End()
 {
     Scenario->change_StageBGM(20, 1, 20, 0);
-    Game.get_pRoom()->get_pCockpit()->sendMsg(204, 0xffff, 0xffff);
-    Game.get_pRoom()->get_pCockpit()->sendMsg(205, 0xffff, 0xffff);
-    Game.get_pRoom()->get_pCockpit()->sendMsg(206, 0xffff, 0xffff);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(204, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(205, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(206, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
     pEmGroupInfo->groupRevival(EM_MASAMUNE);
     pEmGroupInfo->setNaviMapEffect(UNIT_MASAMUNE, cEmGroupInfo::NAVI_EFFECT_OFF);
     EmCtrl.umaRide(EM_MASAMUNE, EM_UMA);
@@ -301,11 +301,11 @@ void r009::r_Initialize()
     set_Event(FLAG_WIN, &evWin, 0xffffffff, 0xffffffff, NULL);
     set_Event(FLAG_PANE, &evPane, 0xffffffff, 0xffffffff, NULL);
     set_Event(FLAG_EVT_CK, &evEvtCk, 0xffffffff, 0xffffffff, NULL);
-    set_Evt_Spflag(FLAG_DIE00, 1, 1);
-    set_Evt_Spflag(FLAG_DIE01, 1, 1);
-    set_Evt_Spflag(FLAG_WIN, 1, 1);
+    set_Evt_Spflag(FLAG_DIE00, cREvt::SPFLAG_LAST_EVENT, 1);
+    set_Evt_Spflag(FLAG_DIE01, cREvt::SPFLAG_LAST_EVENT, 1);
+    set_Evt_Spflag(FLAG_WIN, cREvt::SPFLAG_LAST_EVENT, 1);
 
-    CHRCHCKSETONLY charaRange[1] = { { EM_UMA, FLAG_UMA_OTI, 9 } };
+    CHRCHCKSETONLY charaRange[1] = { { EM_UMA, FLAG_UMA_OTI, CHR_CHECK_ON | CHR_CHECK_HIT } };
     set_Chara_range(1, charaRange);
     Scenario->revive_Chara_range(FLAG_UMA_OTI, 0);
 
@@ -313,12 +313,18 @@ void r009::r_Initialize()
     set_Generater(3, gene);
 
     CHRCHCKSETONLY deadOrAlive[8] = {
-        { 57, FLAG_ENGUN00, 1 }, { 99, FLAG_ENGUN01, 1 }, { 151, FLAG_ENGUN02, 1 }, { 177, FLAG_ENGUN03, 1 }, { EM_MASAMUNE, FLAG_DOOR, 3 }, { EM_UMA, FLAG_UMA_OTI, 1 }, { EM_MASAMUNE, FLAG_DIE00, 1 },
-        { EM_MASAMUNE, FLAG_DIE01, 1 }
+        { 57, FLAG_ENGUN00, CHR_CHECK_ON },
+        { 99, FLAG_ENGUN01, CHR_CHECK_ON },
+        { 151, FLAG_ENGUN02, CHR_CHECK_ON },
+        { 177, FLAG_ENGUN03, CHR_CHECK_ON },
+        { EM_MASAMUNE, FLAG_DOOR, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_UMA, FLAG_UMA_OTI, CHR_CHECK_ON },
+        { EM_MASAMUNE, FLAG_DIE00, CHR_CHECK_ON },
+        { EM_MASAMUNE, FLAG_DIE01, CHR_CHECK_ON }
     };
     set_Dead_or_Alive(8, deadOrAlive);
 
-    HOESETONLY hitObj[2] = { { FLAG_PANE, 3, 1 }, { FLAG_EVT_CK, 4, 1 } };
+    HOESETONLY hitObj[2] = { { FLAG_PANE, 3, HIT_OBJ_ONCE }, { FLAG_EVT_CK, 4, HIT_OBJ_ONCE } };
     set_Hit_Obj_Event(2, hitObj);
     Scenario->revive_Dead_or_Alive(FLAG_DOOR, 1);
     Scenario->revive_Dead_or_Alive(FLAG_DIE00, 0);
@@ -345,7 +351,7 @@ void r009::r_Move()
     if (Flg_ck(Sys.roomFlag, FLAG_MASA_RIDE)) {
         if (--msgTimer <= 0) {
             msgTimer = MSG_INTERVAL;
-            Game.get_pRoom()->get_pCockpit()->sendMsg(204, 0xffff, 0xffff);
+            Game.get_pRoom()->get_pCockpit()->sendMsg(204, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
             Scenario->call_Msg(207, 5);
         }
         if (get_Root_Move_flag(UNIT_MASAMUNE) == cEmGroupInfo::UNIT_ARRIVED)

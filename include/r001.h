@@ -21,6 +21,61 @@ enum R001_MDL
     MDL_GATE3_OPEN = 8
 };
 
+/* The flags of this room (SYSTEM_WORK::roomFlag). 0 to 5 are its events. */
+enum R001_FLAG
+{
+    /* each of these starts the event of its number (set_Event) */
+    FLAG_DOOR0 = 0,
+    FLAG_DOOR1 = 1,
+    FLAG_ITSUKI_APPR0 = 2,
+    FLAG_ITSUKI_DIE0 = 3,
+    FLAG_ITSUKI_APPR1 = 4,
+    FLAG_ITSUKI_DIE1 = 5,
+    FLAG_SNOW_ON = 6, /* the quiet snow begins */
+    FLAG_SNOW_OFF = 7,
+    FLAG_STORM_ON = 8,
+    FLAG_STORM_OFF = 9,
+    FLAG_CALM_A = 11, /* the snowstorm of an ambush is over */
+    FLAG_CALM_B = 12,
+    FLAG_CALM_C = 13,
+    FLAG_CALM_D = 14,
+    FLAG_HIT_A_0 = 16, /* the player touches one of the places of ambush A */
+    FLAG_HIT_A_1 = 17,
+    FLAG_HIT_B = 18,
+    FLAG_HIT_C = 19,
+    FLAG_HIT_D_0 = 20,
+    FLAG_HIT_D_1 = 21,
+    FLAG_HIT_D_2 = 22,
+    FLAG_HIT_D_3 = 23,
+    FLAG_AMBUSH_A = 24, /* the enemies appear */
+    FLAG_AMBUSH_B = 25,
+    FLAG_AMBUSH_C = 26,
+    FLAG_AMBUSH_D = 27,
+    FLAG_MARCH_WAIT = 28, /* the friends march as soon as their message is shown */
+    FLAG_DIE_0 = 34,      /* a commander is beaten, friends may come */
+    FLAG_DIE_1 = 35,
+    FLAG_DIE_2 = 36,
+    FLAG_MARCH_0 = 38, /* the friends march */
+    FLAG_MARCH_1 = 39,
+    FLAG_CLEAR = 40, /* 9 flags that the beginning clears */
+    FLAG_CLEAR_NUM = 9,
+    FLAG_STORM = 49,         /* the snowstorm can be heard */
+    FLAG_RESCUE_0_WAIT = 50, /* friends come as soon as the message is shown */
+    FLAG_RESCUE_1_WAIT = 51,
+    FLAG_RESCUE_2_WAIT = 52,
+    FLAG_RESCUE_3_WAIT = 53,
+    FLAG_RESCUE_4_WAIT = 54,
+    FLAG_RESCUE_5_WAIT = 55,
+    FLAG_RESCUE_6_WAIT = 56,
+    FLAG_RESCUE_0 = 57, /* they are here */
+    FLAG_RESCUE_1 = 58,
+    FLAG_RESCUE_2 = 59,
+    FLAG_RESCUE_3 = 60,
+    FLAG_RESCUE_4 = 61,
+    FLAG_RESCUE_5 = 62,
+    FLAG_RESCUE_6 = 63
+};
+
 /* Itsuki's unit and herself. */
 enum
 {
@@ -54,7 +109,7 @@ public:
     virtual void Event_End()
     {
         EmCtrl.emDrawMax = 15;
-        Scenario->revive_Dead_or_Alive(3, 1);
+        Scenario->revive_Dead_or_Alive(FLAG_ITSUKI_DIE0, 1);
     }
     virtual void Event_FinalEnd()
     {
@@ -73,7 +128,7 @@ public:
     virtual void Event_End()
     {
         EmCtrl.emDrawMax = 15;
-        Scenario->revive_Dead_or_Alive(5, 1);
+        Scenario->revive_Dead_or_Alive(FLAG_ITSUKI_DIE1, 1);
     }
     virtual void Event_FinalEnd()
     {
@@ -106,7 +161,7 @@ public:
         pEmGroupInfo->Unit_warp_Unit(UNIT_ITSUKI, pos);
         pEmGroupInfo->groupRevival(EM_ITSUKI);
         pEmGroupInfo->set_EmInfo_KeyFlag_uniq(EM_ITSUKI, cEmGroupInfo::KEY_BUSYOU, 0);
-        Scenario->revive_Chara_range(4, 1);
+        Scenario->revive_Chara_range(FLAG_ITSUKI_APPR1, 1);
         pEmGroupInfo->set_NotCallMsg(EM_ITSUKI, 0);
         Scenario->set_BossDieCam(1);
         pEmGroupInfo->setAtkTblNo(EM_ITSUKI, 1);
@@ -114,7 +169,7 @@ public:
     }
     virtual void Event_FinalEnd()
     {
-        pEmGroupInfo->Set_MaviWall(7, 0, true);
+        pEmGroupInfo->Set_MaviWall(MDL_GATE3_EVT, 0, true);
     }
 };
 
@@ -166,60 +221,6 @@ public:
         return 0;
     }
 
-    /* The flags of this room (SYSTEM_WORK::roomFlag). 0 to 5 are its events. */
-    enum FLAG
-    {
-        /* each of these starts the event of its number (set_Event) */
-        FLAG_DOOR0 = 0,
-        FLAG_DOOR1 = 1,
-        FLAG_ITSUKI_APPR0 = 2,
-        FLAG_ITSUKI_DIE0 = 3,
-        FLAG_ITSUKI_APPR1 = 4,
-        FLAG_ITSUKI_DIE1 = 5,
-        FLAG_SNOW_ON = 6, /* the quiet snow begins */
-        FLAG_SNOW_OFF = 7,
-        FLAG_STORM_ON = 8,
-        FLAG_STORM_OFF = 9,
-        FLAG_CALM_A = 11, /* the snowstorm of an ambush is over */
-        FLAG_CALM_B = 12,
-        FLAG_CALM_C = 13,
-        FLAG_CALM_D = 14,
-        FLAG_HIT_A_0 = 16, /* the player touches one of the places of ambush A */
-        FLAG_HIT_A_1 = 17,
-        FLAG_HIT_B = 18,
-        FLAG_HIT_C = 19,
-        FLAG_HIT_D_0 = 20,
-        FLAG_HIT_D_1 = 21,
-        FLAG_HIT_D_2 = 22,
-        FLAG_HIT_D_3 = 23,
-        FLAG_AMBUSH_A = 24, /* the enemies appear */
-        FLAG_AMBUSH_B = 25,
-        FLAG_AMBUSH_C = 26,
-        FLAG_AMBUSH_D = 27,
-        FLAG_MARCH_WAIT = 28, /* the friends march as soon as their message is shown */
-        FLAG_DIE_0 = 34,      /* a commander is beaten, friends may come */
-        FLAG_DIE_1 = 35,
-        FLAG_DIE_2 = 36,
-        FLAG_MARCH_0 = 38, /* the friends march */
-        FLAG_MARCH_1 = 39,
-        FLAG_CLEAR = 40, /* 9 flags that the beginning clears */
-        FLAG_CLEAR_NUM = 9,
-        FLAG_STORM = 49,         /* the snowstorm can be heard */
-        FLAG_RESCUE_0_WAIT = 50, /* friends come as soon as the message is shown */
-        FLAG_RESCUE_1_WAIT = 51,
-        FLAG_RESCUE_2_WAIT = 52,
-        FLAG_RESCUE_3_WAIT = 53,
-        FLAG_RESCUE_4_WAIT = 54,
-        FLAG_RESCUE_5_WAIT = 55,
-        FLAG_RESCUE_6_WAIT = 56,
-        FLAG_RESCUE_0 = 57, /* they are here */
-        FLAG_RESCUE_1 = 58,
-        FLAG_RESCUE_2 = 59,
-        FLAG_RESCUE_3 = 60,
-        FLAG_RESCUE_4 = 61,
-        FLAG_RESCUE_5 = 62,
-        FLAG_RESCUE_6 = 63
-    };
     enum
     {
         EM_NUM = 29

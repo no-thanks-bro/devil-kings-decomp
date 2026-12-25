@@ -95,8 +95,8 @@ void cEv008_EVT00::Event_End()
     g_rScr->SetEvClip(1);
     effect_sys.eff_del(EFF_EVT00_0, cEFF_SYSTEM::EFF_KIND_0, NULL, NULL, 0);
     effect_sys.eff_del(EFF_EVT00_1, cEFF_SYSTEM::EFF_KIND_0, NULL, NULL, 0);
-    Game.get_pRoom()->get_pCockpit()->sendMsg(206, 0xffff, 0xffff);
-    Game.get_pRoom()->get_pCockpit()->sendMsg(207, 0xffff, 0xffff);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(206, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(207, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
 }
 
 cEv008_EVT01::cEv008_EVT01()
@@ -143,8 +143,8 @@ cEv008_RANMARU_NIGE::cEv008_RANMARU_NIGE()
 
 void cEv008_RANMARU_NIGE::Event_End()
 {
-    Game.get_pRoom()->get_pCockpit()->sendMsg(210, 0xffff, 0xffff);
-    Game.get_pRoom()->get_pCockpit()->sendMsg(211, 0xffff, 0xffff);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(210, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(211, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
     Flg_on(Sys.roomFlag, r008::FLAG_GT_OP_01);
 }
 
@@ -180,8 +180,8 @@ cEv008_NOUHIME_NIGE::cEv008_NOUHIME_NIGE()
 void cEv008_NOUHIME_NIGE::Event_End()
 {
     Flg_on(Sys.roomFlag, r008::FLAG_NOUHIME_NIGE_ENGUN);
-    Game.get_pRoom()->get_pCockpit()->sendMsg(214, 0xffff, 0xffff);
-    Game.get_pRoom()->get_pCockpit()->sendMsg(215, 0xffff, 0xffff);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(214, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(215, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
     Scenario->call_EngunToutyaku();
     Flg_on(Sys.roomFlag, r008::FLAG_GT_OP_02);
 }
@@ -231,8 +231,8 @@ cEv008_NOBUNAGA_NIGE::cEv008_NOBUNAGA_NIGE()
 
 void cEv008_NOBUNAGA_NIGE::Event_End()
 {
-    Game.get_pRoom()->get_pCockpit()->sendMsg(218, 0xffff, 0xffff);
-    Game.get_pRoom()->get_pCockpit()->sendMsg(24, 0xffff, 0xffff);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(218, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(24, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
     Flg_on(Sys.roomFlag, r008::FLAG_WIN);
 }
 
@@ -463,8 +463,8 @@ void r008::r_Initialize()
     set_Event(FLAG_WIN, &evWin, 0xffffffff, 0xffffffff, NULL);
     set_Event(FLAG_ENGUN_00, &evEngun00, 0xffffffff, 0xffffffff, NULL);
     set_Event(FLAG_ENGUN_01, &evEngun01, 0xffffffff, 0xffffffff, NULL);
-    set_Evt_Spflag(FLAG_NOBUNAGA_DIE, 1, 1);
-    set_Evt_Spflag(FLAG_WIN, 1, 1);
+    set_Evt_Spflag(FLAG_NOBUNAGA_DIE, cREvt::SPFLAG_LAST_EVENT, 1);
+    set_Evt_Spflag(FLAG_WIN, cREvt::SPFLAG_LAST_EVENT, 1);
 
     /* The objects on the way: model, flag. */
     u16 hitMdl[9][2] = {
@@ -472,30 +472,30 @@ void r008::r_Initialize()
         { 14, FLAG_HIT + 1 }, { 13, FLAG_HIT + 2 }, { 16, FLAG_HIT + 0 }, { 15, FLAG_HIT + 1 }
     };
     HOESETONLY hitObj[11] = {
-        { hitMdl[0][1], hitMdl[0][0], 3 },
-        { hitMdl[1][1], hitMdl[1][0], 3 },
-        { hitMdl[2][1], hitMdl[2][0], 3 },
-        { hitMdl[3][1], hitMdl[3][0], 3 },
-        { hitMdl[4][1], hitMdl[4][0], 3 },
-        { hitMdl[5][1], hitMdl[5][0], 3 },
-        { hitMdl[6][1], hitMdl[6][0], 3 },
-        { hitMdl[7][1], hitMdl[7][0], 3 },
-        { hitMdl[8][1], hitMdl[8][0], 3 },
-        { FLAG_HIT + 5, 17, 3 },
-        { FLAG_EVT00, 8, 1 }
+        { hitMdl[0][1], hitMdl[0][0], HIT_OBJ_NORMAL },
+        { hitMdl[1][1], hitMdl[1][0], HIT_OBJ_NORMAL },
+        { hitMdl[2][1], hitMdl[2][0], HIT_OBJ_NORMAL },
+        { hitMdl[3][1], hitMdl[3][0], HIT_OBJ_NORMAL },
+        { hitMdl[4][1], hitMdl[4][0], HIT_OBJ_NORMAL },
+        { hitMdl[5][1], hitMdl[5][0], HIT_OBJ_NORMAL },
+        { hitMdl[6][1], hitMdl[6][0], HIT_OBJ_NORMAL },
+        { hitMdl[7][1], hitMdl[7][0], HIT_OBJ_NORMAL },
+        { hitMdl[8][1], hitMdl[8][0], HIT_OBJ_NORMAL },
+        { FLAG_HIT + 5, 17, HIT_OBJ_NORMAL },
+        { FLAG_EVT00, 8, HIT_OBJ_ONCE }
     };
     set_Hit_Obj_Event(11, hitObj);
 
     CHRCHCKSETONLY deadOrAlive[9] = {
-        { 0, FLAG_GT_OP_00, 3 },
-        { EM_RANMARU, FLAG_RANMARU_NIGE, 3 },
-        { EM_NOUHIME, FLAG_NOUHIME_NIGE, 3 },
-        { EM_NOBUNAGA, FLAG_NOBUNAGA_NIGE, 1 },
-        { EM_RANMARU, FLAG_GT_OP_01, 3 },
-        { EM_NOUHIME, FLAG_GT_OP_02, 3 },
-        { EM_NOBUNAGA, FLAG_NOBUNAGA_DIE, 1 },
-        { 813, FLAG_ENGUN_00, 1 },
-        { 165, FLAG_ENGUN_01, 1 }
+        { 0, FLAG_GT_OP_00, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_RANMARU, FLAG_RANMARU_NIGE, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_NOUHIME, FLAG_NOUHIME_NIGE, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_NOBUNAGA, FLAG_NOBUNAGA_NIGE, CHR_CHECK_ON },
+        { EM_RANMARU, FLAG_GT_OP_01, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_NOUHIME, FLAG_GT_OP_02, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_NOBUNAGA, FLAG_NOBUNAGA_DIE, CHR_CHECK_ON },
+        { 813, FLAG_ENGUN_00, CHR_CHECK_ON },
+        { 165, FLAG_ENGUN_01, CHR_CHECK_ON }
     };
     set_Dead_or_Alive(9, deadOrAlive);
     Scenario->revive_Dead_or_Alive(FLAG_RANMARU_NIGE, 0);
@@ -507,7 +507,11 @@ void r008::r_Initialize()
     };
     set_Generater(9, gene);
 
-    CHRCHCKSETONLY charaRange[3] = { { EM_RANMARU, FLAG_RANMARU, 1 }, { EM_NOUHIME, FLAG_NOUHIME, 1 }, { EM_NOBUNAGA, FLAG_NOBUNAGA, 1 } };
+    CHRCHCKSETONLY charaRange[3] = {
+        { EM_RANMARU, FLAG_RANMARU, CHR_CHECK_ON },
+        { EM_NOUHIME, FLAG_NOUHIME, CHR_CHECK_ON },
+        { EM_NOBUNAGA, FLAG_NOBUNAGA, CHR_CHECK_ON }
+    };
     set_Chara_range(3, charaRange);
 
     ROOTMOVEONLY rootMove[2] = { { UNIT_ENGUN, 1, 0 }, { UNIT_ENGUN + 1, 1, 0 } };
@@ -531,7 +535,7 @@ void r008::r_Move()
     fire_eff_set_move();
     if (!Flg_ck(Sys.roomFlag, FLAG_PASS_MSG) && PlCtrl.pPl->getWMat2()[3][2] < 4200.0f) {
         Flg_on(Sys.roomFlag, FLAG_PASS_MSG);
-        Game.get_pRoom()->get_pCockpit()->sendMsg(220, 0xffff, 0xffff);
+        Game.get_pRoom()->get_pCockpit()->sendMsg(220, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_ENGUN_00_WAIT) && MSG_BEGUN(MSG_ENGUN_TOUTYAKU)) {
         Flg_off(Sys.roomFlag, FLAG_ENGUN_00_WAIT);

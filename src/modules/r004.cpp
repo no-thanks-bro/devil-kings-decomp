@@ -334,7 +334,7 @@ void r004::r_Initialize()
     set_Event(FLAG_BOSS_READY, &evBossReady, 0xffffffff, 0xffffffff, NULL);
     set_Event(FLAG_EVT_BOSS_SET, &evBossSet, 2092, 2353, NULL);
     set_Event(FLAG_DOOR_NAVI, &evDoorNavi, 0xffffffff, 0xffffffff, NULL);
-    set_Evt_Spflag(FLAG_BOSS_DIE, 1, 1);
+    set_Evt_Spflag(FLAG_BOSS_DIE, cREvt::SPFLAG_LAST_EVENT, 1);
     for (int i = 5; i < 10; i++) {
         pEmGroupInfo->unitDispSet(i, 0);
         pEmGroupInfo->unitNaviMapDispSet(i, 0, 1);
@@ -344,7 +344,11 @@ void r004::r_Initialize()
         pEmGroupInfo->unitNaviMapDispSet(i, 0, 1);
     }
 
-    CHRCHCKSETONLY deadOrAlive[3] = { { 408, FLAG_DIE0, 1 }, { 412, FLAG_DIE1, 1 }, { 580, FLAG_BOSS_DIE, 0 } };
+    CHRCHCKSETONLY deadOrAlive[3] = {
+        { 408, FLAG_DIE0, CHR_CHECK_ON },
+        { 412, FLAG_DIE1, CHR_CHECK_ON },
+        { 580, FLAG_BOSS_DIE, 0 }
+    };
     set_Dead_or_Alive(3, deadOrAlive);
 
     GENESETONLY gene[8] = { { 693, 1 }, { 702, 2 }, { 718, 3 }, { 732, 4 }, { 748, 5 }, { 757, 6 }, { 768, 7 }, { 784, 8 } };

@@ -203,23 +203,30 @@ void r011::r_Initialize()
     set_Event(9, &ev009, 0xffffffff, 0xffffffff, NULL);
     set_Event(10, &ev00A, 2170, 2389, NULL);
     set_Event(11, &ev00B, 0xffffffff, 0xffffffff, NULL);
-    set_Evt_Spflag(9, 1, 1);
-    set_Evt_Spflag(11, 1, 1);
+    set_Evt_Spflag(9, cREvt::SPFLAG_LAST_EVENT, 1);
+    set_Evt_Spflag(11, cREvt::SPFLAG_LAST_EVENT, 1);
     mdl = pScrSetWork->mdl[MDL_GATE_OPEN];
     mdl->Forced_Hide_On();
     mdl = pScrSetWork->mdl[MDL_2];
     mdl->Forced_Hide_On();
 
     CHRCHCKSETONLY deadOrAlive[9] = {
-        { 160, 1, 3 }, { 218, 3, 1 }, { 217, 4, 1 }, { 261, 0, 1 }, { 272, 5, 1 }, { 283, 6, 1 }, { 294, 7, 1 }, { 305, 8, 1 },
+        { 160, 1, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { 218, 3, CHR_CHECK_ON },
+        { 217, 4, CHR_CHECK_ON },
+        { 261, 0, CHR_CHECK_ON },
+        { 272, 5, CHR_CHECK_ON },
+        { 283, 6, CHR_CHECK_ON },
+        { 294, 7, CHR_CHECK_ON },
+        { 305, 8, CHR_CHECK_ON },
         { 218, 9, 0 }
     };
     set_Dead_or_Alive(9, deadOrAlive);
 
-    CHRCHCKSETONLY charaRange[2] = { { 218, 2, 1 }, { 218, 10, 0 } };
+    CHRCHCKSETONLY charaRange[2] = { { 218, 2, CHR_CHECK_ON }, { 218, 10, 0 } };
     set_Chara_range(2, charaRange);
 
-    HOESETONLY hitObj[1] = { { 13, 8, 3 } };
+    HOESETONLY hitObj[1] = { { 13, 8, HIT_OBJ_NORMAL } };
     set_Hit_Obj_Event(1, hitObj);
 
     for (u8 i = 0; startHideUnit[i] != LIST_END; i++) {

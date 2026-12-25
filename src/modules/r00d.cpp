@@ -331,18 +331,18 @@ void r00d::r_Initialize()
     set_Event(FLAG_APPR_LAST, &ev00B, 2152, 2381, NULL);
     set_Event(FLAG_DISA_MATSU, &ev00C, 0xffffffff, 0xffffffff, NULL);
     set_Event(FLAG_DISA_TOSHIIE, &ev00D, 0xffffffff, 0xffffffff, NULL);
-    set_Evt_Spflag(FLAG_DISA_TOSHIIE, 1, 1);
+    set_Evt_Spflag(FLAG_DISA_TOSHIIE, cREvt::SPFLAG_LAST_EVENT, 1);
 
     HOESETONLY hitObj[9] = {
-        { FLAG_AREA_SW + 0, 1, 3 },
-        { FLAG_AREA_SW + 1, 2, 3 },
-        { FLAG_AREA_SW + 2, 3, 3 },
-        { FLAG_AREA_SW + 3, 4, 3 },
-        { FLAG_AREA_SW + 4, 31, 3 },
-        { FLAG_AREA_SW + 5, 32, 3 },
-        { FLAG_AREA_SW + 6, 33, 3 },
-        { FLAG_AREA_SW + 7, 34, 3 },
-        { FLAG_AREA_SW + 8, 35, 3 }
+        { FLAG_AREA_SW + 0, 1, HIT_OBJ_NORMAL },
+        { FLAG_AREA_SW + 1, 2, HIT_OBJ_NORMAL },
+        { FLAG_AREA_SW + 2, 3, HIT_OBJ_NORMAL },
+        { FLAG_AREA_SW + 3, 4, HIT_OBJ_NORMAL },
+        { FLAG_AREA_SW + 4, 31, HIT_OBJ_NORMAL },
+        { FLAG_AREA_SW + 5, 32, HIT_OBJ_NORMAL },
+        { FLAG_AREA_SW + 6, 33, HIT_OBJ_NORMAL },
+        { FLAG_AREA_SW + 7, 34, HIT_OBJ_NORMAL },
+        { FLAG_AREA_SW + 8, 35, HIT_OBJ_NORMAL }
     };
     set_Hit_Obj_Event(9, hitObj);
 
@@ -354,19 +354,21 @@ void r00d::r_Initialize()
         pScrSetWork->mdl[hideMdl[i]]->Forced_Hide_On();
 
     CHRCHCKSETONLY deadOrAlive[8] = {
-        { 0, FLAG_GATE_0, 3 },
-        { 84, FLAG_GATE_1, 3 },
-        { 85, FLAG_GATE_2, 3 },
-        { EM_MATSU, FLAG_DISA_MATSU, 1 },
-        { EM_TOSHIIE, FLAG_DISA_TOSHIIE, 1 },
-        { 119, FLAG_DIE_0, 1 },
-        { 135, FLAG_DIE_1, 1 },
-        { 156, FLAG_DIE_2, 1 }
+        { 0, FLAG_GATE_0, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { 84, FLAG_GATE_1, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { 85, FLAG_GATE_2, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_MATSU, FLAG_DISA_MATSU, CHR_CHECK_ON },
+        { EM_TOSHIIE, FLAG_DISA_TOSHIIE, CHR_CHECK_ON },
+        { 119, FLAG_DIE_0, CHR_CHECK_ON },
+        { 135, FLAG_DIE_1, CHR_CHECK_ON },
+        { 156, FLAG_DIE_2, CHR_CHECK_ON }
     };
     set_Dead_or_Alive(8, deadOrAlive);
 
     CHRCHCKSETONLY charaRange[3] = {
-        { EM_TOSHIIE, FLAG_NEAR_TOSHIIE, 1 }, { EM_MATSU, FLAG_NEAR_MATSU, 1 }, { EM_LAST, FLAG_APPR_LAST, 1 }
+        { EM_TOSHIIE, FLAG_NEAR_TOSHIIE, CHR_CHECK_ON },
+        { EM_MATSU, FLAG_NEAR_MATSU, CHR_CHECK_ON },
+        { EM_LAST, FLAG_APPR_LAST, CHR_CHECK_ON }
     };
     set_Chara_range(3, charaRange);
 

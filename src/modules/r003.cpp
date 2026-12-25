@@ -208,7 +208,7 @@ void cEv003_DisaKasuga_0::Event_Init()
 
 void cEv003_DisaKasuga_0::Event_End()
 {
-    Game.get_pRoom()->get_pCockpit()->sendMsg(206, 0xffff, 0xffff);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(206, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
     cEmGroupInfo::EM_INFO *info = pEmGroupInfo->getEmGroup_Unique_em_id(EM_KASUGA);
     Flg_on(Sys.roomFlag, r003::FLAG_GATE_OPEN0);
     VEC pos = { 1421.0f, 0.0f, 1109.0f, 1.0f };
@@ -273,20 +273,38 @@ void r003::r_Initialize()
     set_Event(FLAG_DISA_KASUGA0, &evDisaKasuga0, 2086, 2350, NULL);
     set_Event(FLAG_DISA_KASUGA1, &evDisaKasuga1, 0xffffffff, 0xffffffff, NULL);
     set_Event(FLAG_EVT_ZOUEN, &evZouen, 0xffffffff, 0xffffffff, NULL);
-    set_Evt_Spflag(FLAG_DISA_KENSHIN, 1, 1);
+    set_Evt_Spflag(FLAG_DISA_KENSHIN, cREvt::SPFLAG_LAST_EVENT, 1);
 
     CHRCHCKSETONLY deadOrAlive[8] = {
-        { 0, FLAG_GATE_OPEN1, 3 }, { 515, FLAG_GATE_OPEN2, 3 }, { 517, FLAG_GATE_OPEN3, 3 }, { 1225, FLAG_GATE_OPEN4, 3 }, { EM_KASUGA, FLAG_DISA_KASUGA0, 3 }, { EM_KASUGA, FLAG_DISA_KASUGA1, 2 },
-        { EM_KENSHIN, FLAG_DISA_KENSHIN, 1 }, { 518, FLAG_EVT_ZOUEN, 1 }
+        { 0, FLAG_GATE_OPEN1, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { 515, FLAG_GATE_OPEN2, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { 517, FLAG_GATE_OPEN3, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { 1225, FLAG_GATE_OPEN4, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_KASUGA, FLAG_DISA_KASUGA0, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_KASUGA, FLAG_DISA_KASUGA1, CHR_CHECK_KEY },
+        { EM_KENSHIN, FLAG_DISA_KENSHIN, CHR_CHECK_ON },
+        { 518, FLAG_EVT_ZOUEN, CHR_CHECK_ON }
     };
     set_Dead_or_Alive(8, deadOrAlive);
 
-    CHRCHCKSETONLY charaRange[2] = { { EM_KASUGA, FLAG_APPR_KASUGA0, 1 }, { EM_KENSHIN, FLAG_APPR_KENSHIN, 1 } };
+    CHRCHCKSETONLY charaRange[2] = {
+        { EM_KASUGA, FLAG_APPR_KASUGA0, CHR_CHECK_ON },
+        { EM_KENSHIN, FLAG_APPR_KENSHIN, CHR_CHECK_ON }
+    };
     set_Chara_range(2, charaRange);
 
     HOESETONLY hitObj[11] = {
-        { FLAG_APPR_KASUGA1, 21, 1 }, { FLAG_HIT_A, 22, 3 }, { FLAG_HIT_A, 23, 3 }, { FLAG_HIT_A, 24, 3 }, { FLAG_HIT_A, 25, 3 }, { FLAG_HIT_B, 26, 3 }, { FLAG_HIT_B, 27, 3 }, { FLAG_HIT_B, 28, 3 },
-        { FLAG_HIT_C, 29, 3 }, { FLAG_HIT_C, 30, 3 }, { FLAG_HIT_C, 31, 3 }
+        { FLAG_APPR_KASUGA1, 21, HIT_OBJ_ONCE },
+        { FLAG_HIT_A, 22, HIT_OBJ_NORMAL },
+        { FLAG_HIT_A, 23, HIT_OBJ_NORMAL },
+        { FLAG_HIT_A, 24, HIT_OBJ_NORMAL },
+        { FLAG_HIT_A, 25, HIT_OBJ_NORMAL },
+        { FLAG_HIT_B, 26, HIT_OBJ_NORMAL },
+        { FLAG_HIT_B, 27, HIT_OBJ_NORMAL },
+        { FLAG_HIT_B, 28, HIT_OBJ_NORMAL },
+        { FLAG_HIT_C, 29, HIT_OBJ_NORMAL },
+        { FLAG_HIT_C, 30, HIT_OBJ_NORMAL },
+        { FLAG_HIT_C, 31, HIT_OBJ_NORMAL }
     };
     set_Hit_Obj_Event(11, hitObj);
 

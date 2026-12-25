@@ -55,8 +55,8 @@ void cEv00f_BridgeOpen::Event_End()
     mdl->Forced_Hide_Off();
     mdl = pScrSetWork->mdl[r00f::MDL_BRIDGE_OPEN_3];
     mdl->Forced_Hide_Off();
-    Game.get_pRoom()->get_pCockpit()->sendMsg(203, 0xffff, 0xffff);
-    Game.get_pRoom()->get_pCockpit()->sendMsg(204, 0xffff, 0xffff);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(203, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(204, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
     Flg_on(Sys.roomFlag, r00f::FLAG_PANEL);
 }
 
@@ -78,7 +78,7 @@ void cEv00f_GateOpen::Event_End()
 
 void cEv00f_GateOpen::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(2, 0, true);
+    pEmGroupInfo->Set_MaviWall(r00f::MDL_GATE, 0, true);
 }
 
 void cEv00f_Akechi_Warp::Event_End()
@@ -95,7 +95,7 @@ void cEv00f_Akechi_Arrive::Event_End()
     pEmGroupInfo->Set_MaviGoal(0, Goal_Pos, 0);
     Scenario->revive_Hit_Obj_Event(r00f::FLAG_AKECHI_WARP, 0);
     Akechi_root = 0;
-    Game.get_pRoom()->get_pCockpit()->sendMsg(209, 0xffff, 0xffff);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(209, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
     Flg_on(Sys.roomFlag, r00f::FLAG_ARRIVE_MSG);
     if (!apprAkechi) {
         Scenario->revive_Chara_range(r00f::FLAG_APPR_AKECHI0, 0);
@@ -116,7 +116,7 @@ void cEv00f_ApprAkechi_0::Event_Init()
 void cEv00f_ApprAkechi_0::Event_End()
 {
     EmCtrl.emDrawMax = 16;
-    Game.get_pRoom()->get_pCockpit()->sendMsg(215, 216, 0xffff);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(215, 216, cCockpit::MSG_NONE);
     apprAkechi = 1;
 }
 
@@ -174,15 +174,24 @@ void r00f::r_Initialize()
     set_Event(FLAG_DISA_AKECHI, &evDisaAkechi, 0xffffffff, 0xffffffff, NULL);
     set_Event(FLAG_EVT_MIKATA_MOVE, &evMikataMove, 0xffffffff, 0xffffffff, NULL);
     set_Event(FLAG_EVT_MIKATA_APPR, &evMikataAppr, 0xffffffff, 0xffffffff, NULL);
-    set_Evt_Spflag(FLAG_DISA_AKECHI, 1, 1);
+    set_Evt_Spflag(FLAG_DISA_AKECHI, cREvt::SPFLAG_LAST_EVENT, 1);
 
-    CHRCHCKSETONLY deadOrAlive[5] = { { 115, FLAG_BRIDGE_OPEN, 3 }, { 260, FLAG_GATE_OPEN, 3 }, { EM_AKECHI, FLAG_DISA_AKECHI, 1 }, { 217, FLAG_EVT_MIKATA_MOVE, 1 }, { 420, FLAG_EVT_MIKATA_APPR, 1 } };
+    CHRCHCKSETONLY deadOrAlive[5] = {
+        { 115, FLAG_BRIDGE_OPEN, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { 260, FLAG_GATE_OPEN, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_AKECHI, FLAG_DISA_AKECHI, CHR_CHECK_ON },
+        { 217, FLAG_EVT_MIKATA_MOVE, CHR_CHECK_ON },
+        { 420, FLAG_EVT_MIKATA_APPR, CHR_CHECK_ON }
+    };
     set_Dead_or_Alive(5, deadOrAlive);
 
-    CHRCHCKSETONLY charaRange[2] = { { EM_AKECHI, FLAG_APPR_AKECHI0, 1 }, { EM_AKECHI, FLAG_APPR_AKECHI1, 0 } };
+    CHRCHCKSETONLY charaRange[2] = {
+        { EM_AKECHI, FLAG_APPR_AKECHI0, CHR_CHECK_ON },
+        { EM_AKECHI, FLAG_APPR_AKECHI1, 0 }
+    };
     set_Chara_range(2, charaRange);
 
-    HOESETONLY hitObj[2] = { { FLAG_AKECHI_WARP, 16, 3 }, { FLAG_HIT_MSG, 17, 1 } };
+    HOESETONLY hitObj[2] = { { FLAG_AKECHI_WARP, 16, HIT_OBJ_NORMAL }, { FLAG_HIT_MSG, 17, HIT_OBJ_ONCE } };
     set_Hit_Obj_Event(2, hitObj);
 
     GENESETONLY gene[5] = { { 583, 1 }, { 598, 2 }, { 613, 3 }, { 628, 4 }, { 643, 5 } };
@@ -199,7 +208,7 @@ void r00f::r_Initialize()
     pEmGroupInfo->Set_MaviWall_Pos(0, 1, bridgePos, bridgePos[1], false);
     mdl = pScrSetWork->mdl[MDL_GATE];
     mdl->Forced_Hide_On();
-    pEmGroupInfo->Set_MaviWall(2, 1, false);
+    pEmGroupInfo->Set_MaviWall(MDL_GATE, 1, false);
     mdl = pScrSetWork->mdl[MDL_BRIDGE_OPEN_0];
     mdl->Forced_Hide_On();
     mdl = pScrSetWork->mdl[MDL_BRIDGE_OPEN_2];
@@ -265,8 +274,8 @@ void r00f::r_Move()
             pEmGroupInfo->setNaviMapEffect(31, cEmGroupInfo::NAVI_EFFECT_OFF);
             pEmGroupInfo->setNaviMapEffect(32, cEmGroupInfo::NAVI_EFFECT_OFF);
             pEmGroupInfo->setNaviMapEffect(33, cEmGroupInfo::NAVI_EFFECT_OFF);
-            Game.get_pRoom()->get_pCockpit()->sendMsg(210, 0xffff, 0xffff);
-            Game.get_pRoom()->get_pCockpit()->sendMsg(211, 0xffff, 0xffff);
+            Game.get_pRoom()->get_pCockpit()->sendMsg(210, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+            Game.get_pRoom()->get_pCockpit()->sendMsg(211, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
             Flg_off(Sys.roomFlag, FLAG_ARRIVE_MSG);
         }
     }
@@ -304,9 +313,9 @@ void r00f::setPanel()
     pEmGroupInfo->Set_MaviGoal(0, Goal_Pos, 1);
     pEmGroupInfo->Event_RootStart_Unit(UNIT_AKECHI, 1, 0, ROOT_SPEED_DEFAULT);
     pEmGroupInfo->setNaviMapEffect(UNIT_AKECHI, cEmGroupInfo::NAVI_EFFECT_OFF);
-    Game.get_pRoom()->get_pCockpit()->sendMsg(205, UNIT_AKECHI, 0xffff);
-    Game.get_pRoom()->get_pCockpit()->sendMsg(206, 0xffff, 0xffff);
-    Game.get_pRoom()->get_pCockpit()->sendMsg(207, 0xffff, 0xffff);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(205, UNIT_AKECHI, cCockpit::MSG_NONE);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(206, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+    Game.get_pRoom()->get_pCockpit()->sendMsg(207, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
     cEmGroupInfo::EM_INFO *info = pEmGroupInfo->getEmGroup_Unique_em_id(EM_AKECHI);
     info->flag &= ~cEmGroupInfo::EM_INFO_EVENT_WAIT;
     if (info->em)

@@ -33,6 +33,11 @@ struct SEF_FILE
 class cSetEff
 {
 public:
+    enum
+    {
+        EFF_KIND_BLOCK = 150 /* the first of the kinds of its effects, one for each place in drawBlock */
+    };
+
     enum SEF_FLAG
     {
         SEF_NOT_SET = 0x2,       /* it never starts */

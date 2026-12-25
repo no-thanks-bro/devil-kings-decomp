@@ -191,8 +191,8 @@ void r010::door_break_ck()
                             effect_sys.emi_set(EFF_DOOR_BREAK, pScrSetWork->mdl[i * MDL_DOOR_NUM]->pos, pScrSetWork->mdl[i * MDL_DOOR_NUM]->ang, NULL, NULL, 0,
                                 cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                             if (Flg_ck(Sys.roomFlag, FLAG_DOOR_HIT)) {
-                                Game.get_pRoom()->get_pCockpit()->sendMsg(202, 0xffff, 0xffff);
-                                Game.get_pRoom()->get_pCockpit()->sendMsg(203, 0xffff, 0xffff);
+                                Game.get_pRoom()->get_pCockpit()->sendMsg(202, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+                                Game.get_pRoom()->get_pCockpit()->sendMsg(203, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
                                 Flg_on(Sys.roomFlag, FLAG_DOOR_HIT);
                             }
                             doorState[i]++;
@@ -201,7 +201,7 @@ void r010::door_break_ck()
                     case 1:
                         if (pMon[i]->hp < 25) {
                             if (Flg_ck(Sys.roomFlag, FLAG_DOOR_HALF)) {
-                                Game.get_pRoom()->get_pCockpit()->sendMsg(204, 0xffff, 0xffff);
+                                Game.get_pRoom()->get_pCockpit()->sendMsg(204, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
                                 Flg_on(Sys.roomFlag, FLAG_DOOR_HALF);
                             }
                             doorState[i]++;
@@ -214,8 +214,8 @@ void r010::door_break_ck()
                             effect_sys.emi_set(EFF_DOOR_BREAK, pScrSetWork->mdl[i * MDL_DOOR_NUM]->pos, pScrSetWork->mdl[i * MDL_DOOR_NUM]->ang, NULL, NULL, 0,
                                 cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                             if (!Flg_ck(Sys.roomFlag, FLAG_DOOR_BROKEN)) {
-                                Game.get_pRoom()->get_pCockpit()->sendMsg(205, 0xffff, 0xffff);
-                                Game.get_pRoom()->get_pCockpit()->sendMsg(206, 0xffff, 0xffff);
+                                Game.get_pRoom()->get_pCockpit()->sendMsg(205, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+                                Game.get_pRoom()->get_pCockpit()->sendMsg(206, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
                                 Flg_on(Sys.roomFlag, FLAG_DOOR_BROKEN);
                             }
                             doorState[i]++;
@@ -224,9 +224,9 @@ void r010::door_break_ck()
                     case 3:
                         if (pMon[i]->hp < 5) {
                             if (Flg_ck(Sys.roomFlag, FLAG_DOOR_LAST)) {
-                                Game.get_pRoom()->get_pCockpit()->sendMsg(207, 0xffff, 0xffff);
-                                Game.get_pRoom()->get_pCockpit()->sendMsg(208, 0xffff, 0xffff);
-                                Game.get_pRoom()->get_pCockpit()->sendMsg(209, 0xffff, 0xffff);
+                                Game.get_pRoom()->get_pCockpit()->sendMsg(207, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+                                Game.get_pRoom()->get_pCockpit()->sendMsg(208, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+                                Game.get_pRoom()->get_pCockpit()->sendMsg(209, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
                                 Flg_on(Sys.roomFlag, FLAG_DOOR_LAST);
                             }
                             doorState[i]++;
@@ -255,39 +255,39 @@ void r010::r_Move()
     if (!Flg_ck(Sys.stopFlag, STOP_ENEMY)) {
         Stage_timer++;
         if (Stage_timer == 3600)
-            Game.get_pRoom()->get_pCockpit()->sendMsg(210, 0xffff, 0xffff);
+            Game.get_pRoom()->get_pCockpit()->sendMsg(210, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
         if (Stage_timer == TIME_LAST_MINUTE)
-            Game.get_pRoom()->get_pCockpit()->sendMsg(211, 0xffff, 0xffff);
+            Game.get_pRoom()->get_pCockpit()->sendMsg(211, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
         if (Stage_timer == 1200) {
-            Game.get_pRoom()->get_pCockpit()->sendMsg(214, 0xffff, 0xffff);
+            Game.get_pRoom()->get_pCockpit()->sendMsg(214, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
             Flg_on(Sys.roomFlag, FLAG_WAVE + 0);
         }
         if (Stage_timer == 2400) {
-            Game.get_pRoom()->get_pCockpit()->sendMsg(215, 0xffff, 0xffff);
+            Game.get_pRoom()->get_pCockpit()->sendMsg(215, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
             Flg_on(Sys.roomFlag, FLAG_WAVE + 1);
         }
         if (Stage_timer == 3600) {
-            Game.get_pRoom()->get_pCockpit()->sendMsg(215, 0xffff, 0xffff);
+            Game.get_pRoom()->get_pCockpit()->sendMsg(215, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
             Flg_on(Sys.roomFlag, FLAG_WAVE + 2);
         }
         if (Stage_timer == 4800) {
-            Game.get_pRoom()->get_pCockpit()->sendMsg(215, 0xffff, 0xffff);
+            Game.get_pRoom()->get_pCockpit()->sendMsg(215, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
             Flg_on(Sys.roomFlag, FLAG_WAVE + 3);
         }
         if (Stage_timer == 6000) {
-            Game.get_pRoom()->get_pCockpit()->sendMsg(215, 0xffff, 0xffff);
+            Game.get_pRoom()->get_pCockpit()->sendMsg(215, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
             Flg_on(Sys.roomFlag, FLAG_WAVE + 4);
         }
         if (Stage_timer == 7800) {
-            Game.get_pRoom()->get_pCockpit()->sendMsg(215, 0xffff, 0xffff);
+            Game.get_pRoom()->get_pCockpit()->sendMsg(215, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
             Flg_on(Sys.roomFlag, FLAG_WAVE + 5);
         }
         if (Stage_timer == 9600) {
-            Game.get_pRoom()->get_pCockpit()->sendMsg(215, 0xffff, 0xffff);
+            Game.get_pRoom()->get_pCockpit()->sendMsg(215, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
             Flg_on(Sys.roomFlag, FLAG_WAVE + 6);
         }
         if (Stage_timer == 11400) {
-            Game.get_pRoom()->get_pCockpit()->sendMsg(215, 0xffff, 0xffff);
+            Game.get_pRoom()->get_pCockpit()->sendMsg(215, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
             Flg_on(Sys.roomFlag, FLAG_WAVE + 7);
         }
         if (Stage_timer == TIME_LAST_MINUTE)
@@ -408,7 +408,7 @@ void r010::r_Move()
         && !Flg_ck(Sys.roomFlag, FLAG_TIME_END)) {
         Game.get_pRoom()->get_pCockpit()->get_EventTimer()->endTimer();
         Flg_on(Sys.roomFlag, FLAG_TIME_END);
-        Game.get_pRoom()->get_pCockpit()->sendMsg(212, 213, 0xffff);
+        Game.get_pRoom()->get_pCockpit()->sendMsg(212, 213, cCockpit::MSG_NONE);
         if (!Flg_ck(Sys.roomFlag, ROOM_FLAG_LOSE))
             Flg_on(Sys.roomFlag, ROOM_FLAG_WIN);
     }

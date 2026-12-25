@@ -157,7 +157,7 @@ void r007::r_Initialize()
     set_Event(FLAG_ATAT_DIE, &evAtatDie, 0xffffffff, 0xffffffff, NULL);
     set_Event(FLAG_BOSS_DIE, &evBossDie, 0xffffffff, 0xffffffff, NULL);
     set_Event(5, &ev0704, 2102, 2306, NULL);
-    set_Evt_Spflag(FLAG_BOSS_DIE, 1, 1);
+    set_Evt_Spflag(FLAG_BOSS_DIE, cREvt::SPFLAG_LAST_EVENT, 1);
     pEmGroupInfo->unitDispSet(UNIT_BOSS, 0);
     pEmGroupInfo->unitNaviMapDispSet(UNIT_BOSS, 1, 0);
     pEmGroupInfo->unitDispSet(UNIT_ATAT, 1);
@@ -165,12 +165,18 @@ void r007::r_Initialize()
     pEmGroupInfo->unitDispSet(UNIT_ATAT_ACT, 0);
     pEmGroupInfo->unitNaviMapDispSet(UNIT_ATAT_ACT, 0, 0);
 
-    HOESETONLY hitObj[1] = { { FLAG_ATAT_SET, 8, 3 } };
+    HOESETONLY hitObj[1] = { { FLAG_ATAT_SET, 8, HIT_OBJ_NORMAL } };
     set_Hit_Obj_Event(1, hitObj);
 
     CHRCHCKSETONLY deadOrAlive[8] = {
-        { 273, FLAG_DEAD_A, 1 }, { 290, FLAG_DEAD_B, 1 }, { 315, FLAG_DEAD_C, 1 }, { 341, FLAG_DEAD_D, 1 },
-        { 357, FLAG_DEAD_E, 1 }, { 528, 0, 1 }, { 737, FLAG_ATAT_DIE, 0 }, { 382, FLAG_BOSS_DIE, 0 }
+        { 273, FLAG_DEAD_A, CHR_CHECK_ON },
+        { 290, FLAG_DEAD_B, CHR_CHECK_ON },
+        { 315, FLAG_DEAD_C, CHR_CHECK_ON },
+        { 341, FLAG_DEAD_D, CHR_CHECK_ON },
+        { 357, FLAG_DEAD_E, CHR_CHECK_ON },
+        { 528, 0, CHR_CHECK_ON },
+        { 737, FLAG_ATAT_DIE, 0 },
+        { 382, FLAG_BOSS_DIE, 0 }
     };
     set_Dead_or_Alive(8, deadOrAlive);
 

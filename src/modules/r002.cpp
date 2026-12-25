@@ -354,21 +354,39 @@ void r002::r_Initialize()
     set_Event(FLAG_BOSS_APPEAR, &evBossAppear, 2082, 2348, NULL);
     set_Event(FLAG_BOSS_DIE, &evBossDie, 0xffffffff, 0xffffffff, NULL);
     set_Event(FLAG_WIN, &evWin, 0xffffffff, 0xffffffff, NULL);
-    set_Evt_Spflag(FLAG_BOSS_DIE, 1, 1);
-    set_Evt_Spflag(FLAG_WIN, 1, 1);
+    set_Evt_Spflag(FLAG_BOSS_DIE, cREvt::SPFLAG_LAST_EVENT, 1);
+    set_Evt_Spflag(FLAG_WIN, cREvt::SPFLAG_LAST_EVENT, 1);
 
-    CHRCHCKSETONLY deadOrAlive[5] = { { EM_BOMB, FLAG_BOMB_DIE, 0 }, { 586, FLAG_OPEN_GATE01, 2 }, { 612, FLAG_OPEN_GATE02, 2 }, { 658, FLAG_OPEN_GATE03, 2 }, { EM_BOSS, FLAG_BOSS_DIE, 0 } };
+    CHRCHCKSETONLY deadOrAlive[5] = {
+        { EM_BOMB, FLAG_BOMB_DIE, 0 },
+        { 586, FLAG_OPEN_GATE01, CHR_CHECK_KEY },
+        { 612, FLAG_OPEN_GATE02, CHR_CHECK_KEY },
+        { 658, FLAG_OPEN_GATE03, CHR_CHECK_KEY },
+        { EM_BOSS, FLAG_BOSS_DIE, 0 }
+    };
     set_Dead_or_Alive(5, deadOrAlive);
 
-    CHRCHCKSETONLY charaRange[1] = { { EM_BOSS, FLAG_BOSS_APPEAR, 1 } };
+    CHRCHCKSETONLY charaRange[1] = { { EM_BOSS, FLAG_BOSS_APPEAR, CHR_CHECK_ON } };
     set_Chara_range(1, charaRange);
 
     ROOTMOVEONLY rootMove[1] = { { UNIT_BOMB, 1, 0 } };
     set_Root_Move(1, rootMove);
 
     HOESETONLY hitObj[14] = {
-        { FLAG_BIG_GATE, 23, 3 }, { FLAG_BIG_GATE, 24, 3 }, { FLAG_AREA_SW + 0, 25, 3 }, { FLAG_AREA_SW + 1, 26, 3 }, { FLAG_AREA_SW + 2, 27, 3 }, { FLAG_AREA_SW + 3, 28, 3 }, { FLAG_AREA_SW + 4, 29, 3 }, { FLAG_AREA_SW + 5, 30, 3 },
-        { FLAG_AREA_SW + 6, 31, 3 }, { FLAG_AREA_SW + 7, 32, 3 }, { FLAG_AREA_SW + 8, 33, 3 }, { FLAG_AREA_SW + 9, 34, 3 }, { FLAG_AREA_SW + 10, 35, 3 }, { FLAG_AREA_SW + 11, 36, 3 }
+        { FLAG_BIG_GATE, 23, HIT_OBJ_NORMAL },
+        { FLAG_BIG_GATE, 24, HIT_OBJ_NORMAL },
+        { FLAG_AREA_SW + 0, 25, HIT_OBJ_NORMAL },
+        { FLAG_AREA_SW + 1, 26, HIT_OBJ_NORMAL },
+        { FLAG_AREA_SW + 2, 27, HIT_OBJ_NORMAL },
+        { FLAG_AREA_SW + 3, 28, HIT_OBJ_NORMAL },
+        { FLAG_AREA_SW + 4, 29, HIT_OBJ_NORMAL },
+        { FLAG_AREA_SW + 5, 30, HIT_OBJ_NORMAL },
+        { FLAG_AREA_SW + 6, 31, HIT_OBJ_NORMAL },
+        { FLAG_AREA_SW + 7, 32, HIT_OBJ_NORMAL },
+        { FLAG_AREA_SW + 8, 33, HIT_OBJ_NORMAL },
+        { FLAG_AREA_SW + 9, 34, HIT_OBJ_NORMAL },
+        { FLAG_AREA_SW + 10, 35, HIT_OBJ_NORMAL },
+        { FLAG_AREA_SW + 11, 36, HIT_OBJ_NORMAL }
     };
     set_Hit_Obj_Event(14, hitObj);
 

@@ -351,12 +351,19 @@ void r00e::r_Initialize()
     set_Event(11, &ev00B, 0xffffffff, 0xffffffff, NULL);
     set_Event(12, &ev00C, 0xffffffff, 0xffffffff, NULL);
     set_Event(13, &ev00D, 0xffffffff, 0xffffffff, NULL);
-    set_Evt_Spflag(2, 1, 1);
-    set_Evt_Spflag(11, 1, 1);
+    set_Evt_Spflag(2, cREvt::SPFLAG_LAST_EVENT, 1);
+    set_Evt_Spflag(11, cREvt::SPFLAG_LAST_EVENT, 1);
 
     HOESETONLY hitObj[9] = {
-        { 0, 49, 1 }, { 1, 50, 1 }, { FLAG_DISP + 0, 21, 3 }, { FLAG_DISP + 1, 22, 3 }, { FLAG_DISP + 2, 23, 3 },
-        { FLAG_DISP + 3, 24, 3 }, { FLAG_DISP + 4, 27, 3 }, { FLAG_DISP + 5, 28, 3 }, { 13, 51, 1 }
+        { 0, 49, HIT_OBJ_ONCE },
+        { 1, 50, HIT_OBJ_ONCE },
+        { FLAG_DISP + 0, 21, HIT_OBJ_NORMAL },
+        { FLAG_DISP + 1, 22, HIT_OBJ_NORMAL },
+        { FLAG_DISP + 2, 23, HIT_OBJ_NORMAL },
+        { FLAG_DISP + 3, 24, HIT_OBJ_NORMAL },
+        { FLAG_DISP + 4, 27, HIT_OBJ_NORMAL },
+        { FLAG_DISP + 5, 28, HIT_OBJ_NORMAL },
+        { 13, 51, HIT_OBJ_ONCE }
     };
     set_Hit_Obj_Event(9, hitObj);
 
@@ -369,15 +376,25 @@ void r00e::r_Initialize()
         pScrSetWork->mdl[hideMdl[i]]->Forced_Hide_On();
 
     CHRCHCKSETONLY deadOrAlive[15] = {
-        { EM_BOSS, 2, 1 }, { EM_COMMANDER_0, 8, 3 }, { EM_COMMANDER_1, 9, 3 },
-        { 223, FLAG_GUARD_DIE_0, 3 }, { 225, FLAG_GUARD_DIE_1, 3 },
-        { 166, FLAG_CAPTAIN_DIE_0, 3 }, { 175, FLAG_CAPTAIN_DIE_1, 3 }, { 182, FLAG_CAPTAIN_DIE_2, 3 }, { 191, FLAG_CAPTAIN_DIE_3, 3 },
-        { 227, FLAG_ENEMY_DIE + 0, 1 }, { 228, FLAG_ENEMY_DIE + 1, 1 }, { 301, FLAG_ENEMY_DIE + 2, 1 },
-        { 303, FLAG_ENEMY_DIE + 3, 1 }, { 305, FLAG_ENEMY_DIE + 4, 1 }, { 307, FLAG_ENEMY_DIE + 5, 1 }
+        { EM_BOSS, 2, CHR_CHECK_ON },
+        { EM_COMMANDER_0, 8, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_COMMANDER_1, 9, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { 223, FLAG_GUARD_DIE_0, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { 225, FLAG_GUARD_DIE_1, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { 166, FLAG_CAPTAIN_DIE_0, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { 175, FLAG_CAPTAIN_DIE_1, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { 182, FLAG_CAPTAIN_DIE_2, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { 191, FLAG_CAPTAIN_DIE_3, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { 227, FLAG_ENEMY_DIE + 0, CHR_CHECK_ON },
+        { 228, FLAG_ENEMY_DIE + 1, CHR_CHECK_ON },
+        { 301, FLAG_ENEMY_DIE + 2, CHR_CHECK_ON },
+        { 303, FLAG_ENEMY_DIE + 3, CHR_CHECK_ON },
+        { 305, FLAG_ENEMY_DIE + 4, CHR_CHECK_ON },
+        { 307, FLAG_ENEMY_DIE + 5, CHR_CHECK_ON }
     };
     set_Dead_or_Alive(15, deadOrAlive);
 
-    CHRCHCKSETONLY charaRange[2] = { { EM_COMMANDER_0, 3, 1 }, { EM_BOSS, 5, 1 } };
+    CHRCHCKSETONLY charaRange[2] = { { EM_COMMANDER_0, 3, CHR_CHECK_ON }, { EM_BOSS, 5, CHR_CHECK_ON } };
     set_Chara_range(2, charaRange);
 
     for (i = 0; unit_disp_id[i] != UNIT_END; i++) {

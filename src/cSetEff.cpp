@@ -21,8 +21,7 @@
 enum
 {
     FILE_SET_EFF_TOP = 5503, /* one for each scenery */
-    SCENERY_MAX = 32,
-    EFF_KIND_BLOCK = 150 /* the first of the kinds of these effects, one for each place in drawBlock */
+    SCENERY_MAX = 32
 };
 
 #define BLOCK_SIZE 200.0f

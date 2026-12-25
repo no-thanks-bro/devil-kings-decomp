@@ -11,6 +11,11 @@
 class cREvt
 {
 public:
+    enum /* spFlag */
+    {
+        SPFLAG_LAST_EVENT = 0x1 /* it runs also when the last commander is beaten */
+    };
+
     cREvt() {}
     virtual ~cREvt() {}
     virtual int Event_Move();
@@ -38,7 +43,7 @@ public:
     void clear_Spflag() { spFlag = 0; }
 
 protected:
-    u8 spFlag;    /* 0x00: 1 = runs also when the last commander is beaten */
+    u8 spFlag;    /* 0x00: SPFLAG_LAST_EVENT */
     u32 eventNo;  /* 0x04: the scene, 0xffffffff = none */
     u32 cameraNo; /* 0x08: its camera, 0xffffffff = none */
     VEC pos;      /* 0x10 */
@@ -78,6 +83,16 @@ enum ROOM_FLAG
     ROOM_FLAG_END = 231       /* the battle is over */
 };
 
+/* The effects of r001 that a scene ends too: the snow, and the snowstorm of an ambush */
+enum
+{
+    EFF_R001_STORM = 506,
+    EFF_R001_STORM_PAR = 509,
+    EFF_R001_SNOW_PAR_2 = 510, /* from the start to the end */
+    EFF_R001_SNOW_PAR = 629,
+    EFF_R001_SNOW = 630
+};
+
 /* What all rooms have in common. */
 class RoomBase
 {
@@ -99,7 +114,8 @@ public:
     enum HIT_OBJ_KIND
     {
         HIT_OBJ_ONCE = 1,  /* revive_Hit_Obj_Event() does not switch it on again */
-        HIT_OBJ_ALWAYS = 2 /* it stays on when it was hit */
+        HIT_OBJ_ALWAYS = 2, /* it stays on when it was hit */
+        HIT_OBJ_NORMAL = 3 /* neither: off when it was hit, until revive_Hit_Obj_Event() */
     };
     /* When an object is hit, an event starts. */
     struct HOESETONLY
@@ -215,6 +231,7 @@ public:
     void call_SingunKaisi();
     void call_Msg(u32 no, u32 num);
     void check_Player();
+    /* A message at the start of the battle; unitNo: the unit that blinks on the map meanwhile, -1 = none. */
     void set_StMsg(u32 no, int unitNo);
     void move_StMsg();
     void check_StMsgEff();

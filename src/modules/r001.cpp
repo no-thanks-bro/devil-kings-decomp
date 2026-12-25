@@ -23,6 +23,13 @@ enum
     UNIT_AMBUSH_END = 38
 };
 
+/* The sounds of the stage */
+enum
+{
+    SE_SNOW = 32,
+    SE_STORM = 33
+};
+
 /* The leader of each unit of enemies, and the number of the unit. */
 u32 emuid_tbl[r001::EM_NUM] = {
     0, 20, 46, 78, 117, 145, 176, 202, 233, 259,
@@ -43,7 +50,7 @@ void cR001_Ev09_DOOR::Event_End()
     cScrSetMdl *mdl;
 
     if (GameRnd() < 192) {
-        Flg_on(Sys.roomFlag, r001::FLAG_RESCUE_0_WAIT);
+        Flg_on(Sys.roomFlag, FLAG_RESCUE_0_WAIT);
         Scenario->call_EngunToutyaku();
     }
     Scenario->call_GateOpMsg(1);
@@ -57,7 +64,7 @@ void cR001_Ev09_DOOR::Event_End()
 
 void cR001_Ev09_DOOR::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(1, 0, true);
+    pEmGroupInfo->Set_MaviWall(MDL_GATE1_EVT, 0, true);
 }
 
 void cR001_Ev10_DOOR::Event_End()
@@ -65,7 +72,7 @@ void cR001_Ev10_DOOR::Event_End()
     cScrSetMdl *mdl;
 
     if (GameRnd() < 192) {
-        Flg_on(Sys.roomFlag, r001::FLAG_RESCUE_1_WAIT);
+        Flg_on(Sys.roomFlag, FLAG_RESCUE_1_WAIT);
         Scenario->call_EngunToutyaku();
     }
     Scenario->call_GateOpMsg(2);
@@ -79,7 +86,7 @@ void cR001_Ev10_DOOR::Event_End()
 
 void cR001_Ev10_DOOR::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(4, 0, true);
+    pEmGroupInfo->Set_MaviWall(MDL_GATE2_EVT, 0, true);
 }
 
 r001::r001()
@@ -104,32 +111,33 @@ void r001::r_Initialize()
     set_Event(FLAG_ITSUKI_DIE0, &evItsukiDie0, 2178, 2287, NULL);
     set_Event(FLAG_ITSUKI_APPR1, &evItsukiAppr1, 2074, 2346, NULL);
     set_Event(FLAG_ITSUKI_DIE1, &evItsukiDie1, 0xffffffff, 0xffffffff, NULL);
-    set_Evt_Spflag(FLAG_ITSUKI_DIE1, 1, 1);
-    for (int i = UNIT_RESCUE; i < 37; i++) {
+    set_Evt_Spflag(FLAG_ITSUKI_DIE1, cREvt::SPFLAG_LAST_EVENT, 1);
+    /* All but the last unit of the ambushes */
+    for (int i = UNIT_RESCUE; i < UNIT_AMBUSH_END - 1; i++) {
         pEmGroupInfo->unitDispSet(i, 0);
         pEmGroupInfo->unitNaviMapDispSet(i, 0, 1);
     }
 
     HOESETONLY hitObj[8] = {
-        { FLAG_HIT_A_0, 9, 3 },
-        { FLAG_HIT_A_1, 10, 3 },
-        { FLAG_HIT_B, 11, 3 },
-        { FLAG_HIT_C, 12, 3 },
-        { FLAG_HIT_D_0, 13, 3 },
-        { FLAG_HIT_D_1, 14, 3 },
-        { FLAG_HIT_D_2, 15, 3 },
-        { FLAG_HIT_D_3, 16, 3 },
+        { FLAG_HIT_A_0, 9, HIT_OBJ_NORMAL },
+        { FLAG_HIT_A_1, 10, HIT_OBJ_NORMAL },
+        { FLAG_HIT_B, 11, HIT_OBJ_NORMAL },
+        { FLAG_HIT_C, 12, HIT_OBJ_NORMAL },
+        { FLAG_HIT_D_0, 13, HIT_OBJ_NORMAL },
+        { FLAG_HIT_D_1, 14, HIT_OBJ_NORMAL },
+        { FLAG_HIT_D_2, 15, HIT_OBJ_NORMAL },
+        { FLAG_HIT_D_3, 16, HIT_OBJ_NORMAL }
     };
     set_Hit_Obj_Event(8, hitObj);
 
     CHRCHCKSETONLY deadOrAlive[8] = {
-        { 20, FLAG_DOOR0, 3 },
-        { 46, FLAG_DOOR1, 3 },
-        { 145, FLAG_DIE_0, 1 },
-        { 176, FLAG_DIE_1, 1 },
-        { 202, FLAG_DIE_2, 1 },
-        { EM_ITSUKI, FLAG_ITSUKI_DIE0, 2 },
-        { EM_ITSUKI, FLAG_ITSUKI_DIE1, 2 },
+        { 20, FLAG_DOOR0, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { 46, FLAG_DOOR1, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { 145, FLAG_DIE_0, CHR_CHECK_ON },
+        { 176, FLAG_DIE_1, CHR_CHECK_ON },
+        { 202, FLAG_DIE_2, CHR_CHECK_ON },
+        { EM_ITSUKI, FLAG_ITSUKI_DIE0, CHR_CHECK_KEY },
+        { EM_ITSUKI, FLAG_ITSUKI_DIE1, CHR_CHECK_KEY }
     };
     set_Dead_or_Alive(8, deadOrAlive);
 
@@ -151,13 +159,13 @@ void r001::r_Initialize()
     mdl->Forced_Hide_On();
     mdl = pScrSetWork->mdl[MDL_GATE3_OPEN];
     mdl->Forced_Hide_On();
-    pEmGroupInfo->Set_MaviWall(1, 1, false);
-    pEmGroupInfo->Set_MaviWall(4, 1, false);
-    pEmGroupInfo->Set_MaviWall(7, 1, false);
-    effect_sys.par_set(629, 0, 0);
-    effect_sys.par_set(510, 0, 0);
+    pEmGroupInfo->Set_MaviWall(MDL_GATE1_EVT, 1, false);
+    pEmGroupInfo->Set_MaviWall(MDL_GATE2_EVT, 1, false);
+    pEmGroupInfo->Set_MaviWall(MDL_GATE3_EVT, 1, false);
+    effect_sys.par_set(EFF_R001_SNOW_PAR, 0, 0);
+    effect_sys.par_set(EFF_R001_SNOW_PAR_2, 0, 0);
     VEC pos = { 0.0f, 0.0f, 0.0f, 1.0f };
-    effect_sys.emi_set(630, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_ROOM, 0, 2);
+    effect_sys.emi_set(EFF_R001_SNOW, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_ROOM, 0, 2);
     snowSeFrame = 0;
     stormSeFrame = 0;
     for (int i = 0; i < EM_NUM; i++)
@@ -194,9 +202,9 @@ void r001::r_NotStopPause_Move()
         return;
     }
     if (snowSeFrame >= snowFrame)
-        SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), 32, 0);
+        SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), SE_SNOW, 0);
     if (Flg_ck(Sys.roomFlag, FLAG_STORM) && stormSeFrame >= stormFrame)
-        SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), 33, 0);
+        SndSE.seReq2D(Game.get_pRoom()->get_stageBankNo(), SE_STORM, 0);
     snowSeFrame = snowFrame;
     stormSeFrame = stormFrame;
 }
@@ -337,13 +345,13 @@ void r001::r001_efct_set()
     VEC pos = { 0.0f, 0.0f, 0.0f, 1.0f };
 
     if (Flg_ck(Sys.roomFlag, FLAG_SNOW_ON)) {
-        effect_sys.par_set(629, 0, 0);
-        effect_sys.emi_set(630, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_ROOM, 0, 2);
+        effect_sys.par_set(EFF_R001_SNOW_PAR, 0, 0);
+        effect_sys.emi_set(EFF_R001_SNOW, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_ROOM, 0, 2);
         Flg_off(Sys.roomFlag, FLAG_SNOW_ON);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_STORM_ON)) {
-        effect_sys.par_set(509, 0, 0);
-        effect_sys.emi_set(506, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_ROOM, 0, 2);
+        effect_sys.par_set(EFF_R001_STORM_PAR, 0, 0);
+        effect_sys.emi_set(EFF_R001_STORM, pos, NULL, NULL, NULL, 0, cEFF_SYSTEM::EFF_KIND_ROOM, 0, 2);
         Flg_on(Sys.roomFlag, FLAG_STORM);
         Flg_off(Sys.roomFlag, FLAG_STORM_ON);
     }
@@ -352,13 +360,13 @@ void r001::r001_efct_set()
 void r001::r001_efct_unset()
 {
     if (Flg_ck(Sys.roomFlag, FLAG_SNOW_OFF)) {
-        effect_sys.eff_del(630, 180, NULL, NULL, 0);
-        effect_sys.eff_del(629, 0, NULL, NULL, 40);
+        effect_sys.eff_del(EFF_R001_SNOW, cEFF_SYSTEM::EFF_KIND_ROOM, NULL, NULL, 0);
+        effect_sys.eff_del(EFF_R001_SNOW_PAR, cEFF_SYSTEM::EFF_KIND_0, NULL, NULL, 40);
         Flg_off(Sys.roomFlag, FLAG_SNOW_OFF);
     }
     if (Flg_ck(Sys.roomFlag, FLAG_STORM_OFF)) {
-        effect_sys.eff_del(506, 180, NULL, NULL, 0);
-        effect_sys.eff_del(509, 0, NULL, NULL, 40);
+        effect_sys.eff_del(EFF_R001_STORM, cEFF_SYSTEM::EFF_KIND_ROOM, NULL, NULL, 0);
+        effect_sys.eff_del(EFF_R001_STORM_PAR, cEFF_SYSTEM::EFF_KIND_0, NULL, NULL, 40);
         Flg_off(Sys.roomFlag, FLAG_STORM);
         Flg_off(Sys.roomFlag, FLAG_STORM_OFF);
     }

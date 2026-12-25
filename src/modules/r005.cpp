@@ -113,19 +113,35 @@ void r005::r_Initialize()
     set_Event(FLAG_BOSS_DIE, &evBossDie, 0xffffffff, 0xffffffff, NULL);
     set_Event(FLAG_WIN, &evWin, 0xffffffff, 0xffffffff, NULL);
     set_Event(FLAG_BOSS_APPROACH, &evBossApproach, 0xffffffff, 0xffffffff, NULL);
-    set_Evt_Spflag(FLAG_BOSS_DIE, 1, 1);
-    set_Evt_Spflag(FLAG_WIN, 1, 1);
+    set_Evt_Spflag(FLAG_BOSS_DIE, cREvt::SPFLAG_LAST_EVENT, 1);
+    set_Evt_Spflag(FLAG_WIN, cREvt::SPFLAG_LAST_EVENT, 1);
 
     CHRCHCKSETONLY deadOrAlive[1] = { { EM_BOSS, FLAG_BOSS_DIE, 0 } };
     set_Dead_or_Alive(1, deadOrAlive);
 
     CHRCHCKSETONLY charaRange[10] = {
-        { 3, FLAG_UNIT + 0, 5 }, { 27, FLAG_UNIT + 1, 5 }, { 115, FLAG_UNIT + 2, 5 }, { 156, FLAG_UNIT + 3, 5 }, { 235, FLAG_UNIT + 4, 5 }, { 350, FLAG_UNIT + 5, 5 }, { 388, FLAG_UNIT + 6, 5 },
-        { 414, FLAG_UNIT + 7, 5 }, { 435, FLAG_UNIT + 8, 5 }, { EM_BOSS, FLAG_BOSS_APPROACH, 0 }
+        { 3, FLAG_UNIT + 0, CHR_CHECK_ON | CHR_CHECK_GROUP },
+        { 27, FLAG_UNIT + 1, CHR_CHECK_ON | CHR_CHECK_GROUP },
+        { 115, FLAG_UNIT + 2, CHR_CHECK_ON | CHR_CHECK_GROUP },
+        { 156, FLAG_UNIT + 3, CHR_CHECK_ON | CHR_CHECK_GROUP },
+        { 235, FLAG_UNIT + 4, CHR_CHECK_ON | CHR_CHECK_GROUP },
+        { 350, FLAG_UNIT + 5, CHR_CHECK_ON | CHR_CHECK_GROUP },
+        { 388, FLAG_UNIT + 6, CHR_CHECK_ON | CHR_CHECK_GROUP },
+        { 414, FLAG_UNIT + 7, CHR_CHECK_ON | CHR_CHECK_GROUP },
+        { 435, FLAG_UNIT + 8, CHR_CHECK_ON | CHR_CHECK_GROUP },
+        { EM_BOSS, FLAG_BOSS_APPROACH, 0 }
     };
     set_Chara_range(10, charaRange);
 
-    HOESETONLY hitObj[7] = { { FLAG_EVT_HIT_A, 0, 3 }, { FLAG_HIT_B, 3, 3 }, { FLAG_HIT_B, 4, 3 }, { FLAG_HIT_B, 5, 3 }, { FLAG_HIT_B, 6, 3 }, { FLAG_EVT_HIT_C, 1, 3 }, { FLAG_EVT_HIT_C, 2, 3 } };
+    HOESETONLY hitObj[7] = {
+        { FLAG_EVT_HIT_A, 0, HIT_OBJ_NORMAL },
+        { FLAG_HIT_B, 3, HIT_OBJ_NORMAL },
+        { FLAG_HIT_B, 4, HIT_OBJ_NORMAL },
+        { FLAG_HIT_B, 5, HIT_OBJ_NORMAL },
+        { FLAG_HIT_B, 6, HIT_OBJ_NORMAL },
+        { FLAG_EVT_HIT_C, 1, HIT_OBJ_NORMAL },
+        { FLAG_EVT_HIT_C, 2, HIT_OBJ_NORMAL }
+    };
     set_Hit_Obj_Event(7, hitObj);
 
     pEmGroupInfo->unitDispSet(UNIT_BOSS, 0);

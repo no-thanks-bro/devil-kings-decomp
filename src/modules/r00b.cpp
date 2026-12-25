@@ -60,7 +60,7 @@ u16 gl_ck_msg;
 /* The gauge still goes down, its messages come. */
 s8 gl_GaugeCk;
 
-#define sendMessage(no) Game.get_pRoom()->get_pCockpit()->sendMsg(no, 0xffff, 0xffff)
+#define sendMessage(no) Game.get_pRoom()->get_pCockpit()->sendMsg(no, cCockpit::MSG_NONE, cCockpit::MSG_NONE)
 
 void cEv00b_Kiba_appear::Event_Init()
 {
@@ -180,7 +180,7 @@ void cEv00b_DisaSasuke::Event_End()
         sendMessage(MSG_SASUKE_DEAD);
         gl_ck_msg = MSG_SASUKE_DEAD;
     } else {
-        Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_SASUKE_ESCAPE, MSG_SASUKE_ESCAPE + 1, 0xffff);
+        Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_SASUKE_ESCAPE, MSG_SASUKE_ESCAPE + 1, cCockpit::MSG_NONE);
         gl_ck_msg = MSG_SASUKE_ESCAPE + 1;
     }
     Global_r00b_flag |= r00b::GLOBAL_SASUKE_OUT;
@@ -252,16 +252,43 @@ void r00b::r_Initialize()
     set_Event(FLAG_GATE_OPEN2, &evGateOpen2, 2228, 2316, NULL);
     set_Event(FLAG_GATE_OPEN3, &evGateOpen3, 2230, 2317, NULL);
     set_Event(FLAG_KIBA_BEATEN, &evHonjin, 2140, 2375, NULL);
-    set_Evt_Spflag(FLAG_DISA_SHINGEN, 1, 1);
+    set_Evt_Spflag(FLAG_DISA_SHINGEN, cREvt::SPFLAG_LAST_EVENT, 1);
 
-    CHRCHCKSETONLY deadOrAlive[6] = { { 82, FLAG_GATE_OPEN0, 3 }, { 108, FLAG_GATE_OPEN1, 3 }, { 134, FLAG_GATE_OPEN2, 3 }, { EM_YUKIMURA, FLAG_DISA_YUKIMURA, 1 }, { EM_SASUKE, FLAG_DISA_SASUKE, 3 }, { EM_SHINGEN, FLAG_DISA_SHINGEN, 1 } };
+    CHRCHCKSETONLY deadOrAlive[6] = {
+        { 82, FLAG_GATE_OPEN0, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { 108, FLAG_GATE_OPEN1, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { 134, FLAG_GATE_OPEN2, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_YUKIMURA, FLAG_DISA_YUKIMURA, CHR_CHECK_ON },
+        { EM_SASUKE, FLAG_DISA_SASUKE, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_SHINGEN, FLAG_DISA_SHINGEN, CHR_CHECK_ON }
+    };
     set_Dead_or_Alive(6, deadOrAlive);
 
-    CHRCHCKSETONLY charaRange[3] = { { EM_YUKIMURA, FLAG_APPR_YUKIMURA, 1 }, { EM_SASUKE, FLAG_APPR_SASUKE, 1 }, { EM_SHINGEN, FLAG_APPR_SHINGEN, 1 } };
+    CHRCHCKSETONLY charaRange[3] = {
+        { EM_YUKIMURA, FLAG_APPR_YUKIMURA, CHR_CHECK_ON },
+        { EM_SASUKE, FLAG_APPR_SASUKE, CHR_CHECK_ON },
+        { EM_SHINGEN, FLAG_APPR_SHINGEN, CHR_CHECK_ON }
+    };
     set_Chara_range(3, charaRange);
 
-    HOESETONLY hitObj[16] = { { FLAG_BEACON_HIT + 0, 12, 3 }, { FLAG_BEACON_HIT + 1, 13, 3 }, { FLAG_BEACON_HIT + 1, 14, 3 }, { FLAG_BEACON_HIT + 0, 15, 3 }, { FLAG_BEACON_HIT + 0, 16, 3 }, { FLAG_BEACON_HIT + 2, 17, 3 }, { FLAG_BEACON_HIT + 2, 18, 3 }, { FLAG_BEACON_HIT + 3, 19, 3 },
-                              { FLAG_BEACON_HIT + 3, 20, 3 }, { FLAG_BEACON_HIT + 0, 21, 3 }, { FLAG_BEACON_HIT + 0, 22, 3 }, { FLAG_BEACON_HIT + 4, 23, 3 }, { FLAG_BEACON_HIT + 4, 24, 3 }, { FLAG_BEACON_HIT + 5, 25, 3 }, { FLAG_BEACON_HIT + 5, 26, 3 }, { FLAG_BEACON_HIT + 0, 27, 3 } };
+    HOESETONLY hitObj[16] = {
+        { FLAG_BEACON_HIT + 0, 12, HIT_OBJ_NORMAL },
+        { FLAG_BEACON_HIT + 1, 13, HIT_OBJ_NORMAL },
+        { FLAG_BEACON_HIT + 1, 14, HIT_OBJ_NORMAL },
+        { FLAG_BEACON_HIT + 0, 15, HIT_OBJ_NORMAL },
+        { FLAG_BEACON_HIT + 0, 16, HIT_OBJ_NORMAL },
+        { FLAG_BEACON_HIT + 2, 17, HIT_OBJ_NORMAL },
+        { FLAG_BEACON_HIT + 2, 18, HIT_OBJ_NORMAL },
+        { FLAG_BEACON_HIT + 3, 19, HIT_OBJ_NORMAL },
+        { FLAG_BEACON_HIT + 3, 20, HIT_OBJ_NORMAL },
+        { FLAG_BEACON_HIT + 0, 21, HIT_OBJ_NORMAL },
+        { FLAG_BEACON_HIT + 0, 22, HIT_OBJ_NORMAL },
+        { FLAG_BEACON_HIT + 4, 23, HIT_OBJ_NORMAL },
+        { FLAG_BEACON_HIT + 4, 24, HIT_OBJ_NORMAL },
+        { FLAG_BEACON_HIT + 5, 25, HIT_OBJ_NORMAL },
+        { FLAG_BEACON_HIT + 5, 26, HIT_OBJ_NORMAL },
+        { FLAG_BEACON_HIT + 0, 27, HIT_OBJ_NORMAL }
+    };
     set_Hit_Obj_Event(16, hitObj);
 
     GENESETONLY gene[3] = { { 340, 1 }, { 355, 2 }, { 370, 3 } };

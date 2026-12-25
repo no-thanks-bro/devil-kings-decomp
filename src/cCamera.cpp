@@ -2623,7 +2623,7 @@ int cCamera::HitCheckCeiling(f32 *place, f32 *out)
     if (num) {
         flag = 0;
         cAD.getFlag(hit, 0, flag);
-        if (flag & 0x10000) {
+        if (flag & ATARI_CAMERA) {
             cAD.getKoten(hit, 0, koten);
             cAD.getHosen(hit, 0, hosen);
             out[0] = koten[0];
