@@ -273,7 +273,7 @@ void cMotion2::setNotMatrixBlend(int no)
     }
 }
 
-/* The joints that the motion has no data for stay as they are in the model. */
+/* The joints behind the last one of the motion, if the model has more, stay as they are in the model. */
 void cMotion2::setNoMotionParts()
 {
     cParts *parts = restParts;

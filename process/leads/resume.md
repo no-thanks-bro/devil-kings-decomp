@@ -31,6 +31,4 @@ Not tested: the download of the compiler, `dk.sh --build` (since then `docker/Do
 11 Q-Ball, 12 Zaan, 13 Iron OX, 14 Bramble, 15 Venus, 16 Orwik, 17 Kahz, 18 Irdene, 19 Arslan, 20 Muri. The headers of the rooms still say "friends", "beaten", "scene";
 `r000.h`: the three units that come out of the gate (`FLAG_ENEMY_DIE_0`, `FLAG_ENEMY_PANEL`) are messengers on the way to Shingen.
 
-**From N61 (lane 1), left: the full reading of the comments in `src/`.** Done: libgs, RoomBase, cEffSrp, cEffPar, cFilter, cComboRewardCtrl, cComboRewardItemBox, pad, eprintf, cADX.
-Left: cPartsMangager, cEffEsp, AtariCtrl, cObjLoad, cGame, emlSe.c, cOriginParts, scroll, cMotion2, cEffEfm, CockpitParts_Counter, CockpitParts_Pause, CockpitParts_Event, sub_vram, main.
-The marks `fall through` of all 25 files are checked. Not tested in RoomBase: which of the eight speakers is the lord (`killMsgCall()`).
+**From N61.** Open: which of the eight speakers of `COMMON_MSG` is the enemy lord (`RoomBase::killMsgCall()` says the fifth; not compared with the texts).

@@ -1,4 +1,4 @@
-/* Starts, stops and changes single sounds; each function puts a request into the queue. */
+/* Starts, stops and changes single sounds. The functions put requests into the queue; only mlSeGetUsedVoiceNumOnReq() waits for a reply. */
 #include "emlSe.h"
 #include "cselib.h"
 #include "eflSifRpc.h"

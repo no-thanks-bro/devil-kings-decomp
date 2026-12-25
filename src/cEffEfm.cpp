@@ -20,7 +20,7 @@
 #include "sub_draw.h"
 #include "vu0.h"
 
-/* The models of efm_mdl_tbl that are drawn behind the others, one part after the other. */
+/* The models of efm_mdl_tbl that efmSet() marks with AlphaSortON(); nothing in the game reads that mark. */
 enum
 {
     EFM_MDB_SORT_1 = 2633,
@@ -37,7 +37,7 @@ enum
     EFF_ROLL_BOMB = 0x4F2
 };
 
-/* Lights that brighten the screen for a few frames. */
+/* Lights that also brighten the scenery for a few frames. */
 enum
 {
     EFF_FLASH_1 = 0x42B,
@@ -55,7 +55,7 @@ void cEfm::CalcWorldLight()
     WorldLight.LightMatSetPL(*lightDirMat, *lightColorMat, world, pos, color, cWorldLight::CHR_MODEL);
 }
 
-/* Returns NULL if no model is free. */
+/* Returns NULL if no model is free or the effect has no valid model number. */
 cEFF_EFM *cEFF_EFM::efmSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *obj, u16 coreFlg, u16 kind, u8 group)
 {
     VEC effPos;

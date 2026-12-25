@@ -91,7 +91,7 @@ MUSIC_GALLERY_CONVERT MusicGalleryConvertData[] = {
     { 33, 1 }, { 34, 1 }, { GALLERY_NONE, 1 }
 };
 
-/* The same for the movies. */
+/* The gallery entry of each movie, from GALLERY_FILE_FIRST on. */
 u8 MovieGalleryConvertData[] = {
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
     10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
@@ -519,7 +519,7 @@ void cGame::systemChangeToID()
     Set_bg_mode(1, 0, 0, 0);
 }
 
-/* The same for a battle. */
+/* Unloads the menus, and prepares the memory and the textures for a battle. */
 void cGame::systemChangeToStage()
 {
     grIdDrawManager->SetWriteBuffToGame();
@@ -620,7 +620,7 @@ int cGame::CheckLastBattle()
     return Game.data.player[Game.selectPlayerNo].stageRest == 1;
 }
 
-/* Records that a piece of music was heard, which unlocks it in the gallery. */
+/* Records that a piece of music was heard, which unlocks it in the gallery; music of a battle only after the result. */
 void cGame::RecordMusicGalleryData(u32 fileNo)
 {
     int no = fileNo - GALLERY_FILE_FIRST;
@@ -834,8 +834,8 @@ u16 cGame::ConvertPLID2(u16 no)
     return ConvertPLIData2[no];
 }
 
-/* The skill in the place no of the two that the character has with him, as a number of his class (cPl..), RYUHA_NONE = none.
-   PLAYER_STATUS::ryuha counts them in the order of the menu. */
+/* The special attack in the place no of the two that the character has equipped, as a number of his class (cPl..),
+   RYUHA_NONE = none. PLAYER_STATUS::ryuha counts them in the order of the menu. */
 int cGame::get_ryuhaNo(u8 no)
 {
     const u8 ryuhaTbl[22][RYUHA_MAX] = {

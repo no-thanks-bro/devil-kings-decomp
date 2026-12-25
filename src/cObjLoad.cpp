@@ -14,7 +14,7 @@
 
 #define SOURCE_FILE "D:/muhon/prog/cObjLoad.cpp"
 
-/* Several files in one: tables of its contents, by kind. */
+/* An entry of a pack: several files in one, with a table for each kind. */
 struct PACK_ENTRY
 {
     u32 fileNo; /* 0x00 */

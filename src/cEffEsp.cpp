@@ -237,7 +237,8 @@ void cEFF_ESP::common_move()
     }
 }
 
-/* Flies to the first joint of obj and hits it. Lasts five seconds and gets faster and faster; after three seconds it turns more sharply. */
+/* Flies to the first joint of obj and hits it. Lasts five seconds at the most and gets faster up to a limit; after
+   three seconds it turns more sharply. */
 void cEFF_ESP::esp_move06()
 {
     cObj *target = obj;
@@ -388,7 +389,7 @@ void cEFF_ESP::esp_move03()
     }
 }
 
-/* Is stopped and hidden until the player enters its block. */
+/* Is stopped and hidden until the player enters its cell of the grid. */
 void cEFF_ESP::esp_move04()
 {
     switch (rno0) {
@@ -1050,7 +1051,7 @@ int cEFF_ESP::poly3d_draw(cEFF_ESP *, u32 *, u32 *)
     return packetSize[Sys.bufferNo];
 }
 
-/* A ribbon from pos to size, as wide as scale. buf and end are the memory for its packet. */
+/* A ribbon from pos to size, scale to either side of the line. buf and end are the memory for its packet. */
 int cEFF_ESP::polyline_draw(cEFF_ESP *p, u32 *buf, u32 *end)
 {
     VEC cur;

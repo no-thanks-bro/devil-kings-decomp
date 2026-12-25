@@ -403,7 +403,7 @@ void cScroll::SetGlobalMatrix2DMA(QWORD *packet, PARTS_TRANS_TAGS *tags)
         size = 0;                         \
     }
 
-/* The part for the models of the scenery; each picture has its own. */
+/* The part for the models of the scenery; each of the two frame buffers has its own. */
 static inline void resetPrimScrollObjTest(SYSTEM_WORK *sys)
 {
     if (sys->bufferNo)

@@ -844,7 +844,7 @@ void cPartsManager::PrepareTrans()
     }
 }
 
-/* Puts the packets into the drawing chain, and the textures that are sent anew for each picture. */
+/* Puts the packets into the drawing chain, and the textures that are sent again every frame. */
 void cPartsManager::SetOT()
 {
     SYSTEM_WORK *sys = &Sys;
@@ -925,7 +925,7 @@ void cPartsManager::SetOT()
     }
 }
 
-/* The models of a scene lie behind everything else, with their weapons. */
+/* The models of a cutscene lie behind everything else, with their weapons. */
 void cPartsManager::PrepareBGEvent()
 {
     for (u32 i = 0; i < Event.modelNum; i++) {
