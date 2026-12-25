@@ -85,6 +85,7 @@ class Obj:
             if s[1] not in (4, 9) or s[7] != shn:
                 continue
             step, pend, last = 12 if s[1] == 4 else 8, [], {}
+            luis = {off: info >> 8 for off, info in struct.iter_unpack("<II", self.b[s[4]:s[4] + s[5]]) if info & 0xFF == HI16} if step == 8 else {}
             for p in range(s[4], s[4] + s[5], step):
                 off, info = struct.unpack_from("<II", self.b, p)
                 t, k = info & 0xFF, info >> 8
@@ -102,7 +103,8 @@ class Obj:
                         for o, _, hi in mine:
                             out[o] = self._ref(HI16, k, (hi << 16) + s16(w))
                             last[k] = hi
-                        add = (last.get(k, 0) << 16) + s16(w)
+                        hi = None if mine else self._upper(shn, off, k, luis)
+                        add = ((last.get(k, 0) if hi is None else hi) << 16) + s16(w)
                     else:
                         add = {R26: (w & 0x3FFFFFF) << 2, R32: w}.get(t, s16(w))
                 out[off] = self._ref(t, k, add)
@@ -110,6 +112,24 @@ class Obj:
                 out[o] = self._ref(HI16, k, hi << 16)
         self._rel[shn] = out
         return out
+
+    def _upper(self, shn, off, k, luis):
+        """The upper half that belongs to the LO16 at off, which has no HI16 of its symbol k in front of it in the table (the
+        assembler puts one in front of any LO16 with the same address). Its own code tells: going back from there in the same
+        function, the nearest HI16 of k whose lui writes the base register. An addu of base and index, and a copy, lead to the
+        registers they read. None: there is no such HI16. luis: {offset: symbol} of every HI16 of the section."""
+        d = self.data[shn]
+        start = max((v for s, v, z in self.funcs.values() if s == shn and v <= off < v + z), default=off)
+        regs = {struct.unpack_from("<I", d, off)[0] >> 21 & 31}
+        for o in range(off - 4, start - 4, -4):
+            w = struct.unpack_from("<I", d, o)[0]
+            rs, rt, rd = w >> 21 & 31, w >> 16 & 31, w >> 11 & 31
+            if luis.get(o) == k and w >> 26 == 0x0F and rt in regs:
+                return w & 0xFFFF
+            f = w & 0xFC0007FF
+            if rd in regs and (f == 0x21 and rs | rt or f in (0x25, 0x2D) and (not rs) != (not rt)):     # addu; or, daddu with one $0
+                regs = regs - {rd} | {rs, rt} - {0}
+        return None
 
     def _ref(self, t, k, add):
         nm, val, size, typ, bind, shn = self.syms[k]

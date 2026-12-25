@@ -1,5 +1,4 @@
 #include "otw.h"
-#include "include_asm.h"
 #include "eekernel.h"
 #include "eeregs.h"
 #include "global.h"
@@ -8,8 +7,90 @@
 
 classOTW_TAG cOtw_tag;
 
-INCLUDE_ASM(initializeGame__12classOTW_TAG);
+/* Every tag points to the next one, the last tag of a table to the next table; the end tag stops the chain. */
+void classOTW_TAG::initializeGame()
+{
+    tagVec *p;
+    u32 i;
 
+    p = cOtw_tag.work[0].ot;
+    for (i = OT_NUM - 1; i != 0; i--) {
+        p->tag = (u64)(p + 1) << 32 | DMATAG_NEXT;
+        p->pad = 0;
+        p++;
+    }
+    p->tag = (u64)cOtw_tag.work[0].filter << 32 | DMATAG_NEXT;
+    p->pad = 0;
+    p = cOtw_tag.work[0].filter;
+    for (i = OT_FILTER_NUM - 1; i != 0; i--) {
+        p->tag = (u64)(p + 1) << 32 | DMATAG_NEXT;
+        p->pad = 0;
+        p++;
+    }
+    p->tag = (u64)&cOtw_tag.work[0].end << 32 | DMATAG_NEXT;
+    p->pad = 0;
+    cOtw_tag.work[0].end.tag = DMATAG_END;
+    cOtw_tag.work[0].end.pad = 0;
+
+    p = cOtw_tag.work[1].ot;
+    for (i = OT_NUM - 1; i != 0; i--) {
+        p->tag = (u64)(p + 1) << 32 | DMATAG_NEXT;
+        p->pad = 0;
+        p++;
+    }
+    p->tag = (u64)cOtw_tag.work[1].filter << 32 | DMATAG_NEXT;
+    p->pad = 0;
+    p = cOtw_tag.work[1].filter;
+    for (i = OT_FILTER_NUM - 1; i != 0; i--) {
+        p->tag = (u64)(p + 1) << 32 | DMATAG_NEXT;
+        p->pad = 0;
+        p++;
+    }
+    p->tag = (u64)&cOtw_tag.work[1].end << 32 | DMATAG_NEXT;
+    p->pad = 0;
+    cOtw_tag.work[1].end.tag = DMATAG_END;
+    cOtw_tag.work[1].end.pad = 0;
+
+    p = cOtw_tag.workID[0].ot;
+    for (i = OTID_NUM - 1; i != 0; i--) {
+        p->tag = (u64)(p + 1) << 32 | DMATAG_NEXT;
+        p->pad = 0;
+        p++;
+    }
+    p->tag = (u64)cOtw_tag.workID[0].filter << 32 | DMATAG_NEXT;
+    p->pad = 0;
+    p = cOtw_tag.workID[0].filter;
+    for (i = OTID_FILTER_NUM - 1; i != 0; i--) {
+        p->tag = (u64)(p + 1) << 32 | DMATAG_NEXT;
+        p->pad = 0;
+        p++;
+    }
+    p->tag = (u64)&cOtw_tag.workID[0].end << 32 | DMATAG_NEXT;
+    p->pad = 0;
+    cOtw_tag.workID[0].end.tag = DMATAG_END;
+    cOtw_tag.workID[0].end.pad = 0;
+
+    p = cOtw_tag.workID[1].ot;
+    for (i = OTID_NUM - 1; i != 0; i--) {
+        p->tag = (u64)(p + 1) << 32 | DMATAG_NEXT;
+        p->pad = 0;
+        p++;
+    }
+    p->tag = (u64)cOtw_tag.workID[1].filter << 32 | DMATAG_NEXT;
+    p->pad = 0;
+    p = cOtw_tag.workID[1].filter;
+    for (i = OTID_FILTER_NUM - 1; i != 0; i--) {
+        p->tag = (u64)(p + 1) << 32 | DMATAG_NEXT;
+        p->pad = 0;
+        p++;
+    }
+    p->tag = (u64)&cOtw_tag.workID[1].end << 32 | DMATAG_NEXT;
+    p->pad = 0;
+    cOtw_tag.workID[1].end.tag = DMATAG_END;
+    cOtw_tag.workID[1].end.pad = 0;
+}
+
+/* Empties the tables that are filled next. */
 void classOTW_TAG::initialize()
 {
     tagVec *p;
@@ -56,6 +137,7 @@ void classOTW_TAG::initialize()
     }
 }
 
+/* The same for the menus and displays. */
 void classOTW_TAG::initializeID()
 {
     tagVec *p;
@@ -102,6 +184,7 @@ void classOTW_TAG::initializeID()
     }
 }
 
+/* Sends the tables that were filled last to the drawing hardware. */
 void classOTW_TAG::draw_ot()
 {
     sceDmaSync((sceDmaChan *)D1_CHCR, 0, 0);
@@ -134,6 +217,7 @@ void classOTW_TAG::draw_otID()
     *D1_CHCR = DMA_CHAIN_TTE | DMA_START;
 }
 
+/* draw_otID() for the handler of the vertical blank, which draws while something is loaded. */
 void classOTW_TAG::draw_otID2()
 {
     sceDmaSync((sceDmaChan *)D1_CHCR, 0, 0);
@@ -150,7 +234,7 @@ void classOTW_TAG::draw_otID2()
     *D1_CHCR = DMA_CHAIN_TTE | DMA_START;
 }
 
-/* Puts a chain of packets, from first to last, behind the tag. */
+/* Puts a chain of packets, from first to last, behind the tag. The last packet keeps its size and goes on to where the tag pointed. */
 static inline void addPrim(tagVec *tag, u32 *first, u32 *last)
 {
     u64 next = ((u32 *)tag)[1];
@@ -159,6 +243,7 @@ static inline void addPrim(tagVec *tag, u32 *first, u32 *last)
     *(u64 *)last |= next << 32;
 }
 
+/* A larger pri is drawn earlier. With 0 the packets come behind the first tag of filter. */
 void classOTW_TAG::set_ot0(u32 *first, u32 *last, u32 pri)
 {
     tagVec *tag;

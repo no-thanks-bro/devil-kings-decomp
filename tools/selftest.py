@@ -699,6 +699,8 @@ class Functions:
             for r in res:
                 check("%s %s matches" % (name, r.name), r.match and not r.unnamed, T.head(r))
         self.breaks()
+        self.lone_low()
+        self.lone_low_paths()
         self.local_data()
         self.near_copies()
         self.log_and_cli()
@@ -840,6 +842,99 @@ class Functions:
         _, res, _, _ = T.evaluate(p, [g.name], "main")
         check("a name for an unnamed address is accepted and reported", res[0].match and res[0].unnamed == {"sHello": q},
               (T.head(res[0]), res[0].unnamed))
+
+    # ---- a %lo without a %hi in front of it in the relocation table
+    def table(self, obj, shn):
+        """[(offset, type, symbol)] of a section in the order of the table."""
+        s = next(s for s in obj.secs if s[1] == 9 and s[7] == shn)
+        return [(o, i & 255, i >> 8) for o, i in struct.iter_unpack("<II", obj.b[s[4]:s[4] + s[5]])]
+
+    def lone_low(self):
+        """Real functions with all their data written as one symbol + a distance, so that it has several upper halves."""
+        T, C, org = self.T, self.objcmp, self.org["main"]
+        img, base, fs = org.img, 0x100000, []
+        for f in img.funcs:
+            if 0x40 <= f.size <= 0x200:
+                rel = [r for r in img.relocs(f) if isinstance(r[2], int)]
+                lo = [r[2] for r in rel if r[1] == "R_MIPS_LO16"]
+                if len({(a + 0x8000) >> 16 for a in lo}) > 1 and len(lo) > sum(r[1] == "R_MIPS_HI16" for r in rel):
+                    fs.append(f)
+        old = self.sym(org)
+        sym = lambda r, at: old(r, at) if r[0] == 2 or not isinstance(r[1], int) else "D_%08X+%d" % (base, r[1] + r[2] - base)
+        run = lambda lines, names: T.evaluate(write("low.s", HEAD + lines), names, "main")
+        text = {f.name: disassemble(img, f, sym) for f in fs}
+        c, res, _, errs = run(sum(text.values(), []), list(text))
+        check("one symbol with several upper halves: %d functions match" % len(fs), len(fs) > 20 and len(res) == len(fs) and not errs
+              and all(r.match for r in res), errs or [T.head(r) for r in res if not r.match][:3])
+        # one of them alone: a %lo that is not behind its %hi, and another upper half was the last one in the table
+        found = None
+        for f in fs:
+            c, res, _, _ = run(text[f.name], [f.name])
+            obj = T.Object(c.obj)
+            shn, start, _ = obj.funcs[f.name]
+            ws, pend, last = obj.func(f.name)[0], {}, {}
+            up = lambda i: (org.target(f.addr + 4 * i)[1] + 0x8000 >> 16) - (base >> 16)     # what the game has there
+            his = {(o - start) // 4: ws[(o - start) // 4] >> 16 & 31 for o, t, k in self.table(obj, shn) if t == C.HI16}
+            before = lambda i: {his[h]: h for h in sorted(his) if h < i}                     # {register: its last lui}
+            for o, t, k in self.table(obj, shn):
+                i = (o - start) // 4
+                if t == C.HI16:
+                    pend.setdefault(k, []).append(i)
+                elif t == C.LO16:
+                    h = before(i).get(ws[i] >> 21 & 31)
+                    if k not in pend and k in last and last[k] not in (up(i), up(max(before(i).values()))) and h is not None and up(h) == up(i):
+                        other = next((n for n in before(i).values() if up(n) != up(i)), None)
+                        found = found or other is not None and (f, h, i, other)
+                    for h in pend.pop(k, []):
+                        last[k] = ws[h] & 0xFFFF
+            if found:
+                break
+        if not check("a %lo without a %hi in front of it: a function taken", found):
+            return
+        f, h, i, other = found
+        check("a %%lo without a %%hi in front of it matches: %s" % f.name, res[0].match, T.head(res[0]))
+        at = [k for k, l in enumerate(text[f.name]) if l.startswith("    ")]
+        reg = re.search(r"\$\d+", text[f.name][at[other]])[0]
+        more = lambda n: lambda m: "+%d)" % (int(m[1]) + n)
+        place = text[f.name][at[h]].split("%hi")[1]
+        same = [j for j in range(len(at)) if j != i and place in text[f.name][at[j]]]           # each %hi and %lo of that address but i
+        for what, ns, pat, new in (
+                ("a wrong upper half in its %hi", same, r"\+(\d+)\)", more(0x10000)),
+                ("a wrong low half", [i], r"\+(\d+)\)", more(4)),
+                ("the right low half with another upper half as its base", [i], r"\$\d+(\)?)$|(?<=,)\$\d+(?=,)", lambda m: reg + (m[1] or ""))):
+            t = list(text[f.name])
+            for n in ns:
+                t[at[n]] = re.sub(pat, new, t[at[n]])
+            c, res, _, errs = run(t, [f.name])
+            r = res[0]
+            check("a %%lo without a %%hi in front of it, %s" % what, t != text[f.name] and not errs and not r.match
+                  and any(j == i and not ok for _, j, ok, _ in r.rows), T.head(r))
+        ref = T.Object(c.obj).func(f.name)[1][i]
+        check("its address is then that of the other %hi", ref.off + 0x8000 >> 16 == r.comp[other] & 0xFFFF, ref)
+
+    def lone_low_paths(self):
+        """Which %hi a %lo without one in front of it takes: the two upper halves of gX are 0 and 1."""
+        C = self.objcmp
+        both = ["lui $2,%hi(gX)", "lui $3,%hi(gX+65536)", "addiu $8,$2,%lo(gX)", "addiu $9,$3,%lo(gX+65536)"]
+        swap = [both[1], both[0], both[3], both[2]]
+        for what, code, want in (
+                ("a load", both + ["lw $4,%lo(gX+4)($2)"], 4),
+                ("a store after the other order", swap + ["sw $4,%lo(gX+4)($3)"], 0x10004),
+                ("base and index", both + ["addu $5,$6,$2", "lw $4,%lo(gX+4)($5)"], 4),
+                ("index and base in the same register", both + ["addu $2,$2,$6", "lw $4,%lo(gX+4)($2)"], 4),
+                ("a copy", both + ["daddu $5,$2,$0", "lw $4,%lo(gX+4)($5)"], 4),
+                ("a copy of a copy", swap + ["or $5,$3,$0", "addu $6,$5,$0", "lw $4,%lo(gX+4)($6)"], 0x10004),
+                ("a zero on another way", both + ["daddu $2,$0,$0", "lw $4,%lo(gX+4)($2)"], 4),
+                ("the nearest one", both + ["lui $2,%hi(gX+131072)", "lw $4,%lo(gX+4)($2)", "lw $5,%lo(gX+131072)($2)"], 0x20004),
+                ("another symbol in the register", both + ["lui $2,%hi(gY)", "addiu $2,$2,%lo(gY)", "lw $4,%lo(gX+4)($2)"], 4),
+                ("none in the function: the last one", both + [".globl g", ".type g, @function", "g: lw $4,%lo(gX+4)($2)"], 0x10004),
+                ("no lui of that register: the last one", both + ["lw $4,%lo(gX+4)($7)"], 0x10004)):
+            p = write("paths.s", HEAD + [".globl f", ".type f, @function", "f:"] + code + ["jr $31", "nop"])
+            obj = C.Obj(self.cc.compile(p).obj)
+            shn = obj.funcs["f"][0]
+            refs = {o: r for o, r in obj.refs(shn).items() if r.sym == "gX" and r.type == C.LO16}
+            at = 4 * [l for l in code if not l.startswith(".")].index(next(l for l in code if "%lo(gX+4)" in l))
+            check("the address of a %%lo without a %%hi in front of it: %s" % what, refs[at].off == want, refs[at])
 
     # ---- one source for two modules
     def near_copies(self):
