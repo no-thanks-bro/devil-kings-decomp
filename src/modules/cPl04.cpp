@@ -311,7 +311,6 @@ enum
 void cPl04::r1_lAttack()
 {
     u8 motionNo;
-    int no; /* FAKE: holds first the side and then the number of the motion; without it other registers are used */
 
     plStatus |= PL_STATUS_L_ATTACK | PL_STATUS_ATTACK;
     switch (rno2) {
@@ -386,15 +385,15 @@ void cPl04::r1_lAttack()
             } else {
                 shotAng = stickAng;
                 wholeBody = 0;
+                f32 blend = 0.0f;
                 u8 legNo = MOT_L_ATTACK_LEG + side * MOT_L_ATTACK_SIDE_NUM;
                 if (legNo != legMotNo)
-                    motion.setMotionHalf(motionPtr, legNo, sequencePtr, legNo, 0.0f, 0.0f,
+                    motion.setMotionHalf(motionPtr, legNo, sequencePtr, legNo, 0.0f, blend,
                                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP, MOTION_HALF_0);
                 legMotNo = legNo;
                 armStep = ARM_STEP_SHOT;
-                no = side;
-                motionNo = MOT_L_ATTACK_ARM + no * MOT_L_ATTACK_SIDE_NUM;
-                motion.setMotionHalf(motionPtr, motionNo, sequencePtr, motionNo, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE,
+                motionNo = MOT_L_ATTACK_ARM + side * MOT_L_ATTACK_SIDE_NUM;
+                motion.setMotionHalf(motionPtr, motionNo, sequencePtr, motionNo, 0.0f, blend, _Motion::FLAG_ROOT_MOVE,
                                      MOTION_HALF_1);
             }
         } else {
@@ -420,8 +419,7 @@ void cPl04::r1_lAttack()
             } else {
                 if (armStep == ARM_STEP_BACK_START) {
                     armStep = ARM_STEP_BACK;
-                    no = MOT_L_ATTACK_ARM_BACK + side * MOT_L_ATTACK_SIDE_NUM;
-                    motionNo = no;
+                    motionNo = MOT_L_ATTACK_ARM_BACK + side * MOT_L_ATTACK_SIDE_NUM;
                     motion.setMotionHalf(motionPtr, motionNo, sequencePtr, motionNo,
                                          motion.motion[MOTION_HALF_0].frame, 0.0f, _Motion::FLAG_ROOT_MOVE,
                                          MOTION_HALF_1);

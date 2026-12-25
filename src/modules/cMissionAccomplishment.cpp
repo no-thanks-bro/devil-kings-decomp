@@ -819,8 +819,8 @@ void cMissionAccomplishment::exit()
         Game.set_routine_1_next(cGame::R1_MEMORY_CARD);
         Game.memoryCardMode = cMemoryCard::MODE_UNLOCK;
         SELECT_PLAYER.endingNum++;
-        SELECT_PLAYER.endingNum = SELECT_PLAYER.endingNum; /* FAKE: this changes nothing. Proven is only that
-                                                              something without an effect stood here, not what it was. */
+        /* a slip: a u8 is never outside of these limits, after 255 comes 0 again */
+        SELECT_PLAYER.endingNum = SELECT_PLAYER.endingNum < 0 ? 0 : (SELECT_PLAYER.endingNum > 255 ? 255 : SELECT_PLAYER.endingNum);
         break;
     case 1: /* until the screen is black */
         if (blackOut.state != SSBlackOut::STATE_WAIT) {
