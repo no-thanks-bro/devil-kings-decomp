@@ -96,22 +96,21 @@ int cDamage::attack_ck()
             break;
         if (pl->dm.isHit == 1)
             break;
-        do { /* FAKE: a loop that runs once; no code comes from it, but without it other registers are used */
-        } while (0);
-        if (pl->emflg & EMFLG_NO_HIT)
+        if (*pl->getEmflg() & EMFLG_NO_HIT)
             break;
         if (pl == emParent)
             break;
         if (pl == parent)
             break;
-        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_PASS_PL) && (pl->emflg & EMFLG_PL_SELF))
+        u32 flag = atk->flag;
+        if ((flag & ATK_CK_WORK::ATK_FLAG_PASS_PL) && (*pl->getEmflg() & EMFLG_PL_SELF))
             break;
-        if ((atk->flag & ATK_CK_WORK::ATK_FLAG_PASS_ENEMY) && (pl->emflg & EMFLG_ENEMY))
+        if ((flag & ATK_CK_WORK::ATK_FLAG_PASS_ENEMY) && (*pl->getEmflg() & EMFLG_ENEMY))
             break;
-        if (atk->flag & ATK_CK_WORK::ATK_FLAG_PASS_FRIEND) {
-            if (pl->emflg & EMFLG_FRIEND)
+        if (flag & ATK_CK_WORK::ATK_FLAG_PASS_FRIEND) {
+            if (*pl->getEmflg() & EMFLG_FRIEND)
                 break;
-            if (pl->emflg & EMFLG_PL_SELF)
+            if (*pl->getEmflg() & EMFLG_PL_SELF)
                 break;
         }
         for (yarare = pl->yarare; yarare; yarare = yarare->next) {
