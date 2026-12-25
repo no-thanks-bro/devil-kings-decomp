@@ -9,22 +9,22 @@ class cPl13 : public cPl
 public:
     enum /* ckPlFlagBits */
     {
-        /* The modes: each style begins one that lasts for a while (the banner of the general:
-           swift as the wind, silent as the forest, fierce as fire, firm as the mountain) */
+        /* The modes: special attacks 0 to 3 each start one that lasts for a while (the banner of the general: swift
+           as the wind, silent as the forest, fierce as fire, firm as the mountain) */
         CK_MODE_WIND = 0x1,
         CK_MODE_FOREST = 0x2,
         CK_MODE_FIRE = 0x4,
         CK_MODE_MOUNTAIN = 0x8,
         CK_MODE = 0xF,
-        CK_FOREST_START = 0x10,       /* it has begun in this frame */
+        CK_FOREST_START = 0x10,       /* the mode has started in this frame */
         CK_MOUNTAIN_EFF = 0x20,
         CK_MOUNTAIN_WEP_EFF = 0x40,
         CK_WIND_EFF = 0x80,
         CK_FIRE_READY = 0x100,        /* the weapon of the mode is ready to shoot */
-        CK_FIRE_SHOT = 0x200,         /* it shoots in this frame */
+        CK_FIRE_SHOT = 0x200,         /* the weapon shoots in this frame */
         CK_WEP_EFF = 0x400,           /* the effect of the weapon */
-        CK_WEP_EFF_EVENT = 0x800,     /* the same in a scene */
-        CK_MOUNTAIN_ATTACK = 0x1000   /* it hurts who comes near */
+        CK_WEP_EFF_EVENT = 0x800,     /* the same in a cutscene */
+        CK_MOUNTAIN_ATTACK = 0x1000   /* enemies near the player are hurt */
     };
     enum /* plWep */
     {
@@ -61,12 +61,12 @@ public:
     virtual int plRyuhaOkCk(u8 no);
     u8 get_mode_step() { return mode_step; }
 
-    u8 mode_step;            /* 0x16F0: 0 to 2: how strong the mode is */
+    u8 mode_step;            /* 0x16F0: 0 to 2: the level of the mode */
     s8 windEffTimer;         /* 0x16F1 */
     s16 modeTime;            /* 0x16F2: frames until the mode ends */
     s8 mountainEffTimer;     /* 0x16F4 */
     s8 mountainWepEffTimer;  /* 0x16F5 */
-    s8 windSeTimer;          /* 0x16F6: frames until the sound comes again, while it runs */
+    s8 windSeTimer;          /* 0x16F6: frames until the sound is played again while the player runs */
     s8 runSeTimer;           /* 0x16F7 */
     /* size 0x1700 */
 };

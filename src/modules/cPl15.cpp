@@ -1,3 +1,5 @@
+/* Kasuga ("Venus" in the English texts), a ninja: throws two large shurikens on chains, glides below a bird, vanishes and
+   fights with three doubles of herself. */
 #include "cObj.h"
 #include "cPl15.h"
 #include "cScrSet.h"
@@ -32,7 +34,7 @@ enum
     MOT_RYUHA3_LAND = 162,
     MOT_RYUHA4 = 170,
     MOT_RYUHA5 = 180,
-    MOT_L2_ATTACK_BACK = 199, /* behind each of the eight below */
+    MOT_L2_ATTACK_BACK = 199, /* + 2 * attackStep: the way back of the first seven attacks */
     MOT_L2_ATTACK = 200 /* eight of them, every second number */
 };
 
@@ -40,7 +42,7 @@ enum
 enum
 {
     EFF_RYUHA1 = 0x2CA,
-    EFF_RYUHA1_MOGURI = 0x2CB, /* the ground above it while it digs */
+    EFF_RYUHA1_MOGURI = 0x2CB, /* the ground above the player while she digs */
     EFF_RYUHA1_MOGURI_2 = 0x2CC,
     EFF_RYUHA1_JUMP = 0x2CD,
     EFF_RYUHA2 = 0x2D0,
@@ -48,9 +50,9 @@ enum
     EFF_RYUHA3_APPEAR = 0x2D3,
     EFF_RYUHA3_FALL = 0x2D4,
     EFF_RYUHA3_LAND = 0x2D5,
-    EFF_NO_RYUHA3 = 0x2D6, /* it wanted to vanish and could not */
+    EFF_NO_RYUHA3 = 0x2D6, /* the player wanted to vanish and could not */
     EFF_CHAIN = 0x2D7,     /* between the hand and the weapon */
-    EFF_ZANZOU = 0x2D8,    /* what the weapon leaves behind */
+    EFF_ZANZOU = 0x2D8,    /* the trail of the weapon */
     EFF_RYUHA0_WEP = 0x2D9,
     EFF_RYUHA0 = 0x2DA,
     EFF_RYUHA0_LOOP = 0x2DB,
@@ -79,7 +81,7 @@ enum
     EFF_L2_ATTACK_6 = 0x4EB,
     EFF_L2_ATTACK_5 = 0x4EC,
     EFF_L2_ATTACK_4 = 0x4ED,
-    EFF_L2_ATTACK_2 = 0x4EE, /* and of the third */
+    EFF_L2_ATTACK_2 = 0x4EE, /* also of the third attack */
     EFF_L2_ATTACK_1 = 0x4EF
 };
 
@@ -103,13 +105,13 @@ enum
 
 enum
 {
-    RYUHA3 = 3,              /* the style in which it vanishes */
+    RYUHA3 = 3,              /* the special attack in which the player vanishes */
     RYUHA4 = 4,              /* the whirlwind */
     RYUHA5 = 5,              /* the pieces of armor */
-    ARMOR_TIME = 900,        /* how many frames they stay */
+    ARMOR_TIME = 900,        /* duration in frames */
     SP_COMBO_TIME = 210,
     HIT_RYUHA3_TIME = 10,
-    EVENT_7D2 = 0x7D2        /* cPl::plEventFileCode: the scene in which it makes no sound while it stands */
+    EVENT_7D2 = 0x7D2        /* cPl::plEventFileCode: the cutscene in which the player makes no sound while standing */
 };
 
 static ATK_PARAM atkParam[] = {
@@ -271,7 +273,7 @@ void cPl15::Release()
     commonRelease();
 }
 
-/* What each frame needs: the end of the style 0 and of the pieces of armor, and the style 3, which only starts here. */
+/* Every frame: the end of special attack 0 and of the pieces of armor, and special attack 3, which only starts here. */
 void cPl15::plCk()
 {
     if (ck_PlFlag(CK_RYUHA0) == 1 && !((plStatusOld & PL_STATUS_RYUHA) && nowAttackType == CPL_ATK_TYPE_RYUHA0)) {
@@ -292,7 +294,7 @@ void cPl15::plCk()
         hitRyuha3Time = HIT_RYUHA3_TIME;
     else if (hitRyuha3Time > 0)
         hitRyuha3Time--;
-    /* Just hit by a blow it can vanish; else there is only a sound and an effect */
+    /* Just hit, the player can vanish; otherwise there is only a sound and an effect */
     if (rno1 != PL_RNO1_EVENT && cPl15_Keyck_ryuha3_0() == 1) {
         u8 idx = get_ryuhaIdx(RYUHA3);
         if (!((plStatusOld & PL_STATUS_RYUHA) && nowAttackType == CPL_ATK_TYPE_RYUHA3) &&
@@ -322,7 +324,7 @@ void cPl15::plCk()
     if (plEventFileCode != EVENT_7D2 && motion.motion[MOTION_HALF_0].motionNo == PL_MOT_WAIT &&
         motFramePassCheck(146.0f) == 1)
         plSeReq3D(PL_SE_BANK_PL, SE_WAIT, pos);
-    if (rno1 == PL_RNO1_WAIT || (plFlag & PLFLG_UMA)) { /* both the same */
+    if (rno1 == PL_RNO1_WAIT || (plFlag & PLFLG_UMA)) { /* both branches are the same */
         zanzouKindSub = 0;
         zanzouKind = 0;
     } else {
@@ -331,8 +333,8 @@ void cPl15::plCk()
     }
 }
 
-/* What the weapons leave behind and their chains, when the sequence asks for them. The effect of each weapon is there as
-   long as the player is seen, that of the left one not while it glides; in a scene they are of its own. */
+/* The trails of the weapons and their chains, when the sequence asks for them. The effect of each weapon is on as
+   long as the player is visible, that of the left one not while she glides; in a cutscene they have their own flags. */
 void cPl15::seqFreeChk(u32 seq)
 {
     u8 group;
@@ -417,7 +419,7 @@ void cPl15::seqFreeChk(u32 seq)
     }
 }
 
-/* The effect of the weapons 2, 4 and 5. flag: the bit for the left or the right one, CK_WEP_EFF_EVENT_... in a scene. */
+/* The effect of the weapons 2, 4 and 5. flag: the bit for the left or the right one, CK_WEP_EFF_EVENT_... in a cutscene. */
 void cPl15::AttrWepEffSet(u32 flag)
 {
     u32 effNo;
@@ -512,7 +514,7 @@ void cPl15::r0_init()
     effect_sys.emi_set(PL_EFF_KAGE_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_KNEE_R)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
 }
 
-/* Eight blows; the fourth to the sixth hit with the foot and the body instead of the weapons. */
+/* A combo of eight attacks; the fourth to the sixth hit with the foot and the body instead of the weapons. */
 void cPl15::r1_lAttack()
 {
     switch (rno2) {
@@ -611,14 +613,14 @@ void cPl15::r1_lAttackBack()
     }
 }
 
-/* When and from which part of it the shots of the second attack start */
+/* When and from which joint the shots of the second attack start */
 struct L2_SHOT
 {
-    f32 frame;  /* 0x0: negative behind the last one */
+    f32 frame;  /* 0x0: negative after the last one */
     u8 partsNo; /* 0x4 */
 };
 
-/* Eight blows; in each of them two to eight shots fly straight ahead. */
+/* A combo of eight attacks; in each of them two to eight shots fly straight ahead. */
 void cPl15::r1_l2Attack()
 {
     u32 motionNo;
@@ -723,7 +725,7 @@ void cPl15::r1_l2AttackBack()
     }
 }
 
-/* Three blows in the air; the third lifts it up, and so does each one that hits. */
+/* Three attacks in the air; the third lifts the player up, and so does each one that hits. */
 void cPl15::r1_lAttackJump()
 {
     int motionNo[] = {MOT_L_ATTACK_JUMP, MOT_L_ATTACK_JUMP + 1, MOT_L_ATTACK_JUMP + 2};
@@ -731,7 +733,7 @@ void cPl15::r1_lAttackJump()
     switch (rno2) {
     case 0: {
         int no = motionNo[attackStep];
-        if (attackStep <= 0) /* both the same */
+        if (attackStep <= 0) /* both branches are the same */
             motion.setMotion(motionPtr, no, NULL, 0, sequencePtr, no, 0.0f, 0.0f, 0);
         else
             motion.setMotion(motionPtr, no, NULL, 0, sequencePtr, no, 0.0f, 0.0f, 0);
@@ -809,11 +811,11 @@ void cPl15::r1_lAttackJump()
     }
 }
 
-/* It stops in the air and falls down with a heavy blow. */
+/* The player stops in the air and falls down with a heavy attack. */
 void cPl15::r1_hAttackJump()
 {
     switch (rno2) {
-    case 0: /* preparing: it stops in the air */
+    case 0: /* preparing: the player stops in the air */
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP, 0.0f, 10.0f, 0);
         resetWepMove();
         plPadInputClear();
@@ -829,7 +831,7 @@ void cPl15::r1_hAttackJump()
                 rno2++;
         }
         break;
-    case 2: /* the blow: down to the ground */
+    case 2: /* the attack: down to the ground */
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LOOP, 0.0f, 10.0f,
                          _Motion::FLAG_LOOP);
@@ -882,7 +884,7 @@ void cPl15::r1_hAttackJump()
     }
 }
 
-/* Three blows while it glides. */
+/* Three attacks while the player glides. */
 void cPl15::r1_lAttackKakku()
 {
     int motionNo[] = {MOT_L_ATTACK_KAKKU, MOT_L_ATTACK_KAKKU + 1, MOT_L_ATTACK_KAKKU + 2};
@@ -952,7 +954,7 @@ void cPl15::r1_lAttackKakku()
     }
 }
 
-/* A heavy one while it glides; it counts as a light one in the air (CPL_ATK_TYPE_JUMP_L). */
+/* A heavy attack while the player glides; it counts as a light one in the air (CPL_ATK_TYPE_JUMP_L). */
 void cPl15::r1_hAttackKakku()
 {
     zanzouKindSub = 0;
@@ -1000,7 +1002,7 @@ void cPl15::r1_hAttackKakku()
     }
 }
 
-/* It throws the right weapon on its chain and pulls the enemies near. */
+/* Throws the right weapon on its chain and pulls the enemies in. */
 void cPl15::r1_Attack_ryuha0()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1061,13 +1063,13 @@ void cPl15::r1_Attack_ryuha0()
     checkPadChangeAction(&seq);
 }
 
-/* It digs itself in, goes on unseen for 30 frames, and jumps out with a blow that throws the enemies up. */
+/* The player digs herself in, moves on unseen for 30 frames, and jumps out with an attack that throws the enemies up. */
 void cPl15::r1_Attack_ryuha1()
 {
     plStatus |= PL_STATUS_RYUHA;
     setAttackType(CPL_ATK_TYPE_RYUHA1);
     switch (rno2) {
-    case 0: /* digging itself in */
+    case 0: /* digging in */
         attackStep = 1;
         plPadInputClear();
         rno2++;
@@ -1078,7 +1080,7 @@ void cPl15::r1_Attack_ryuha1()
         kageDispSet(0);
         timer2 = -1;
         /* fall through */
-    case 1: /* at its end it is not seen any more */
+    case 1: /* at its end the player is invisible */
         setDmCnt(2);
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
@@ -1110,7 +1112,7 @@ void cPl15::r1_Attack_ryuha1()
         moguri_eff_set();
         break;
     }
-    case 3: /* the blow: it jumps out */
+    case 3: /* the attack: the player jumps out */
         rno2++;
         Show();
         copyVec(airMove, unitVec);
@@ -1124,7 +1126,7 @@ void cPl15::r1_Attack_ryuha1()
         kageDispSet(1);
         oba.flag &= ~cOba::OBA_OFF;
         /* fall through */
-    case 4: /* at its end it falls */
+    case 4: /* at its end the player falls */
         plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END ||
@@ -1138,7 +1140,7 @@ void cPl15::r1_Attack_ryuha1()
     }
 }
 
-/* The ground above it while it digs; timer2 is below 0 as long as it is not down yet. */
+/* The ground above the player while she digs; timer2 is below 0 until these effects start. */
 void cPl15::moguri_eff_set()
 {
     if (timer2 >= 0) {
@@ -1150,7 +1152,7 @@ void cPl15::moguri_eff_set()
     }
 }
 
-/* A flash of light in front of it that dazes the enemies. */
+/* A flash of light in front of the player that stuns the enemies. */
 void cPl15::r1_Attack_ryuha2()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1195,7 +1197,7 @@ void cPl15::r1_Attack_ryuha2()
     checkPadChangeAction(&seq);
 }
 
-/* Out of a blow that has hit it (plCk): it fades away and gets some life back, appears above the place and falls
+/* Used right after being hit (plCk): the player fades away, gets some health back, appears above the place and falls
    down. */
 void cPl15::r1_Attack_ryuha3()
 {
@@ -1215,7 +1217,7 @@ void cPl15::r1_Attack_ryuha3()
         plStatus |= PL_STATUS_NO_MOVE;
         effect_sys.emi_set(EFF_RYUHA3, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         /* fall through */
-    case 1: /* until it is not seen any more */
+    case 1: /* until the player is invisible */
         plStatus |= PL_STATUS_NO_MOVE | PL_STATUS_ATTACK;
         motion.moveMotion();
         if (alpha > 0x10) {
@@ -1227,7 +1229,7 @@ void cPl15::r1_Attack_ryuha3()
             Hide();
         }
         break;
-    case 2: /* unseen for 20 frames; then it gets life back */
+    case 2: /* unseen for 20 frames; then the player gets health back */
         plStatus |= PL_STATUS_NO_MOVE | PL_STATUS_ATTACK;
         Hide();
         motion.moveMotion();
@@ -1255,7 +1257,7 @@ void cPl15::r1_Attack_ryuha3()
             gravity = 0.0f;
         }
         break;
-    case 3: /* it appears in the air */
+    case 3: /* the player appears in the air */
         rno2++;
         motion.setMotion(motionPtr, MOT_RYUHA3, NULL, 0, sequencePtr, MOT_RYUHA3, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
         alpha = ALPHA_OPAQUE;
@@ -1317,7 +1319,7 @@ void cPl15::r1_Attack_ryuha3()
     checkPadChangeAction(&seq);
 }
 
-/* The whirlwind (cPlWep1505). */
+/* Makes a whirlwind (cPlWep1505). */
 void cPl15::r1_Attack_ryuha4()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1352,7 +1354,7 @@ void cPl15::r1_Attack_ryuha4()
     checkPadChangeAction(&seq);
 }
 
-/* For a while pieces of armor move with it and hurt who touches them (cPlWep1500). */
+/* For a while pieces of armor move with the player and hurt the enemies they touch (cPlWep1500). */
 void cPl15::r1_Attack_ryuha5()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1371,10 +1373,10 @@ void cPl15::r1_Attack_ryuha5()
         motion.setMotion(motionPtr, MOT_RYUHA5, NULL, 0, sequencePtr, MOT_RYUHA5, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
     }
         /* fall through */
-    case 1: /* only right behind step 0 */
+    case 1: /* only right after case 0 */
         rno2++;
         /* fall through */
-    case 2: /* at frame 2 it gets the armor */
+    case 2: /* at frame 2 the player gets the armor */
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
                 pl_to_normal();
@@ -1403,7 +1405,7 @@ void cPl15::r1_Attack_ryuha5()
     checkPadChangeAction(&seq);
 }
 
-/* Its three doubles strike all around it (cPlWep1505), and the stick moves it; a blow all around ends it. */
+/* The player's three doubles attack all around her (cPlWep1505), and the stick moves her; an attack all around ends it. */
 void cPl15::r1_spCombo()
 {
     plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;
@@ -1411,7 +1413,7 @@ void cPl15::r1_spCombo()
     zanzouKindSub = 0;
     zanzouKind = 0;
     switch (rno2) {
-    case 0: /* preparing */
+    case 0: /* preparing; the weapons already hit from frame 45 on */
         plPadInputClear();
         rno2++;
         attackStep = 1;
@@ -1443,7 +1445,7 @@ void cPl15::r1_spCombo()
             }
         }
         break;
-    case 2: /* it strikes with its doubles */
+    case 2: /* the attacks with the doubles */
         rno2++;
         timer = SP_COMBO_TIME;
         timer2 = 0;
@@ -1455,7 +1457,7 @@ void cPl15::r1_spCombo()
                            0, 0);
         effect_sys.eff_del(EFF_COM_SP_COMBO, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
         /* fall through */
-    case 3: /* for SP_COMBO_TIME; the stick moves it */
+    case 3: /* for SP_COMBO_TIME; the stick moves the player */
         if (!motStopTimer) {
             motion.moveMotion();
             timer2 %= 3;
@@ -1483,7 +1485,7 @@ void cPl15::r1_spCombo()
         if (--timer <= 0)
             rno2++;
         break;
-    case 4: /* the last blow, all around, wider from frame to frame */
+    case 4: /* the last attack, all around, wider every frame */
         rno2++;
         resetWepMove();
         motion.setMotion(motionPtr, MOT_SP_COMBO_END, NULL, 0, sequencePtr, MOT_SP_COMBO_END, 0.0f, 10.0f,
@@ -1538,7 +1540,7 @@ void cPl15::sp_end()
     plSpComboEndProc();
 }
 
-/* Which weapons hit in this frame; in the style 4 always the left one. */
+/* Which weapons hit in this frame; in special attack 4 always the left one. */
 void cPl15::setDefaultWepAttack(u8 no)
 {
     switch (nowAttackType) {
@@ -1555,7 +1557,7 @@ void cPl15::setDefaultWepAttack(u8 no)
     }
 }
 
-/* The button of the style together with R1. */
+/* Whether the button of the special attack is pressed together with R1. */
 int cPl15::cPl15_Keyck_ryuha3_0()
 {
     if ((padBitTrg & get_RyuhaBatton(RYUHA3)) && (padBit & PL_PAD_BIT_R1))
@@ -1563,7 +1565,7 @@ int cPl15::cPl15_Keyck_ryuha3_0()
     return 0;
 }
 
-/* The style 3 never starts with its button alone: plCk() does it. */
+/* Special attack 3 never starts with its button alone: plCk() starts it. */
 int cPl15::plRyuhaOkCk(u8 no)
 {
     switch (no) {

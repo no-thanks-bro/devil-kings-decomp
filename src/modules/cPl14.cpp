@@ -1,3 +1,5 @@
+/* Matsu ("Bramble" in the English texts): fights with a long blade (a naginata in the texts) that she draws from its
+   sheath, and with hawks. */
 #include "cObj.h"
 #include "cPl14.h"
 #include "cScrSet.h"
@@ -57,7 +59,7 @@ enum
     EFF_SP_COMBO_BODY = 0x3CD,
     EFF_SP_COMBO_3 = 0x3CE,
     EFF_RYUHA4_SHOT = 0x444,
-    EFF_SP_COMBO_PL = 0x47B, /* only for the player, not for the computer */
+    EFF_SP_COMBO_PL = 0x47B, /* only for the player, not for the AI */
     EFF_WEP5 = 0x47D,
     EFF_L_ATTACK_8_2 = 0x4C7,
     EFF_L_ATTACK_8_HAND = 0x4C8
@@ -70,7 +72,7 @@ enum
     SE_SP_COMBO_END = 12
 };
 
-/* The scenes of the camera */
+/* The camera sequences (plCameraReq) */
 enum
 {
     CAMERA_SP_COMBO = 14,
@@ -80,9 +82,9 @@ enum
 /* The bits of the sequences that only this player has (the common ones: PL_SEQ) */
 enum
 {
-    SEQ_VANISH = PL_SEQ_EFF,   /* the weapon, in style 2 the player too, is not to be seen */
+    SEQ_VANISH = PL_SEQ_EFF,   /* the weapon is invisible, in special attack 2 the player too */
     SEQ_WEP_EFF = 0x10000000,
-    SEQ_WEP_OUT = 0x40000000   /* the weapon is in its hand */
+    SEQ_WEP_OUT = 0x40000000   /* the weapon is in the player's hand */
 };
 
 /* plWep[] */
@@ -254,7 +256,7 @@ void cPl14::r0_init()
     effect_sys.emi_set(PL_EFF_KAGE_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_KNEE_R)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
 }
 
-/* Eight blows; the last one throws the enemies down. */
+/* A combo of eight attacks; the last one knocks the enemies down. */
 void cPl14::r1_lAttack()
 {
     switch (rno2) {
@@ -325,7 +327,7 @@ void cPl14::r1_lAttackBack()
     }
 }
 
-/* A blow in the air; begun on the way down it lifts it a little. */
+/* An attack in the air; started on the way down, it lifts the player a little. */
 void cPl14::r1_lAttackJump()
 {
     switch (rno2) {
@@ -369,7 +371,7 @@ void cPl14::r1_lAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
-/* The heavy blow in the air. */
+/* The heavy attack in the air. */
 void cPl14::r1_hAttackJump()
 {
     plStatus |= PL_STATUS_ATTACK;
@@ -395,7 +397,7 @@ void cPl14::r1_hAttackJump()
                 rno2++;
         }
         break;
-    case 2: /* the blow: down to the ground */
+    case 2: /* the attack: down to the ground */
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LOOP, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP);
@@ -447,7 +449,7 @@ void cPl14::r1_hAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
-/* It sends out a hawk that flies straight ahead. */
+/* Sends out a hawk that flies straight ahead. */
 void cPl14::r1_Attack_ryuha0()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA0);
@@ -524,7 +526,7 @@ void cPl14::r1_Attack_ryuha0()
     }
 }
 
-/* Quick blows as long as the button is hit often enough, and a last one that throws the enemies away. */
+/* Quick attacks as long as the button is pressed often enough, and a last one that knocks the enemies away. */
 void cPl14::r1_Attack_ryuha1()
 {
     u8 motionNo;
@@ -559,7 +561,7 @@ void cPl14::r1_Attack_ryuha1()
         }
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_RYUHA1);
         break;
-    case 2: /* the next quick blows, one of three motions */
+    case 2: /* the next quick attacks, one of three motions */
         motionNo = GameRnd() % 3 + MOT_RYUHA1_HIT;
         motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
         rno2++;
@@ -567,7 +569,7 @@ void cPl14::r1_Attack_ryuha1()
         attackStep = 1;
         renzokuOn = 0;
         /* fall through */
-    case 3: /* the blows; button hit once, twice, 4, 8 ... times in all = back to 2 */
+    case 3: /* the attacks; button pressed once, twice, 4, 8 ... times in all = back to 2 */
         if (cPl14_Keyck_ryuha1_0() == 1) {
             keyNum++;
             if (keyNum >= keyNeed)
@@ -594,7 +596,7 @@ void cPl14::r1_Attack_ryuha1()
             }
         }
         break;
-    case 4: /* the last blow */
+    case 4: /* the last attack */
         motion.setMotion(motionPtr, MOT_RYUHA1_END, NULL, 0, sequencePtr, MOT_RYUHA1_END, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         rno2++;
@@ -618,7 +620,7 @@ void cPl14::r1_Attack_ryuha1()
             effect_sys.emi_set(EFF_WEP, NULL, NULL, plWep[WEP_SWORD]->getPartsPtr(0)->worldMat, plWep[WEP_SWORD], 0,
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         if (motFramePassCheck(15.0f) == 1) {
-            effTimer = 1; /* here it only says that the effects come */
+            effTimer = 1; /* 1 = the effects are started; not a timer here */
             effFlag = 1;  /* nothing reads it */
         }
         if (motFramePassCheck(29.0f) == 1)
@@ -639,7 +641,7 @@ void cPl14::r1_Attack_ryuha1()
     }
 }
 
-/* It vanishes for a while and strikes; from frame 6 to 18 attackStep goes on in every second frame, up to 8. */
+/* The player vanishes for a moment and attacks; from frame 6 to 18 attackStep goes up by one every second frame, up to 8. */
 void cPl14::r1_Attack_ryuha2()
 {
     u32 seq;
@@ -712,7 +714,7 @@ void cPl14::r1_Attack_ryuha2()
     effTimer %= 100;
 }
 
-/* A heavy blow that reaches far to both sides and that no guard stops. */
+/* A heavy attack that reaches far to both sides and cannot be guarded. */
 void cPl14::r1_Attack_ryuha3()
 {
     VEC effPos = {0.0f, 0.0f, 30.0f, 1.0f}; /* not used */
@@ -759,7 +761,7 @@ void cPl14::r1_Attack_ryuha3()
     }
 }
 
-/* As the style 0, but one hawk after the other (frames 47 to 83), each up to 30 degrees to the side. */
+/* Like special attack 0, but with one hawk after the other (frames 47 to 83), each up to 30 degrees to the side. */
 void cPl14::r1_Attack_ryuha4()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA4);
@@ -838,7 +840,7 @@ void cPl14::r1_Attack_ryuha4()
     }
 }
 
-/* It strikes everybody around it. */
+/* Attacks everybody around the player. */
 void cPl14::r1_spCombo()
 {
     u32 seq;
@@ -890,7 +892,7 @@ void cPl14::r1_spCombo()
         if ((effFlag & EFF_FLAG_BODY) && effTimer % 25 == 0)
             effect_sys.emi_set(EFF_SP_COMBO_GROUND, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         break;
-    case 2: /* the last moment before the blow */
+    case 2: /* the last moment before the attack */
         motion.setMotion(motionPtr, MOT_SP_COMBO_START, NULL, 0, sequencePtr, MOT_SP_COMBO_START, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         rno2++;
@@ -906,12 +908,12 @@ void cPl14::r1_spCombo()
             }
         }
         break;
-    case 4: /* never reached: gathering strength */
+    case 4: /* never reached: charging up */
         motion.setMotion(motionPtr, MOT_SP_COMBO_HOLD, NULL, 0, sequencePtr, MOT_SP_COMBO_HOLD, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         rno2++;
         /* fall through */
-    case 5: /* until the button is let go or the motion ends; that decides how far the blow reaches */
+    case 5: /* until the button is let go or the motion ends; that decides the range of the attack */
         if (motFramePassCheck(20.0f) == 1) {
             attackStep = 3;
             plWep[WEP_SWORD]->subKind = cPlWep1400::SP_REACH_80;
@@ -926,7 +928,7 @@ void cPl14::r1_spCombo()
             }
         }
         break;
-    case 6: /* the blows: one at frame 2, the others from frame 173 on */
+    case 6: /* the attacks: one at frame 2, the others from frame 173 on */
         motion.setMotion(motionPtr, MOT_SP_COMBO_END, NULL, 0, sequencePtr, MOT_SP_COMBO_END, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         plCameraReq(CAMERA_SP_COMBO_END, 0);
@@ -978,8 +980,8 @@ void cPl14::r1_spCombo()
     effTimer %= 100;
 }
 
-/* What each frame needs: the effects of the weapons 2, 4 and 5, the sword in the hand or in its sheath, and the end of a style
-   that was broken off. */
+/* Every frame: the effects of the weapons 2, 4 and 5, the sword in the hand or in its sheath, and the end of a
+   special attack that was interrupted. */
 void cPl14::plCk()
 {
     u8 group;
@@ -1067,13 +1069,13 @@ void cPl14::plCk()
     }
 }
 
-/* The button of the style is hit again. */
+/* Whether the button of the special attack is pressed again. */
 int cPl14::cPl14_Keyck_ryuha1_0()
 {
     return (padBitTrg & get_RyuhaBatton(1)) != 0;
 }
 
-/* The button is still held. */
+/* Whether the button is still held. */
 int cPl14::cPl14_Keyck_sp_0()
 {
     if (padBit & PL_PAD_BIT_SPECIAL)

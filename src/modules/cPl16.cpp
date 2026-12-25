@@ -1,3 +1,4 @@
+/* Houjo ("Orwik" in the English texts): fights with a spear that has several points. */
 #include "cObj.h"
 #include "cPl16.h"
 #include "cScrSet.h"
@@ -126,7 +127,7 @@ void cPl16::r0_init()
     effect_sys.emi_set(PL_EFF_KAGE_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_KNEE_R)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
 }
 
-/* Eight blows. */
+/* A combo of eight attacks. */
 void cPl16::r1_lAttack()
 {
     u32 motionNo;
@@ -192,7 +193,7 @@ void cPl16::r1_lAttackBack()
     }
 }
 
-/* A blow in the air; begun on the way down it lifts it a little. */
+/* An attack in the air; started on the way down, it lifts the player a little. */
 void cPl16::r1_lAttackJump()
 {
     plStatus |= PL_STATUS_ATTACK;
@@ -237,7 +238,7 @@ void cPl16::r1_lAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
-/* The heavy blow in the air. */
+/* The heavy attack in the air. */
 void cPl16::r1_hAttackJump()
 {
     plStatus |= PL_STATUS_ATTACK;
@@ -264,7 +265,7 @@ void cPl16::r1_hAttackJump()
                 rno2++;
         }
         break;
-    case 2: /* the blow: down to the ground */
+    case 2: /* the attack: down to the ground */
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LOOP, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP);
@@ -325,7 +326,7 @@ void cPl16::r1_hAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
-/* The eight blows of the light attack one after the other, without a way back between them. */
+/* The eight attacks of the light combo one after the other, without a way back between them. */
 void cPl16::r1_Attack_ryuha0()
 {
     u32 motionNo;
@@ -333,21 +334,21 @@ void cPl16::r1_Attack_ryuha0()
     plStatus |= PL_STATUS_RYUHA;
     setAttackType(CPL_ATK_TYPE_RYUHA0);
     switch (rno2) {
-    case 0: /* where the row begins */
+    case 0: /* start of the combo */
         attackStep = 0;
         plPadInputClear();
         rno2 = 1;
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
         resetWepMove();
         /* fall through */
-    case 1: /* the next blow */
+    case 1: /* the next attack */
         motionNo = PL_MOT_L_ATTACK + attackStep * 2;
         rno2++;
         motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
         attackStep++;
         timer = 0;
         /* fall through */
-    case 2: /* at its end back to 1, after the eighth it is over */
+    case 2: /* at its end back to 1; the eighth is the last */
         plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
@@ -361,7 +362,7 @@ void cPl16::r1_Attack_ryuha0()
             if (motionNo != PL_MOT_L_ATTACK_8 || frame < 55.0f) {
                 effect_sys.emi_set(EFF_RYUHA0_WEP, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0,
                                    cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-                timer %= 3; /* a slip: nothing counts it up, the effect comes in each frame */
+                timer %= 3; /* a slip: nothing counts it up, the effect starts every frame */
                 if (timer == 0)
                     effect_sys.emi_set(EFF_RYUHA0_WEP_2, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0,
                                        cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);

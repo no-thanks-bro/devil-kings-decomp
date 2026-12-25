@@ -1,3 +1,5 @@
+/* Tadakatsu ("Iron OX" in the English texts): fights with a giant spear and with four modes, in which he runs
+   faster, has shields, shoots, or hurts whoever is near. */
 #include "cObj.h"
 #include "cPl13.h"
 #include "cScrSet.h"
@@ -22,7 +24,7 @@
 enum
 {
     MOT_WIND = 130,
-    MOT_WIND_RUN = 131, /* three of them: cPl13::mode_step */
+    MOT_WIND_RUN = 131, /* three of them, chosen by cPl13::mode_step */
     MOT_WIND_END = 134,
     MOT_FOREST = 140,
     MOT_FOREST_END = 141,
@@ -39,7 +41,7 @@ enum
 enum
 {
     EFF_WIND = 0x3D3,
-    EFF_WIND_WEP = 0x3D4, /* the three of the wind: cPl13::mode_step */
+    EFF_WIND_WEP = 0x3D4, /* one of three, chosen by cPl13::mode_step */
     EFF_WIND_BODY = 0x3D5,
     EFF_MOUNTAIN_WEP = 0x3D9,
     EFF_MOUNTAIN = 0x3DA,
@@ -79,9 +81,9 @@ enum
 
 enum
 {
-    MODE_TIME = 1200, /* so many frames a mode lasts */
+    MODE_TIME = 1200, /* duration of a mode in frames */
     RYUHA_FOREST = 1,
-    SEQ_NO_KEY = 0x8000000 /* the button for the next blow does not count yet */
+    SEQ_NO_KEY = 0x8000000 /* the button for the next attack does not count yet */
 };
 
 static ATK_PARAM atkParam[] = {
@@ -190,7 +192,7 @@ void cPl13::CreateWeapon()
     }
 }
 
-/* What each frame needs: the mode with what it changes and its end (style 9), its effects, and the sounds of the machine. */
+/* Every frame: the mode with what it changes and its end (special attack 9), the effects, and the sounds of the player. */
 void cPl13::plCk()
 {
     ckPlFlagBits &= ~CK_FOREST_START;
@@ -301,8 +303,8 @@ void cPl13::plCk()
     }
 }
 
-/* What hits without a step of its own: the second attack, the mountain, the shots of the fire during the second attack.
-   Then the effect of the weapon. */
+/* Attacks that are independent of the state: the second attack, the mountain mode, and the shots that the fire mode
+   adds to the second attack. Then the effect of the weapon. */
 void cPl13::seqFreeChk(u32 seq)
 {
     if (nowAttackType == CPL_ATK_TYPE_L2 && (seq & PL_SEQ_EFF_3)) {
@@ -384,7 +386,7 @@ void cPl13::seqFreeChk(u32 seq)
     }
 }
 
-/* The effect of the weapons 2, 4 and 5. flag: CK_WEP_EFF, or CK_WEP_EFF_EVENT in a scene. */
+/* The effect of the weapons 2, 4 and 5. flag: CK_WEP_EFF, or CK_WEP_EFF_EVENT in a cutscene. */
 void cPl13::AttrWepEffSet(u32 flag)
 {
     u32 effNo;
@@ -420,7 +422,7 @@ void cPl13::AttrWepEffSet(u32 flag)
     }
 }
 
-/* Takes it away again. Called only when the flag is set, so wepKind is one of the three. */
+/* Removes the effect. Called only when the flag is set, so wepKind is one of the three. */
 void cPl13::AttrWepEffDel(u32 flag)
 {
     u32 effNo;
@@ -541,7 +543,7 @@ void cPl13::r0_init()
     effect_sys.emi_set(PL_EFF_BIG_KAGE_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_KNEE_R)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
 }
 
-/* Eight blows; the fourth one hits the ground. */
+/* A combo of eight attacks; the fourth one hits the ground. */
 void cPl13::r1_lAttack()
 {
     switch (rno2) {
@@ -604,7 +606,7 @@ void cPl13::r1_lAttackBack()
     }
 }
 
-/* It strikes again and again as long as the button is hit; seqFreeChk() does the blows. */
+/* Attacks again and again as long as the button is pressed; seqFreeChk() makes the hits. */
 void cPl13::r1_l2Attack()
 {
     setAttackType(CPL_ATK_TYPE_L2);
@@ -624,14 +626,14 @@ void cPl13::r1_l2Attack()
                 rno2++;
         }
         break;
-    case 2: /* the blows, one in each round of the motion */
+    case 2: /* the attacks, one in each round of the motion */
         rno2++;
         motion.setMotion(motionPtr, MOT_L2_ATTACK_LOOP, NULL, 0, sequencePtr, MOT_L2_ATTACK_LOOP, 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
         timer = 0;
         timer2 = 0;
         /* fall through */
-    case 3: /* at the end of a round: button hit behind the blow = once more, else 4 */
+    case 3: /* at the end of a round: button pressed after the attack = once more, else 4 */
         plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_LOOP) {
@@ -673,7 +675,7 @@ void cPl13::r1_l2Attack()
     }
 }
 
-/* Another blow shall follow. */
+/* Whether another attack follows. */
 int cPl13::cPl13_Keyck_l2Attack_0()
 {
     if (padBitTrg & PL_PAD_BIT_ATTACK_2)
@@ -686,7 +688,7 @@ void cPl13::r1_l2AttackBack()
     pl_to_normal();
 }
 
-/* A blow in the air; begun on the way down it lifts him a little. */
+/* An attack in the air; started on the way down, it lifts the player a little. */
 void cPl13::r1_lAttackJump()
 {
     switch (rno2) {
@@ -728,7 +730,7 @@ void cPl13::r1_lAttackJump()
     }
 }
 
-/* The heavy blow in the air. */
+/* The heavy attack in the air. */
 void cPl13::r1_hAttackJump()
 {
     switch (rno2) {
@@ -753,7 +755,7 @@ void cPl13::r1_hAttackJump()
                 rno2++;
         }
         break;
-    case 2: /* the blow: down to the ground */
+    case 2: /* the attack: down to the ground */
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LOOP, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP);
@@ -800,7 +802,7 @@ void cPl13::r1_hAttackJump()
     }
 }
 
-/* The wind begins: it runs faster. */
+/* Starts the wind mode: the player runs faster. */
 void cPl13::r1_Attack_ryuha0()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -850,7 +852,7 @@ void cPl13::r1_Attack_ryuha0()
     checkPadChangeAction(&seq);
 }
 
-/* The forest begins: shields protect it. */
+/* Starts the forest mode: shields protect the player. */
 void cPl13::r1_Attack_ryuha1()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -899,7 +901,7 @@ void cPl13::r1_Attack_ryuha1()
     checkPadChangeAction(&seq);
 }
 
-/* The fire begins: the second attack shoots too (seqFreeChk). */
+/* Starts the fire mode: the second attack shoots too (seqFreeChk). */
 void cPl13::r1_Attack_ryuha2()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -939,7 +941,7 @@ void cPl13::r1_Attack_ryuha2()
     checkPadChangeAction(&seq);
 }
 
-/* The mountain begins: it is slow and cannot jump, but no blow stops it, and it hurts who comes near. */
+/* Starts the mountain mode: the player is slow and cannot jump, but no hit interrupts him, and enemies near him are hurt. */
 void cPl13::r1_Attack_ryuha3()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -990,7 +992,7 @@ void cPl13::r1_Attack_ryuha3()
     checkPadChangeAction(&seq);
 }
 
-/* The mode ends. */
+/* Ends the mode. */
 void cPl13::r1_Attack_ryuha9()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1049,8 +1051,9 @@ void cPl13::r1_Attack_ryuha9()
     checkPadChangeAction(&seq);
 }
 
-/* A blow in front of it (frames 57 to 59) and one that reaches far (frames 61 to 67), then things fall from the sky in front of
-   the camera (frames 245 to 415), and a last blow that reaches farther still (frames 424 to 432). */
+/* An attack in front of the player (frames 57 to 59) and one with a long range (frames 61 to 67); then things fall
+   from the sky in front of the camera (frames 245 to 415), and the last attack has the longest range (frames 424 to
+   432). */
 void cPl13::r1_spCombo()
 {
     plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;
@@ -1247,7 +1250,7 @@ void cPl13::r1_spCombo()
     }
 }
 
-/* In the wind it runs with a motion of its own. */
+/* In the wind mode the player runs with another motion. */
 int cPl13::get_run_motNo()
 {
     int motionNo = PL_MOT_RUN;
@@ -1257,7 +1260,7 @@ int cPl13::get_run_motNo()
     return motionNo;
 }
 
-/* The computer uses the forest again only while it lasts. */
+/* The AI does not use the forest while another mode is active. */
 int cPl13::plRyuhaOkCk(u8 no)
 {
     if (check_EmPl()) {

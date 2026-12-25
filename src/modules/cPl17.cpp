@@ -1,3 +1,4 @@
+/* Mouri ("Kahz" in the English texts): fights with a whip of several strands. */
 #include "cObj.h"
 #include "cPl17.h"
 #include "cScrSet.h"
@@ -116,7 +117,7 @@ void cPl17::r0_init()
     effect_sys.emi_set(PL_EFF_KAGE_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_KNEE_R)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
 }
 
-/* Eight blows. */
+/* A combo of eight attacks. */
 void cPl17::r1_lAttack()
 {
     switch (rno2) {
@@ -175,7 +176,7 @@ void cPl17::r1_lAttackBack()
     }
 }
 
-/* A blow in the air; begun on the way down it lifts it a little. */
+/* An attack in the air; started on the way down, it lifts the player a little. */
 void cPl17::r1_lAttackJump()
 {
     plStatus |= PL_STATUS_ATTACK;
@@ -220,7 +221,7 @@ void cPl17::r1_lAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
-/* The heavy blow in the air. */
+/* The heavy attack in the air. */
 void cPl17::r1_hAttackJump()
 {
     plStatus |= PL_STATUS_ATTACK;
@@ -247,7 +248,7 @@ void cPl17::r1_hAttackJump()
                 rno2++;
         }
         break;
-    case 2: /* the blow: down to the ground */
+    case 2: /* the attack: down to the ground */
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LOOP, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP);
@@ -307,7 +308,7 @@ void cPl17::r1_hAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
-/* The eight blows of the light attack one after the other, without a way back between them. */
+/* The eight attacks of the light combo one after the other, without a way back between them. */
 void cPl17::r1_Attack_ryuha0()
 {
     u32 motionNo;
@@ -315,21 +316,21 @@ void cPl17::r1_Attack_ryuha0()
     plStatus |= PL_STATUS_RYUHA;
     setAttackType(CPL_ATK_TYPE_RYUHA0);
     switch (rno2) {
-    case 0: /* where the row begins */
+    case 0: /* start of the combo */
         attackStep = 0;
         plPadInputClear();
         rno2 = 1;
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
         resetWepMove();
         /* fall through */
-    case 1: /* the next blow */
+    case 1: /* the next attack */
         motionNo = PL_MOT_L_ATTACK + attackStep * 2;
         rno2++;
         motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
         attackStep++;
         timer = 0;
         /* fall through */
-    case 2: /* at its end back to 1, after the eighth it is over */
+    case 2: /* at its end back to 1; the eighth is the last */
         plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {

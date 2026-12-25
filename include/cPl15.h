@@ -40,16 +40,16 @@ public:
 
     enum /* cPl::ckPlFlagBits */
     {
-        CK_RYUHA4 = 0x1, /* the whirlwind of the style 4 is there */
-        CK_RYUHA0 = 0x2, /* the style 0 runs: its effects are there */
+        CK_RYUHA4 = 0x1, /* the whirlwind of special attack 4 exists */
+        CK_RYUHA0 = 0x2, /* special attack 0 runs: its effects exist */
         CK_CHAIN_R = 0x4, /* the chains are drawn */
         CK_CHAIN_L = 0x8,
         CK_WEP_EFF_R = 0x10, /* the effect of each weapon */
         CK_WEP_EFF_L = 0x20,
-        CK_WEP_EFF_EVENT_R = 0x40, /* the same in a scene */
+        CK_WEP_EFF_EVENT_R = 0x40, /* the same in a cutscene */
         CK_WEP_EFF_EVENT_L = 0x80,
-        CK_ARMOR = 0x100, /* the pieces of armor of the style 5 are there */
-        CK_COMBO_TIMER_STOP = 0x200 /* the style 0 has stopped the time of the combo */
+        CK_ARMOR = 0x100, /* the pieces of armor of special attack 5 exist */
+        CK_COMBO_TIMER_STOP = 0x200 /* special attack 0 has stopped the combo timer */
     };
     enum
     {
@@ -57,8 +57,8 @@ public:
     };
     enum /* plWep */
     {
-        WEP_KAGE = 2, /* its three doubles (cPlWep1505) */
-        WEP_WING = 5, /* the wings with which it glides (cPlWep1507) */
+        WEP_KAGE = 2, /* the player's three doubles (cPlWep1505) */
+        WEP_WING = 5, /* the bird that carries the player while gliding (cPlWep1507) */
         WEP_ARMOR = 6 /* the pieces of armor (cPlWep1500) */
     };
 
@@ -69,10 +69,10 @@ public:
 
     u8 field_0x16f0[0x4]; /* 0x16F0: not used */
     s16 armorTime;        /* 0x16F4: frames until the armor is gone */
-    u8 nextAtkOk;         /* 0x16F6: the next light attack in the air can follow */
-    s8 hitRyuha3Time;     /* 0x16F7: frames after a blow in which it can vanish */
-    s8 armorOnNum;        /* 0x16F8: how many of them are drawn */
-    s8 armorNum;          /* 0x16F9: how many there shall be, all or none (not cPl::armorNum) */
+    u8 nextAtkOk;         /* 0x16F6: 1 = the next light attack in the air can follow */
+    s8 hitRyuha3Time;     /* 0x16F7: frames after a hit in which the player can vanish */
+    s8 armorOnNum;        /* 0x16F8: number of pieces that are drawn */
+    s8 armorNum;          /* 0x16F9: number of pieces there should be: all or none (not cPl::armorNum) */
     /* size 0x1700 */
 };
 
