@@ -7,7 +7,8 @@
 
 class ATK_CK_WORK;
 
-/* The object in the left hand of cPl06: its sheath (GUESS). */
+/* In the left hand of cPl06: the empty sheath while the sword is drawn. Of the weapons 1 to 5 also the sheath with
+   the sword in it (weapon 5: a bunch of roses). */
 class cPlWep0601 : public cPlWep
 {
 public:

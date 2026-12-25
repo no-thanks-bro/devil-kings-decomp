@@ -7,7 +7,7 @@
 
 class ATK_CK_WORK;
 
-/* The wings with which cPl09 glides. */
+/* The dark bird that carries cPl09 while he glides. */
 class cPlWep0907 : public cPlWep
 {
 public:

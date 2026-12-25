@@ -7,7 +7,7 @@
 
 class ATK_CK_WORK;
 
-/* The weapon of cPl16 to cPl20. cPl16 has a second one with subKind 1: a plate on his left shoulder. */
+/* The weapon of cPl16 to cPl20; subKind 1: the plate on the left shoulder of cPl16. */
 class cPlWep1600 : public cPlWep
 {
 public:

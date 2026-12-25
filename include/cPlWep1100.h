@@ -7,6 +7,7 @@
 
 class ATK_CK_WORK;
 
+/* The weapons of cPl11. subKind 0: the cannons in his hands; 1: the book of his special attack 1; 2: the gun on a stand of his super combo. */
 class cPlWep1100 : public cPlWep
 {
 public:

@@ -7,7 +7,7 @@
 
 class ATK_CK_WORK;
 
-/* The weapon of cPl00. The one of kind 5 has a motion of its own that is repeated. */
+/* The spear of cPl00. Weapon 5, a swordfish, has a motion of its own that is repeated. */
 class cPlWep0000 : public cPlWep
 {
 public:

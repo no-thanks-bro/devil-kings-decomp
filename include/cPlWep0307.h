@@ -7,7 +7,7 @@
 
 class ATK_CK_WORK;
 
-/* The objects that appear in special attack 3 of cPl03; subKind: the number of the object. */
+/* The triangles that fly around cPl03 in his special attack 3; subKind: the number of the triangle. */
 class cPlWep0307 : public cPlWep
 {
 public:

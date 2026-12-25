@@ -1,4 +1,4 @@
-/* The sheath with the sword in it, in the left hand of cPl06 while the sword is not drawn. */
+/* The sheath with the sword in it, in the left hand of cPl06 while the sword is not drawn; of weapon 0 only. */
 #include "cObj.h"
 #include "cPlWep0602.h"
 #include "cScrSet.h"

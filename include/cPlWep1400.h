@@ -7,7 +7,7 @@
 
 class ATK_CK_WORK;
 
-/* The weapon of cPl14. */
+/* The sword of cPl14. */
 class cPlWep1400 : public cPlWep
 {
 public:

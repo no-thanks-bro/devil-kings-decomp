@@ -39,7 +39,7 @@ public:
     enum LOG_MODE
     {
         LOG_NO_DISP = 1,        /* does not make the log visible */
-        LOG_REPEAT_NO_DISP = 2, /* ignored if it is the same as the last one */
+        LOG_REPEAT_NO_DISP = 2, /* does not make the log visible if it repeats the last line */
         LOG_NO_PRINT = 4        /* is not sent to the developers' PC */
     };
     enum

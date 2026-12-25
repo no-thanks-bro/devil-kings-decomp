@@ -7,7 +7,7 @@
 
 class ATK_CK_WORK;
 
-/* The two guns of cPl04. */
+/* The two guns of cPl04; also the hits of her kicks and punches. */
 class cPlWep0400 : public cPlWep
 {
 public:

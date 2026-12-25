@@ -7,7 +7,7 @@
 
 class ATK_CK_WORK;
 
-/* The weapon of cPl05. */
+/* The axe of cPl05. */
 class cPlWep0500 : public cPlWep
 {
 public:
@@ -24,8 +24,8 @@ public:
         rno2 = 0;
     }
 
-    int effTime;         /* 0xB80: frames, for the sparks */
-    int effOn;           /* 0xB84: 1 = the normal effects of the weapon are active, not those of an event */
+    int effTime;         /* 0xB80: counts the frames, for the sparks of weapon 2 */
+    int effOn;           /* 0xB84: 1 = the effects of the weapon are those for the battle, 0 = those for a cutscene */
     /* size 0xB90 */
 };
 

@@ -7,7 +7,7 @@
 
 class ATK_CK_WORK;
 
-/* The hammer of cPl08. subKind 1: it fights without it, and only its hands hit. */
+/* The hammer of cPl08. subKind 1: it is put away, and the bare hand hits instead. */
 class cPlWep0800 : public cPlWep
 {
 public:
@@ -27,7 +27,7 @@ public:
         rno2 = 0;
     }
 
-    f32 partsScale;      /* 0xB80: current size */
+    f32 partsScale;      /* 0xB80: current size of the hammer or of its head, 1 = normal */
     /* size 0xB90 */
 };
 

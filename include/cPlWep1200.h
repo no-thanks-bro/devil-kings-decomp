@@ -7,7 +7,7 @@
 
 class ATK_CK_WORK;
 
-/* The weapon of cPl12; subKind 1: a second one in the left hand, visible only when the sequence of the player shows it. */
+/* The great sword of cPl12; subKind 1: the jar in his left hand, visible only while the sequence of the player asks for it. */
 class cPlWep1200 : public cPlWep
 {
 public:

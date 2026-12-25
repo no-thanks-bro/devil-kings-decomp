@@ -7,7 +7,7 @@
 
 class ATK_CK_WORK;
 
-/* The bird that carries cPl15 while she glides. */
+/* The white owl that carries cPl15 while she glides. */
 class cPlWep1507 : public cPlWep
 {
 public:

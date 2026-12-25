@@ -7,7 +7,7 @@
 
 class ATK_CK_WORK;
 
-/* The two weapons of cPl15; subKind 1: a piece of armour of special attack 5. */
+/* The two throwing blades of cPl15; subKind 1: a piece of the armour of her special attack 5. */
 class cPlWep1500 : public cPlWep
 {
 public:

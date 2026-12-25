@@ -7,6 +7,7 @@
 
 class ATK_CK_WORK;
 
+/* The swords of cPl01: the one he always holds, and the other five that appear when he fights with all six. */
 class cPlWep0100 : public cPlWep
 {
 public:

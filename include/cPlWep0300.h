@@ -7,7 +7,7 @@
 
 class ATK_CK_WORK;
 
-/* The weapon in the right hand of cPl03. */
+/* The sword of cPl03, in his right hand. */
 class cPlWep0300 : public cPlWep
 {
 public:

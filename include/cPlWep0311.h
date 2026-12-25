@@ -7,7 +7,7 @@
 
 class ATK_CK_WORK;
 
-/* The cloak while he guards or dodges (cPl03::WEP_CLOAK_GUARD). */
+/* The cloak of cPl03 while he guards or dodges (cPl03::WEP_CLOAK_GUARD). */
 class cPlWep0311 : public cPlWep
 {
 public:

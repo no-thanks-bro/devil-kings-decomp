@@ -8,6 +8,8 @@
 
 class ATK_CK_WORK;
 
+/* The three doubles of cPl09: they repeat what he does (special attack 5), stand around him in the super combo, and one is the
+   whirlwind of the special attack 4. */
 class cPlWep0905 : public cPlWep
 {
 public:
@@ -42,7 +44,7 @@ public:
         MOT_DATA_MAX = 1,
         POS_DATA_MAX = 1
     };
-    /* A past action of the player that a double repeats now. */
+    /* A motion that the player has started and the double starts after its delay. */
     struct MOT_DATA
     {
         int motionNo; /* 0x0 */
@@ -67,7 +69,7 @@ public:
     s8 posGetTimer;                 /* 0xB8B */
     MOT_DATA motData[MOT_DATA_MAX]; /* 0xB8C */
     POS_DATA posData[POS_DATA_MAX]; /* 0xBA0 */
-    f32 appX;                       /* 0xBC0: distance from the player while it appears */
+    f32 appX;                       /* 0xBC0: position relative to the player while it appears */
     f32 appZ;                       /* 0xBC4 */
     f32 appSpeed;                   /* 0xBC8 */
     s16 appTimer;                   /* 0xBCC */

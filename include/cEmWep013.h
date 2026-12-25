@@ -5,6 +5,7 @@
 #include "cEmWep.h"
 #include "vec.h"
 
+/* What some enemies have on their backs: a kite, wings or a banner. */
 class cEmWep013 : public cEmWep
 {
 public:

@@ -1,4 +1,5 @@
-/* The empty sheath of cPl14, in her left hand while the sword is drawn. */
+/* In the left hand of cPl14: the empty sheath while the sword is drawn. Of the weapons 1 to 5 also the sheath with the sword
+   in it (weapon 5: a pot). */
 #include "cObj.h"
 #include "cPlWep1401.h"
 #include "cScrSet.h"

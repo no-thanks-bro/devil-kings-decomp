@@ -6,6 +6,7 @@
 
 class cEm17;
 
+/* The bomb of an EM_TYPE_BOMB (cEm17). */
 class cEmWep010 : public cEmWep
 {
 public:

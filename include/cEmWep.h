@@ -8,6 +8,7 @@
 
 class cEmBase;
 
+/* Base of the weapons that the enemies hold. */
 class cEmWep : public cEnemy
 {
 public:
@@ -15,7 +16,7 @@ public:
     {
         R0_INIT = 0,
         R0_MOVE = 1,
-        R0_DIE = 3 /* its owner is dead */
+        R0_DIE = 3 /* the owner is dead; also when a shield has broken or a flying ninja has landed */
     };
     enum
     {
@@ -46,7 +47,7 @@ public:
     u8 field_0x654[0xC]; /* 0x654: padding */
     VEC atkPos[ATK_POS_MAX]; /* 0x660: the points that hit, relative to the first joint */
     u32 atkPosNum;       /* 0x680 */
-    int motNo;           /* 0x684: number of its motion, the same as that of its owner */
+    int motNo;           /* 0x684: number of its motion: that of its owner, or 0 if it has none with that number */
     f32 atkRange;        /* 0x688 */
     f32 fallSpeed;       /* 0x68C: falling distance per frame */
     u8 field_0x690[0x4]; /* 0x690: not used */

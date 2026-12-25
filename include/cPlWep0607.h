@@ -7,7 +7,7 @@
 
 class ATK_CK_WORK;
 
-/* An object at the position of the player that starts to move when a hit makes him flinch (PL_MOT_DM_13). Never created. */
+/* An object at the position of the player that starts its motion during one of his damage motions (PL_MOT_DM_13). Nothing creates it. */
 class cPlWep0607 : public cPlWep
 {
 public:

@@ -5,6 +5,7 @@
 #include "cEmWep.h"
 #include "vec.h"
 
+/* The swords, spears, bows, guns, horns and ninja blades of the soldiers and generals. */
 class cEmWep000 : public cEmWep
 {
 public:

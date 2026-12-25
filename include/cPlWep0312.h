@@ -7,7 +7,7 @@
 
 class ATK_CK_WORK;
 
-/* The cloak in special attacks 1 and 4 and in the super combo, where it also hits (cPl03::WEP_CLOAK_STYLE). */
+/* The cloak of cPl03 in his special attacks 1 and 4 and in his super combo, where it also hits (cPl03::WEP_CLOAK_STYLE). */
 class cPlWep0312 : public cPlWep
 {
 public:

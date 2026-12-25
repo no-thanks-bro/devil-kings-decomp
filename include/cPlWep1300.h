@@ -7,6 +7,7 @@
 
 class ATK_CK_WORK;
 
+/* The weapons of cPl13: his lance and those that belong to his modes and his super combo. */
 class cPlWep1300 : public cPlWep
 {
 public:
@@ -14,8 +15,8 @@ public:
     {
         KIND_WEP = 0,
         KIND_MODE = 1,  /* changes its shape with the mode of the player */
-        KIND_SP = 2,    /* visible only in the super combo */
-        KIND_SHIELD = 3 /* one of the shields that circle around him in the forest mode */
+        KIND_SP = 2,    /* the wheel, visible only in the super combo */
+        KIND_SHIELD = 3 /* one of the four shields of the forest mode, on his arms */
     };
 
     cPlWep1300();

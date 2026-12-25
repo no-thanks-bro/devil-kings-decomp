@@ -7,6 +7,7 @@
 
 class ATK_CK_WORK;
 
+/* The three doubles of cPl15: they attack in the super combo, and one is the whirlwind of the special attack 4. */
 class cPlWep1505 : public cPlWep
 {
 public:

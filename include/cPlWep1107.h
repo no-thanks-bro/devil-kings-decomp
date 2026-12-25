@@ -7,7 +7,7 @@
 
 class ATK_CK_WORK;
 
-/* The pieces of armour that fly around cPl11 in special attack 4; subKind: the number of the piece. */
+/* The small angels that fly around cPl11 as armour in his special attack 4; subKind: the number of the angel. */
 class cPlWep1107 : public cPlWep
 {
 public:

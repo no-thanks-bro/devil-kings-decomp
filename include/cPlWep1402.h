@@ -7,7 +7,7 @@
 
 class ATK_CK_WORK;
 
-/* The other object in the left hand of cPl14: the sheath with the weapon in it (GUESS). */
+/* In the left hand of cPl14: the sheath with the sword in it, of weapon 0 only (the others: cPlWep1401). */
 class cPlWep1402 : public cPlWep
 {
 public:

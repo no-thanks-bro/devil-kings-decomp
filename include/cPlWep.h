@@ -20,7 +20,7 @@ public:
     enum /* wepStatus */
     {
         WEP_STATUS_DAMAGE = 1,    /* it was hit: dmInfoWork */
-        WEP_STATUS_OWN_ATTACK = 2 /* uses ownAttackType instead of the type of the player's attack */
+        WEP_STATUS_OWN_ATTACK = 2 /* uses ownAttackType and ownAttackStep instead of the player's attack */
     };
     enum /* wepFlag: for one frame */
     {
@@ -76,14 +76,14 @@ public:
     u8 hitSe;                                /* 0x64E */
     u8 field_0x64f[0x1];                     /* 0x64F: padding */
     union {
-        s16 ownMotion; /* 0x650: 1 = it moves by itself (a chain, a cloth), not with the player. cPl04: its bullets
-                          also target allies */
-        s16 effWait;   /* cPlWep1107: frames until its effect appears again */
+        s16 ownMotion; /* 0x650: state or counter of its own motion or effect, different for each weapon. cPl04: 1 =
+                          its bullets also target allies */
+        s16 effWait;   /* cPlWep1107: counts the frames; its effect appears in every third one */
     };
-    s16 ownMotionTime;                       /* 0x652: counter of ownMotion: frames or motions */
+    s16 ownMotionTime;                       /* 0x652: a second value beside ownMotion, for example its time */
     s16 eventEffOn;                          /* 0x654: 1 = the weapon has its effect in a cutscene (cPlWep0100) */
-    s16 seReq;                               /* 0x656: 1 = the player shall play its sound */
-    int initEnd;                             /* 0x658: 1 = Initialize() has run; a second call does nothing */
+    s16 seReq;                               /* 0x656: 1 = the player shall play its sound; cPlWep1005 and cPlWep1300 keep another value here */
+    int initEnd;                             /* 0x658: 1 = Initialize() has run; commonInitialize() and keep_AttackTbl() then do nothing */
     cPl *parentPl;                           /* 0x65C */
     DAMAGE_WORK dmInfoWork;                  /* 0x660: the last attack that hit the weapon */
     int attackNum;                           /* 0x6C0 */
@@ -100,7 +100,7 @@ public:
     /* size 0xB80 */
 };
 
-/* Sets a hit point of a weapon (keep_AttackTbl): the joint, the range and the position on the joint. */
+/* Sets an attack point of a weapon (keep_AttackTbl): the joint, the range and the position on the joint. */
 static inline void setAttackTbl(cPlWep *wep, int no, int partsNo, f32 range, f32 x, f32 y, f32 z)
 {
     wep->attackPartsNo[no] = partsNo;

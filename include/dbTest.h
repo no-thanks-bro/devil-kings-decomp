@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-/* The base class of the developers' menus. x and y are screen positions, size is the text size. */
+/* The base class of the developers' menus. */
 class dbTest
 {
 public:

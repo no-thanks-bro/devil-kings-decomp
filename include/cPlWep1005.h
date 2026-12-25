@@ -7,7 +7,7 @@
 
 class ATK_CK_WORK;
 
-/* The pieces of armour that fly around cPl10 in special attack 4; subKind: the number of the piece. */
+/* The skulls that fly around cPl10 as armour in his special attack 4; subKind: the number of the skull. */
 class cPlWep1005 : public cPlWep
 {
 public:

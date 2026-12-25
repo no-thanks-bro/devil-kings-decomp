@@ -4,6 +4,7 @@
 #include "types.h"
 #include "cEmWep.h"
 
+/* The rock that an EM_TYPE_IWA holds. */
 class cEmWep003 : public cEmWep
 {
 public:

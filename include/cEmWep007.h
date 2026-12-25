@@ -4,6 +4,7 @@
 #include "types.h"
 #include "cEmWep.h"
 
+/* The wooden box on the back of an EM_TYPE_NIGE. */
 class cEmWep007 : public cEmWep
 {
 public:

@@ -4,6 +4,7 @@
 #include "types.h"
 #include "cEmWep.h"
 
+/* The heavy weapons of the large soldiers. */
 class cEmWep015 : public cEmWep
 {
 public:
