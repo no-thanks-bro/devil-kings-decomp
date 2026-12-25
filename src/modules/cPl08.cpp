@@ -440,7 +440,7 @@ void cPl08::r1_l2Attack()
             if (motion.moveMotion() == _Motion::STATE_END)
                 pl_to_normal();
             u32 seq = motion.getSeqFlag(MOTION_HALF_0);
-            int motNo = motion.getMotionNo(MOTION_HALF_0); /* FAKE: nothing uses it, it only changes registers */
+            int motNo = motion.getMotionNo(MOTION_HALF_0); /* FAKE: not used; the game reads a value here for nothing, which one is not known */
             checkPadChangeAction(&seq);
         }
         if (motFramePassCheck(29.0f) == 1) {
@@ -1040,7 +1040,7 @@ void cPl08::r1_Attack_ryuha5()
                 throwSeCnt = 0;
                 plSeReq3D(PL_SE_BANK_USERYUHA, 2, target);
             }
-            u8 cnt = throwSeCnt; /* FAKE: nothing uses it, it only keeps frameCnt in its register */
+            u8 cnt = throwSeCnt; /* FAKE: not used; the game reads a value here for nothing, which one is not known */
         }
         if (frameCnt % 4 == 0)
             effect_sys.emi_set(EFF_RYUHA5, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);

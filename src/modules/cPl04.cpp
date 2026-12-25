@@ -291,7 +291,7 @@ void cPl04::r0_init()
 void cPl04::r1_lAttack()
 {
     u8 motionNo;
-    int no; /* FAKE: side and number go through one more variable, only for the registers */
+    int no; /* FAKE: holds first the side and then the number of the motion; without it other registers are used */
 
     plStatus |= PL_STATUS_L_ATTACK | PL_STATUS_ATTACK;
     switch (rno2) {

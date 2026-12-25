@@ -1275,15 +1275,13 @@ int CalcTotalClut()
     return total;
 }
 
-/* FAKE: the sum is kept in the parameter; a variable of its own takes another register. */
 int Get_clut_addr(int kind, int no)
 {
-    int owner = kind;
-    kind = VinfoSub[owner].clutNo;
-    no -= kind;
+    no -= VinfoSub[kind].clutNo;
+    int size = VinfoSub[kind].clutNo;
     for (no--; no >= 0; no--)
-        kind += clutInfo[owner][no];
-    return VinfoSub[VRAM_CLUT].addr + kind;
+        size += clutInfo[kind][no];
+    return VinfoSub[VRAM_CLUT].addr + size;
 }
 
 int Get_clut_addr16(int kind, u32 no, u32 page)

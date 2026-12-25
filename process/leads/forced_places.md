@@ -33,6 +33,24 @@ Match values of `tools/try.py`; "without" = the forced line simply left out.
 - Not looked at, other lanes held them: Damage, cEmGroupInfo, cEnemyHuman, the rooms, the players, the menus, libgs.
 - cWeaponSelect type09 (`cell`), once more: the index through a cast, `& 3`, set inside of the brackets, in `i`, `no % 4`, a pointer to the row: 49 to 94.4%. The table's address needs its own register there ($a1).
 - cMemoryCard, cGallery: a variable that another file uses too must not be declared `extern` in a header that its owner includes: the order of `.bss` follows the first declaration. So `MPoly` is declared in cTitle, and `mcapp.h` has a guard.
+
+## 25 December, second pass: what each forced form does to the compiler
+
+- Solved: sub_vram (one macro for each member of a packet, used everywhere, `SET_POINT(&disp->bar[i].pos[0], ..)`; a long place with a sum of floats first into a local), libgs `Get_clut_addr` (the member read twice).
+- No mark any more: cMemory (a jump to the end that three cases share), `room_TimeEffect` of r007 and r009 (`time = 230; time += gameFrame;` has nothing forced in it). A local for `gameFrame` in front of each sum 94%, 24 other forms at most 81%.
+- cMotion2 `pkMtnALLOffsetToPhysicalAddress`, mc `mcSetFileWorkArea`: in the scheduler's table `lbu` has rank 4, `addiu` 2; only the edge of a loop between them turns it. A real loop around the first `for` 57%, around both 86%, around the second one, `for (;;)`, the
+  pointer set in the `for`, a reference to the array: 97.7%.
+- Damage `attack_ck`: the compiler moves all tests at the top of `do { } while (0)` to its end, up to the next loop; so the first `cse` no longer sees the reads of `emflg` in one stretch and `gcse` joins them (`$a0`, `$a1` change places). The inner loop stops that
+  after the second test. All tests in one `if` 89 to 96.7%, the first ones in the `while`, nested, a block or a local for `emflg`: 96.6%. Next: what else ends the moving after `isHit`.
+- main `MainGsSetDefDBuffDc`: the forced one is a constant of 32 bits, the other one of 8, so they are not joined; every constant written into the field is of 8 bits.
+- cEmGroupInfo `move_act_wait`: nine forms of a real loop, all 88 to 89%: it aligns the inner loops (three `nop`) and the counter takes the register of `this`.
+- cPl `plCameraReq`: the variable leaves only the `lui` of the address in front of the `if`. `switch`, the other order, a local for the place, `return` first: 51 to 87.5%.
+- cPl04 `r1_lAttack`: 24 forms (types, one variable for each block, an inline function, `legNo` for all): 98.3% at best, always the same 8 registers.
+- cPl08: in `r1_l2Attack` any value read there matches, `getFrame()` too. In `r1_Attack_ryuha5` a statement must stand behind the inner `if`, else `gcse` has no place for its read of `frameCnt`; eleven forms of the `if` 95 to 97.5%.
+- sub_mori `cQue::push`: a flag `top` for both ways into the block: `int top = priority == TOP; if (!top) { search; top = now == first; }` 88.5% (one of the two jumps falls into place), set in both arms 65 to 89%: the comparison leaves an `xor`; `switch` with
+  `case TOP` behind the search, `do { } while (0)` with `break`, `prev == ITEM_NONE`: 44 to 77%.
+- Traces only, they stay: cEnemyHuman, cPlMain, cPl02, CockpitParts_Counter, cVram.
+- cCamera `set_motion_frame`, `data = NULL;`: something sets the pointer again between the reads of `file->track[]` and the four starts of the lists, and nobody reads it. `data = file->track;` matches too. Excluded: the pointer used on as the start of any of the four lists, as `value` or as the cursor, `motion` read again.
 - cCamera `set_motion_frame`, `data = NULL;`: something sets the pointer again between the reads of `file->track[]` and the four starts of the lists, and nobody reads it. `data = file->track;` matches too. Excluded: the pointer used on as the start of any of the four lists, as `value` or as the cursor, `motion` read again. Ten more forms (`file` set in both arms of an `if`, `file` alone, a helper that copies `track[]`, `data` or a `u8 *` as the start of the lists, a loop, a pointer to `track`): 33 to 71%, 71% is the function without the line.
 - libgs `MappingT32`, `tex0 = 0;` in front of `tex0 |= ...`: not marked, the value is used; `tex0 = 0;` in the `default` of the switch matches too.
 - Menus, 25 December, `permute.py` (5 minutes each, 1,200 to 2,500 versions) from the version without the forced line. Nothing better than the start: cOption `move_Confirm` with the end written twice (97.4%), cStageSelect `init` without the three `bit = 1` (96.3%),

@@ -96,7 +96,7 @@ void *cMemory::allocHeap(u32 size, HEAP_KIND kind, u32 no, int align, const char
         chainMemoryList(heap, size, no, kind, file, line, alloc_count);
         heap->now = heap->now + size + sizeof(MEMORY_HEADER);
         break;
-    /* FAKE: the two `goto`s; the three kinds share the code behind the last one */
+    /* three heaps of pieces of the same size: only the size differs */
     case HEAP_PARTS:
         pitch = PARTS_PITCH;
         goto pieces;
@@ -237,7 +237,7 @@ u32 cMemory::getHeapRest(HEAP_KIND kind)
     case HEAP_FIXED:
         rest = heap->size - (heap->now - heap->start);
         break;
-    /* FAKE: the two `goto`s; the three kinds share the code behind the last one */
+    /* three heaps of pieces of the same size: only the size differs */
     case HEAP_PARTS:
         pitch = PARTS_PITCH;
         goto pieces;

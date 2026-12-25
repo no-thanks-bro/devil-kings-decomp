@@ -12,8 +12,10 @@
 /* The start of a packet, for its address. */
 #define SET_PACKET(p, kind) ((p)->tag = OT_IS_PACKET, (p)->code = (kind))
 #define SET_SPRITE(p) (SET_PACKET(p, PRIM_SPRT), (p)->clut = 0)
-/* FAKE: the colour of a packet, written through a pointer to it: the plain member gives other addresses */
+/* The four parts of the colour of a packet, as one word. */
 #define SET_RGBA(p, value) (*(u32 *)&(p)->rgba = (value))
+/* A corner of a packet; place: as SCREEN_XY() makes it. */
+#define SET_POINT(p, place, depth) ((p)->xy = (place), (p)->z = (depth))
 #define TEXTURE_UV(u, v) ((u) << 4 | (v) << 20)
 #define SET_UV(vertex, u, v) ((vertex)->uv = TEXTURE_UV(u, v))
 #define RGBA(r, g, b, a) ((r) | (g) << 8 | (b) << 16 | (a) << 24)
@@ -47,19 +49,6 @@ u32 X0;
 u32 Y0;
 u32 X1;
 u32 Y1;
-
-/* xy as SCREEN_XY() makes it. */
-static inline void setPoint(GS_POINT *point, u32 xy, u32 z)
-{
-    point->xy = xy;
-    point->z = z;
-}
-
-static inline void setPoint(GS_VERTEX *point, u32 xy, u32 z)
-{
-    point->xy = xy;
-    point->z = z;
-}
 
 void Mem_win_disp(VRAMVIEW2 *view)
 {
@@ -136,118 +125,86 @@ void Main_win_init(VRAMVIEW_DISPLAY *disp)
     for (u32 i = 0; i < VRAMVIEW_CONTROL::LEVEL_MAX; i++) {
         SET_PACKET(&disp->pixelFrame[i], PRIM_LINE_F5);
         SET_RGBA(&disp->pixelFrame[i], 0xFF808080);
-        setPoint(&disp->pixelFrame[i].pos[0], SCREEN_XY(pix_ofs[i][0] - 1, pix_ofs[i][1] - 2), 0xFFF8);
-        setPoint(&disp->pixelFrame[i].pos[1], SCREEN_XY(pix_ofs[i][0] + 256 / scale, pix_ofs[i][1] - 2), 0xFFF8);
-        setPoint(&disp->pixelFrame[i].pos[2], SCREEN_XY(pix_ofs[i][0] + 256 / scale, pix_ofs[i][1] + 256 / scale), 0xFFF8);
-        setPoint(&disp->pixelFrame[i].pos[3], SCREEN_XY(pix_ofs[i][0] - 1, pix_ofs[i][1] + 256 / scale), 0xFFF8);
-        setPoint(&disp->pixelFrame[i].pos[4], SCREEN_XY(pix_ofs[i][0] - 1, pix_ofs[i][1] - 2), 0xFFF8);
+        SET_POINT(&disp->pixelFrame[i].pos[0], SCREEN_XY(pix_ofs[i][0] - 1, pix_ofs[i][1] - 2), 0xFFF8);
+        SET_POINT(&disp->pixelFrame[i].pos[1], SCREEN_XY(pix_ofs[i][0] + 256 / scale, pix_ofs[i][1] - 2), 0xFFF8);
+        SET_POINT(&disp->pixelFrame[i].pos[2], SCREEN_XY(pix_ofs[i][0] + 256 / scale, pix_ofs[i][1] + 256 / scale), 0xFFF8);
+        SET_POINT(&disp->pixelFrame[i].pos[3], SCREEN_XY(pix_ofs[i][0] - 1, pix_ofs[i][1] + 256 / scale), 0xFFF8);
+        SET_POINT(&disp->pixelFrame[i].pos[4], SCREEN_XY(pix_ofs[i][0] - 1, pix_ofs[i][1] - 2), 0xFFF8);
 
         SET_PACKET(&disp->pixelBack[i], PRIM_TILE);
         SET_RGBA(&disp->pixelBack[i], 0x80000000);
-        setPoint(&disp->pixelBack[i].pos[0], SCREEN_XY(pix_ofs[i][0], pix_ofs[i][1]), 0xFFF8);
-        setPoint(&disp->pixelBack[i].pos[1], SCREEN_XY(pix_ofs[i][0] + 256 / scale, pix_ofs[i][1] + 256 / scale), 0xFFF8);
+        SET_POINT(&disp->pixelBack[i].pos[0], SCREEN_XY(pix_ofs[i][0], pix_ofs[i][1]), 0xFFF8);
+        SET_POINT(&disp->pixelBack[i].pos[1], SCREEN_XY(pix_ofs[i][0] + 256 / scale, pix_ofs[i][1] + 256 / scale), 0xFFF8);
 
         SET_PACKET(&disp->barFrameY[i], PRIM_LINE_F5);
         SET_RGBA(&disp->barFrameY[i], 0xFF404040);
-        setPoint(&disp->barFrameY[i].pos[0], SCREEN_XY(scrlbar_ofs[i][0], scrlbar_ofs[i][1] - 2), 0xFFF8);
-        setPoint(&disp->barFrameY[i].pos[1], SCREEN_XY(scrlbar_ofs[i][0] + 20 / scale, scrlbar_ofs[i][1] - 2), 0xFFF8);
-        setPoint(&disp->barFrameY[i].pos[2], SCREEN_XY(scrlbar_ofs[i][0] + 20 / scale, scrlbar_ofs[i][1] + 256 / scale), 0xFFF8);
-        setPoint(&disp->barFrameY[i].pos[3], SCREEN_XY(scrlbar_ofs[i][0], scrlbar_ofs[i][1] + 256 / scale), 0xFFF8);
-        setPoint(&disp->barFrameY[i].pos[4], SCREEN_XY(scrlbar_ofs[i][0], scrlbar_ofs[i][1] - 2), 0xFFF8);
+        SET_POINT(&disp->barFrameY[i].pos[0], SCREEN_XY(scrlbar_ofs[i][0], scrlbar_ofs[i][1] - 2), 0xFFF8);
+        SET_POINT(&disp->barFrameY[i].pos[1], SCREEN_XY(scrlbar_ofs[i][0] + 20 / scale, scrlbar_ofs[i][1] - 2), 0xFFF8);
+        SET_POINT(&disp->barFrameY[i].pos[2], SCREEN_XY(scrlbar_ofs[i][0] + 20 / scale, scrlbar_ofs[i][1] + 256 / scale), 0xFFF8);
+        SET_POINT(&disp->barFrameY[i].pos[3], SCREEN_XY(scrlbar_ofs[i][0], scrlbar_ofs[i][1] + 256 / scale), 0xFFF8);
+        SET_POINT(&disp->barFrameY[i].pos[4], SCREEN_XY(scrlbar_ofs[i][0], scrlbar_ofs[i][1] - 2), 0xFFF8);
 
         SET_PACKET(&disp->barFrameX[i], PRIM_LINE_F5);
         SET_RGBA(&disp->barFrameX[i], 0xFF404040);
-        setPoint(&disp->barFrameX[i].pos[0], SCREEN_XY(scrlbar_ofs[i][2] - 1, scrlbar_ofs[i][3]), 0xFFF8);
-        setPoint(&disp->barFrameX[i].pos[1], SCREEN_XY(scrlbar_ofs[i][2] + 256 / scale, scrlbar_ofs[i][3]), 0xFFF8);
-        setPoint(&disp->barFrameX[i].pos[2], SCREEN_XY(scrlbar_ofs[i][2] + 256 / scale, scrlbar_ofs[i][3] + 20 / scale), 0xFFF8);
-        setPoint(&disp->barFrameX[i].pos[3], SCREEN_XY(scrlbar_ofs[i][2] - 1, scrlbar_ofs[i][3] + 20 / scale), 0xFFF8);
-        setPoint(&disp->barFrameX[i].pos[4], SCREEN_XY(scrlbar_ofs[i][2] - 1, scrlbar_ofs[i][3]), 0xFFF8);
+        SET_POINT(&disp->barFrameX[i].pos[0], SCREEN_XY(scrlbar_ofs[i][2] - 1, scrlbar_ofs[i][3]), 0xFFF8);
+        SET_POINT(&disp->barFrameX[i].pos[1], SCREEN_XY(scrlbar_ofs[i][2] + 256 / scale, scrlbar_ofs[i][3]), 0xFFF8);
+        SET_POINT(&disp->barFrameX[i].pos[2], SCREEN_XY(scrlbar_ofs[i][2] + 256 / scale, scrlbar_ofs[i][3] + 20 / scale), 0xFFF8);
+        SET_POINT(&disp->barFrameX[i].pos[3], SCREEN_XY(scrlbar_ofs[i][2] - 1, scrlbar_ofs[i][3] + 20 / scale), 0xFFF8);
+        SET_POINT(&disp->barFrameX[i].pos[4], SCREEN_XY(scrlbar_ofs[i][2] - 1, scrlbar_ofs[i][3]), 0xFFF8);
         scale *= 2;
     }
 
-    disp->titleBack.tag = OT_IS_PACKET;
-    disp->titleBack.code = PRIM_TILE;
-    disp->titleBack.rgba = 0xFF606060;
-    disp->titleBack.pos[0].xy = SCREEN_XY(26, 9);
-    disp->titleBack.pos[0].z = 0xFFF8;
-    disp->titleBack.pos[1].xy = SCREEN_XY(361, 71);
-    disp->titleBack.pos[1].z = 0xFFF8;
+    SET_PACKET(&disp->titleBack, PRIM_TILE);
+    SET_RGBA(&disp->titleBack, 0xFF606060);
+    SET_POINT(&disp->titleBack.pos[0], SCREEN_XY(26, 9), 0xFFF8);
+    SET_POINT(&disp->titleBack.pos[1], SCREEN_XY(361, 71), 0xFFF8);
 
-    disp->titleFrame.tag = OT_IS_PACKET;
-    disp->titleFrame.code = PRIM_LINE_F5;
-    disp->titleFrame.rgba = 0xFFFFFFFF;
-    disp->titleFrame.pos[0].xy = SCREEN_XY(25, 7);
-    disp->titleFrame.pos[0].z = 0xFFF8;
-    disp->titleFrame.pos[1].xy = SCREEN_XY(361, 7);
-    disp->titleFrame.pos[1].z = 0xFFF8;
-    disp->titleFrame.pos[2].xy = SCREEN_XY(361, 71);
-    disp->titleFrame.pos[2].z = 0xFFF8;
-    disp->titleFrame.pos[3].xy = SCREEN_XY(25, 71);
-    disp->titleFrame.pos[3].z = 0xFFF8;
-    disp->titleFrame.pos[4].xy = SCREEN_XY(25, 7);
-    disp->titleFrame.pos[4].z = 0xFFF8;
+    SET_PACKET(&disp->titleFrame, PRIM_LINE_F5);
+    SET_RGBA(&disp->titleFrame, 0xFFFFFFFF);
+    SET_POINT(&disp->titleFrame.pos[0], SCREEN_XY(25, 7), 0xFFF8);
+    SET_POINT(&disp->titleFrame.pos[1], SCREEN_XY(361, 7), 0xFFF8);
+    SET_POINT(&disp->titleFrame.pos[2], SCREEN_XY(361, 71), 0xFFF8);
+    SET_POINT(&disp->titleFrame.pos[3], SCREEN_XY(25, 71), 0xFFF8);
+    SET_POINT(&disp->titleFrame.pos[4], SCREEN_XY(25, 7), 0xFFF8);
 
-    disp->infoBack.tag = OT_IS_PACKET;
-    disp->infoBack.code = PRIM_TILE;
-    disp->infoBack.rgba = 0xFF606060;
-    disp->infoBack.pos[0].xy = SCREEN_XY(177, 130);
-    disp->infoBack.pos[0].z = 0xFFFD;
-    disp->infoBack.pos[1].xy = SCREEN_XY(408, 352);
-    disp->infoBack.pos[1].z = 0xFFFD;
+    SET_PACKET(&disp->infoBack, PRIM_TILE);
+    SET_RGBA(&disp->infoBack, 0xFF606060);
+    SET_POINT(&disp->infoBack.pos[0], SCREEN_XY(177, 130), 0xFFFD);
+    SET_POINT(&disp->infoBack.pos[1], SCREEN_XY(408, 352), 0xFFFD);
 
-    disp->infoFrame.tag = OT_IS_PACKET;
-    disp->infoFrame.code = PRIM_LINE_F5;
-    disp->infoFrame.rgba = 0xFFFFFFFF;
-    disp->infoFrame.pos[0].xy = SCREEN_XY(176, 128);
-    disp->infoFrame.pos[0].z = 0xFFFD;
-    disp->infoFrame.pos[1].xy = SCREEN_XY(408, 128);
-    disp->infoFrame.pos[1].z = 0xFFFD;
-    disp->infoFrame.pos[2].xy = SCREEN_XY(408, 352);
-    disp->infoFrame.pos[2].z = 0xFFFD;
-    disp->infoFrame.pos[3].xy = SCREEN_XY(176, 352);
-    disp->infoFrame.pos[3].z = 0xFFFD;
-    disp->infoFrame.pos[4].xy = SCREEN_XY(176, 128);
-    disp->infoFrame.pos[4].z = 0xFFFD;
+    SET_PACKET(&disp->infoFrame, PRIM_LINE_F5);
+    SET_RGBA(&disp->infoFrame, 0xFFFFFFFF);
+    SET_POINT(&disp->infoFrame.pos[0], SCREEN_XY(176, 128), 0xFFFD);
+    SET_POINT(&disp->infoFrame.pos[1], SCREEN_XY(408, 128), 0xFFFD);
+    SET_POINT(&disp->infoFrame.pos[2], SCREEN_XY(408, 352), 0xFFFD);
+    SET_POINT(&disp->infoFrame.pos[3], SCREEN_XY(176, 352), 0xFFFD);
+    SET_POINT(&disp->infoFrame.pos[4], SCREEN_XY(176, 128), 0xFFFD);
 }
 
 void Color_edit_win_init(VRAMVIEW_DISPLAY *disp)
 {
-    disp->colorCursor.tag = OT_IS_PACKET;
-    disp->colorCursor.code = PRIM_LINE_F5;
-    disp->colorCursor.rgba = 0xFFFF;
+    SET_PACKET(&disp->colorCursor, PRIM_LINE_F5);
+    SET_RGBA(&disp->colorCursor, 0xFFFF);
 
-    disp->rgbaCursor.tag = OT_IS_PACKET;
-    disp->rgbaCursor.code = PRIM_LINE_F5;
-    disp->rgbaCursor.rgba = 0xFFFF;
+    SET_PACKET(&disp->rgbaCursor, PRIM_LINE_F5);
+    SET_RGBA(&disp->rgbaCursor, 0xFFFF);
 
-    disp->color[0].tag = OT_IS_PACKET;
-    disp->color[0].code = PRIM_TILE;
-    disp->color[0].pos[0].xy = SCREEN_XY(344, 258);
-    disp->color[0].pos[0].z = 0xFFFB;
-    disp->color[0].pos[1].xy = SCREEN_XY(384, 298);
-    disp->color[0].pos[1].z = 0xFFFB;
+    SET_PACKET(&disp->color[0], PRIM_TILE);
+    SET_POINT(&disp->color[0].pos[0], SCREEN_XY(344, 258), 0xFFFB);
+    SET_POINT(&disp->color[0].pos[1], SCREEN_XY(384, 298), 0xFFFB);
 
-    disp->colorBack.tag = OT_IS_PACKET;
-    disp->colorBack.code = PRIM_TILE;
-    disp->colorBack.rgba = 0xFF606060;
-    disp->colorBack.pos[0].xy = SCREEN_XY(200, 250);
-    disp->colorBack.pos[0].z = 0xFFFA;
-    disp->colorBack.pos[1].xy = SCREEN_XY(432, 394);
-    disp->colorBack.pos[1].z = 0xFFFA;
+    SET_PACKET(&disp->colorBack, PRIM_TILE);
+    SET_RGBA(&disp->colorBack, 0xFF606060);
+    SET_POINT(&disp->colorBack.pos[0], SCREEN_XY(200, 250), 0xFFFA);
+    SET_POINT(&disp->colorBack.pos[1], SCREEN_XY(432, 394), 0xFFFA);
 
-    disp->colorFrame.tag = OT_IS_PACKET;
-    disp->colorFrame.code = PRIM_LINE_F5;
-    disp->colorFrame.rgba = 0xFFFFFFFF;
-    disp->colorFrame.pos[0].xy = SCREEN_XY(199, 248);
-    disp->colorFrame.pos[0].z = 0xFFFA;
-    disp->colorFrame.pos[1].xy = SCREEN_XY(432, 248);
-    disp->colorFrame.pos[1].z = 0xFFFA;
-    disp->colorFrame.pos[2].xy = SCREEN_XY(432, 394);
-    disp->colorFrame.pos[2].z = 0xFFFA;
-    disp->colorFrame.pos[3].xy = SCREEN_XY(199, 394);
-    disp->colorFrame.pos[3].z = 0xFFFA;
-    disp->colorFrame.pos[4].xy = SCREEN_XY(199, 248);
-    disp->colorFrame.pos[4].z = 0xFFFA;
+    SET_PACKET(&disp->colorFrame, PRIM_LINE_F5);
+    SET_RGBA(&disp->colorFrame, 0xFFFFFFFF);
+    SET_POINT(&disp->colorFrame.pos[0], SCREEN_XY(199, 248), 0xFFFA);
+    SET_POINT(&disp->colorFrame.pos[1], SCREEN_XY(432, 248), 0xFFFA);
+    SET_POINT(&disp->colorFrame.pos[2], SCREEN_XY(432, 394), 0xFFFA);
+    SET_POINT(&disp->colorFrame.pos[3], SCREEN_XY(199, 394), 0xFFFA);
+    SET_POINT(&disp->colorFrame.pos[4], SCREEN_XY(199, 248), 0xFFFA);
 }
 
 void Vramview_ctrl(VRAMVIEW_CONTROL *ctrl)
@@ -516,9 +473,7 @@ void Pixel_disp(VRAMVIEW2 *view)
 
     ctrl->tex[0].tex0Field = Vinfo[ctrl->page].tex0Field;
     *(sceGsTex1 *)&ctrl->tex[0].tex1 = *(sceGsTex1 *)&Vinfo[ctrl->page].tex1;
-    disp->pixel[0].tag = OT_IS_PACKET;
-    disp->pixel[0].code = PRIM_SPRT;
-    disp->pixel[0].clut = 0;
+    SET_SPRITE(&disp->pixel[0]);
     ctrl->height = 1 << ctrl->tex[0].tex0Field.TH;
     ctrl->width = ctrl->tex[0].tex0Field.TBW * 64;
     ctrl->levelMax = ((sceGsTex1 *)&ctrl->tex[0].tex1)->MXL;
@@ -571,11 +526,9 @@ void Pixel_disp(VRAMVIEW2 *view)
 
     disp->pixel[0].vtx[0].uv = TEXTURE_UV(U0, V0);
     disp->pixel[0].vtx[1].uv = TEXTURE_UV(U1, V1);
-    disp->pixel[0].rgba = 0x80808080;
-    disp->pixel[0].vtx[0].pos.xy = SCREEN_XY(X0 + 20, Y0 + 100);
-    disp->pixel[0].vtx[0].pos.z = 0xFFF8;
-    disp->pixel[0].vtx[1].pos.xy = SCREEN_XY(X1 + 20, Y1 + 100);
-    disp->pixel[0].vtx[1].pos.z = 0xFFF8;
+    SET_RGBA(&disp->pixel[0], 0x80808080);
+    SET_POINT(&disp->pixel[0].vtx[0].pos, SCREEN_XY(X0 + 20, Y0 + 100), 0xFFF8);
+    SET_POINT(&disp->pixel[0].vtx[1].pos, SCREEN_XY(X1 + 20, Y1 + 100), 0xFFF8);
 
     ctrl->isIndex = (u8)(ctrl->tex[0].tex0Field.PSM >> 5) ^ ((u8)(ctrl->tex[0].tex0Field.PSM >> 4) & 1);
     if (ctrl->isIndex) {
@@ -587,8 +540,7 @@ void Pixel_disp(VRAMVIEW2 *view)
             ctrl->tex[0].tex0Field.CBP = Vinfo[ctrl->clutPage].tex0Field.CBP + ctrl->clutPageNo * (4 - (Vinfo[ctrl->clutPage].tex0Field.CPSM & 3));
             ctrl->tex[0].tex0Field.CSA = 0;
             ctrl->tex[0].tex0Field.CLD = 1;
-            ctrl->clutLoad[0].tag = OT_IS_PACKET;
-            ctrl->clutLoad[0].code = PACKET_REG_CODE(SCE_GS_TEX0_2);
+            SET_PACKET(&ctrl->clutLoad[0], PACKET_REG_CODE(SCE_GS_TEX0_2));
             ctrl->clutLoad[0].data = ctrl->tex[0].tex0;
             ctrl->tex[0].tex0Field.PSM = Vinfo[ctrl->page].tex0Field.PSM;
             ctrl->tex[0].tex0Field.CLD = 0;
@@ -596,21 +548,16 @@ void Pixel_disp(VRAMVIEW2 *view)
         }
     }
     if (ctrl->alphaDisp) {
-        disp->alphaBack[0].tag = OT_IS_PACKET;
-        disp->alphaBack[0].code = PRIM_TILE;
-        disp->alphaBack[0].rgba = 0x80808080;
-        disp->alphaBack[0].pos[0].xy = SCREEN_XY(X0 + 20, Y0 + 100);
-        disp->alphaBack[0].pos[0].z = 0xFFF8;
-        disp->alphaBack[0].pos[1].xy = SCREEN_XY(X1 + 20, Y1 + 100);
-        disp->alphaBack[0].pos[1].z = 0xFFF8;
+        SET_PACKET(&disp->alphaBack[0], PRIM_TILE);
+        SET_RGBA(&disp->alphaBack[0], 0x80808080);
+        SET_POINT(&disp->alphaBack[0].pos[0], SCREEN_XY(X0 + 20, Y0 + 100), 0xFFF8);
+        SET_POINT(&disp->alphaBack[0].pos[1], SCREEN_XY(X1 + 20, Y1 + 100), 0xFFF8);
         disp->pixel[0].code |= PRIM_BLEND;
         ctrl->tex[0].tex0Field.TCC = 1;
         ctrl->tex[0].tex0Field.TFX = 0;
-        ctrl->texA.tag = OT_IS_PACKET;
-        ctrl->texA.code = PACKET_REG_CODE(REG_TEXA);
+        SET_PACKET(&ctrl->texA, PACKET_REG_CODE(REG_TEXA));
         ctrl->texA.data = (u64)0x80 << 32;
-        ctrl->alpha[0].tag = OT_IS_PACKET;
-        ctrl->alpha[0].code = PACKET_REG_CODE(SCE_GS_ALPHA_2);
+        SET_PACKET(&ctrl->alpha[0], PACKET_REG_CODE(SCE_GS_ALPHA_2));
         ctrl->alpha[0].data = SCE_GS_SET_ALPHA(1, 2, 0, 2, 0);
     }
 
@@ -639,24 +586,18 @@ void Scrollbar_disp(VRAMVIEW2 *view)
     VRAMVIEW_DISPLAY *disp = &view->disp;
 
     if (ctrl->scrollBar & VRAMVIEW_CONTROL::SCROLL_BAR_X) {
-        disp->barX[0].tag = OT_IS_PACKET;
-        disp->barX[0].code = PRIM_TILE;
-        disp->barX[0].rgba = 0xFF404040;
-        disp->barX[0].pos[0].xy = SCREEN_XY((int)(ctrl->scrollX * (256.0 / ctrl->width)) + 20, 356);
-        disp->barX[0].pos[0].z = 0xFFF8;
-        disp->barX[0].pos[1].xy = SCREEN_XY((int)((ctrl->scrollX + ctrl->zoomX * 32) * (256.0 / ctrl->width)) + 20, 376);
-        disp->barX[0].pos[1].z = 0xFFF8;
+        SET_PACKET(&disp->barX[0], PRIM_TILE);
+        SET_RGBA(&disp->barX[0], 0xFF404040);
+        SET_POINT(&disp->barX[0].pos[0], SCREEN_XY((int)(ctrl->scrollX * (256.0 / ctrl->width)) + 20, 356), 0xFFF8);
+        SET_POINT(&disp->barX[0].pos[1], SCREEN_XY((int)((ctrl->scrollX + ctrl->zoomX * 32) * (256.0 / ctrl->width)) + 20, 376), 0xFFF8);
         AddPrim(Sys.ot, &disp->barX[0].tag);
         AddPrim(Sys.ot, &disp->barFrameX[0].tag);
     }
     if (ctrl->scrollBar & VRAMVIEW_CONTROL::SCROLL_BAR_Y) {
-        disp->barY[0].tag = OT_IS_PACKET;
-        disp->barY[0].code = PRIM_TILE;
-        disp->barY[0].rgba = 0xFF404040;
-        disp->barY[0].pos[0].xy = SCREEN_XY(276, (int)(ctrl->scrollY * (256.0 / ctrl->height)) + 100);
-        disp->barY[0].pos[0].z = 0xFFF8;
-        disp->barY[0].pos[1].xy = SCREEN_XY(296, (int)((ctrl->scrollY + ctrl->zoomY * 32) * (256.0 / ctrl->height)) + 100);
-        disp->barY[0].pos[1].z = 0xFFF8;
+        SET_PACKET(&disp->barY[0], PRIM_TILE);
+        SET_RGBA(&disp->barY[0], 0xFF404040);
+        SET_POINT(&disp->barY[0].pos[0], SCREEN_XY(276, (int)(ctrl->scrollY * (256.0 / ctrl->height)) + 100), 0xFFF8);
+        SET_POINT(&disp->barY[0].pos[1], SCREEN_XY(296, (int)((ctrl->scrollY + ctrl->zoomY * 32) * (256.0 / ctrl->height)) + 100), 0xFFF8);
         AddPrim(Sys.ot, &disp->barY[0].tag);
         AddPrim(Sys.ot, &disp->barFrameY[0].tag);
     }
@@ -684,8 +625,8 @@ void MIPMAP_disp(VRAMVIEW2 *view)
         SET_UV(&disp->pixel[i].vtx[0], U0 / scale, V0 / scale);
         SET_UV(&disp->pixel[i].vtx[1], U1 / scale, V1 / scale);
         SET_RGBA(&disp->pixel[i], 0x80808080);
-        setPoint(&disp->pixel[i].vtx[0].pos, SCREEN_XY(pix_ofs[i][0] + X0 / scale, pix_ofs[i][1] + Y0 / scale), 0xFFF8);
-        setPoint(&disp->pixel[i].vtx[1].pos, SCREEN_XY(pix_ofs[i][0] + X1 / scale, pix_ofs[i][1] + Y1 / scale), 0xFFF8);
+        SET_POINT(&disp->pixel[i].vtx[0].pos, SCREEN_XY(pix_ofs[i][0] + X0 / scale, pix_ofs[i][1] + Y0 / scale), 0xFFF8);
+        SET_POINT(&disp->pixel[i].vtx[1].pos, SCREEN_XY(pix_ofs[i][0] + X1 / scale, pix_ofs[i][1] + Y1 / scale), 0xFFF8);
 
         if (ctrl->isIndex && !ctrl->is8bit) {
             ctrl->tex[i].tex0Field.PSM = SCE_GS_PSMT8;
@@ -701,8 +642,8 @@ void MIPMAP_disp(VRAMVIEW2 *view)
         if (ctrl->alphaDisp) {
             SET_PACKET(&disp->alphaBack[i], PRIM_TILE);
             SET_RGBA(&disp->alphaBack[i], 0x80808080);
-            setPoint(&disp->alphaBack[i].pos[0], SCREEN_XY(pix_ofs[i][0] + X0 / scale, pix_ofs[i][1] + Y0 / scale), 0xFFF8);
-            setPoint(&disp->alphaBack[i].pos[1], SCREEN_XY(pix_ofs[i][0] + X1 / scale, pix_ofs[i][1] + Y1 / scale), 0xFFF8);
+            SET_POINT(&disp->alphaBack[i].pos[0], SCREEN_XY(pix_ofs[i][0] + X0 / scale, pix_ofs[i][1] + Y0 / scale), 0xFFF8);
+            SET_POINT(&disp->alphaBack[i].pos[1], SCREEN_XY(pix_ofs[i][0] + X1 / scale, pix_ofs[i][1] + Y1 / scale), 0xFFF8);
             disp->pixel[i].code |= PRIM_BLEND;
             ctrl->tex[i].tex0Field.TCC = 1;
             ctrl->tex[i].tex0Field.TFX = 0;
@@ -727,18 +668,20 @@ void MIPMAP_disp(VRAMVIEW2 *view)
         if (ctrl->scrollBar & VRAMVIEW_CONTROL::SCROLL_BAR_X) {
             SET_PACKET(&disp->barX[i], PRIM_TILE);
             SET_RGBA(&disp->barX[i], 0xFF404040);
-            setPoint(&disp->barX[i].pos[0], SCREEN_XY(scrlbar_ofs[i][2] + (u32)(ctrl->scrollX / scale * (256.0 / ctrl->width)), scrlbar_ofs[i][3]), 0xFFF8);
-            setPoint(&disp->barX[i].pos[1], SCREEN_XY(scrlbar_ofs[i][2] + (u32)((ctrl->scrollX + ctrl->zoomX * 32) / scale * (256.0 / ctrl->width)),
-                                                   scrlbar_ofs[i][3] + 20 / scale), 0xFFF8);
+            u32 start = SCREEN_XY(scrlbar_ofs[i][2] + (u32)(ctrl->scrollX / scale * (256.0 / ctrl->width)), scrlbar_ofs[i][3]);
+            SET_POINT(&disp->barX[i].pos[0], start, 0xFFF8);
+            u32 end = SCREEN_XY(scrlbar_ofs[i][2] + (u32)((ctrl->scrollX + ctrl->zoomX * 32) / scale * (256.0 / ctrl->width)), scrlbar_ofs[i][3] + 20 / scale);
+            SET_POINT(&disp->barX[i].pos[1], end, 0xFFF8);
             AddPrim(Sys.ot, &disp->barX[i].tag);
             AddPrim(Sys.ot, &disp->barFrameX[i].tag);
         }
         if (ctrl->scrollBar & VRAMVIEW_CONTROL::SCROLL_BAR_Y) {
             SET_PACKET(&disp->barY[i], PRIM_TILE);
             SET_RGBA(&disp->barY[i], 0xFF404040);
-            setPoint(&disp->barY[i].pos[0], SCREEN_XY(scrlbar_ofs[i][0], scrlbar_ofs[i][1] + (u32)(ctrl->scrollY / scale * (256.0 / ctrl->height))), 0xFFF8);
-            setPoint(&disp->barY[i].pos[1], SCREEN_XY(scrlbar_ofs[i][0] + 20 / scale,
-                                                   scrlbar_ofs[i][1] + (u32)((ctrl->scrollY + ctrl->zoomY * 32) / scale * (256.0 / ctrl->height))), 0xFFF8);
+            u32 start = SCREEN_XY(scrlbar_ofs[i][0], scrlbar_ofs[i][1] + (u32)(ctrl->scrollY / scale * (256.0 / ctrl->height)));
+            SET_POINT(&disp->barY[i].pos[0], start, 0xFFF8);
+            u32 end = SCREEN_XY(scrlbar_ofs[i][0] + 20 / scale, scrlbar_ofs[i][1] + (u32)((ctrl->scrollY + ctrl->zoomY * 32) / scale * (256.0 / ctrl->height)));
+            SET_POINT(&disp->barY[i].pos[1], end, 0xFFF8);
             AddPrim(Sys.ot, &disp->barY[i].tag);
             AddPrim(Sys.ot, &disp->barFrameY[i].tag);
         }
@@ -793,40 +736,28 @@ void CLUT_disp(VRAMVIEW2 *view)
             SET_UV(&disp->clut[i + 3].vtx[0], no % 2 * 8, no / 2 * 2);
             SET_UV(&disp->clut[i + 3].vtx[1], no % 2 * 8 + ctrl->clutWidth, no / 2 * 2 + ctrl->clutHeight);
         }
-        setPoint(&disp->clut[i + 3].vtx[0].pos, SCREEN_XY(CLUT_X, i * ctrl->clutHeight * 3 + CLUT_Y), 0xFFF8);
-        setPoint(&disp->clut[i + 3].vtx[1].pos, SCREEN_XY(ctrl->clutWidth * 3 + CLUT_X, i * ctrl->clutHeight * 3 + CLUT_Y + ctrl->clutHeight * 3), 0xFFF8);
+        SET_POINT(&disp->clut[i + 3].vtx[0].pos, SCREEN_XY(CLUT_X, i * ctrl->clutHeight * 3 + CLUT_Y), 0xFFF8);
+        SET_POINT(&disp->clut[i + 3].vtx[1].pos, SCREEN_XY(ctrl->clutWidth * 3 + CLUT_X, i * ctrl->clutHeight * 3 + CLUT_Y + ctrl->clutHeight * 3), 0xFFF8);
         disp->clut[i + 3].tex = &ctrl->clutTex[i + 3];
         AddPrim(Sys.ot, &sprite->tag);
     }
 
-    disp->clutFrame.tag = OT_IS_PACKET;
-    disp->clutFrame.code = PRIM_LINE_F5;
-    disp->clutFrame.rgba = 0xFF808080;
-    disp->clutFrame.pos[0].xy = SCREEN_XY(CLUT_X - 1, CLUT_Y - 2 - ctrl->clutHeight * 9);
-    disp->clutFrame.pos[0].z = 0xFFF8;
-    disp->clutFrame.pos[1].xy = SCREEN_XY(ctrl->clutWidth * 3 + CLUT_X, CLUT_Y - 2 - ctrl->clutHeight * 9);
-    disp->clutFrame.pos[1].z = 0xFFF8;
-    disp->clutFrame.pos[2].xy = SCREEN_XY(ctrl->clutWidth * 3 + CLUT_X, ctrl->clutHeight * 12 + CLUT_Y);
-    disp->clutFrame.pos[2].z = 0xFFF8;
-    disp->clutFrame.pos[3].xy = SCREEN_XY(CLUT_X - 1, ctrl->clutHeight * 12 + CLUT_Y);
-    disp->clutFrame.pos[3].z = 0xFFF8;
-    disp->clutFrame.pos[4].xy = SCREEN_XY(CLUT_X - 1, CLUT_Y - 2 - ctrl->clutHeight * 9);
-    disp->clutFrame.pos[4].z = 0xFFF8;
+    SET_PACKET(&disp->clutFrame, PRIM_LINE_F5);
+    SET_RGBA(&disp->clutFrame, 0xFF808080);
+    SET_POINT(&disp->clutFrame.pos[0], SCREEN_XY(CLUT_X - 1, CLUT_Y - 2 - ctrl->clutHeight * 9), 0xFFF8);
+    SET_POINT(&disp->clutFrame.pos[1], SCREEN_XY(ctrl->clutWidth * 3 + CLUT_X, CLUT_Y - 2 - ctrl->clutHeight * 9), 0xFFF8);
+    SET_POINT(&disp->clutFrame.pos[2], SCREEN_XY(ctrl->clutWidth * 3 + CLUT_X, ctrl->clutHeight * 12 + CLUT_Y), 0xFFF8);
+    SET_POINT(&disp->clutFrame.pos[3], SCREEN_XY(CLUT_X - 1, ctrl->clutHeight * 12 + CLUT_Y), 0xFFF8);
+    SET_POINT(&disp->clutFrame.pos[4], SCREEN_XY(CLUT_X - 1, CLUT_Y - 2 - ctrl->clutHeight * 9), 0xFFF8);
     AddPrim(Sys.ot, &disp->clutFrame.tag);
 
-    disp->clutCursor.tag = OT_IS_PACKET;
-    disp->clutCursor.code = PRIM_LINE_F5;
-    disp->clutCursor.rgba = 0xFFFF;
-    disp->clutCursor.pos[0].xy = SCREEN_XY(CLUT_X - 1, CLUT_Y - 2);
-    disp->clutCursor.pos[0].z = 0xFFF9;
-    disp->clutCursor.pos[1].xy = SCREEN_XY(ctrl->clutWidth * 3 + CLUT_X, CLUT_Y - 2);
-    disp->clutCursor.pos[1].z = 0xFFF9;
-    disp->clutCursor.pos[2].xy = SCREEN_XY(ctrl->clutWidth * 3 + CLUT_X, ctrl->clutHeight * 3 + CLUT_Y);
-    disp->clutCursor.pos[2].z = 0xFFF9;
-    disp->clutCursor.pos[3].xy = SCREEN_XY(CLUT_X - 1, ctrl->clutHeight * 3 + CLUT_Y);
-    disp->clutCursor.pos[3].z = 0xFFF9;
-    disp->clutCursor.pos[4].xy = SCREEN_XY(CLUT_X - 1, CLUT_Y - 2);
-    disp->clutCursor.pos[4].z = 0xFFF9;
+    SET_PACKET(&disp->clutCursor, PRIM_LINE_F5);
+    SET_RGBA(&disp->clutCursor, 0xFFFF);
+    SET_POINT(&disp->clutCursor.pos[0], SCREEN_XY(CLUT_X - 1, CLUT_Y - 2), 0xFFF9);
+    SET_POINT(&disp->clutCursor.pos[1], SCREEN_XY(ctrl->clutWidth * 3 + CLUT_X, CLUT_Y - 2), 0xFFF9);
+    SET_POINT(&disp->clutCursor.pos[2], SCREEN_XY(ctrl->clutWidth * 3 + CLUT_X, ctrl->clutHeight * 3 + CLUT_Y), 0xFFF9);
+    SET_POINT(&disp->clutCursor.pos[3], SCREEN_XY(CLUT_X - 1, ctrl->clutHeight * 3 + CLUT_Y), 0xFFF9);
+    SET_POINT(&disp->clutCursor.pos[4], SCREEN_XY(CLUT_X - 1, CLUT_Y - 2), 0xFFF9);
     AddPrim(Sys.ot, &disp->clutCursor.tag);
 
     eprintf(208, 8, 8, PAGE_VVIEW, 7, "CBP 0x%04X", ctrl->tex[0].tex0Field.CBP);
@@ -844,10 +775,8 @@ void Color_edit_disp(VRAMVIEW2 *view)
     AddPrim(Sys.ot, &disp->colorBack.tag);
     AddPrim(Sys.ot, &disp->colorFrame.tag);
 
-    colorSprite.tag = OT_IS_PACKET;
-    colorSprite.code = PRIM_SPRT;
-    colorSprite.clut = 0;
-    colorSprite.rgba = 0x80808080;
+    SET_SPRITE(&colorSprite);
+    SET_RGBA(&colorSprite, 0x80808080);
     colorTex.tex0Field.TBP0 = ctrl->tex[0].tex0Field.CBP;
     colorTex.tex0Field.TBW = 1;
     colorTex.tex0Field.PSM = ctrl->tex[0].tex0Field.CPSM;
@@ -871,8 +800,8 @@ void Color_edit_disp(VRAMVIEW2 *view)
         colorSprite.vtx[0].uv = TEXTURE_UV(ctrl->clutNo % 2 * 8, ctrl->clutNo / 2 * 2);
         colorSprite.vtx[1].uv = TEXTURE_UV(ctrl->clutNo % 2 * 8 + ctrl->clutWidth, ctrl->clutNo / 2 * 2 + height);
     }
-    setPoint(&colorSprite.vtx[0].pos, SCREEN_XY(208, 258), 0xFFFB);
-    setPoint(&colorSprite.vtx[1].pos, SCREEN_XY(width * 8 + 208, height * 8 + 258), 0xFFFB);
+    SET_POINT(&colorSprite.vtx[0].pos, SCREEN_XY(208, 258), 0xFFFB);
+    SET_POINT(&colorSprite.vtx[1].pos, SCREEN_XY(width * 8 + 208, height * 8 + 258), 0xFFFB);
     colorSprite.tex = &colorTex;
     AddPrim(Sys.ot, &colorSprite.tag);
     Color_edit_cursol_disp(view);
@@ -921,27 +850,17 @@ void Color_edit_cursol_disp(VRAMVIEW2 *view)
         y = ctrl->colorY * 8 + 258;
         ctrl->colorNo = ctrl->colorX + row;
     }
-    disp->colorCursor.pos[0].xy = SCREEN_XY(x - 1, y - 2);
-    disp->colorCursor.pos[0].z = 0xFFFC;
-    disp->colorCursor.pos[1].xy = SCREEN_XY(x + 8, y - 2);
-    disp->colorCursor.pos[1].z = 0xFFFC;
-    disp->colorCursor.pos[2].xy = SCREEN_XY(x + 8, y + 8);
-    disp->colorCursor.pos[2].z = 0xFFFC;
-    disp->colorCursor.pos[3].xy = SCREEN_XY(x - 1, y + 8);
-    disp->colorCursor.pos[3].z = 0xFFFC;
-    disp->colorCursor.pos[4].xy = SCREEN_XY(x - 1, y - 2);
-    disp->colorCursor.pos[4].z = 0xFFFC;
+    SET_POINT(&disp->colorCursor.pos[0], SCREEN_XY(x - 1, y - 2), 0xFFFC);
+    SET_POINT(&disp->colorCursor.pos[1], SCREEN_XY(x + 8, y - 2), 0xFFFC);
+    SET_POINT(&disp->colorCursor.pos[2], SCREEN_XY(x + 8, y + 8), 0xFFFC);
+    SET_POINT(&disp->colorCursor.pos[3], SCREEN_XY(x - 1, y + 8), 0xFFFC);
+    SET_POINT(&disp->colorCursor.pos[4], SCREEN_XY(x - 1, y - 2), 0xFFFC);
     int rgbaY = (ctrl->rgbaNo * 2 + 10) * 8;
-    disp->rgbaCursor.pos[0].xy = SCREEN_XY(343, rgbaY + 244);
-    disp->rgbaCursor.pos[0].z = 0xFFFC;
-    disp->rgbaCursor.pos[1].xy = SCREEN_XY(384, rgbaY + 244);
-    disp->rgbaCursor.pos[1].z = 0xFFFC;
-    disp->rgbaCursor.pos[2].xy = SCREEN_XY(384, rgbaY + 254);
-    disp->rgbaCursor.pos[2].z = 0xFFFC;
-    disp->rgbaCursor.pos[3].xy = SCREEN_XY(343, rgbaY + 254);
-    disp->rgbaCursor.pos[3].z = 0xFFFC;
-    disp->rgbaCursor.pos[4].xy = SCREEN_XY(343, rgbaY + 244);
-    disp->rgbaCursor.pos[4].z = 0xFFFC;
+    SET_POINT(&disp->rgbaCursor.pos[0], SCREEN_XY(343, rgbaY + 244), 0xFFFC);
+    SET_POINT(&disp->rgbaCursor.pos[1], SCREEN_XY(384, rgbaY + 244), 0xFFFC);
+    SET_POINT(&disp->rgbaCursor.pos[2], SCREEN_XY(384, rgbaY + 254), 0xFFFC);
+    SET_POINT(&disp->rgbaCursor.pos[3], SCREEN_XY(343, rgbaY + 254), 0xFFFC);
+    SET_POINT(&disp->rgbaCursor.pos[4], SCREEN_XY(343, rgbaY + 244), 0xFFFC);
     AddPrim(Sys.ot, &disp->colorCursor.tag);
     AddPrim(Sys.ot, &disp->rgbaCursor.tag);
 }
@@ -1003,7 +922,7 @@ void Color_edit_win_disp(u8 *data, u8 is16bit, VRAMVIEW2 *view)
         if (color[i] <= 0)
             color[i] = 0;
     }
-    disp->color[0].rgba = RGBA(color[0], color[1], color[2], color[3]);
+    SET_RGBA(&disp->color[0], RGBA(color[0], color[1], color[2], color[3]));
     AddPrim(Sys.ot, &disp->color[0].tag);
 
     for (i = 0; i < 4; i++) {
@@ -1021,12 +940,9 @@ void Color_edit_win_disp(u8 *data, u8 is16bit, VRAMVIEW2 *view)
         if (i != 3)
             SET_RGBA(&disp->color[i + 1], RGBA(part[0], part[1], part[2], part[3]));
         else
-            disp->color[4].rgba = RGBA(part[3], part[3], part[3], part[3]);
-        /* FAKE: (&a)->b for a.b; it gives other addresses, as setPoint() does */
-        (&disp->color[i + 1].pos[0])->xy = SCREEN_XY(344, i * 16 + 326);
-        (&disp->color[i + 1].pos[0])->z = 0xFFFB;
-        (&disp->color[i + 1].pos[1])->xy = SCREEN_XY(color[i] * 40 / 255 + 344, i * 16 + 334);
-        (&disp->color[i + 1].pos[1])->z = 0xFFFB;
+            SET_RGBA(&disp->color[4], RGBA(part[3], part[3], part[3], part[3]));
+        SET_POINT(&disp->color[i + 1].pos[0], SCREEN_XY(344, i * 16 + 326), 0xFFFB);
+        SET_POINT(&disp->color[i + 1].pos[1], SCREEN_XY(color[i] * 40 / 255 + 344, i * 16 + 334), 0xFFFB);
         AddPrim(Sys.ot, &disp->color[i + 1].tag);
     }
 
