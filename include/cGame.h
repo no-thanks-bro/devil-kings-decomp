@@ -79,12 +79,39 @@ enum
     GALLERY_NONE = 0xFF
 };
 
+/* The lords: a place in PLAYER_STATUS::general; the first 16 are the characters too (PLAYER_STATUS). The names of CharacterNameTbl. */
+enum LORD
+{
+    LORD_TOSHIIE = 0,
+    LORD_MASAMUNE = 1,
+    LORD_YUKIMURA = 2,
+    LORD_NOBUNAGA = 3,
+    LORD_NOUHIME = 4,
+    LORD_SHINGEN = 5,
+    LORD_KENSHIN = 6,
+    LORD_RANMARU = 7,
+    LORD_ITSUKI = 8,
+    LORD_SASUKE = 9,
+    LORD_MITSUHIDE = 10,
+    LORD_XAVIER = 11,
+    LORD_SHIMADSU = 12,
+    LORD_TADAKATSU = 13,
+    LORD_MATSU = 14,
+    LORD_KASUGA = 15,
+    LORD_HOUJO = 16,
+    LORD_MOURI = 17,
+    LORD_TOKUGAWA = 18,
+    LORD_CHOSOGABE = 19,
+    LORD_IMAGAWA = 20,
+    LORD_NONE = 0xFF
+};
+
 /* A lord in the war of the story mode. */
 struct GENERAL_STATUS
 {
     u8 isAlive;     /* 0x00: GUESS */
     u8 field_0x01;  /* only set to 0 */
-    u8 master;      /* 0x02: GUESS: the lord he serves, 0xFF = none */
+    u8 master;      /* 0x02: GUESS: the lord he serves, LORD_NONE = none */
     u8 rank;        /* 0x03: his strength; a lord of the CPU attacks only stronger ones */
     u8 battleRate;  /* 0x04: of 16: how often he attacks in the battles of the CPU */
     u8 no;          /* 0x05 */
@@ -96,7 +123,7 @@ struct GENERAL_STATUS
 struct COUNTRY_STATUS
 {
     u8 no;          /* 0x00 */
-    u8 owner;       /* 0x01: the lord who holds it */
+    u8 owner;       /* 0x01: LORD: who holds it */
     u8 field_0x02;  /* only set to 0xFF, also when the owner changes */
     u8 field_0x03;  /* never used */
     int neighbourFlag; /* 0x04: a bit for each country next to it */
@@ -133,7 +160,7 @@ struct PLAYER_STATUS
     int countryFlag;                     /* 0x004: a bit for each country that he holds */
     int beatenLordFlag;                  /* 0x008: a bit for each lord that he has beaten */
     u8 lastLord[2];                      /* 0x00C: GUESS: who had the countries, for the two modes */
-    u8 resultLord[2];                    /* 0x00E: lastLord of the last result screen, for the messages after it; 0xFF = none */
+    u8 resultLord[2];                    /* 0x00E: lastLord of the last result screen, for the messages after it; LORD_NONE = none */
     u8 level;                            /* 0x010 */
     u8 battleNum[2];                     /* 0x011: rows of battle[] in use, for the two modes */
     u8 warNum[2];                        /* 0x013: GUESS: how often the war was won; the enemies get stronger */
@@ -144,7 +171,7 @@ struct PLAYER_STATUS
     u8 difficulty[2];                    /* 0x023 */
     u8 difficultyExtra[2];               /* 0x025 */
     u8 endingNum;                        /* 0x027: GUESS: how often he won the whole war */
-    u8 extraStage;                       /* 0x028: the stage of the battle that comes on top at the end of the war: 8 or 10, 0xFF = none */
+    u8 extraStage;                       /* 0x028: the battle that comes on top at the end of the war: STAGE_HONNOUJI_A, STAGE_HONNOUJI_B, STAGE_NONE */
     u8 progressNo;                       /* 0x029: a place in CPU_battle_defence_data */
     u8 rankNo;                           /* 0x02A: a row of CPU_power_rank_data2 */
     u8 field_0x02b[3];                   /* never used */
@@ -225,8 +252,8 @@ public:
         START_AFTER_RESULT = 1,   /* a battle was won */
         START_AFTER_RESULT_2 = 2,
         START_AFTER_DEFENCE = 3,  /* the own country was defended */
-        START_HONNOUJI = 4,       /* extraStage is 8 */
-        START_HONNOUJI_2 = 5      /* extraStage is 10 */
+        START_HONNOUJI = 4,       /* extraStage is STAGE_HONNOUJI_A */
+        START_HONNOUJI_2 = 5      /* extraStage is STAGE_HONNOUJI_B */
     };
     enum
     {
@@ -348,7 +375,7 @@ public:
     u32 musicGalleryNew[2];           /* 0x7130: GUESS: heard now, not yet in the save data */
     u8 field_0x7138;                  /* never used */
     u8 selectStage;                   /* 0x7139: the place of the stage in the free mode */
-    u8 selectRoom;                    /* 0x713A: the stage itself */
+    u8 selectRoom;                    /* 0x713A: the stage itself, STAGE */
     u8 field_0x713b;                  /* never used */
     int memoryCardMode;               /* 0x713C: cMemoryCard::MODE, why its screen is open */
     int optionLine;                   /* 0x7140: cOption::startLine */

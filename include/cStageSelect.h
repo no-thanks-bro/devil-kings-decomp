@@ -75,8 +75,7 @@ public:
         FLASH_MAX = 7,
         AURA_MAX = 3,
         MSG_MAX = 2,
-        PANEL_MAX = 5, /* lords to choose from */
-        LORD_NONE = 0xFF
+        PANEL_MAX = 5 /* lords to choose from */
     };
     enum STEP
     {

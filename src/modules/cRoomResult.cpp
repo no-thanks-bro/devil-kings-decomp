@@ -73,8 +73,6 @@ enum
 enum
 {
     EXIT_END = 99,            /* exitStep */
-    LORD_TAKEDA = 5,          /* a place in PLAYER_STATUS::general */
-    LORD_NONE = 0xFF,
     COUNTRY_PART_1 = 0x5F,    /* the two parts of his countries */
     COUNTRY_PART_2 = 0x7FA0,
     EXTRA_COUNTRY = 1 << 9,
@@ -195,7 +193,7 @@ void cRoomResult::init()
     blackOut.state = SSBlackOut::STATE_WAIT;
     if (Game.gameMode == cGame::GAME_MODE_STORY) {
         extraStage = Game.data.player[Game.selectPlayerNo].extraStage;
-        Game.data.player[Game.selectPlayerNo].extraStage = LORD_NONE;
+        Game.data.player[Game.selectPlayerNo].extraStage = STAGE_NONE;
     }
     Game.data.musicGallery[0] |= Game.musicGalleryNew[0];
     Game.data.musicGallery[1] |= Game.musicGalleryNew[1];
@@ -324,11 +322,11 @@ void cRoomResult::init()
 /* The countries of this lord fall in two parts: only the one where the winner has a country goes to him. */
 int cRoomResult::CheckTAKEDA()
 {
-    if (Game.data.player[Game.selectPlayerNo].lastLord[Game.mode] != LORD_TAKEDA || !Game.lordDies)
+    if (Game.data.player[Game.selectPlayerNo].lastLord[Game.mode] != LORD_SHINGEN || !Game.lordDies)
         return 0;
 
     int own = Game.data.player[Game.selectPlayerNo].general[Game.selectPlayerNo].countryFlag;
-    int takeda = Game.data.player[Game.selectPlayerNo].general[LORD_TAKEDA].countryFlag;
+    int takeda = Game.data.player[Game.selectPlayerNo].general[LORD_SHINGEN].countryFlag;
 
     if (own & COUNTRY_PART_1) {
         restCountry = takeda & COUNTRY_PART_2;
@@ -907,21 +905,21 @@ int cRoomResult::CheckMissionAccomplishment()
 /* Some characters have to beat one more lord when all is won. */
 int cRoomResult::CheckExtraStage(u16)
 {
-    if (extraStage != LORD_NONE)
+    if (extraStage != STAGE_NONE)
         return 0;
     if (Game.data.player[Game.selectPlayerNo].progressNo != 4 && Game.data.player[Game.selectPlayerNo].progressNo != 5 &&
         Game.data.player[Game.selectPlayerNo].progressNo != 9)
         return 0;
     switch (Game.selectPlayerNo) {
-    case 10:
-        Game.data.player[Game.selectPlayerNo].extraStage = 8;
-        Game.data.player[Game.selectPlayerNo].general[3].countryFlag = EXTRA_COUNTRY;
+    case LORD_MITSUHIDE:
+        Game.data.player[Game.selectPlayerNo].extraStage = STAGE_HONNOUJI_A;
+        Game.data.player[Game.selectPlayerNo].general[LORD_NOBUNAGA].countryFlag = EXTRA_COUNTRY;
         return 1;
-    case 3:
-    case 4:
-    case 7:
-        Game.data.player[Game.selectPlayerNo].extraStage = 10;
-        Game.data.player[Game.selectPlayerNo].general[10].countryFlag = EXTRA_COUNTRY;
+    case LORD_NOBUNAGA:
+    case LORD_NOUHIME:
+    case LORD_RANMARU:
+        Game.data.player[Game.selectPlayerNo].extraStage = STAGE_HONNOUJI_B;
+        Game.data.player[Game.selectPlayerNo].general[LORD_MITSUHIDE].countryFlag = EXTRA_COUNTRY;
         return 1;
     }
     return 0;

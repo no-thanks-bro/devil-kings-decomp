@@ -81,8 +81,7 @@ enum
 {
     ITEM_EMPTY = 0xFF,
     ITEM_1ST_MAX = 4, /* the first items */
-    ITEM_TOP_MAX = 68, /* the last place of the list on the screen */
-    ROOM_NO_LORD = 16 /* a stage without a lord of a country */
+    ITEM_TOP_MAX = 68 /* the last place of the list on the screen */
 };
 
 /* Numbers of files */
@@ -371,7 +370,7 @@ void cWeaponSelect::init()
         loadId.setNoLoadTexture(TEX_PL_NAME);
         loadId.setNoLoadTexture(TEX_PL);
         loadId.loadReplaceTexture(TEX_STAGE, Game.selectRoom + TEX_STAGE, &texManager);
-        if (Game.selectRoom == 17)
+        if (Game.selectRoom == STAGE_KAWANAKAJIMA_B)
             loadId.loadReplaceTexture(TEX_LORD, TEX_LORD_17, &texManager);
         else
             loadId.loadReplaceTexture(TEX_LORD, Game.selectRoom + TEX_LORD, &texManager);
@@ -501,7 +500,7 @@ void cWeaponSelect::init()
         work[136 + i].action = SS_ON;
         work[136 + i].timer = 0;
     }
-    if (Game.countryStays == 0 && Game.selectRoom != ROOM_NO_LORD)
+    if (Game.countryStays == 0 && Game.selectRoom != STAGE_DEFENCE)
         work[1].action = SS_ON;
     for (i = 0; i < 5; i++)
         SetupEffect(wk, EFFECT_CURSOR, 9, i);
@@ -1685,63 +1684,63 @@ u8 cWeaponSelect::CheckMoviePlay()
 int cWeaponSelect::CheckAnimePlay()
 {
     switch (Game.selectPlayerNo) {
-    case 1:
-        if (Game.selectRoom == 8)
+    case LORD_MASAMUNE:
+        if (Game.selectRoom == STAGE_HONNOUJI_A)
             return MOVIE_ANIME_1;
         break;
-    case 2:
-    case 5:
-    case 9:
+    case LORD_YUKIMURA:
+    case LORD_SHINGEN:
+    case LORD_SASUKE:
         switch (Game.selectRoom) {
-        case 6:
+        case STAGE_MIKATAGAHARA:
             return MOVIE_ANIME_2;
-        case 17:
+        case STAGE_KAWANAKAJIMA_B:
             return MOVIE_ANIME_3;
         }
         break;
-    case 3:
-    case 4:
-    case 7:
+    case LORD_NOBUNAGA:
+    case LORD_NOUHIME:
+    case LORD_RANMARU:
         switch (Game.selectRoom) {
-        case 10:
+        case STAGE_HONNOUJI_B:
             return MOVIE_ANIME_4;
-        case 11:
+        case STAGE_NAGASHINO:
             return MOVIE_ANIME_5;
         }
         break;
-    case 6:
-    case 15:
-        if (Game.selectRoom == 0)
+    case LORD_KENSHIN:
+    case LORD_KASUGA:
+        if (Game.selectRoom == STAGE_KAWANAKAJIMA_A)
             return MOVIE_ANIME_3;
         break;
-    case 8:
-        if (Game.selectRoom == 14)
+    case LORD_ITSUKI:
+        if (Game.selectRoom == STAGE_XAVIER)
             return MOVIE_ANIME_6;
         break;
-    case 11:
-        if (Game.selectRoom == 1)
+    case LORD_XAVIER:
+        if (Game.selectRoom == STAGE_SAIHOKUTAN)
             return MOVIE_ANIME_6;
         break;
-    case 10:
-        if (Game.selectRoom == 8)
+    case LORD_MITSUHIDE:
+        if (Game.selectRoom == STAGE_HONNOUJI_A)
             return MOVIE_ANIME_4;
         break;
-    case 12:
-        if (Game.selectRoom == 6)
+    case LORD_SHIMADSU:
+        if (Game.selectRoom == STAGE_MIKATAGAHARA)
             return MOVIE_ANIME_7;
         break;
-    case 13:
-        if (Game.selectRoom == 5)
+    case LORD_TADAKATSU:
+        if (Game.selectRoom == STAGE_SAINANTAN)
             return MOVIE_ANIME_7;
         break;
-    case 0:
+    case LORD_TOSHIIE:
         break;
-    case 14:
-    case 16:
-    case 17:
-    case 18:
-    case 19:
-    case 20:
+    case LORD_MATSU:
+    case LORD_HOUJO:
+    case LORD_MOURI:
+    case LORD_TOKUGAWA:
+    case LORD_CHOSOGABE:
+    case LORD_IMAGAWA:
     default:
         return 0;
     }
@@ -2718,7 +2717,7 @@ void cWeaponSelect::ss_w_prog_type07(SSWk *wk)
     switch (wk->step) {
     case 0:
         if (wk->kind == 7) {
-            if (Game.countryStays == 1 || Game.selectRoom == ROOM_NO_LORD) {
+            if (Game.countryStays == 1 || Game.selectRoom == STAGE_DEFENCE) {
                 wk->step = 99;
                 break;
             }
@@ -2785,7 +2784,7 @@ void cWeaponSelect::ss_w_prog_type08(SSWk *wk)
     switch (wk->step) {
     case 0:
         if (wk->kind == 10) {
-            if (Game.countryStays == 1 || Game.selectRoom == ROOM_NO_LORD) {
+            if (Game.countryStays == 1 || Game.selectRoom == STAGE_DEFENCE) {
                 wk->step = 99;
                 break;
             }

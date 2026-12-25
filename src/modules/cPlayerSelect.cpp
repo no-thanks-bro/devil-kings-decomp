@@ -767,10 +767,10 @@ void cPlayerSelect::select_DIFFICULTY()
             if (yesNo == 0) {
                 diffStep = DIFF_CONTINUE_END;
                 switch (SELECT_PLAYER.extraStage) {
-                case 8:
+                case STAGE_HONNOUJI_A:
                     Game.stageSelectStart = cGame::START_HONNOUJI;
                     break;
-                case 10:
+                case STAGE_HONNOUJI_B:
                     Game.stageSelectStart = cGame::START_HONNOUJI_2;
                     break;
                 default:
@@ -2461,7 +2461,7 @@ void cPlayerSelect::RenewalPLDataPS()
 {
     SELECT_PLAYER.battleNum[Game.mode] = 0;
     SELECT_PLAYER.warNum[Game.mode] = 0;
-    SELECT_PLAYER.extraStage = 0xFF;
+    SELECT_PLAYER.extraStage = STAGE_NONE;
     SELECT_PLAYER.countryNum = FirstCountryNum[Game.selectPlayerNo];
     Game.init_country_status(Game.selectPlayerNo);
     Game.init_general_status(Game.selectPlayerNo);

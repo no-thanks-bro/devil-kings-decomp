@@ -8,6 +8,31 @@
 
 class cCockpit;
 
+/* The stages, by the names of StageNameTbl: the number of the room */
+enum STAGE
+{
+    STAGE_KAWANAKAJIMA_A = 0, /* the first of Shingen's two countries */
+    STAGE_SAIHOKUTAN = 1,
+    STAGE_ODAWARA = 2,
+    STAGE_KASUGAYAMA = 3,
+    STAGE_TAKAMATSU = 4,
+    STAGE_SAINANTAN = 5,
+    STAGE_MIKATAGAHARA = 6,
+    STAGE_SHIKOKU = 7,
+    STAGE_HONNOUJI_A = 8, /* against Nobunaga */
+    STAGE_SURIAGEHARA = 9,
+    STAGE_HONNOUJI_B = 10, /* against Mitsuhide */
+    STAGE_NAGASHINO = 11, /* Shingen's second country */
+    STAGE_OKEHAZAMA = 12,
+    STAGE_ANEGAWA = 13,
+    STAGE_XAVIER = 14,
+    STAGE_YAMAZAKI = 15,
+    STAGE_DEFENCE = 16, /* the player's own ground ("BOUEI") */
+    STAGE_KAWANAKAJIMA_B = 17, /* as the first one, but against Kenshin */
+    STAGE_KAIGAIBAN = 18,
+    STAGE_NONE = 0xFF
+};
+
 /* A battle from the first loading to its end. */
 class cRoom : public cIdBase
 {

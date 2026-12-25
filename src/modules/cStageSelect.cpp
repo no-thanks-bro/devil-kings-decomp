@@ -26,7 +26,7 @@
 #include "pad.h"
 #include "sub_draw.h"
 
-/* Numbers of files, sounds, effects, lords and stages */
+/* Numbers of files, sounds, effects and texts */
 enum
 {
     FILE_STAGE_SELECT_ID = 0x123,
@@ -63,22 +63,7 @@ enum
     MSG_SHINGEN_2 = 556,
     MSG_CPU_BATTLE_RARE = 600,
     MSG_DEFENCE_1 = 0x208, /* GUESS */
-    MSG_DEFENCE_2 = 0x209,
-    LORD_TOSHIIE = 0,
-    LORD_YUKIMURA = 2,
-    LORD_NOBUNAGA = 3,
-    LORD_NOUHIME = 4,
-    LORD_SHINGEN = 5,
-    LORD_KENSHIN = 6,
-    LORD_RANMARU = 7,
-    LORD_ITSUKI = 8,
-    LORD_SASUKE = 9,
-    LORD_MITSUHIDE = 10,
-    LORD_MATSU = 14,
-    LORD_HOUJO = 16,
-    STAGE_SHINGEN_2 = 11, /* in the second one of his countries */
-    STAGE_DEFENCE = 16, /* the player's own ground */
-    STAGE_KENSHIN_SPECIAL = 17
+    MSG_DEFENCE_2 = 0x209
 };
 
 #define PL_LEVEL_PARAM Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].param
@@ -287,14 +272,14 @@ void cStageSelect::AuraProcessing()
                         if (SELECT_PLAYER.resultLord[Game.mode] == LORD_NOBUNAGA) {
                             if (conquestFlag & bit)
                                 SetupAuraEffect(EFFECT_AURA_ODA, i, 23);
-                            if (SELECT_PLAYER.general[0].countryFlag & bit)
+                            if (SELECT_PLAYER.general[LORD_TOSHIIE].countryFlag & bit)
                                 SetupAuraEffect(EFFECT_AURA_ODA, i, 23);
                             if (SELECT_PLAYER.general[LORD_MITSUHIDE].countryFlag & bit)
                                 SetupAuraEffect(EFFECT_AURA_ODA, i, 23);
                         } else {
                             if (SELECT_PLAYER.general[LORD_NOBUNAGA].countryFlag & bit)
                                 SetupAuraEffect(EFFECT_AURA_ODA, i, 23);
-                            if (SELECT_PLAYER.general[0].countryFlag & bit)
+                            if (SELECT_PLAYER.general[LORD_TOSHIIE].countryFlag & bit)
                                 SetupAuraEffect(EFFECT_AURA_ODA, i, 23);
                             if (SELECT_PLAYER.general[LORD_MITSUHIDE].countryFlag & bit)
                                 SetupAuraEffect(EFFECT_AURA_ODA, i, 23);
@@ -479,7 +464,7 @@ void cStageSelect::init()
     POLY_REQUEST();
     if (loadId.load(FILE_STAGE_SELECT_ID)) {
         texManager.init(loadId.getTexHeader()->num);
-        if (Game.selectPlayerNo != 1) {
+        if (Game.selectPlayerNo != LORD_MASAMUNE) {
             loadId.setNoLoadTexture(FILE_PL_PICTURE);
             loadId.loadReplaceTexture(FILE_PL_PICTURE, FILE_PL_PICTURE - 1 + Game.selectPlayerNo, &texManager);
         }
@@ -519,7 +504,7 @@ void cStageSelect::init()
     msgMan->loadMsgData(FILE_MSG_TOP, FILE_MSG_TOP + 1, FILE_MSG_TOP + 2, FILE_MSG_TOP + 3);
     if (SELECT_PLAYER.battleNum[Game.mode] == 0)
         CheckODATroops(Game.selectPlayerNo);
-    if (SELECT_PLAYER.extraStage == LORD_NONE) {
+    if (SELECT_PLAYER.extraStage == STAGE_NONE) {
         SetupNextBattleCountry();
         SetupNextEMList();
     } else {
@@ -633,7 +618,7 @@ void cStageSelect::init()
         break;
     }
     blackOut.state = SSBlackOut::STATE_START;
-    if (SELECT_PLAYER.extraStage == LORD_NONE)
+    if (SELECT_PLAYER.extraStage == STAGE_NONE)
         Adx.changeStream(cADX::PURPOSE_BGM, STREAM_STAGE_SELECT, 0, 0, 0, 100, 100.0f, 0.0f);
     if (Game.stageSelectStart != cGame::START_HONNOUJI_2) {
         for (i = 0; i < 2; i++) {
@@ -1208,10 +1193,10 @@ void cStageSelect::honnouji_main()
             Game.set_roomNo(stage);
             Game.selectStage = stage;
             switch (SELECT_PLAYER.extraStage) {
-            case LORD_ITSUKI:
+            case STAGE_HONNOUJI_A:
                 SELECT_PLAYER.lastLord[Game.mode] = LORD_NOBUNAGA;
                 break;
-            case LORD_MITSUHIDE:
+            case STAGE_HONNOUJI_B:
                 SELECT_PLAYER.lastLord[Game.mode] = LORD_MITSUHIDE;
                 break;
             default:
@@ -1453,7 +1438,7 @@ void cStageSelect::move()
             playSE(4, 0);
             stage = convert_stage_number_data[selectLord];
             if (selectLord == LORD_SHINGEN && selectCountryFlag == 1 << 5)
-                stage = STAGE_SHINGEN_2;
+                stage = STAGE_NAGASHINO;
             Game.selectRoom = stage;
             Game.selectStage = convert_stage_name_data[selectLord];
             special = Setup_SpecialCombination();
@@ -1464,10 +1449,10 @@ void cStageSelect::move()
         }
         Game.set_roomNo(stage);
         switch (SELECT_PLAYER.extraStage) {
-        case LORD_ITSUKI:
+        case STAGE_HONNOUJI_A:
             SELECT_PLAYER.lastLord[Game.mode] = LORD_NOBUNAGA;
             break;
-        case LORD_MITSUHIDE:
+        case STAGE_HONNOUJI_B:
             SELECT_PLAYER.lastLord[Game.mode] = LORD_MITSUHIDE;
             break;
         default:
@@ -1546,7 +1531,7 @@ void cStageSelect::exit()
             work[WORK_98].timer = 0;
             flash[2].action = FLASH_START;
             flash[2].timer = 0;
-            if (SELECT_PLAYER.extraStage == LORD_NONE) {
+            if (SELECT_PLAYER.extraStage == STAGE_NONE) {
                 for (i = 0, bit = 1; i < COUNTRY_MAX; i++, bit <<= 1) {
                     if (SELECT_PLAYER.general[selectLord].countryFlag & bit) {
                         work[WORK_COUNTRY + i].request = 1;
@@ -2794,7 +2779,7 @@ void cStageSelect::ss_w_prog_type06(SSWk *wk)
             no = convert_stage_photo_data[panelLord[wk->kind]];
             if (panelLord[wk->kind] == LORD_SHINGEN)
                 no = SelectSHINGENStage();
-            if (SELECT_PLAYER.extraStage == LORD_NONE) {
+            if (SELECT_PLAYER.extraStage == STAGE_NONE) {
                 switch (Game.selectPlayerNo) {
                 case LORD_MITSUHIDE:
                     if (panelLord[wk->kind] == LORD_NOBUNAGA)
@@ -3599,7 +3584,7 @@ int cStageSelect::Setup_SpecialCombination()
 
     if (selectLord == LORD_KENSHIN) {
         if (Game.selectPlayerNo == LORD_SHINGEN || Game.selectPlayerNo == LORD_YUKIMURA || Game.selectPlayerNo == LORD_SASUKE)
-            stage = STAGE_KENSHIN_SPECIAL;
+            stage = STAGE_KAWANAKAJIMA_B;
     }
     return stage;
 }

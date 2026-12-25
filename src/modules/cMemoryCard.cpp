@@ -80,12 +80,12 @@ enum TEXT
     TEXT_AUTO_LOAD_FAILED = 0x25,
     TEXT_NEXT = 0x26,
     TEXT_YES_NO = 0x29,
-    TEXT_UNLOCK_HORNET = 0x32,
-    TEXT_UNLOCK_PUFF = 0x33,
-    TEXT_UNLOCK_TALON = 0x34,
-    TEXT_UNLOCK_IRON_OX = 0x36,
-    TEXT_UNLOCK_Q_BALL = 0x3B,
-    TEXT_UNLOCK_FROST = 0x3E
+    TEXT_UNLOCK_RANMARU = 0x32,
+    TEXT_UNLOCK_ITSUKI = 0x33,
+    TEXT_UNLOCK_SASUKE = 0x34,
+    TEXT_UNLOCK_TADAKATSU = 0x36,
+    TEXT_UNLOCK_XAVIER = 0x3B,
+    TEXT_UNLOCK_KENSHIN = 0x3E
 };
 
 /* SSWk::step of the parts that fade, and some values of this screen */
@@ -507,17 +507,16 @@ void cMemoryCard::CheckDispNext()
         SetupMCMessage(MESSAGE_NEXT_OFF);
 }
 
-/* The bits of GAME_SAVE_DATA::usablePlayer. GUESS: whose bit it is comes from the text. */
+/* The bits of GAME_SAVE_DATA::usablePlayer: the places in the choice of a character, see cGame::ConvertPLID() */
 enum
 {
-    USABLE_START = 0x3F,
-    USABLE_FROST = 1 << 6,
-    USABLE_TALON = 1 << 7,
-    USABLE_HORNET = 1 << 8,
-    USABLE_PUFF = 1 << 9,
-    USABLE_Q_BALL = 1 << 10,
-    USABLE_IRON_OX = 1 << 11,
-    USABLE_13 = 1 << 13
+    USABLE_START = 0x3F, /* the first six */
+    USABLE_KENSHIN = 1 << 6,
+    USABLE_SASUKE = 1 << 7,
+    USABLE_RANMARU = 1 << 8,
+    USABLE_ITSUKI = 1 << 9,
+    USABLE_XAVIER = 1 << 10,
+    USABLE_TADAKATSU = 1 << 11
 };
 
 /* 1 = all texts were shown. */
@@ -530,43 +529,43 @@ int cMemoryCard::UnlockPlayer()
         unlockMsg[1] = -1;
         unlockMsg[2] = -1;
         switch (Game.selectPlayerNo) {
-        case 1:
-            if (!(Game.data.usablePlayer & USABLE_PUFF)) {
-                Game.data.usablePlayer |= USABLE_PUFF;
-                unlockMsg[0] = TEXT_UNLOCK_PUFF;
+        case LORD_MASAMUNE:
+            if (!(Game.data.usablePlayer & USABLE_ITSUKI)) {
+                Game.data.usablePlayer |= USABLE_ITSUKI;
+                unlockMsg[0] = TEXT_UNLOCK_ITSUKI;
             }
             break;
-        case 2:
-            if (!(Game.data.usablePlayer & USABLE_IRON_OX)) {
-                Game.data.usablePlayer |= USABLE_IRON_OX;
-                unlockMsg[0] = TEXT_UNLOCK_IRON_OX;
+        case LORD_YUKIMURA:
+            if (!(Game.data.usablePlayer & USABLE_TADAKATSU)) {
+                Game.data.usablePlayer |= USABLE_TADAKATSU;
+                unlockMsg[0] = TEXT_UNLOCK_TADAKATSU;
             }
             break;
-        case 3:
-            if (!(Game.data.usablePlayer & USABLE_HORNET)) {
-                Game.data.usablePlayer |= USABLE_HORNET;
-                unlockMsg[0] = TEXT_UNLOCK_HORNET;
+        case LORD_NOBUNAGA:
+            if (!(Game.data.usablePlayer & USABLE_RANMARU)) {
+                Game.data.usablePlayer |= USABLE_RANMARU;
+                unlockMsg[0] = TEXT_UNLOCK_RANMARU;
             }
             break;
-        case 5:
-            if (!(Game.data.usablePlayer & USABLE_TALON)) {
-                Game.data.usablePlayer |= USABLE_TALON;
-                unlockMsg[0] = TEXT_UNLOCK_TALON;
+        case LORD_SHINGEN:
+            if (!(Game.data.usablePlayer & USABLE_SASUKE)) {
+                Game.data.usablePlayer |= USABLE_SASUKE;
+                unlockMsg[0] = TEXT_UNLOCK_SASUKE;
             }
             break;
-        case 4:
-            if (!(Game.data.usablePlayer & USABLE_Q_BALL)) {
-                Game.data.usablePlayer |= USABLE_Q_BALL;
-                unlockMsg[0] = TEXT_UNLOCK_Q_BALL;
+        case LORD_NOUHIME:
+            if (!(Game.data.usablePlayer & USABLE_XAVIER)) {
+                Game.data.usablePlayer |= USABLE_XAVIER;
+                unlockMsg[0] = TEXT_UNLOCK_XAVIER;
             }
             break;
-        case 15:
-            if (!(Game.data.usablePlayer & USABLE_FROST)) {
-                Game.data.usablePlayer |= USABLE_FROST;
-                unlockMsg[0] = TEXT_UNLOCK_FROST;
+        case LORD_KASUGA:
+            if (!(Game.data.usablePlayer & USABLE_KENSHIN)) {
+                Game.data.usablePlayer |= USABLE_KENSHIN;
+                unlockMsg[0] = TEXT_UNLOCK_KENSHIN;
             }
             break;
-        case 20: /* GUESS: the game has room for numbers up to this one */
+        case LORD_IMAGAWA:
             break;
         }
     case 1:
@@ -619,13 +618,13 @@ int cMemoryCard::UnlockPlayer()
     return 0;
 }
 
-/* 1 = every character but number 13 has won the war, for the first time. */
+/* 1 = every character but Tadakatsu has won the war, for the first time. */
 int cMemoryCard::CheckAllClear()
 {
-    if (Game.data.usablePlayer & USABLE_13)
+    if (Game.data.usablePlayer & (1 << LORD_TADAKATSU)) /* not the bit by which he is chosen */
         return 0;
     for (s16 i = 0; i < PLAYER_MAX; i++) {
-        if (i != 13 && !Game.CheckEndingData(i, ENDING_ANY))
+        if (i != LORD_TADAKATSU && !Game.CheckEndingData(i, ENDING_ANY))
             return 0;
     }
     return 1;
@@ -815,10 +814,10 @@ void cMemoryCard::AfterResult()
                 Game.stageSelectStart = cGame::START_AFTER_DEFENCE;
             } else {
                 switch (Game.data.player[Game.selectPlayerNo].extraStage) {
-                case 8:
+                case STAGE_HONNOUJI_A:
                     Game.stageSelectStart = cGame::START_HONNOUJI;
                     break;
-                case 10:
+                case STAGE_HONNOUJI_B:
                     Game.stageSelectStart = cGame::START_HONNOUJI_2;
                     break;
                 default:
@@ -3223,7 +3222,7 @@ void cMemoryCard::Setup1stPLData()
         Game.data.player[i].warNum[1] = 0;
         for (j = 1; j < PL_WEAPON_MAX; j++)
             Game.data.player[i].weaponLevel[j] = 0;
-        Game.data.player[i].extraStage = 0xFF;
+        Game.data.player[i].extraStage = STAGE_NONE;
         Game.data.player[i].weaponLevel[0] = 1;
         Game.data.player[i].wepNo = 0;
         Game.data.player[i].countryNum = FirstCountryNum[i];
@@ -3236,8 +3235,8 @@ void cMemoryCard::Setup1stPLData()
         Game.data.player[i].ryuha[1] = RYUHA_NONE;
         Game.data.player[i].difficulty[0] = 0xFF;
         Game.data.player[i].difficulty[1] = 0xFF;
-        Game.data.player[Game.selectPlayerNo].resultLord[0] = 0xFF;
-        Game.data.player[Game.selectPlayerNo].resultLord[1] = 0xFF;
+        Game.data.player[Game.selectPlayerNo].resultLord[0] = LORD_NONE;
+        Game.data.player[Game.selectPlayerNo].resultLord[1] = LORD_NONE;
         Game.init_country_status(i);
         Game.init_general_status(i);
     }
@@ -3262,8 +3261,8 @@ static void resetPlayerData(u16)
     Game.data.player[Game.selectPlayerNo].countryNum = FirstCountryNum[Game.selectPlayerNo];
     Game.data.player[Game.selectPlayerNo].difficulty[Game.mode] = 0xFF;
     Game.difficulty[Game.selectPlayerNo] = 0xFF;
-    Game.data.player[Game.selectPlayerNo].extraStage = 0xFF;
-    Game.data.player[Game.selectPlayerNo].resultLord[Game.mode] = 0xFF;
+    Game.data.player[Game.selectPlayerNo].extraStage = STAGE_NONE;
+    Game.data.player[Game.selectPlayerNo].resultLord[Game.mode] = LORD_NONE;
     Game.init_country_status(Game.selectPlayerNo);
     Game.init_general_status(Game.selectPlayerNo);
 }

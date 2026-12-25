@@ -261,22 +261,22 @@ SSNumberData ps_numerical_pos_data[] = {
 
 /* The lord of each stage */
 int convert_stage_to_EMID_data[] = {
-    8, /* Itsuki */
-    6, /* Kenshin */
-    1, /* Masamune */
-    16, /* Houjo */
-    5, /* Shingen */
-    5, /* Shingen */
-    18, /* Tokugawa */
-    0, /* Toshiie */
-    20, /* Imagawa */
-    3, /* Nobunaga */
-    10, /* Mitsuhide */
-    17, /* Mouri */
-    19, /* Chosogabe */
-    11, /* Xavier */
-    12, /* Shimadsu */
-    6, /* Kenshin */
-    10, /* Mitsuhide */
-    0  /* Toshiie */
+    LORD_ITSUKI,
+    LORD_KENSHIN,
+    LORD_MASAMUNE,
+    LORD_HOUJO,
+    LORD_SHINGEN,
+    LORD_SHINGEN,
+    LORD_TOKUGAWA,
+    LORD_TOSHIIE,
+    LORD_IMAGAWA,
+    LORD_NOBUNAGA,
+    LORD_MITSUHIDE,
+    LORD_MOURI,
+    LORD_CHOSOGABE,
+    LORD_XAVIER,
+    LORD_SHIMADSU,
+    LORD_KENSHIN,
+    LORD_MITSUHIDE,
+    LORD_TOSHIIE
 };
