@@ -7,8 +7,8 @@
 #include "cWeaponSelect.h"
 
 /* The parts of the screen, in the order of cWeaponSelect::WORK_NO: SS_POLY_KIND, type, kind, the frames until it
-   appears, PolyData, layer and SS_FLAG. A text of type 52 has a row of ws_letter_pos_data instead of the PolyData, a
-   number has the index of the weapon or the item. */
+   appears, PolyData, layer and SS_FLAG. A text of type 52 with the kinds 0 to 2 has a row of ws_letter_pos_data
+   instead of the PolyData, the number of a weapon or an item in a list has its index. */
 SS_W_DATA weapon_select_poly_data[] = {
     { SS_POLY_4FT, 0, 0, 0, 0, 0, 0xB },
     { SS_POLY_4FT, 1, 0, 0, 1, 0, 0xB },

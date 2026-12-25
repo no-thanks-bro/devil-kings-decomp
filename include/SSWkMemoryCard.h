@@ -22,7 +22,7 @@ struct SSWk
     u8 arg;             /* 0x0B: argument of the action; of a text: 1 = hidden by a pause */
     u8 uvNo;            /* 0x0C: current frame of its animation */
     u8 field_0x0d;      /* 0x0D: padding */
-    s16 timer;          /* 0x0E: frames until the action starts */
+    s16 timer;          /* 0x0E: frames until the action starts, or until the next change */
     SS_XY pos;          /* 0x10 */
     f32 fadeAlpha;      /* 0x18 */
     f32 fadeEnd;        /* 0x1C: the alpha at the end of the fade */

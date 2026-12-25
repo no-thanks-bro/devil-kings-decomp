@@ -68,7 +68,7 @@ enum SS_STEP
     SS_STEP_OFF = 0,      /* waits for a request */
     SS_STEP_ON = 1,
     SS_STEP_MOVE = 2,     /* moving */
-    SS_STEP_FADE_OUT = 2, /* of a blinking part */
+    SS_STEP_FADE_OUT = 2, /* of the parts that fade */
     SS_STEP_FADE_IN = 3,
     SS_STEP_END = 99      /* finished */
 };
@@ -102,15 +102,15 @@ enum
 /* SSWk::action of an image of an item or a weapon, in addition to SS_ACTION */
 enum SS_ITEM_ACTION
 {
-    SS_ITEM_SET = 2,  /* shows the item SSWk::arg */
+    SS_ITEM_SET = 2,  /* shows the item SSWk::arg; in cWeaponSelect the equipment that belongs to the kind of the part */
     SS_WEAPON_SET = 3 /* shows the weapon SSWk::arg */
 };
 
 /* SSWk::flag */
 enum SS_FLAG
 {
-    SS_FLAG_DARK = 1 << 0,  /* darkened while the screen is paused */
-    SS_FLAG_BRIGHT = 1 << 3 /* back to full brightness after a pause */
+    SS_FLAG_DARK = 1 << 0,  /* fades out for a pause */
+    SS_FLAG_BRIGHT = 1 << 3 /* visible again after a pause */
 };
 
 /* SSWk::kind of the parts that only fade in and out */
@@ -126,7 +126,7 @@ struct SS_W_DATA
     u8 type;      /* 0x1: which ss_w_prog_type..() */
     u8 kind;      /* 0x2: which one of its type */
     u16 timer;    /* 0x4: frames until its action begins */
-    u32 dataNo;   /* 0x8: id of its ID_POLY_DATA in the layout file (cLoadID) */
+    u32 dataNo;   /* 0x8: id of its ID_POLY_DATA in the layout file (cLoadID); of a text or a number: see its type */
     u8 bgNo;      /* 0xC */
     u8 flag;      /* 0xD: SS_FLAG */
     /* size 0x10 */
@@ -154,7 +154,8 @@ enum BG_ACTION
     BG_ACTION_MOVE = 1
 };
 
-/* BGWk::kind, the rows of the speed table: a layer slides out to the left and back in; not in cStageSelect */
+/* BGWk::kind, the rows of the speed table: a layer slides out to the left and back in. cStageSelect has other rows, and
+   row 0 of cMissionAccomplishment moves the map down. */
 enum BG_SLIDE
 {
     BG_SLIDE_OUT = 0,     /* by 300 pixels */
@@ -256,7 +257,7 @@ struct SSBarData
     u32 color; /* 0xC */
 };
 
-/* The fade from and to black at the start and end of a screen, together with the music. */
+/* The fade from and to black at the start and end of a screen. The music fades out with it, but not in. */
 struct SSBlackOut
 {
     enum
@@ -296,7 +297,7 @@ struct SSBlackOut
     int speed;     /* 0x10 */
 };
 
-/* All parts of a screen are darkened while something covers it. */
+/* The parts of a screen fade out while something covers it, SS_FLAG says which. */
 enum SS_PAUSE_ACTION
 {
     SS_PAUSE_NONE = 0,
@@ -304,7 +305,7 @@ enum SS_PAUSE_ACTION
     SS_PAUSE_BRIGHT = 2,
     SS_PAUSE_BRIGHT_PICTURE = 4, /* the texts stay hidden */
     SS_PAUSE_BRIGHT_NO_PAD = 8,  /* the buttons are ignored */
-    SS_PAUSE_STAY = 0x80         /* dark, without a fade */
+    SS_PAUSE_STAY = 0x80         /* the parts stay invisible */
 };
 
 /* pauseStep of the screens: the state for each SS_PAUSE_ACTION */
@@ -327,7 +328,7 @@ struct SSLetterFade
 
     u8 action;   /* 0x0 */
     s8 isOn;     /* 0x1: 1 = the texts use alpha */
-    s16 isAlpha; /* 0x2: 1 = alpha is changing; never read */
+    s16 isAlpha; /* 0x2: set to 1 when alpha changes; never read */
     f32 alpha;   /* 0x4 */
 };
 

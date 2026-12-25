@@ -14,7 +14,7 @@ public:
     void move_Poly();
     void end_Poly();
 
-    VEC xywh;         /* 0x00: original position and size of the image, restored at the end */
+    VEC xywh;         /* 0x00: original position and size of the image, restored each time it has faded out and at the end */
     VEC rgba;         /* 0x10 */
     int wait;         /* 0x20: frames until it grows again */
     cIdPoly4FT *poly; /* 0x24 */

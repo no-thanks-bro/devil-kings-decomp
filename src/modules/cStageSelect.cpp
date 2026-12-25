@@ -1315,7 +1315,7 @@ void cStageSelect::cpu_battle_main()
         bg[BG_ATTACKING].kind = SLIDE_ATTACKING_OUT;
         bg[BG_ATTACKING].timer = 40;
         break;
-    case CPU_FLASH: /* the territories of both lords flash, then the text: who has won */
+    case CPU_FLASH: /* the territories of the winner flash, then the text: who has won */
         if (flashState[FLASH_LOSER] == FLASH_END) {
             moveStep++;
             timer = 120;

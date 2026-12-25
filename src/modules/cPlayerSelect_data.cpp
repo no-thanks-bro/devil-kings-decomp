@@ -261,7 +261,7 @@ SSNumberData ps_numerical_pos_data[] = {
     { 180.0f, 71.0f, 1.0f, 1.0f, 3, true, 2, 0x20, 6, 2 }
 };
 
-/* The lord of each STAGE_PLACE in the free mode */
+/* The lord of each STAGE_PLACE in the free mode; PLACE_DEFENCE has no lord of its own, only this value */
 int convert_stage_to_EMID_data[] = {
     LORD_ITSUKI,
     LORD_KENSHIN,

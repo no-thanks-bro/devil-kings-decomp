@@ -4,7 +4,7 @@
 #include "AtariCtrl.h"
 #include "cMissionAccomplishment.h"
 
-/* The parts of the screen: image type, type, kind, timer, PolyData, layer and SS_FLAG */
+/* The parts of the screen: image type, type, kind, timer, PolyData (for a text its number), layer and SS_FLAG */
 SS_W_DATA mission_accomplishment_poly_data[] = {
     { SS_POLY_4FT, 0, 0, 0, 0, 3, 0 },
     { SS_POLY_4FT, 0, 0, 0, 2, 3, 0xB },
@@ -168,7 +168,7 @@ SSLetterData ma_letter_pos_data[] = {
     { 442.0f, 355.0f, 1.0f, 1.0f, 0 }
 };
 
-/* The positions of the messages. Nothing reads it: this screen has none; the same as rr_msg_pos_data */
+/* The positions of the messages. Nothing reads it: this screen has none; nearly the same as rr_msg_pos_data */
 SSLetterData ma_msg_pos_data[] = {
     { 30.0f, 392.0f, 1.0f, 1.0f, 0 },
     { 140.0f, 412.0f, 1.0f, 1.0f, 0 },
@@ -261,7 +261,7 @@ int ma_ItemScoreData[] = {
     0, 0, 0, 0, 0, 10000, 0, 0, 0, 0
 };
 
-/* The experience for the special bonus, as rr_SpcialBonusData; nothing reads it */
+/* The experience for the special bonus, with other values than rr_SpcialBonusData; nothing reads it */
 int ma_SpcialBonusData[] = {
     3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000,
     3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 0

@@ -51,23 +51,23 @@ public:
     {
         FLASH_MAX = 5,
         TIMING_MAX = 8,
-        TIME_MAX = 8, /* number of battles in a story */
+        TIME_MAX = 8, /* most battles in a story, cGame::BATTLE_MAX */
         SHAKE_MAX = 5,
         BAR_MAX = 6
     };
     /* The layers that move */
     enum BG_NO
     {
-        BG_MAP = 2,    /* moves down when all territories are his */
-        BG_RESULT = 3, /* the images of the list with the battles; below the screen until then */
+        BG_MAP = 2,    /* moves down when all territories are the player's */
+        BG_RESULT = 3, /* the images of the list with the battles; below the screen until SCORE_SHOW */
         BG_STATUS = 4  /* the parchment "Road to Conquest" and the values of the character */
     };
     /* The colours that flash, flash[]: as in cStageSelect */
     enum FLASH_NO
     {
         FLASH_SELECT = 0,
-        FLASH_ATTACK = 2,   /* the territories of the last battle */
-        FLASH_OWN = 4,      /* all territories, in his colour */
+        FLASH_ATTACK = 2,   /* the territories won in the last battle */
+        FLASH_OWN = 4,      /* all territories, in the colour of the player's character */
         FLASH_DATA_LORD = 4 /* SSWk::kind: the row of the first lord in FlashColorData */
     };
     /* SSWk::kind of ss_w_prog_type51(), the rows of ma_numerical_pos_data. 0 to 31: four for each battle, 32 to 35: the same for the total */
@@ -84,7 +84,7 @@ public:
         NUMBER_DEFENCE = 40,
         NUMBER_RESULT_LEVEL = 41 /* the level below the battles */
     };
-    /* SSWk::kind of ss_w_prog_type07(); the smaller values are the six positions of the skills */
+    /* SSWk::kind of ss_w_prog_type07(); 0 to 5 are the special attacks, which no part shows */
     enum FACE_KIND
     {
         KIND_FACE = 8
@@ -100,7 +100,7 @@ public:
     {
         WORK_STAGE_NAME = 3,     /* 8: the locations of the battles */
         WORK_TOTAL = 12,         /* "Total" */
-        WORK_FACE = 13,          /* his face and name */
+        WORK_FACE = 13,          /* the face and the name of the character */
         WORK_EXP_BAR = 16,
         WORK_BATTLE_TEXT = 17,   /* 2 for each battle and 2 for the total: the signs between hour, minute and second, and "Kills" */
         WORK_TOTAL_TEXT = 33,
@@ -110,7 +110,7 @@ public:
         WORK_FIGURE = 67,        /* the character */
         WORK_NAME = 68,          /* the name of the character, large */
         WORK_TOTAL_CONQUEST = 69, /* 2: the words "Total" and "Conquest", which move in and shake */
-        WORK_LEVEL_BAR = 71,     /* 3: health, attack, defence of his level alone */
+        WORK_LEVEL_BAR = 71,     /* 3: health, attack, defence of the level alone */
         WORK_FIGURE_BACK = 76,   /* as large as the screen, behind the character */
         WORK_GAUGE = 77,         /* 3: the same including the weapon and the items */
         WORK_STATUS = 80,        /* 5 numbers: NUMBER_LEVEL to NUMBER_DEFENCE */
@@ -227,7 +227,7 @@ public:
     u8 field_0xfa20[0x12];                   /* 0xFA20: not used */
     s16 timer;                               /* 0xFA32: of move(), score_move() and release() */
     u8 field_0xfa34[0xA0];                   /* 0xFA34: not used */
-    f32 addExp;                              /* 0xFAD4: experience still to be added; never set, because cRoomResult has already added it */
+    f32 addExp;                              /* 0xFAD4: experience still to be added; never set */
     u8 field_0xfad8[0x14];                   /* 0xFAD8: not used */
     f32 expBarScale;                         /* 0xFAEC: width of the bar per point of experience */
     SSBlackOut blackOut;                     /* 0xFAF0 */

@@ -22,7 +22,7 @@ struct SSWk
     u8 action;          /* 0x0A: SS_ACTION; some types define more */
     u8 arg;             /* 0x0B: argument of the action; of a text: 1 = hidden by a pause; of a territory: its colour in flash[] */
     u8 uvNo;            /* 0x0C: current frame of its animation */
-    s16 timer;          /* 0x0E: frames until the action starts */
+    s16 timer;          /* 0x0E: frames until the action starts, or until the next change */
     SS_XY pos;          /* 0x10 */
     SS_XY speed;        /* 0x18 */
     SS_XY add;          /* 0x20: added to the speed every frame */
@@ -43,7 +43,7 @@ struct SSWk
     f32 alphaMax;       /* 0x78: the alpha at the end of a fade-in */
     u8 polyKind;        /* 0x7C: SS_POLY_KIND */
     u8 polyNo;          /* 0x7D: index among the images of this kind */
-    u32 dataNo;         /* 0x80: id of its ID_POLY_DATA in the layout file (cLoadID) */
+    u32 dataNo;         /* 0x80: as SS_W_DATA::dataNo */
     u8 bgNo;            /* 0x84: the layer it is attached to (BGWk) */
     u8 flag;            /* 0x85: SS_FLAG */
     cDrawNumber number; /* 0x88 */

@@ -24,14 +24,14 @@ struct PS_LOAD_TEX_DATA
     u8 plNo;    /* 0x8 */
 };
 
-/* The selection of a character (also for a stage in free mode) and of the difficulty. */
+/* The selection of a character and of the difficulty, in the free mode also of a stage. */
 class cPlayerSelect : public cIdBase
 {
 public:
     enum
     {
         POLY_4FT_MAX = 250,
-        CURSOR_MAX = 12, /* number of characters side by side; the selection wraps around */
+        CURSOR_MAX = 12, /* characters in the row of the selection, which wraps around */
         CURSOR_STAGE_MAX = 20,
         STAGE_MAX = 18, /* stages in free mode, STAGE_PLACE; the last one is "Border Patrol" */
         LOAD_MAX = 16
@@ -66,14 +66,14 @@ public:
     };
     enum DIFF
     {
-        DIFF_CONTINUE = 0, /* continue the saved war, or start a new one? */
+        DIFF_CONTINUE = 0, /* continue the war of the character, or start a new one? */
         DIFF_SELECT = 1,
         DIFF_CONTINUE_END = 2,
         DIFF_NEW_END = 3
     };
     enum
     {
-        DIFF_PARTS_CONTINUE = 99 /* for SetupDiffParts() */
+        DIFF_PARTS_CONTINUE = 99 /* for SetupDiffParts() and select_DIFFICULTY_sub() */
     };
     enum
     {
@@ -98,7 +98,7 @@ public:
         NUMBER_ATTACK = 3,
         NUMBER_DEFENCE = 4,
         NUMBER_COUNTRY = 5,
-        NUMBER_COUNTRY_MAX = 7, /* behind the "/", which is an image; row 6 is reserved for it and not used */
+        NUMBER_COUNTRY_MAX = 7, /* behind the "/", which is an image; row 6 is not used */
         NUMBER_FREE_LEVEL = 8 /* the level in the free mode */
     };
     enum
@@ -215,7 +215,7 @@ public:
     s16 cursor;                       /* 0xEF0C: 0 to CURSOR_MAX - 1 */
     u16 plNo;                         /* 0xEF0E: the character under the cursor */
     u16 plNoOld;                      /* 0xEF10: plNo in the previous frame */
-    u8 countryNum;                    /* 0xEF12: number of territories he holds */
+    u8 countryNum;                    /* 0xEF12: number of territories that the character holds */
     u8 field_0xef13[0x33];            /* 0xEF13: not used */
     s16 loadNo;                       /* 0xEF46: index in PS_load_tex_data */
     s8 loadNum;                       /* 0xEF48: number of images loaded */

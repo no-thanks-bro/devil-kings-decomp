@@ -59,8 +59,8 @@ struct SSPanelMoveData
     int priority; /* 0x20 */
 };
 
-/* The stages in the order of the map from the north-east to the south-west, which is also the order of the selection
-   in free mode. The first 15 are also the territories (COUNTRY_STATUS). The names are those of STAGE. */
+/* The stages. The first 15 are also the territories (COUNTRY_STATUS), in the order of the map from the north-east to
+   the south-west. The free mode shows PLACE_DEFENCE first, then the others in this order. The names are those of STAGE. */
 enum STAGE_PLACE
 {
     PLACE_SAIHOKUTAN = 0,
@@ -115,13 +115,13 @@ public:
     enum STEP
     {
         STEP_INIT = 0,
-        STEP_AFTER_RESULT = 1,   /* after a battle that was won, */
-        STEP_AFTER_RESULT_2 = 2, /* the same without the texts about it */
+        STEP_AFTER_RESULT = 1,   /* after a battle that was won */
+        STEP_AFTER_RESULT_2 = 2, /* only chooses what follows; never used */
         STEP_AFTER_DEFENCE = 3,
         STEP_HONNOUJI = 4,
         STEP_HONNOUJI_2 = 5,
         STEP_CPU_BATTLE = 6,     /* the other rulers fight each other */
-        STEP_DEFENCE = 7,        /* one of them attacks the player */
+        STEP_DEFENCE = 7,        /* the player is attacked */
         STEP_BEFORE = 8,
         STEP_MAIN = 9,           /* the player chooses whom to attack */
         STEP_EXIT = 10,
@@ -138,7 +138,7 @@ public:
     /* SSWk::kind of ss_w_prog_type01() */
     enum
     {
-        KIND_HOMELAND = 98, /* moves to the territory of the player */
+        KIND_HOMELAND = 98, /* moves to the homeland of the player's character */
         KIND_ARROW = 99     /* shown only for a while */
     };
     enum WORK_NO
@@ -158,9 +158,9 @@ public:
         WORK_STAGE_NAME_DEFENCE = 97,
         WORK_PANEL_FRAME = 98,    /* around the first panel */
         WORK_COUNTRY_LIGHT = 102, /* 15: a light that grows out of the territory */
-        WORK_HOMELAND = 117,      /* the homeland of the player */
+        WORK_HOMELAND = 117,      /* the homeland of the player's character */
         WORK_HEAD_CONQUEST = 118, /* the headline "Road to Conquest" */
-        WORK_RED_LIGHT = 119,     /* over the whole screen while the player is attacked */
+        WORK_RED_LIGHT = 119,     /* over the whole screen while the player is attacked, and before the additional battles */
         WORK_HEAD_DEFENCE = 120,  /* the headline "Defensive Battle" */
         WORK_SWORDS = 122,        /* 15: two swords on each territory with a battle */
         WORK_GAUGE = 137,         /* 3: health, attack, defence including the weapon and the items */
@@ -181,12 +181,12 @@ public:
         MAP_OFF = 0,
         MAP_LORD = 1,       /* the colour of its ruler */
         MAP_FLASH = 4,      /* never requested */
-        MAP_SELECT = 6,     /* flashes: the ruler is selected, */
-        MAP_ATTACK = 7,     /* the ruler is attacked */
+        MAP_SELECT = 6,     /* flashes: its ruler is selected, or the player is attacked */
+        MAP_ATTACK = 7,     /* flashes: its ruler is attacked, or it was won in the last battle */
         MAP_LAST_LORD = 8,  /* the colour of the previous ruler; never requested */
-        MAP_OWN = 9,        /* flashes: it belongs to the player now, */
-        MAP_LOSE = 10,      /* it is lost, */
-        MAP_WIN = 11,       /* its ruler has won */
+        MAP_OWN = 9,        /* flashes: it belongs to the player */
+        MAP_LOSE = 10,      /* its ruler has lost; no territory gets it, because the loser has none left by then */
+        MAP_WIN = 11,       /* flashes: its ruler has won */
         MAP_RED = 12        /* was won in the last battle, before it flashes */
     };
     /* The state of a panel with a ruler, SSWk::action of work[WORK_PANEL..]; also SS_OFF and SS_ON. With
@@ -385,12 +385,12 @@ public:
     /* The flashing colours, flash[] */
     enum FLASH_NO
     {
-        FLASH_SELECT = 0, /* the territories of the selected ruler */
+        FLASH_SELECT = 0, /* the territories of the selected ruler, or of the player who is attacked */
         FLASH_FRAME = 1,  /* the frame around the first panel */
         FLASH_ATTACK = 2, /* the territories of a ruler who is attacked, and those that were won */
         FLASH_3 = 3,      /* not used */
         FLASH_OWN = 4,    /* the territories of the player */
-        FLASH_LOSER = 5,  /* the territories of cpuTargetNo */
+        FLASH_LOSER = 5,  /* meant for the territories of cpuTargetNo, see MAP_LOSE; only its end is waited for */
         FLASH_WINNER = 6, /* the territories of cpuNo; all three in the colours of their owners */
         FLASH_DATA_LORD = 4 /* SSWk::kind: the row of the first ruler in FlashColorData */
     };
@@ -562,7 +562,8 @@ public:
     u8 pauseStep;                            /* 0xF5CD */
     f32 pauseAlpha;                          /* 0xF5D0 */
     int conquestFlag;                        /* 0xF5D4: bit mask of the territories that were won just now */
-    int countryFlagOld[GENERAL_MAX];         /* 0xF5D8: GENERAL_STATUS::countryFlag of each ruler */
+    int countryFlagOld[GENERAL_MAX];         /* 0xF5D8: GENERAL_STATUS::countryFlag of each ruler after a battle between AI rulers,
+                                                until that battle has been shown */
     SSBlackOut blackOut;                     /* 0xF62C */
     u8 moveStep;                             /* 0xF640 */
     u8 subStep;                              /* 0xF641 */
@@ -572,7 +573,7 @@ public:
     u8 judgeLordNum;                         /* 0xF661: number of rulers next to the player, counted in judge_CPU_battle() */
     u8 panelNum;                             /* 0xF662 */
     s8 panelCursor;                          /* 0xF663 */
-    int selectLord;                          /* 0xF664: the ruler under attack */
+    int selectLord;                          /* 0xF664: the ruler on the first panel, whom the player attacks */
     u8 field_0xf668[0x2];                    /* 0xF668: not used */
     u16 panelPad;                            /* 0xF66A: the direction in which the panels move, SCE_PADLright or
                                                 SCE_PADLleft; opposite to the button */
@@ -589,7 +590,7 @@ public:
     s16 loadNo;                              /* 0xF758: index in SS_load_tex_data */
     s16 loadTexNo;                           /* 0xF75A: index of the texture */
     u8 field_0xf75c[0x4];                    /* 0xF75C: padding */
-    /* Only the steps and the requests of these are used. */
+    /* These are no parts of the screen: they control effects and the loading of an image. */
     SSWk loadWk;                             /* 0xF760 */
     SSWk fireWk;                             /* 0xF840: see FireProcessing() */
     SSWk auraWk[AURA_MAX];                   /* 0xF920: see AuraProcessing() */
@@ -611,7 +612,7 @@ public:
     COUNTRY_STATUS countryBackup[COUNTRY_MAX]; /* 0x110DC */
     int selectCountryFlag;                   /* 0x11154: for Shingen, who has two territories: bit of the one that is attacked */
     s8 seTimer;                              /* 0x11158: frames until the sound of the won territories is repeated */
-    u8 isStopEvent;                          /* 0x11159: 1 = an event stream is stopped too at the end */
+    u8 isStopEvent;                          /* 0x11159: only set, by toRelease(); never read */
     u8 field_0x1115a[0x2];                   /* 0x1115A: padding */
     int msgKind;                             /* 0x1115C: added to the texts of a battle between AI rulers: 0 or MSG_CPU_COUNTER */
     u8 isCpuAnywhere;                        /* 0x11160: 1 = the AI rulers can attack territories that do not border on theirs */
@@ -622,16 +623,16 @@ public:
 extern SS_W_DATA stage_select_poly_data[]; /* the table of its parts */
 extern u8 convert_stage_photo_data[];
 extern u8 convert_stage_name_data[]; /* the stage of each ruler, STAGE_PLACE */
-extern int convert_stage_number_data[]; /* the stage of each ruler */
+extern int convert_stage_number_data[]; /* the stage of each ruler, STAGE */
 extern int convert_stage_to_stage_data[];
 extern int convert_stage_to_stage_data2[];
 extern u8 convert_EMID_to_name_data[];
 extern u8 convert_after_result_msg_data[];
 extern f32 stage_map_color_data[][3];
 extern SSMapFlashData map_flash_color_data[];
-extern u8 CPU_battle_judge_data[][BATTLE_MAX]; /* the number of remaining rulers at which the AI battles stop */
+extern u8 CPU_battle_judge_data[][BATTLE_MAX]; /* by the number of battles fought: how many rulers the AI battles leave */
 extern u8 CPUProgressData[][4];
-extern u8 CPU_battle_defence_data[];             /* the battle in which the player is attacked */
+extern u8 CPU_battle_defence_data[];             /* the number of battles fought when the player is attacked */
 extern u8 CPU_power_rank_data[][GENERAL_MAX];
 extern SSMoveData ss_type03_speed_data[];
 extern SSLetterData ss_letter_pos_data[];

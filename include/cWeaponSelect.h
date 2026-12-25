@@ -99,8 +99,8 @@ public:
     enum
     {
         CHOICE_START = 0, /* the list slides in */
-        CHOICE_MAIN = 1,
-        CHOICE_DETAIL = 2 /* the choice of the slot, or the details of a weapon */
+        CHOICE_MAIN = 1,  /* the choice of the slot, or of the weapon */
+        CHOICE_DETAIL = 2 /* the choice of the special attack or the item for the slot; never reached for the weapons */
     };
     /* The layers, indices in bg[] */
     enum
@@ -224,11 +224,11 @@ public:
         WORK_WEAPON_SHADE = 117,   /* 6: over the image, behind its numbers */
         WORK_YES_NO_SHADE = 123,   /* the shade behind the question */
         WORK_YES_NO = 124,         /* 4: the question before the start: board, text, yes, no */
-        PART_NO_ALPHA = 123,       /* its alpha does not change */
+        PART_NO_ALPHA = 123,       /* WORK_YES_NO_SHADE: SS_ON does not set its alpha to 128 */
         WORK_LEVEL_GAUGE = 128,    /* health, attack and defence of the level */
         WORK_GAUGE = 131,          /* the same including the weapon and the items */
         WORK_TECH_CHECK = 134,     /* 2: the check marks on the equipped special attacks in the list */
-        WORK_CURSOR_LIGHT = 136,   /* 5: a light that grows out of the cursor, one for each list */
+        WORK_CURSOR_LIGHT = 136,   /* 5: a light that grows out of the cursor, for each of ws_cursor_parent_data */
         WORK_WIN_TEXT = 145,       /* 2: how the battle is won and how it is lost */
         WORK_WEAPON_EXPLAIN_LV_TEXT = 148, /* "LV" in the explanation */
         WORK_ITEM_EXPLAIN_LV_TEXT = 149,

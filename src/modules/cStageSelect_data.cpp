@@ -699,7 +699,7 @@ GENERAL_INIT_DATA general_init_data[][GENERAL_MAX] = {
     }
 };
 
-/* The territory of each lord at the start, as a bit. Nothing reads it. */
+/* A territory of each lord at the start, as a bit; Shingen holds two. Nothing reads it. */
 int ConvertOriginalStageData[] = {
     0x80, 0x4, 0x10, 0x200, 0x200, 0x10, 0x2, 0x200, 0x1, 0x10, 0x400,
     0x2000, 0x4000, 0x40, 0x80, 0x2, 0x8, 0x800, 0x40, 0x1000, 0x100, 0x0
@@ -718,7 +718,7 @@ u8 convert_stage_name_data[] = {
     13, 14, 6, 7, 1, 3, 11, 6, 12, 8, 0
 };
 
-/* The same as a STAGE */
+/* The same as a STAGE, but with other stages for LORD_YUKIMURA and LORD_MATSU */
 int convert_stage_number_data[] = {
     13, 9, 0, 8, 8, 0, 3, 8, 1, 0, 15,
     14, 5, 6, 8, 3, 2, 4, 6, 7, 12, 0
@@ -801,7 +801,8 @@ SSMapFlashData map_flash_color_data[] = {
     { { 999.0f, 999.0f, 999.0f, 999.0f }, 255 }
 };
 
-/* How many lords are left after each battle, for each course of the war */
+/* How many lords the battles between AI lords leave, with the player, by the number of battles that the player has
+   fought; for each course of the war */
 u8 CPU_battle_judge_data[][BATTLE_MAX] = {
     { 14, 10, 9, 7, 4, 2, 2, 1 },
     { 14, 11, 9, 6, 3, 2, 2, 1 },
@@ -843,13 +844,14 @@ u8 CPUProgressData[][4] = {
     { 0, 0, 0, 0 }
 };
 
-/* The battle before which the player is attacked, for each course of the war; 254 = never */
+/* The number of battles after which the player is attacked, for each course of the war; 254 = never */
 u8 CPU_battle_defence_data[] = {
     254, 254, 4, 3, 254, 3, 4,
     254, 3, 254, 254, 4
 };
 
-/* The rank of each lord for each playable character: a lord attacks only those with a larger number */
+/* The rank of each lord in the first war, for each playable character: a lord attacks only those with a larger number;
+   255 = no rank */
 u8 CPU_power_rank_data[][GENERAL_MAX] = {
     { 14, 9, 255, 11, 255, 7, 8, 255, 10, 255, 12, 2, 1, 255, 255, 255, 6, 3, 5, 4, 13 },
     { 13, 14, 255, 1, 255, 2, 3, 255, 4, 255, 6, 10, 5, 255, 255, 255, 8, 9, 7, 11, 12 },
@@ -1003,7 +1005,7 @@ SSMoveData ss_BG_speed_data[] = {
     { 0.0f, 0.0f, 36.0f, 4.0f, -0.0f, -0.0f }
 };
 
-/* The frames of the animations, as in cRoomResult; nothing reads it. */
+/* The frames of the animations. Nothing reads it. */
 SSUVData ss_uv_anime_data[][4] = {
     {
         { 3, 0, 0, 6 },
@@ -1099,7 +1101,7 @@ f32 FirePosData[COUNTRY_MAX][4] = {
     { 71.0f, 273.0f, -1.0f, -1.0f }
 };
 
-/* More rows of ranks, one is taken at random */
+/* The ranks for a later war: one row is taken at random */
 u8 CPU_power_rank_data2[][GENERAL_MAX] = {
     { 1, 4, 255, 14, 255, 6, 9, 255, 13, 255, 2, 11, 12, 255, 255, 255, 5, 3, 7, 9, 8 },
     { 8, 11, 255, 1, 255, 13, 3, 255, 7, 255, 9, 5, 6, 255, 255, 255, 12, 9, 14, 4, 2 },
