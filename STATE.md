@@ -1,7 +1,7 @@
 # State
 
-**Where we are: 99.41% (25 December 2026, 4:15 am): 5,503 of 5,507 functions; 32 more are assembly as a whole and count apart, all done.** 12 lanes at work, `process/queue.md` says on what.
-Every file of the game has a source. Open: the 4 last functions (cEffSrp 2, cEffPar 1, cMissionAccomplishment 1) with the data that waits for them; the reading of every file by an agent that did not write it.
+**Where we are: 99.52% (25 December 2026, 5:00 am): 5,504 of 5,507 functions; 32 more are assembly as a whole and count apart, all done.** 12 lanes at work, `process/queue.md` says on what.
+Every file of the game has a source and has been read by an agent that did not write it. Open: the 3 last functions (cEffSrp 2, cMissionAccomplishment 1) with the data that waits for them; the final look.
 
 **Next steps**
 1. Receive the lanes, give each its next part (`process/queue.md`). After a cut a lane with changed files gets its part again.
@@ -31,8 +31,11 @@ A finished agent can leave a search running in its lane; `permute.py` ends by it
 - Every distinct game function counts once, main and modules together.
 - Every lane lands its own work.
 - Effort medium for normal parts, high for hard ones; tested at the start of the mass work (`process/playbook.md` §4).
-- Assembly helpers, the ten cases of `process/leads/small_system.md` (24 December 2026): 1 to 7 yes; 8 yes, only for caplib, not for the libraries; 9 and 10 yes, but the 85% rule stays as it is:
-  all 13 functions stand by name in one list with the fixed text (hash) of their statement. Whole assembly counts apart (32 functions, all in caplib), everything is named in `README.md`.
+- Assembly helpers, decided 24 December 2026 (ten cases; the full study is in git: `git show b801ee6:process/leads/small_system.md`). Yes: `setUnitVector`, `addScalarXYZ` (`vu0.h`), `ExitHandler`, `changeStack`,
+  `restoreStack`, `breakpoint` (`eectrl.h`) in ordinary C++; caplib as whole assembly (19 functions within the rule of 85%, 13 more by name in one list with the fixed text (hash) of their statement; the rule stays);
+  the corrected border of six functions, only for caplib, not for the libraries. Whole assembly counts apart (32 functions, all in caplib), everything is named in `README.md`.
+- Comments (25 December 2026): the steps of a state machine are explained behind each `case`, not in a block at the head; every real fall through is marked `/* fall through */`.
+- The place of one relocation entry in `r00a`, `cPl15`, `cEPl15`: studied three times, the source is not the cause (`process/leads/modules.md`). Closed.
 - `include/TxtReader2.h` may stay: the game holds only the strings of this unused class, the bodies are written to fit them (GUESS, not counted). The final `README.md` must say so.
 - `tools/objcmp.py` (25 December 2026): a LO16 without a HI16 in front of it in the table takes the HI16 that its base register comes from, not the last one of the table. Exact, not looser; `selftest.py` proves it.
 - Marks: a jump to a shared end or out of two loops, and the same call in both arms, need no `FAKE`; a test of which only traces are left (an empty `switch`, equal arms, an empty loop) keeps it.
