@@ -18,8 +18,7 @@
 
 Read with `process/queue.md`. Delete a point when it is done. Lanes 1, 2, 3, 5, 6, 10, 12 hold nothing unfinished; lane 4 has 76 changed files, lane 9 its test copy. Lane 8 is empty too.
 
-**Rulings of the main session.** `move_act_wait` (cEmGroupInfo): the `goto` is original, the mark goes. `move_Inmortal_end` (CockpitParts_Counter): the mark stays, the text says the test is most likely `now == ACTION_OUT`.
-`plCameraReq` (cPl), `SetOT` (cPartsMangager), r007 / r009 `room_TimeEffect`: marks stay, with the evidence of the fourth pass in the text. The step enums the menus already have stay; no new ones.
+**Rulings of the main session.** The step enums the menus already have stay; no new ones.
 
 **N43e, lane 3** (nothing corrected yet). 300 of 2,522 rewritten header comments checked: 5 wrong, 4 narrower.
 - `RoomBase.h` `EFF_R001_SNOW_PAR_2`: snow that r001 starts at the beginning; only the cutscene code in `cEvent.cpp` deletes it by name. `cPl.h` `PL_SEQ_AIR`: the player himself, when he is hit (cPlMain 612, 630, 662).

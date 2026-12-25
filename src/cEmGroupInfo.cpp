@@ -809,7 +809,7 @@ void cEmGroupInfo::move_act_wait()
     if (!actWaitFirst)
         return;
     EM_GROUP_INFO *p = actWaitFirst;
-    /* FAKE: a loop over the groups made with goto; a real loop would be aligned in the code, this one is not */
+    /* the loop over the groups; it comes back here from the end of the function */
 nextGroup:
     next = p->next;
     sceVu0UnitMatrix(mat);
