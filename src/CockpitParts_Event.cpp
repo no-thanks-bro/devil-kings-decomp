@@ -645,7 +645,7 @@ void cCockpit_CinemaScope::update_BlackOut()
     edgeR2Poly->update();
 }
 
-/* Fills the tables of the event images: the part of the texture, position, colour and times of each one. */
+/* Fills the tables of the event images: the part of the texture, position, colour and times of each one, and the shake of f_Event_BossAppear. */
 void global_SettingEventData()
 {
     EventPoly *poly;

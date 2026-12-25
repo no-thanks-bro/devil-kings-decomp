@@ -52,7 +52,7 @@ enum
     EFF_SP_BODY = 0x418,
     EFF_SP_BODY_START = 0x419,
     EFF_SP_WEP = 0x41A,
-    EFF_SP_LIGHT = 0x41B,  /* a green light on her */
+    EFF_SP_LIGHT = 0x41B,  /* a green light on him */
     EFF_SP_END = 0x41D,
     EFF_WEP2 = 0x488,
     EFF_WEP4 = 0x490,

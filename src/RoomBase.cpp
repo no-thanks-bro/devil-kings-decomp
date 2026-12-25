@@ -867,8 +867,8 @@ void RoomBase::move_SpecialFlag()
         Flg_off(Sys.roomFlag, ROOM_FLAG_SPECIAL);
 }
 
-/* Shows a random line of one of the eight speakers (COMMON_MSG); if that speaker is defeated, the lord of the enemies
-   speaks instead. Never called. */
+/* The line of one of the eight speakers (COMMON_MSG), chosen at random; if the enemy with nameId 1 or 2 is chosen and
+   defeated, that of the enemy lord (no + 4). no: a message with one line for each speaker. Never called. */
 void RoomBase::killMsgCall(u32 no, u32 num)
 {
     u32 speaker = GameRnd() % 8;

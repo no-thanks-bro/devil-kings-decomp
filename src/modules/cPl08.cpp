@@ -293,7 +293,8 @@ void cPl08::r0_init()
     effect_sys.emi_set(PL_EFF_KAGE_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_KNEE_R)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
 }
 
-/* Eight attacks, with the hammer or with bare hands (bareHand); with bare hands the steps 5 to 7 have the same motion. */
+/* Eight attacks, with the hammer or with bare hands (bareHand); with bare hands the steps 5 to 7 have the same
+   motion. The last one hits allies too, with bare hands without damage. */
 void cPl08::r1_lAttack()
 {
     ATK_CK_WORK work;
@@ -830,7 +831,7 @@ void cPl08::r1_Attack_ryuha1()
     }
 }
 
-/* The hammer stays away until the time is over. */
+/* The hammer stays away until the time is over; then she takes it out as soon as her action allows it. */
 void cPl08::sude_end_check()
 {
     plWep[0]->subKind = 1;

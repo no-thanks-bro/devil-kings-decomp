@@ -914,7 +914,7 @@ void cPl07::r1_Attack_ryuha0()
     checkPadChangeAction(&seq);
 }
 
-/* The button is still held: he goes on charging up. */
+/* The second attack button is still held: he goes on charging up. */
 int cPl07::cPl07_Keyck_ryuha0_0()
 {
     if (padBit & PL_PAD_BIT_ATTACK_2)
@@ -922,7 +922,7 @@ int cPl07::cPl07_Keyck_ryuha0_0()
     return 0;
 }
 
-/* The button is held during the shot: he draws the bow again. */
+/* The second attack button is held during the shot: he draws the bow again. */
 int cPl07::cPl07_Keyck_ryuha0_1()
 {
     if (padBit & PL_PAD_BIT_ATTACK_2)
@@ -1132,8 +1132,8 @@ void cPl07::r1_Attack_ryuha2()
     checkPadChangeAction(&seq);
 }
 
-/* The big arrow: while he draws it, his right hand hits (frames 6 to 44). At frame 138 four of them fly to the nearest enemies,
-   and then he hits all around him (frames 142 to 146). */
+/* The big arrow: while he draws it, his right hand hits (frames 6 to 44). At frame 138 four of them fly to the
+   nearest enemies in front of him, and then he hits all around him (frames 142 to 146). */
 void cPl07::r1_Attack_ryuha3()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1338,7 +1338,7 @@ int cPl07::cPl07_Keyck_ryuha4_0()
     return (padBitTrg & get_RyuhaBatton(4)) != 0;
 }
 
-/* The rain of arrows: he shoots twelve of them up and waits until they have come down. */
+/* The rain of arrows: one shot flies up, then arrows come down again and again while he waits (cTobiBase::Arrowrain_move). */
 void cPl07::r1_spCombo()
 {
     plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;

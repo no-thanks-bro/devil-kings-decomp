@@ -29,5 +29,3 @@ Not tested: the download of the compiler, `dk.sh --build` (since then `docker/Do
 
 **From N43c (done), for lanes 3 and 10.** The English name of each player: pictures 16 to 31 of the menu file 0x125, in the order of the class numbers (0 to 15), and the texts 0 to 0x14 of 0x517 (`msgview.py 0x517 0x51A`):
 11 Q-Ball, 12 Zaan, 13 Iron OX, 14 Bramble, 15 Venus, 16 Orwik, 17 Kahz, 18 Irdene, 19 Arslan, 20 Muri. The headers of the rooms still say "friends", "beaten", "scene";
-
-**From N61.** Open: which of the eight speakers of `COMMON_MSG` is the enemy lord (`RoomBase::killMsgCall()` says the fifth; not compared with the texts).

@@ -672,7 +672,8 @@ void cPl09::r1_l2AttackBack()
     pl_to_normal();
 }
 
-/* Three attacks in the air, with the left weapon, the right one and both; the third lifts him up, and so does each one that hits. */
+/* Three attacks in the air, with the left weapon, the right one and both. The third lifts him up, and so does each
+   one that hits or is started on the way down. */
 void cPl09::r1_lAttackJump()
 {
     int motionNo[] = {MOT_L_ATTACK_JUMP, MOT_L_ATTACK_JUMP + 1, MOT_L_ATTACK_JUMP + 2};
@@ -1612,7 +1613,7 @@ void cPl09::chain_eff_del()
     effect_sys.eff_del(EFF_CHAIN, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0);
 }
 
-/* Special attack 3 never starts with its button alone: plCk() does it. */
+/* Special attack 3 never starts with its button alone: plCk() does it. 4 and 5 cannot start again while they last. */
 int cPl09::plRyuhaOkCk(u8 no)
 {
     switch (no) {
