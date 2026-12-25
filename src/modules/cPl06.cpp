@@ -1,4 +1,5 @@
-/* Kenshin ("Frost" in the English texts): fights with a long sword that he keeps in its sheath; he is invisible in some of his attacks. */
+/* Kenshin ("Frost" in the English texts): fights with a long sword that he keeps in its sheath; in one special attack
+   he is invisible for a moment. */
 #include "cObj.h"
 #include "cPl06.h"
 #include "cScrSet.h"
@@ -22,13 +23,13 @@ enum
     MOT_RYUHA0 = 130,
     MOT_RYUHA1 = 140,
     MOT_RYUHA1_END = 141,
-    MOT_RYUHA1_LOOP = 142,       /* and the two behind it, one of them at random */
-    MOT_RYUHA2 = 150,            /* the second attack is the same */
+    MOT_RYUHA1_LOOP = 142,       /* and the two after it, chosen at random */
+    MOT_RYUHA2 = 150,            /* the second attack uses it too */
     MOT_RYUHA3 = 160,
     MOT_RYUHA3_END = 161,
     MOT_RYUHA3_LEGS = 162,
     MOT_RYUHA3_AIM = 163,
-    MOT_RYUHA3_SHOT = 164        /* and the one behind it */
+    MOT_RYUHA3_SHOT = 164        /* and the one after it */
 };
 
 /* The effects */
@@ -75,11 +76,11 @@ enum
 /* The bits of the sequences that only this player has (the common ones: PL_SEQ) */
 enum
 {
-    SEQ_WEP_CHANGE = 0x40000000, /* the sword is drawn: it (plWep[0]) and its sheath ([1]) are to be seen, not [2], the sword in the sheath */
-    SEQ_HIDE = 0x1000000,    /* styles 0 and 1, super combo: it is not to be seen */
-    SEQ_HIT = 0x1000000,     /* style 2: the blow on the ground */
-    SEQ_SHOT = 0x1000000,    /* style 3 */
-    SEQ_FOOT_R = 0x2000000,  /* style 3: a foot comes down. GUESS: which side is which */
+    SEQ_WEP_CHANGE = 0x40000000, /* the sword is drawn: it (plWep[0]) and its sheath ([1]) are shown, not [2], the sword in the sheath */
+    SEQ_HIDE = 0x1000000,    /* special attack 0: he and the sword are invisible; special attack 1 and super combo: only the sword */
+    SEQ_HIT = 0x1000000,     /* special attack 2: the attack on the ground */
+    SEQ_SHOT = 0x1000000,    /* special attack 3: the attack hits */
+    SEQ_FOOT_R = 0x2000000,  /* special attack 3: a foot touches the ground */
     SEQ_FOOT_L = 0x4000000,
     SEQ_WEP_EFF = 0x10000000
 };
@@ -89,7 +90,7 @@ enum
 {
     WEP_EFF_OFF,
     WEP_EFF_ON,
-    WEP_EFF_EVENT /* the one for a scene */
+    WEP_EFF_EVENT /* the one for a cutscene */
 };
 
 /* The empty sheath; the sword and the sword in its sheath come from the equipment */
@@ -327,7 +328,7 @@ void cPl06::r1_lAttackBack()
     }
 }
 
-/* The same blow on the ground as in r1_Attack_ryuha2, but it can be broken off. */
+/* The same attack on the ground as r1_Attack_ryuha2, but near its end it can be cancelled. */
 void cPl06::r1_l2Attack()
 {
     VEC ofs = {0.0f, 0.0f, 30.0f, 1.0f};
@@ -454,7 +455,7 @@ void cPl06::r1_lAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
-/* The heavy blow in the air. */
+/* The heavy attack in the air. */
 void cPl06::r1_hAttackJump()
 {
     plStatus |= PL_STATUS_ATTACK;
@@ -480,7 +481,7 @@ void cPl06::r1_hAttackJump()
                 rno2++;
         }
         break;
-    case 2: /* the blow: down to the ground */
+    case 2: /* the attack: down to the ground */
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LOOP, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP);
@@ -534,8 +535,8 @@ void cPl06::r1_hAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
-/* Eight blows one after the other, so fast that he is not to be seen. The motion of whom they hit stops, less long with each
-   blow (atkParam), so that all of them go on at the same time. */
+/* Eight quick attacks (frames 3 to 20); he is invisible in frames 4 to 9. The motion of the enemies that are hit
+   stops, shorter with each attack (atkParam), so that all of them move again at the same time. */
 void cPl06::r1_Attack_ryuha0()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA0);
@@ -595,8 +596,8 @@ void cPl06::r1_Attack_ryuha0()
     }
 }
 
-/* A row of quick blows for as long as the button is pressed often enough: 1, 2, 4, 8 ... times, counted from the beginning.
-   Then a last one that throws the enemies away. */
+/* A combo of quick attacks that goes on as long as the button has been pressed 1, 2, 4, 8 ... times in all. Then a
+   last attack that knocks the enemies away. */
 void cPl06::r1_Attack_ryuha1()
 {
     u32 seq;
@@ -629,7 +630,7 @@ void cPl06::r1_Attack_ryuha1()
         }
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_RYUHA1);
         break;
-    case 2: { /* the next blow, one of three motions */
+    case 2: { /* the next two quick attacks, one of three motions */
         u8 motionNo = GameRnd() % 3 + MOT_RYUHA1_LOOP;
         motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
         rno2++;
@@ -638,7 +639,7 @@ void cPl06::r1_Attack_ryuha1()
         ryuhaNext = 0;
     }
         /* fall through */
-    case 3: /* the blow; button pressed often enough = back to 2 */
+    case 3: /* the attacks; button pressed often enough = back to 2 */
         if (cPl06_Keyck_ryuha1_0() == 1) {
             ryuhaCount++;
             if (ryuhaCount >= ryuhaKeyMax)
@@ -663,7 +664,7 @@ void cPl06::r1_Attack_ryuha1()
             }
         }
         break;
-    case 4: /* the last blow */
+    case 4: /* the last attack */
         motion.setMotion(motionPtr, MOT_RYUHA1_END, NULL, 0, sequencePtr, MOT_RYUHA1_END, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         rno2++;
@@ -687,7 +688,7 @@ void cPl06::r1_Attack_ryuha1()
     }
 }
 
-/* A blow on the ground: in front of him and 30 degrees to each side the enemies fall down and cannot move for 120 frames. */
+/* An attack on the ground: the enemies in front of him and 30 degrees to each side fall down and cannot move for 120 frames. */
 void cPl06::r1_Attack_ryuha2()
 {
     VEC ofs = {0.0f, 0.0f, 30.0f, 1.0f};
@@ -764,8 +765,8 @@ void cPl06::r1_Attack_ryuha2()
     }
 }
 
-/* He walks with his weapon ready and strikes with the attack button, for 360 frames or until the second attack
-   button is pressed; then a last blow. All that time a blow hurts him twice as much. */
+/* He walks with his sword ready and attacks with the attack button, for 360 frames or until the second attack button
+   is pressed; then a last attack. All that time hits do twice the damage to him. */
 void cPl06::r1_Attack_ryuha3()
 {
     u32 seqNow;
@@ -791,7 +792,7 @@ void cPl06::r1_Attack_ryuha3()
         if (motFramePassCheck(18.0f) == 1)
             effect_sys.emi_set(EFF_RYUHA3_START, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         break;
-    case 2: /* the weapon is ready; from here on legs and arms have motions of their own */
+    case 2: /* the sword is ready; from here on legs and arms have their own motions */
         motion.setMotionHalf(motionPtr, MOT_RYUHA3_LEGS, sequencePtr, MOT_RYUHA3_LEGS, 0.0f, 10.0f,
                              _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP, MOTION_HALF_0);
         motion.setMotionHalf(motionPtr, MOT_RYUHA3_AIM, sequencePtr, MOT_RYUHA3_AIM, 0.0f, 10.0f,
@@ -799,7 +800,7 @@ void cPl06::r1_Attack_ryuha3()
         rno2++;
         plPadInputClear();
         /* fall through */
-    case 3: { /* walking: attack button = 4, second attack button or the time is over = 6 */
+    case 3: { /* walking: attack button = 4, second attack button or time over = 6 */
         seqNow = motion.motion[MOTION_HALF_0].seqFlag | motion.motion[MOTION_HALF_1].seqFlag;
         cMotion2 *mot = &motion;
         if (aimTime <= 0 || cPl06_Keyck_ryuha3_0() == 1) {
@@ -818,7 +819,7 @@ void cPl06::r1_Attack_ryuha3()
         }
         break;
     }
-    case 4: /* the blow, one of two motions */
+    case 4: /* the attack, one of two motions */
         shotMotionNo = (GameRnd() & 1) + MOT_RYUHA3_SHOT;
         motion.setMotionHalf(motionPtr, shotMotionNo, sequencePtr, shotMotionNo, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE,
                              MOTION_HALF_1);
@@ -826,7 +827,7 @@ void cPl06::r1_Attack_ryuha3()
         plSeReq3D(PL_SE_BANK_USERYUHA, 1, pos);
         rno2++;
         /* fall through */
-    case 5: { /* at its end back to 3; the attack button strikes once more in it */
+    case 5: { /* at its end back to 3; attack button pressed again after 4 frames = one more hit */
         seqNow = motion.motion[MOTION_HALF_0].seqFlag | motion.motion[MOTION_HALF_1].seqFlag;
         cMotion2 *mot = &motion;
         if (seqCallfreeChk(seqNow, SEQ_SHOT)) {
@@ -867,7 +868,7 @@ void cPl06::r1_Attack_ryuha3()
         ryuhaCount++;
         break;
     }
-    case 6: /* the last blow */
+    case 6: /* the last attack */
         motion.setMotion(motionPtr, MOT_RYUHA3_END, NULL, 0, sequencePtr, MOT_RYUHA3_END, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
@@ -898,7 +899,7 @@ void cPl06::r1_Attack_ryuha3()
         aimTime = 0;
 }
 
-/* The super combo. The part in which its button could be held is never reached. */
+/* The super combo. The states in which its button could be held are never reached. */
 void cPl06::r1_spCombo()
 {
     VEC color = {0.2f, 0.2f, 0.2f, 0.0f}; /* not used */
@@ -942,7 +943,7 @@ void cPl06::r1_spCombo()
             }
         }
         break;
-    case 2: /* never reached, as all up to 5 */
+    case 2: /* never reached, like all states up to 5 */
         rno2++;
         /* fall through */
     case 3:
@@ -954,7 +955,7 @@ void cPl06::r1_spCombo()
             }
         }
         break;
-    case 4: /* gathering strength */
+    case 4: /* charging up */
         motion.setMotion(motionPtr, MOT_SP_COMBO_AIM, NULL, 0, sequencePtr, MOT_SP_COMBO_AIM, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         rno2++;
@@ -974,7 +975,7 @@ void cPl06::r1_spCombo()
             }
         }
         break;
-    case 6: /* the blow */
+    case 6: /* the attacks: one at frame 2, the others from frame 119 on */
         motion.setMotion(motionPtr, MOT_SP_COMBO_SHOT, NULL, 0, sequencePtr, MOT_SP_COMBO_SHOT, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         effect_sys.eff_del(EFF_COM_SP_COMBO, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, worldMat, this, 0);
@@ -1024,7 +1025,7 @@ void cPl06::r1_spCombo()
     }
 }
 
-/* The effects of the weapons 2 to 5; which of the three weapons is to be seen; the end of a style that was broken off. */
+/* The effects of the weapons 2 to 5; which of the three weapons is shown; the end of a special attack that was interrupted. */
 void cPl06::plCk()
 {
     u32 seq = motion.motion[MOTION_HALF_0].seqFlag;

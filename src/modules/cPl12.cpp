@@ -1,3 +1,4 @@
+/* Shimadsu ("Zaan" in the English texts): fights with a great sword and shoots a beam in one of his special attacks. */
 #include "cObj.h"
 #include "cPl12.h"
 #include "cScrSet.h"
@@ -24,7 +25,7 @@ enum
     MOT_RYUHA2 = 150,
     MOT_RYUHA3 = 160,
     MOT_RYUHA4 = 170,
-    MOT_RYUHA4_TAME = 171, /* it gathers strength as long as the button is held */
+    MOT_RYUHA4_TAME = 171, /* charging up, as long as the button is held */
     MOT_RYUHA4_TAME_END = 172,
     MOT_RYUHA4_SHOT = 173,
     MOT_RYUHA4_END = 174
@@ -62,7 +63,7 @@ enum
 enum
 {
     TAME_LEVEL_MAX = 2,
-    SCR_NO_SNOW = 1 /* cRoom::scrNo: snow lies everywhere */
+    SCR_NO_SNOW = 1 /* cRoom::scrNo: snow everywhere */
 };
 
 static ATK_PARAM atkParam[] = {
@@ -109,7 +110,7 @@ void cPl12::CreateWeapon()
     plWep[2]->subKind = 1;
 }
 
-/* The light goes back to normal when the style 0 is over or was broken off. */
+/* The light goes back to normal when special attack 0 has ended or was interrupted. */
 void cPl12::plCk()
 {
     if (ck_PlFlag(PL_CK_RYUHA0) == 1) {
@@ -123,7 +124,7 @@ void cPl12::plCk()
     zanzouKind = 0;
 }
 
-/* The effect of the weapon is there as long as the player is seen; in a scene it is one of its own. */
+/* The effect of the weapon is active as long as the player is shown; a cutscene has its own. */
 void cPl12::seqFreeChk(u32 seq)
 {
     u8 group;
@@ -167,7 +168,7 @@ void cPl12::seqFreeChk(u32 seq)
     }
 }
 
-/* The effect of the weapons 2 and 4. flag: CK_WEP_EFF, or CK_WEP_EFF_EVENT in a scene. */
+/* The effect of the weapons 2 and 4. flag: CK_WEP_EFF, or CK_WEP_EFF_EVENT in a cutscene. */
 void cPl12::AttrWepEffSet(u32 flag)
 {
     u32 effNo;
@@ -199,7 +200,7 @@ void cPl12::AttrWepEffSet(u32 flag)
     }
 }
 
-/* Takes it away again. Called only when the flag is set, so wepKind is one of the two. */
+/* Removes it. Called only when the flag is set, so wepKind is one of the two. */
 void cPl12::AttrWepEffDel(u32 flag)
 {
     u32 effNo;
@@ -312,7 +313,7 @@ void cPl12::r0_init()
     effect_sys.emi_set(PL_EFF_KAGE_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_KNEE_R)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
 }
 
-/* Eight blows. The first one of the player has to hit before another action can follow (timer). */
+/* Eight attacks. For the player, the first one has to hit before another action can follow (timer). */
 void cPl12::r1_lAttack()
 {
     switch (rno2) {
@@ -363,7 +364,7 @@ void cPl12::r1_lAttack()
     }
 }
 
-/* The way back from a blow. That of the first one stirs up the ground. */
+/* The way back from an attack. That of the first one stirs up the ground. */
 void cPl12::r1_lAttackBack()
 {
     switch (rno2) {
@@ -392,7 +393,7 @@ void cPl12::r1_lAttackBack()
     }
 }
 
-/* A blow in the air; begun on the way down it lifts him a little. */
+/* An attack in the air; started on the way down, it lifts him a little. */
 void cPl12::r1_lAttackJump()
 {
     switch (rno2) {
@@ -434,7 +435,7 @@ void cPl12::r1_lAttackJump()
     }
 }
 
-/* The heavy blow in the air. */
+/* The heavy attack in the air. */
 void cPl12::r1_hAttackJump()
 {
     switch (rno2) {
@@ -460,7 +461,7 @@ void cPl12::r1_hAttackJump()
                 rno2++;
         }
         break;
-    case 2: /* the blow: down to the ground */
+    case 2: /* the attack: down to the ground */
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LOOP, 0.0f,
                          0.0f, _Motion::FLAG_LOOP);
@@ -512,7 +513,7 @@ void cPl12::r1_hAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
-/* One mighty blow, for which it gets dark. */
+/* One mighty attack with the sword (frames 25 to 65), for which it gets dark, then a hit in front of him (frames 70 to 76). */
 void cPl12::r1_Attack_ryuha0()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -556,7 +557,7 @@ void cPl12::r1_Attack_ryuha0()
                     VEC atkPos = {0.0f, 0.0f, 16.0f, 1.0f};
 
                     sceVu0ApplyMatrix(atkPos, getWMat2()[0], atkPos);
-                    for (u16 i = 0; i < 2; i++) { /* it counts as a light blow, not as the style */
+                    for (u16 i = 0; i < 2; i++) { /* it counts as a light attack, not as the special attack */
                         pl_AttackCk(&work, 10.0f, atkPos, atkPos, CPL_ATK_TYPE_L, 2, 10);
                         atkPos[1] += 20.0f;
                     }
@@ -573,7 +574,7 @@ void cPl12::r1_Attack_ryuha0()
     checkPadChangeAction(&seq);
 }
 
-/* Many quick blows; from frame 34 on (attackStep 2) they throw the enemies away. */
+/* Many quick attacks (frames 8 to 42); from frame 34 on (attackStep 2) they knock the enemies away. */
 void cPl12::r1_Attack_ryuha1()
 {
     zanzouKindSub = 1;
@@ -607,7 +608,7 @@ void cPl12::r1_Attack_ryuha1()
     checkPadChangeAction(&seq);
 }
 
-/* For a while the units of both sides are in panic (cEmGroupInfo::setKyoukouMituhide). */
+/* For a while the units of both sides panic (cEmGroupInfo::setKyoukouMituhide). */
 void cPl12::r1_Attack_ryuha2()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -643,7 +644,7 @@ void cPl12::r1_Attack_ryuha2()
     checkPadChangeAction(&seq);
 }
 
-/* Blows out of the ground, one after the other, away from the player */
+/* Attacks out of the ground, one after the other, each farther away from him; the sword hits too (frames 39 to 48). */
 void cPl12::r1_Attack_ryuha3()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -716,7 +717,7 @@ int cPl12::get_ryuha3_effNo(u32 attr)
     return EFF_RYUHA3_GROUND;
 }
 
-/* It gathers strength as long as the button is held, and shoots a beam. */
+/* He charges up as long as the button is held, and shoots a beam. */
 void cPl12::r1_Attack_ryuha4()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -741,7 +742,7 @@ void cPl12::r1_Attack_ryuha4()
             hadou_tame_eff_set();
         }
         break;
-    case 2: /* gathering strength */
+    case 2: /* charging up */
         rno2++;
         resetWepMove();
         motion.setMotion(motionPtr, MOT_RYUHA4_TAME, NULL, 0, sequencePtr, MOT_RYUHA4_TAME, 0.0f, 10.0f,
@@ -755,7 +756,7 @@ void cPl12::r1_Attack_ryuha4()
                 rno2++;
             else
                 tameTime++;
-            s16 tameTbl[6] = {0, 0, 60, 1, 120, 2}; /* from this time on, the level */
+            s16 tameTbl[6] = {0, 0, 60, 1, 120, 2}; /* time, level */
             u8 level;
             for (u16 i = 0; i < 3; i++) {
                 u16 no = i * 2;
@@ -792,7 +793,7 @@ void cPl12::r1_Attack_ryuha4()
             }
         }
         break;
-    case 6: /* the beam, as strong as the level */
+    case 6: /* the beam, stronger with each level */
         rno2++;
         attackStep = tameLevel + 1;
         resetWepMove();
@@ -844,7 +845,7 @@ int cPl12::cPl12_Keyck_ryuha4_0()
     return (padBit & get_RyuhaBatton(4)) != 0;
 }
 
-/* While it gathers strength */
+/* The effect while he charges up */
 void cPl12::hadou_tame_eff_set()
 {
     timer2 %= 3;
@@ -854,7 +855,7 @@ void cPl12::hadou_tame_eff_set()
     timer2++;
 }
 
-/* While it shoots */
+/* The effects while he shoots */
 void cPl12::hadou_shot_eff_set()
 {
     if (timer2 % 4 == 0)
@@ -866,7 +867,7 @@ void cPl12::hadou_shot_eff_set()
     timer2 = (timer2 + 1) % 8;
 }
 
-/* Blow after blow; from frame 420 on (attackStep 2) they throw the enemies up. */
+/* A long combo; from frame 420 on (attackStep 2) it throws the enemies up. */
 void cPl12::r1_spCombo()
 {
     plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;

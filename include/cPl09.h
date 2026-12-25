@@ -43,19 +43,19 @@ public:
 
     enum /* cPl::ckPlFlagBits */
     {
-        CK_RYUHA5 = 0x1, /* the style 5 lasts: its doubles are there */
-        CK_RYUHA4 = 0x2, /* the whirlwind of the style 4 is there */
+        CK_RYUHA5 = 0x1, /* special attack 5 is running: his doubles are there */
+        CK_RYUHA4 = 0x2, /* the whirlwind of special attack 4 is there */
         CK_RYUHA0 = 0x4, /* the second attack: its effects are on the arm */
         CK_CHAIN = 0x8, /* the chains are drawn */
         CK_WEP_EFF_L = 0x10, /* the effect of each weapon */
         CK_WEP_EFF_R = 0x20,
-        CK_WEP_EFF_EVENT_L = 0x40, /* the same in a scene */
+        CK_WEP_EFF_EVENT_L = 0x40, /* the same in a cutscene */
         CK_WEP_EFF_EVENT_R = 0x80,
-        CK_COMBO_TIMER_STOP = 0x100 /* the second attack has stopped the time of the combo */
+        CK_COMBO_TIMER_STOP = 0x100 /* the second attack has stopped the combo timer */
     };
     enum /* plWep */
     {
-        WEP_BUNSHIN = 2 /* its three doubles (cPlWep0905); an enemy has none */
+        WEP_BUNSHIN = 2 /* his three doubles (cPlWep0905); an enemy has none */
     };
     enum /* chain_eff_set() */
     {
@@ -65,9 +65,9 @@ public:
     };
 
     f32 field_0x16f0;     /* 0x16F0: only set to 4 */
-    s16 ryuha5Time;       /* 0x16F4: frames until the style 5 ends */
+    s16 ryuha5Time;       /* 0x16F4: frames until special attack 5 ends */
     u8 nextAtkOk;         /* 0x16F6: the next light attack in the air can follow */
-    s8 hitRyuha3Time;     /* 0x16F7: frames after a blow in which it can vanish */
+    s8 hitRyuha3Time;     /* 0x16F7: frames left after a hit in which he can vanish */
     int chainMotNo;       /* 0x16F8: the motion that the chains belong to */
     /* size 0x1700 */
 };

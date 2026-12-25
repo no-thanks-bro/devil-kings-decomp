@@ -10,14 +10,14 @@ public:
     enum /* bareHand */
     {
         BARE_HAND_OFF = 0,
-        BARE_HAND_ON = 1,    /* after style 1, for a while */
-        BARE_HAND_ALWAYS = 2 /* what it wears says so */
+        BARE_HAND_ON = 1,    /* after special attack 1, for a while */
+        BARE_HAND_ALWAYS = 2 /* because of an item that she wears */
     };
     enum /* cPl::ckPlFlagBits */
     {
-        CK_SP_COMBO = 0x40 /* its super combo; only set */
+        CK_SP_COMBO = 0x40 /* the super combo is running; only set */
     };
-    enum /* wepEffStep: which effect of the sequence is on the weapon */
+    enum /* wepEffStep: which effect of the sequence is active on the weapon */
     {
         WEP_EFF_NONE = 0,
         WEP_EFF_R = 1,
@@ -80,15 +80,15 @@ public:
     virtual int get_wait_motNo() { return bareHand ? MOT_BARE_WAIT : PL_MOT_WAIT; }
 
     u8 frameCnt;          /* 0x16F0: counts the frames, up to 99 */
-    u8 throwNum;          /* 0x16F1: how often the motion of style 5 has been played */
+    u8 throwNum;          /* 0x16F1: how often the motion of special attack 5 has been played */
     u8 throwSeCnt;        /* 0x16F2: every third snowman makes a sound */
     u8 bareHand;          /* 0x16F3: BARE_HAND_... */
-    int bareHandCount;    /* 0x16F4: frames until it takes the weapon again */
+    int bareHandCount;    /* 0x16F4: frames until she takes the hammer out again */
     u8 field_0x16f8[0x4]; /* 0x16F8: not used */
     int wepEffStep;       /* 0x16FC: WEP_EFF_... */
-    u8 wep1On;            /* 0x1700: the second weapon is seen */
-    u8 wep0Off;           /* 0x1701: it is putting the first weapon away */
-    u8 runSeOn;           /* 0x1702: the sound at the start of a run was made */
+    u8 wep1On;            /* 0x1700: the second weapon is shown */
+    u8 wep0Off;           /* 0x1701: she is putting the hammer away */
+    u8 runSeOn;           /* 0x1702: the sound at the start of running was made */
     /* size 0x1710 */
 };
 

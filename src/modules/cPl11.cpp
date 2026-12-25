@@ -1,3 +1,5 @@
+/* Xavier ("Q-Ball" in the English texts): fights with a cannon on each hand and flies with a jet. He also exists as a machine,
+   which has its own sounds. */
 #include "cObj.h"
 #include "cPl11.h"
 #include "cScrSet.h"
@@ -65,37 +67,47 @@ enum
     EFF_LAND_WATER = 0x4CF
 };
 
-/* cPl::get_PlId(): the two that are a machine */
+/* cPl::get_PlId() of the two machine versions */
 enum
 {
     ID_MECHA = PL_ID_MECHA,
-    ID_MECHA_EMPL = EM_ID_PL_LAST /* the same one as an enemy or a friend */
+    ID_MECHA_EMPL = EM_ID_PL_LAST /* the same as an enemy or an ally */
+};
+
+/* cPl::plEmBankNo of the machine: the sounds of its light attacks (the others: MECHA_SE_... in cPl.h) */
+enum
+{
+    MECHA_SE_L_ATTACK_1 = 16,
+    MECHA_SE_L_ATTACK_2 = 17,
+    MECHA_SE_L_ATTACK_3 = 18,
+    MECHA_SE_L_ATTACK_4 = 19,
+    MECHA_SE_L_ATTACK_8 = 20
 };
 
 /* plWep */
 enum
 {
-    WEP_SP = 2,     /* for the super combo; the enemy has none */
-    WEP_RYUHA1 = 3, /* only with the style 1 */
-    WEP_ARMOR = 4   /* only with the style 4: the pieces of armor */
+    WEP_SP = 2,     /* for the super combo; an enemy has none */
+    WEP_RYUHA1 = 3, /* only used in special attack 1 */
+    WEP_ARMOR = 4   /* the pieces of armor of special attack 4 */
 };
 
-/* cPl::ckPlFlagBits: what is on just now */
+/* cPl::ckPlFlagBits: what is active now */
 enum
 {
     CK_MECHA_EFF = 0x1,
     CK_MECHA_DIE = 0x2,
     CK_WEP_EFF = 0x4,
-    CK_WEP_EFF_EVENT = 0x8, /* the same in a scene */
+    CK_WEP_EFF_EVENT = 0x8, /* the same in a cutscene */
     CK_MECHA_DIE_SE = 0x10  /* every second spark has a sound */
 };
 
 enum
 {
-    SEQ_NO_WEP_EFF = 0x40000000, /* in a scene: the weapons without their effect */
-    ARMOR_MAX = 5,               /* the pieces of armor of style 4 */
-    PARTS_WHEEL = 29, /* the machine: this one and the next turn */
-    SHOT_NUM = 3                 /* how often it shoots while the button is hit */
+    SEQ_NO_WEP_EFF = 0x40000000, /* in a cutscene: the weapons without their effect */
+    ARMOR_MAX = 5,               /* the pieces of armor of special attack 4 */
+    PARTS_WHEEL = 29, /* the machine: this joint and the next one turn */
+    SHOT_NUM = 3                 /* how many shots at most while the button is pressed again and again */
 };
 
 static ATK_PARAM atkParam[] = {
@@ -155,7 +167,7 @@ void cPl11::CreateWeapon()
     }
 }
 
-/* A blow that hits it, or the super combo, takes the effects of the style 1 away; the machine loses its own when it dies. */
+/* A hit that he takes, or the start of the super combo, removes the effects of special attack 1; the machine loses its own when it dies. */
 void cPl11::plCk()
 {
     if ((nowDamage > 0 || rno1 == PL_RNO1_SP_PREPARE || rno1 == PL_RNO1_SP_COMBO) && (plStatusOld & PL_STATUS_RYUHA) &&
@@ -170,7 +182,7 @@ void cPl11::plCk()
     }
 }
 
-/* How the machine breaks down, and the effect of the weapons, which is not there in the style 1 and the super combo. */
+/* How the machine breaks down, and the effect of the weapons, which is off during special attack 1 and the super combo. */
 void cPl11::seqFreeChk(u32 seq)
 {
     int id = get_PlId();
@@ -230,7 +242,7 @@ void cPl11::seqFreeChk(u32 seq)
     }
 }
 
-/* A spark now and then until it falls to pieces. */
+/* A spark every 5 to 15 frames until the machine explodes. */
 void cPl11::mecha_die_eff_set()
 {
     if (--mechaTimer <= 0) {
@@ -243,7 +255,7 @@ void cPl11::mecha_die_eff_set()
     }
 }
 
-/* The effect of the weapons 2, 4 and 5. flag: CK_WEP_EFF, or CK_WEP_EFF_EVENT in a scene. */
+/* The effect of the weapons 2, 4 and 5. flag: CK_WEP_EFF, or CK_WEP_EFF_EVENT in a cutscene. */
 void cPl11::AttrWepEffSet(u32 flag)
 {
     u32 effNo;
@@ -407,7 +419,7 @@ void cPl11::r0_init()
     }
 }
 
-/* Eight blows; from the fourth to the seventh the jet is on (timer4). The machine has sounds of its own. */
+/* Eight attacks; from the fourth to the seventh the jet is on (timer4). The machine has its own sounds. */
 void cPl11::r1_lAttack()
 {
     switch (rno2) {
@@ -466,23 +478,23 @@ void cPl11::r1_lAttack()
                     switch (attackStep) {
                     case 1:
                         if (motFramePassCheck(17.0f))
-                            SndSE.seReq3D(get_plEmBankNo(), 16, pos, 0, 0, 0, 0);
+                            SndSE.seReq3D(get_plEmBankNo(), MECHA_SE_L_ATTACK_1, pos, 0, 0, 0, 0);
                         break;
                     case 2:
                         if (motFramePassCheck(25.0f))
-                            SndSE.seReq3D(get_plEmBankNo(), 17, pos, 0, 0, 0, 0);
+                            SndSE.seReq3D(get_plEmBankNo(), MECHA_SE_L_ATTACK_2, pos, 0, 0, 0, 0);
                         break;
                     case 3:
                         if (motFramePassCheck(10.0f))
-                            SndSE.seReq3D(get_plEmBankNo(), 18, pos, 0, 0, 0, 0);
+                            SndSE.seReq3D(get_plEmBankNo(), MECHA_SE_L_ATTACK_3, pos, 0, 0, 0, 0);
                         break;
                     case 4:
                         if (motFramePassCheck(10.0f))
-                            SndSE.seReq3D(get_plEmBankNo(), 19, pos, 0, 0, 0, 0);
+                            SndSE.seReq3D(get_plEmBankNo(), MECHA_SE_L_ATTACK_4, pos, 0, 0, 0, 0);
                         break;
                     case 8:
                         if (motFramePassCheck(13.0f))
-                            SndSE.seReq3D(get_plEmBankNo(), 20, pos, 0, 0, 0, 0);
+                            SndSE.seReq3D(get_plEmBankNo(), MECHA_SE_L_ATTACK_8, pos, 0, 0, 0, 0);
                         break;
                     }
                 }
@@ -519,7 +531,7 @@ void cPl11::r1_lAttackBack()
     }
 }
 
-/* It shoots with both hands, again and again as long as the button is pressed. */
+/* He shoots with both hands, up to SHOT_NUM times as long as the button is pressed again each time. */
 void cPl11::r1_l2Attack()
 {
     setAttackType(CPL_ATK_TYPE_L2);
@@ -602,7 +614,7 @@ void cPl11::r1_l2AttackBack()
     pl_to_normal();
 }
 
-/* A shot in the air that hits right in front of it and pushes it back. */
+/* A shot in the air: it hits right in front of him and pushes him back. */
 void cPl11::r1_lAttackJump()
 {
     switch (rno2) {
@@ -675,11 +687,11 @@ void cPl11::r1_lAttackJump()
     }
 }
 
-/* It stops in the air and falls down with a heavy blow. */
+/* He stops in the air and comes down with a heavy attack. */
 void cPl11::r1_hAttackJump()
 {
     switch (rno2) {
-    case 0: /* preparing: it stops in the air */
+    case 0: /* preparing: he stops in the air */
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP, 0.0f, 10.0f, 0);
         resetWepMove();
         setAttackType(CPL_ATK_TYPE_JUMP_H);
@@ -699,7 +711,7 @@ void cPl11::r1_hAttackJump()
             set_jet_eff(0);
         }
         break;
-    case 2: /* the blow: down to the ground */
+    case 2: /* the attack: down to the ground */
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LOOP, 0.0f, 10.0f,
                          _Motion::FLAG_LOOP);
@@ -844,7 +856,7 @@ int cPl11::cPl11_Keyck_ryuha0_0()
     return 0;
 }
 
-/* From frame 75 to 284 it brings all enemies around it to their knees. */
+/* From frame 75 to 284 all enemies around him are brought to their knees. */
 void cPl11::r1_Attack_ryuha1()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -892,7 +904,7 @@ void cPl11::r1_Attack_ryuha1()
     checkPadChangeAction(&seq);
 }
 
-/* It shoots three things at once. */
+/* He shoots three projectiles at once, at frame 70. */
 void cPl11::r1_Attack_ryuha2()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -937,7 +949,7 @@ void cPl11::r1_Attack_ryuha2()
     checkPadChangeAction(&seq);
 }
 
-/* A rush with the jet that hits who is in front of it. */
+/* He rushes forward with the jet and hits the enemies in front of him. */
 void cPl11::r1_Attack_ryuha3()
 {
     MTX mat;
@@ -945,7 +957,7 @@ void cPl11::r1_Attack_ryuha3()
     plStatus |= PL_STATUS_RYUHA;
     setAttackType(CPL_ATK_TYPE_RYUHA3);
     switch (rno2) {
-    case 0: /* preparing; from frame 35 on it hits */
+    case 0: /* preparing; hits from frame 35 on */
         rno2++;
         attackStep = 1;
         plPadInputClear();
@@ -1025,7 +1037,7 @@ void cPl11::r1_Attack_ryuha3()
             plFlag &= ~PLFLG_AIR;
         }
         break;
-    case 6: /* it comes to a stop */
+    case 6: /* coming to a stop */
         rno2++;
         motion.setMotion(motionPtr, MOT_RYUHA3_END, NULL, 0, sequencePtr, MOT_RYUHA3_END, 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE);
@@ -1050,7 +1062,7 @@ void cPl11::r1_Attack_ryuha3()
     checkPadChangeAction(&seq);
 }
 
-/* The rush hits who is in front of it. */
+/* The hit in front of him during the rush. */
 void cPl11::rush_hit_set()
 {
     ATK_CK_WORK work;
@@ -1062,7 +1074,7 @@ void cPl11::rush_hit_set()
     pl_AttackCk(&work, 12.0f, hitPos, oldHitPos, CPL_ATK_TYPE_RYUHA3, 1, 9);
 }
 
-/* Five pieces of armor protect it until blows have broken them (cPlWep1107). */
+/* Five pieces of armor protect him until hits have broken them (cPlWep1107). */
 void cPl11::r1_Attack_ryuha4()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1082,10 +1094,10 @@ void cPl11::r1_Attack_ryuha4()
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
     }
         /* fall through */
-    case 1: /* only right behind step 0 */
+    case 1: /* only reached from case 0 */
         rno2++;
         /* fall through */
-    case 2: /* at frame 2 it gets the armor */
+    case 2: /* at frame 2 he gets the armor */
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 pl_to_normal();
@@ -1100,7 +1112,7 @@ void cPl11::r1_Attack_ryuha4()
     checkPadChangeAction(&seq);
 }
 
-/* A touch of the right hand: a soldier without a name dies at once (ATK_KIND_MEGUMI). */
+/* A touch of the right hand (frames 68 to 80): a soldier without a name dies at once (ATK_KIND_MEGUMI). */
 void cPl11::r1_Attack_ryuha5()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1137,8 +1149,8 @@ void cPl11::r1_Attack_ryuha5()
     checkPadChangeAction(&seq);
 }
 
-/* A blow all around (frames 24 to 28), nine shots that come down in three groups, each nearer than the last (frames 120, 156
-   and 190), and two more blows (frames 272 to 282 and 398 to 408). */
+/* An attack all around (frames 24 to 28), nine projectiles that come down in three groups, each nearer than the last
+   (frames 120, 156 and 190), and two more attacks (frames 272 to 282 and 398 to 408). */
 void cPl11::r1_spCombo()
 {
     plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;
@@ -1165,7 +1177,7 @@ void cPl11::r1_spCombo()
         if (motStopTimer)
             break;
         if (motion.moveMotion() == _Motion::STATE_END) {
-            /* a slip: it is of EFF_KIND_PL_ATTACK, so this finds nothing */
+            /* a slip: the effect has EFF_KIND_PL_ATTACK, so this finds nothing */
             effect_sys.eff_del(EFF_SP_COMBO, cEFF_SYSTEM::EFF_KIND_0, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
             pl_to_normal();
             plSpComboEndProc();
@@ -1285,7 +1297,7 @@ void cPl11::r1_spCombo()
     }
 }
 
-/* The jet, as long as timer4 is not below 0. */
+/* The effects of the jet, while timer4 is not negative. */
 void cPl11::set_jet_eff(u8 strong)
 {
     int effNo;

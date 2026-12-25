@@ -9,10 +9,10 @@ class cPl10 : public cPl
 public:
     enum /* cPl::ckPlFlagBits */
     {
-        CK_RYUHA5 = 0x1,        /* the style 5 was used; only set */
+        CK_RYUHA5 = 0x1,        /* special attack 5 was used; only set */
         CK_WEP_EFF = 0x2,       /* the effect of the weapons */
-        CK_WEP_EFF_EVENT = 0x4, /* the same in a scene */
-        CK_DRAIN_HIT = 0x8      /* GUESS: the first blow of the style that sucks life has hit */
+        CK_WEP_EFF_EVENT = 0x4, /* the same in a cutscene */
+        CK_DRAIN_HIT = 0x8      /* GUESS: the first attack of the special attack that drains health has hit */
     };
     enum
     {
@@ -48,7 +48,7 @@ public:
     virtual int plRyuhaOkCk(u8 no);
     u8 *get_sui_end_flag() { return &sui_end_flag; }
 
-    u8 sui_end_flag;      /* 0x16F0: 1 = it still sucks the life out of its enemy */
+    u8 sui_end_flag;      /* 0x16F0: 1 = he still drains the health of the enemy */
     /* size 0x1700 */
 };
 

@@ -71,7 +71,7 @@ enum
 enum
 {
     WEP_ARMOR = 2,   /* plWep: the first piece of armor */
-    RYUHA_ARMOR = 4, /* the style with the pieces of armor */
+    RYUHA_ARMOR = 4, /* the special attack with the pieces of armor */
     SEQ_NO_WEP_EFF = 0x40000000
 };
 
@@ -212,14 +212,14 @@ void cPl10::Release()
     commonRelease();
 }
 
-/* Without the style 1 nothing is sucked any more. */
+/* Outside of special attack 1 no health is drained any more. */
 void cPl10::plCk()
 {
     if (!(plStatusOld & PL_STATUS_RYUHA) || nowAttackType != CPL_ATK_TYPE_RYUHA1)
         sui_end_flag = 0;
 }
 
-/* The effect of the weapon is there as long as the player is seen; in a scene it is one of its own. */
+/* The effect of the weapon is active as long as the player is shown; a cutscene has its own. */
 void cPl10::seqFreeChk(u32 seq)
 {
     u8 group;
@@ -263,7 +263,7 @@ void cPl10::seqFreeChk(u32 seq)
     }
 }
 
-/* The effect of the weapons 2 and 4. flag: CK_WEP_EFF, or CK_WEP_EFF_EVENT in a scene. */
+/* The effect of the weapons 2 and 4. flag: CK_WEP_EFF, or CK_WEP_EFF_EVENT in a cutscene. */
 void cPl10::AttrWepEffSet(u32 flag)
 {
     u32 effNo;
@@ -340,7 +340,7 @@ void cPl10::r0_init()
     effect_sys.emi_set(PL_EFF_KAGE_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_KNEE_R)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
 }
 
-/* Eight blows; the last one hits the ground. */
+/* Eight attacks; the last one hits the ground. */
 void cPl10::r1_lAttack()
 {
     switch (rno2) {
@@ -403,7 +403,7 @@ void cPl10::r1_lAttackBack()
     }
 }
 
-/* A blow in the air; begun on the way down it lifts it a little. */
+/* An attack in the air; started on the way down, it lifts him a little. */
 void cPl10::r1_lAttackJump()
 {
     switch (rno2) {
@@ -445,7 +445,7 @@ void cPl10::r1_lAttackJump()
     }
 }
 
-/* The heavy blow in the air. */
+/* The heavy attack in the air; it hits only when he lands. */
 void cPl10::r1_hAttackJump()
 {
     switch (rno2) {
@@ -470,7 +470,7 @@ void cPl10::r1_hAttackJump()
                 rno2++;
         }
         break;
-    case 2: /* the blow: down to the ground */
+    case 2: /* down to the ground */
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LOOP, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP);
@@ -488,7 +488,7 @@ void cPl10::r1_hAttackJump()
             plFlag &= ~PLFLG_AIR;
         }
         break;
-    case 4: /* landing */
+    case 4: /* the attack: landing */
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LAND, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LAND, 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE);
@@ -521,7 +521,7 @@ void cPl10::r1_hAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
-/* Two blows that bring the enemies to their knees. */
+/* Two attacks that bring the enemies to their knees, first with the right scythe, then with the left one. */
 void cPl10::r1_Attack_ryuha0()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -554,14 +554,14 @@ void cPl10::r1_Attack_ryuha0()
     checkPadChangeAction(&seq);
 }
 
-/* A blow; if it hits, it sucks the life out of its enemy and gets some in each frame. */
+/* An attack with the left scythe; if it hits, he drains the health of the enemy and gets some in each frame. */
 void cPl10::r1_Attack_ryuha1()
 {
     plStatus |= PL_STATUS_RYUHA;
     setAttackType(CPL_ATK_TYPE_RYUHA1);
     set_SpStatData_1(SP_STAT_NO_DEFENCE, 0.0f);
     switch (rno2) {
-    case 0: /* the blow */
+    case 0: /* the attack */
         rno2++;
         attackStep = 1;
         plPadInputClear();
@@ -587,7 +587,7 @@ void cPl10::r1_Attack_ryuha1()
                                    cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         }
         break;
-    case 2: /* it sucks the life out */
+    case 2: /* draining the health */
         rno2++;
         motion.setMotion(motionPtr, MOT_RYUHA1_LOOP, NULL, 0, sequencePtr, MOT_RYUHA1_LOOP, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
@@ -641,7 +641,7 @@ void cPl10::r1_Attack_ryuha1()
     checkPadChangeAction(&seq);
 }
 
-/* While it sucks: an effect in every fourth frame. */
+/* While he drains health: an effect every fourth frame. */
 void cPl10::drain_eff_set()
 {
     timer2 %= 4;
@@ -651,7 +651,7 @@ void cPl10::drain_eff_set()
     timer2++;
 }
 
-/* It shoots from the right weapon, and if the second attack button is pressed again from the left one too. */
+/* He attacks and shoots with the right scythe, and if the second attack button is pressed again, with the left one too. */
 void cPl10::r1_Attack_ryuha2()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -735,7 +735,7 @@ void cPl10::r1_Attack_ryuha2()
     checkPadChangeAction(&seq);
 }
 
-/* The second blow shall follow. It asks for the button of the second attack, not for that of the style. */
+/* The second shot follows. It asks for the button of the second attack, not for that of the special attack. */
 int cPl10::cPl10_Keyck_ryuha2_0()
 {
     if (padBitTrg & PL_PAD_BIT_ATTACK_2)
@@ -743,7 +743,7 @@ int cPl10::cPl10_Keyck_ryuha2_0()
     return 0;
 }
 
-/* Many quick blows: the next motion follows as long as the button is pressed at least twice in each; the last two repeat. */
+/* Many quick attacks: the next motion follows as long as the button is pressed at least twice in each; the last two repeat. */
 void cPl10::r1_Attack_ryuha3()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -756,7 +756,7 @@ void cPl10::r1_Attack_ryuha3()
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
         timer3 = 0;
         /* fall through */
-    case 1: { /* the next blows */
+    case 1: { /* the next attacks */
         rno2++;
         timer2 = 0;
         u32 motionNo = MOT_RYUHA3 + timer3;
@@ -767,7 +767,7 @@ void cPl10::r1_Attack_ryuha3()
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
     }
         /* fall through */
-    case 2: /* the blows; button pressed twice = back to 1 */
+    case 2: /* the attacks; button pressed twice = back to 1 */
         plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
             if (cPl10_Keyck_ryuha3_0() == 1)
@@ -785,7 +785,7 @@ void cPl10::r1_Attack_ryuha3()
             hyaku_eff_set();
         }
         break;
-    case 3: { /* the way back, a motion for each part of the row */
+    case 3: { /* the way back, a motion for each part of the combo */
         u32 motionNo;
 
         rno2++;
@@ -821,7 +821,7 @@ int cPl10::cPl10_Keyck_ryuha3_0()
     return (padBitTrg & get_RyuhaBatton(3)) != 0;
 }
 
-/* The effects of the style 3: which one at which frame of which motion. */
+/* The effects of special attack 3: which one at which frame of which motion. */
 void cPl10::hyaku_eff_set()
 {
     struct HYAKU_EFF
@@ -829,7 +829,7 @@ void cPl10::hyaku_eff_set()
         int motionNo; /* -1 = the end */
         f32 frame;
         u32 effNo;
-        s16 partsNo;  /* -1 = the player itself */
+        s16 partsNo;  /* -1 = at the player's position */
     };
     HYAKU_EFF tbl[] = {
         {MOT_RYUHA3, 62.0f, EFF_RYUHA3, PL_PARTS_HAND_L},
@@ -860,7 +860,7 @@ void cPl10::hyaku_eff_set()
     }
 }
 
-/* Five pieces of armor protect it until blows have broken them (cPlWep1005). */
+/* Five pieces of armor protect him until hits have broken them (cPlWep1005). */
 void cPl10::r1_Attack_ryuha4()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -896,7 +896,7 @@ void cPl10::r1_Attack_ryuha4()
     checkPadChangeAction(&seq);
 }
 
-/* For a while the units of both sides are in panic (cEmGroupInfo::setKyoukouMituhide). */
+/* For a while the units of both sides panic (cEmGroupInfo::setKyoukouMituhide). */
 void cPl10::r1_Attack_ryuha5()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -948,7 +948,7 @@ void cPl10::r1_Attack_ryuha6()
                          _Motion::FLAG_ROOT_MOVE);
     }
         /* fall through */
-    case 2: /* only right behind step 0 */
+    case 2: /* only reached from case 0 */
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
                 pl_to_normal();
@@ -957,8 +957,8 @@ void cPl10::r1_Attack_ryuha6()
     }
 }
 
-/* A blow all around (frames 85 to 90), then blow after blow (attackStep 2), and a last one that throws the enemies away
-   (attackStep 3). */
+/* An attack all around (frames 85 to 90), then a long combo (attackStep 2); its last attacks, from frame 660 on,
+   knock the enemies away (attackStep 3). */
 void cPl10::r1_spCombo()
 {
     plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;

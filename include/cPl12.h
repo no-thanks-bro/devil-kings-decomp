@@ -9,8 +9,8 @@ class cPl12 : public cPl
 public:
     enum /* ckPlFlagBits, with PL_CK_RYUHA0 */
     {
-        CK_WEP_EFF = 0x2,      /* the effect of the weapon */
-        CK_WEP_EFF_EVENT = 0x4 /* the same in a scene */
+        CK_WEP_EFF = 0x2,      /* the effect of the weapon is active */
+        CK_WEP_EFF_EVENT = 0x4 /* the same in a cutscene */
     };
 
     cPl12();
@@ -38,8 +38,8 @@ public:
     void hadou_shot_eff_set();
     virtual void r1_spCombo();
 
-    s16 tameTime;         /* 0x16F0: how long the button of style 4 has been held */
-    s8 tameLevel;         /* 0x16F2: how strong the shot has become by that, 0 to 2 */
+    s16 tameTime;         /* 0x16F0: how long the button of special attack 4 has been held */
+    s8 tameLevel;         /* 0x16F2: how far the shot is charged, 0 to 2 */
     /* size 0x1700 */
 };
 

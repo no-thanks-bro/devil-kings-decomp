@@ -24,15 +24,15 @@ enum
     MOT_BARE_L_ATTACK_2 = 149,
     MOT_BARE_L_ATTACK_3 = 151,
     MOT_BARE_L_ATTACK_4 = 153,
-    MOT_BARE_L_ATTACK_5 = 155, /* the steps 5, 6 and 7 */
+    MOT_BARE_L_ATTACK_5 = 155, /* steps 5, 6 and 7 */
     MOT_BARE_L_ATTACK_5_BACK = 156,
     MOT_BARE_L_ATTACK_8 = 161,
     MOT_BARE_L_ATTACK_JUMP = 162,
     MOT_BARE_H_ATTACK_JUMP = 163,
     MOT_BARE_H_ATTACK_JUMP_LOOP = 164,
     MOT_BARE_H_ATTACK_JUMP_LAND = 165,
-    MOT_RYUHA1_END = 166, /* it takes the weapon out again */
-    MOT_FORGET = 167,     /* it looks for the weapon that it does not have */
+    MOT_RYUHA1_END = 166, /* she takes the weapon out again */
+    MOT_FORGET = 167,     /* she looks for the weapon that she does not have */
     MOT_168 = 168,        /* r1_Attack_ryuha1() has an effect for it, but nothing starts it */
     MOT_RYUHA2 = 170,
     MOT_RYUHA4 = 180,
@@ -291,7 +291,7 @@ void cPl08::r0_init()
     effect_sys.emi_set(PL_EFF_KAGE_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_KNEE_R)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
 }
 
-/* Eight blows, with the weapon or without it (bareHand); then the steps 5 to 7 have the same motion. */
+/* Eight attacks, with the hammer or with bare hands (bareHand); with bare hands the steps 5 to 7 have the same motion. */
 void cPl08::r1_lAttack()
 {
     ATK_CK_WORK work;
@@ -431,7 +431,7 @@ void cPl08::r1_lAttackBack()
     }
 }
 
-/* It throws a snowball that rolls over the ground (cTobiBase::Pl08_snowball_move). */
+/* She throws a snowball that rolls over the ground (cTobiBase::Pl08_snowball_move). */
 void cPl08::r1_l2Attack()
 {
     setAttackType(CPL_ATK_TYPE_L2);
@@ -474,7 +474,7 @@ void cPl08::r1_l2AttackBack()
     pl_to_normal();
 }
 
-/* A blow in the air; without the weapon it throws something small with each hand. */
+/* An attack in the air; without the hammer she throws a small snowball with each hand, first the left one. */
 void cPl08::r1_lAttackJump()
 {
     ATK_CK_WORK work;
@@ -591,7 +591,7 @@ void cPl08::r1_lAttackJump()
     }
 }
 
-/* It jumps up a little more and comes down with a heavy blow; without the weapon it has the second one for it (wep1On). */
+/* She jumps up a little more and comes down with a heavy attack; without the hammer she uses the second weapon for it (wep1On). */
 void cPl08::r1_hAttackJump()
 {
     ATK_CK_WORK work;
@@ -628,7 +628,7 @@ void cPl08::r1_hAttackJump()
                 rno2++;
         }
         break;
-    case 2: /* the blow: down to the ground */
+    case 2: /* the attack: down to the ground */
         rno2++;
         if (bareHand) {
             motionNo = MOT_BARE_H_ATTACK_JUMP_LOOP;
@@ -703,7 +703,7 @@ void cPl08::r1_hAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
-/* Some light blows; the last one, attackStep 2, throws the enemies away. */
+/* Two attacks with the hammer (frames 15 to 28 and 45 to 54); the second one, attackStep 2, knocks the enemies away. */
 void cPl08::r1_Attack_ryuha0()
 {
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_ATTACK;
@@ -713,7 +713,7 @@ void cPl08::r1_Attack_ryuha0()
         return;
     }
     switch (rno2) {
-    case 0: /* the blows */
+    case 0: /* the attacks */
         motion.setMotion(motionPtr, MOT_RYUHA0, NULL, 0, sequencePtr, MOT_RYUHA0, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
         attackStep = 1;
         plPadInputClear();
@@ -765,7 +765,7 @@ void cPl08::r1_Attack_ryuha0()
     }
 }
 
-/* It puts the weapon away and fights with its hands, or takes it out again. */
+/* She puts the hammer away, which also hits (frames 45 to 109), and fights with bare hands, or she takes it out again. */
 void cPl08::r1_Attack_ryuha1()
 {
     u8 no = 0;
@@ -812,7 +812,7 @@ void cPl08::r1_Attack_ryuha1()
                                    0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             if (motFramePassCheck(110.0f) == 1) {
                 wep0Off = 0;
-                /* a slip: plCk() sets these three with EFF_KIND_0, so they are not found */
+                /* a slip: plCk() starts these three with EFF_KIND_0, so they are not found */
                 effect_sys.eff_del(EFF_WEP2, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, plWep[0]->getPartsPtr(0)->worldMat, this, 0);
                 effect_sys.eff_del(EFF_WEP4, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, plWep[0]->getPartsPtr(0)->worldMat, this, 0);
                 effect_sys.eff_del(EFF_WEP5, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, plWep[0]->getPartsPtr(0)->worldMat, this, 0);
@@ -827,7 +827,7 @@ void cPl08::r1_Attack_ryuha1()
     }
 }
 
-/* The weapon stays away until the time is over. */
+/* The hammer stays away until the time is over. */
 void cPl08::sude_end_check()
 {
     plWep[0]->subKind = 1;
@@ -875,7 +875,7 @@ void cPl08::r1_Attack_ryuha2()
     }
 }
 
-/* A heavy blow: first it throws the enemies away, then those who are near fall on their seats (attackStep 2). */
+/* A heavy attack: first it knocks the enemies away, then those who are near fall on their bottoms (attackStep 2). */
 void cPl08::r1_Attack_ryuha3()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA3);
@@ -900,7 +900,7 @@ void cPl08::r1_Attack_ryuha3()
             effect_sys.emi_set(EFF_RYUHA3_WEP5, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, this,
                                0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         break;
-    case 2: /* the blow */
+    case 2: /* the attack */
         motion.setMotion(motionPtr, MOT_RYUHA3_2, NULL, 0, sequencePtr, MOT_RYUHA3_2, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
@@ -938,7 +938,7 @@ void cPl08::r1_Attack_ryuha3()
     }
 }
 
-/* A blow that throws the enemies up; then the ground shakes, and those who are near fall on their seats (attackStep 3). */
+/* The first attacks throw the enemies up; then the ground shakes, and those who are near fall on their bottoms (attackStep 3). */
 void cPl08::r1_Attack_ryuha4()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA4);
@@ -960,7 +960,7 @@ void cPl08::r1_Attack_ryuha4()
                 rno2++;
         }
         break;
-    case 2: /* the blow; the ground shakes at frame 25 */
+    case 2: /* the attacks; the ground shakes at frame 25 */
         motion.setMotion(motionPtr, MOT_RYUHA4_2, NULL, 0, sequencePtr, MOT_RYUHA4_2, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         rno2++;
@@ -998,7 +998,7 @@ void cPl08::r1_Attack_ryuha4()
     }
 }
 
-/* It lets one snowman after the other fly to somewhere in front of it, up to 320 away and 30 degrees to the side. */
+/* She throws one snowman after the other to random positions in front of her, up to 320 away and 30 degrees to the side. */
 void cPl08::r1_Attack_ryuha5()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA5);
@@ -1091,8 +1091,8 @@ void cPl08::r1_Attack_ryuha5()
     }
 }
 
-/* It takes the weapon out again and strikes; the last blow, attackStep 2, throws the enemies away. Without a weapon for good
-   it only looks for it. */
+/* She takes the hammer out again and attacks; the last attack, attackStep 2, knocks the enemies away. When she always
+   fights with bare hands, she only looks for the hammer. */
 void cPl08::r1_spCombo()
 {
     setAttackType(CPL_ATK_TYPE_SP);
@@ -1184,7 +1184,7 @@ void cPl08::r1_spCombo()
     }
 }
 
-/* A style that needs the weapon, without it. */
+/* A special attack that needs the hammer, without it. */
 void cPl08::r1_Attack_forget()
 {
     switch (rno2) {
@@ -1206,7 +1206,7 @@ void cPl08::r1_Attack_forget()
     }
 }
 
-/* What each frame needs: the run without the weapon, what changes without it, which weapon is seen, and the effects on it. */
+/* What each frame needs: running without the hammer, what changes without it, which weapon is shown, and the effects on it. */
 void cPl08::plCk()
 {
     u32 seq = motion.motion[MOTION_HALF_0].seqFlag;

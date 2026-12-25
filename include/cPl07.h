@@ -43,10 +43,10 @@ public:
         CHARGE_LEVEL_MAX = 3
     };
 
-    int chargeMotNo;      /* 0x16F0: the motion with which it begins to draw the bow */
-    s16 chargeTime;       /* 0x16F4: how long the button is held */
-    s8 chargeEnd;         /* 0x16F6: it was let go */
-    s8 chargeLevel;       /* 0x16F7: from 0 to 2 */
+    int chargeMotNo;      /* 0x16F0: the motion with which he starts to draw the bow */
+    s16 chargeTime;       /* 0x16F4: how long the button has been held */
+    s8 chargeEnd;         /* 0x16F6: the button was let go */
+    s8 chargeLevel;       /* 0x16F7: 0 to 2 */
     /* size 0x1700 */
 };
 
