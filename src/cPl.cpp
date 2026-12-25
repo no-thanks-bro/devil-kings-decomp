@@ -36,7 +36,7 @@
 enum
 {
     EFF_LAND = 0x6,
-    EFF_LAND_2 = 0x32, /* on each kind of ground (floorFlag), and in two sceneries */
+    EFF_LAND_2 = 0x32, /* EFF_LAND_...: landing, by the kind of ground (floorFlag) or, in two stages, by the stage */
     EFF_GUARD_HAJIKI = 0x46,
     EFF_LAND_4 = 0xAD,
     EFF_LAND_20 = 0x100,
@@ -52,16 +52,16 @@ enum
 
 enum
 {
-    EVENT_766 = 0x766 /* cPl::plEventFileCode: the scene in which its motions run at half speed */
+    EVENT_766 = 0x766 /* cPl::plEventFileCode: the cutscene in which the repeated motions of the character run at half speed */
 };
 
-/* The effects of each character */
+/* The files with the effects of the characters, from this number on */
 enum
 {
     FILE_PL_EFFECT = 0xFC4
 };
 
-/* The size of each character, and how far it stays away from walls and from others */
+/* By character: the size, the distance kept from walls, the distance kept from other characters */
 static const f32 scale_tbl[] = {
     1.0f, 1.0f, 1.0f, 1.05f, 0.95f, 1.2f, 0.95f, 0.89f, 0.89f, 0.98f, 1.05f,
     1.14f, 1.0f, 1.65f, 0.92f, 0.95f, 1.0f, 0.95f, 0.93f, 1.05f, 1.0f, 1.14f
@@ -75,7 +75,7 @@ static const f32 atari_r_tbl[] = {
     4.0f, 2.1f, 2.3999999f, 1.8000001f, 1.8000001f, 2.0f, 2.0f, 2.2f, 2.1f, 2.2f, 4.0f
 };
 
-/* A dead one that has faded away: nothing of it is left to be seen, and its place is free. */
+/* Removes a dead character that has faded away: shadow, effects and model are hidden, and the object becomes free. */
 static inline void vanish(cPl *pl)
 {
     pl->alpha = 0;
@@ -133,7 +133,7 @@ void cPl::set_Pl_init()
 void cPl::set_EmPl_init()
 {
     u32 level = Game.data.player[Game.selectPlayerNo].battleCounter[Game.mode];
-    if (level >= EM_DIFFICULTY_RATE::LEVEL_NUM + 1) /* a slip: LEVEL_NUM itself is one too many already */
+    if (level >= EM_DIFFICULTY_RATE::LEVEL_NUM + 1) /* a slip: LEVEL_NUM itself is already one too many */
         level = EM_DIFFICULTY_RATE::LEVEL_NUM - 1;
     hp = initHp = (int)(initHp * EmCtrl.difficultyRate[Game.GetRealDifficulty()].emplHp[level]);
     atkBasePower *= EmCtrl.difficultyRate[Game.GetRealDifficulty()].emplAtkPower[level];
@@ -210,7 +210,7 @@ void cPl::commonInitialize()
     cParts::scale[1] = rate;
     cParts::scale[2] = rate;
     height *= rate;
-    { /* the cloth is put on at the origin */
+    { /* the cloth is attached while the character stands at the origin */
         VEC savePos;
         VEC saveAng;
         copyVec(savePos, pos);
@@ -235,7 +235,7 @@ void cPl::commonInitialize()
         for (j = 0; j < ATTACK_STEP_MAX; j++)
             attackKind[i][j] = ATK_CK_WORK::ATK_KIND_WEAK;
     }
-    attackKind[i][j] = ATK_CK_WORK::ATK_KIND_WEAK; /* a slip: behind the end; it hits attackFlag, which is filled below */
+    attackKind[i][j] = ATK_CK_WORK::ATK_KIND_WEAK; /* a slip: writes behind the end of the table, into attackFlag, which is filled below */
     attackKind[CPL_ATK_TYPE_UMA][0] = ATK_CK_WORK::ATK_KIND_HUTTOBI;
     for (j = 0; j < ATTACK_STEP_MAX; j++) {
         attackKind[CPL_ATK_TYPE_JUMP_H][j] = ATK_CK_WORK::ATK_KIND_HUTTOBI;
@@ -829,7 +829,7 @@ void cPl::r0_move()
     }
 }
 
-/* What the pad asks for: from the buttons (padBit) to what they do (padTrg, padOn). */
+/* Turns the pressed buttons (padBit) into actions (padTrg, padOn). */
 void cPl::sub_move()
 {
     setPlPadData();
@@ -875,7 +875,7 @@ void cPl::sub_move()
     padOnAll |= padOn;
 }
 
-/* It stands. */
+/* The player stands. */
 void cPl::r1_wait()
 {
     switch (rno2) {
@@ -900,7 +900,7 @@ void cPl::r1_wait()
     }
 }
 
-/* It runs. */
+/* The player runs. */
 void cPl::r1_run()
 {
     switch (rno2) {
@@ -916,7 +916,7 @@ void cPl::r1_run()
         rno2 = 1;
     }
         /* fall through */
-    case 1: /* until the player lets the stick go or wants something else */
+    case 1: /* until the stick is released or the player wants something else */
         plStatus |= PL_STATUS_FREE;
         plStatus |= PL_STATUS_WAIT | PL_STATUS_RUN;
         cMotion2 *m = &motion;
@@ -935,12 +935,12 @@ int cPl::Pl_Keyck_run()
     return (padBit & PL_PAD_BIT_MOVE) == 0;
 }
 
-/* It holds its guard up. Two characters have something of their own: LORD_ITSUKI and LORD_YUKIMURA. */
+/* The player holds up the guard. LORD_ITSUKI and LORD_YUKIMURA have additions of their own. */
 void cPl::r1_guardLoop()
 {
     plStatus |= PL_STATUS_FREE;
     switch (rno2) {
-    case 0: { /* raises its guard; LORD_ITSUKI begins with the motion for standing, unless the one before belongs to the guard */
+    case 0: { /* raises the guard; LORD_ITSUKI starts with the standing motion, unless the last motion was a guard or a dodge */
         if (!(plStatusOld & (PL_STATUS_KAIHI | PL_STATUS_GUARD))) {
             plSeReq3D(PL_SE_BANK_PLCOM, PLCOM_SE_GUARD, pos);
             plSeReq3D(PL_SE_BANK_PL, PL_SE_GUARD, pos);
@@ -953,7 +953,7 @@ void cPl::r1_guardLoop()
             case PL_MOT_GUARD:
             case PL_MOT_GUARDING:
             case PL_MOT_KAIHI_B:
-            case 9: /* no step of this class plays it */
+            case 9: /* no state of this class plays it */
             case PL_MOT_GUARD_HAJIKI:
             case PL_MOT_KAIHI_M:
             case PL_MOT_KAIHI_R:
@@ -979,7 +979,7 @@ void cPl::r1_guardLoop()
         rno2++;
     }
         /* fall through */
-    case 1: { /* guards; for LORD_ITSUKI the motion of the guard comes now, for LORD_YUKIMURA a sound every 9 frames */
+    case 1: { /* guards; LORD_ITSUKI changes to the guard motion here, LORD_YUKIMURA makes a sound every 9 frames */
         int plId = get_PlId();
         if (plId == LORD_ITSUKI) {
             if (timer == 0) {
@@ -1002,7 +1002,7 @@ void cPl::r1_guardLoop()
     }
 }
 
-/* The guard is up. It is played on the spot: the way that the motion goes is taken back again. */
+/* While the guard is up: the movement contained in the motion is cancelled, so that the player stays on the spot. */
 void cPl::guard_loop_main()
 {
     plStatus |= PL_STATUS_GUARD_LOOP;
@@ -1016,11 +1016,11 @@ void cPl::guard_loop_main()
     checkPadChangeAction(NULL);
 }
 
-/* The guard has stopped a blow, which pushes the player back. */
+/* The guard has stopped an attack, which pushes the player back. */
 void cPl::r1_guarding()
 {
     switch (rno2) {
-    case 0: /* stops the blow */
+    case 0: /* stops the attack */
         resetWepMove();
         motion.setMotion(motionPtr, PL_MOT_GUARDING, NULL, 0, sequencePtr, PL_MOT_GUARDING, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
@@ -1059,12 +1059,12 @@ void cPl::r1_guarding_end_ck()
 {
 }
 
-/* The guard went up just in time: the blow is thrown back at the attacker. */
+/* The guard went up just in time: the attack is parried. */
 void cPl::r1_guard_hajiki()
 {
     setDmCnt(6);
     switch (rno2) {
-    case 0: { /* throws the blow back, which is an attack of its own */
+    case 0: { /* the parry, which is an attack of its own */
         resetWepMove();
         motion.setMotion(motionPtr, PL_MOT_GUARD_HAJIKI, NULL, 0, sequencePtr, PL_MOT_GUARD_HAJIKI, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
@@ -1109,12 +1109,12 @@ void cPl::r1_guard_hajiki()
     }
 }
 
-/* Its own blow was thrown back. */
+/* The attack of the player was parried. */
 void cPl::r1_atk_hajikare()
 {
     plStatus |= PL_STATUS_ATK_HAJIKARE;
     switch (rno2) {
-    case 0: /* reels back */
+    case 0: /* staggers back */
         resetWepMove();
         motion.setMotion(motionPtr, PL_MOT_ATK_HAJIKARE, NULL, 0, sequencePtr, PL_MOT_ATK_HAJIKARE, 0.0f, 75.0f,
                          _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
@@ -1173,7 +1173,7 @@ void cPl::r1_atk_hajikare()
             }
         }
         break;
-    case 2: { /* begins to stand */
+    case 2: { /* starts the standing motion */
         plStatus |= PL_STATUS_NO_TURN;
         resetWepMove();
         u8 no = get_wait_motNo();
@@ -1183,7 +1183,7 @@ void cPl::r1_atk_hajikare()
         rno2++;
     }
         /* fall through */
-    case 3: /* stands until the motion ends or the player wants something else */
+    case 3: /* until the motion ends or the player wants something else */
         if (!motStopTimer) {
             MTX mat;
             if (motion.moveMotion())
@@ -1197,12 +1197,12 @@ void cPl::r1_atk_hajikare()
     }
 }
 
-/* A light blow. */
+/* A light hit. */
 void cPl::r1_lDamage()
 {
     int no = PL_MOT_DM_14;
     switch (rno2) {
-    case 0: /* begins to reel: from the front one of three motions, from behind another one */
+    case 0: /* starts to flinch: hit from the front with one of three motions, from behind with a fourth one */
         resetWepMove();
         if (Dest_ck(pos, ang[1], dm.pos, PI / 2.0f)) {
             u32 seNo;
@@ -1251,7 +1251,7 @@ void cPl::r1_lDamage()
         if (dmRepeat)
             timer3 = 0;
         /* fall through */
-    case 1: /* reels until the motion ends; with dmRepeat it starts once more after ten frames, with less force */
+    case 1: /* flinches until the motion ends; with dmRepeat restarts once after ten frames, with less force */
         if (dmRepeat && ++timer3 > 10) {
             int parts = GameRnd() & 3;
             switch (parts) {
@@ -1297,7 +1297,7 @@ void cPl::r1_lDamage()
     }
 }
 
-/* The attacker pulls it near. */
+/* The attacker pulls the player in. */
 void cPl::r1_Hikiyose()
 {
     MTX mat;
@@ -1305,7 +1305,7 @@ void cPl::r1_Hikiyose()
     plStatus |= PL_STATUS_DM | PL_STATUS_NO_TURN;
     dmStatus |= PL_DMST_HIKIYOSE;
     switch (rno2) {
-    case 0: /* begins to fly; looks for the attacker, by uniqueId when it is not the player */
+    case 0: /* starts to fly; looks for the attacker, by uniqueId if it is not the player */
         resetWepMove();
         motion.setMotion(motionPtr, PL_MOT_HIKIYOSE, NULL, 0, sequencePtr, PL_MOT_HIKIYOSE, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
@@ -1359,7 +1359,7 @@ void cPl::r1_Hikiyose()
         timer2 = 0;
         rno2++;
         /* fall through */
-    case 3: /* until it is close enough or 40 frames have gone by */
+    case 3: /* until the attacker is close or 40 frames have passed */
         setDmCnt(5);
         if (!motStopTimer) {
             timer++;
@@ -1379,7 +1379,7 @@ void cPl::r1_Hikiyose()
     sceVu0ApplyMatrix(pushMove, mat[0], dmMove);
 }
 
-/* A blow has thrown it up into the air. */
+/* A hit has thrown the player up into the air. */
 void cPl::r1_flyDamage()
 {
     plStatus |= PL_STATUS_DOWN_KAIHI_OK;
@@ -1420,7 +1420,7 @@ void cPl::r1_flyDamage()
     }
 }
 
-/* It bounces after a flight. Nothing leads here; r1_bound_Damage() is the one in use. */
+/* A bounce after a flight. Not in use: no state leads here, r1_bound_Damage() is the one that runs. */
 void cPl::r1_flyBoundDamage()
 {
     dmStatus |= PL_DMST_FLY_BOUND;
@@ -1444,13 +1444,14 @@ void cPl::r1_flyBoundDamage()
     }
 }
 
-/* A blow throws it far away. There are two sets of motions, and after the start the other one of them goes on. */
+/* A hit knocks the player away. There are two sets of motions, chosen at random (timer), but after the first motion
+   the motions of the other set follow. */
 void cPl::r1_huttobiDamage()
 {
     plStatus |= PL_STATUS_DM | PL_STATUS_NO_TURN;
     dmStatus |= PL_DMST_HUTTOBI;
     switch (rno2) {
-    case 0: /* begins to fly, with its face to the blow */
+    case 0: /* starts to fly, facing the attacker */
         resetWepMove();
         timer = 0;
         if (GameRnd() & 1)
@@ -1473,7 +1474,7 @@ void cPl::r1_huttobiDamage()
         dmMove[2] = -dmZmove;
         dmMove[3] = 1.0f;
         ang[1] = Muki_plus_y(pos, dm.pos, 0.0f, PI);
-        rno2++; /* a slip: the start is 1 already, so step 1 is played for one frame only */
+        rno2++; /* a slip: rno2 is already 1, so case 1 runs for one frame only */
         /* fall through */
     case 1: /* for one frame only, see above */
         if (!motStopTimer) {
@@ -1515,7 +1516,7 @@ void cPl::r1_huttobiDamage()
             }
         }
         break;
-    case 4: /* hits the ground */
+    case 4: /* lands */
         if (timer == 1) {
             motion.setMotion(motionPtr, PL_MOT_HUTTOBI_LAND, NULL, 0, sequencePtr, PL_MOT_HUTTOBI_LAND, 0.0f, 0.0f,
                              _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
@@ -1567,7 +1568,7 @@ void cPl::r1_huttobiDamage()
     sceVu0ApplyMatrix(pushMove, mat[0], dmMove);
 }
 
-/* A blow makes it fall down on the spot. */
+/* A hit makes the player fall down on the spot. */
 void cPl::r1_DownDamage()
 {
     plStatus |= PL_STATUS_DM;
@@ -1590,7 +1591,7 @@ void cPl::r1_DownDamage()
         if (dmRepeat)
             timer3 = 0;
         /* fall through */
-    case 1: /* falls; with dmRepeat it starts once more after ten frames; then it lies on its face */
+    case 1: /* falls; with dmRepeat restarts once after ten frames; then lies face down */
         if (dmRepeat && ++timer3 > 10) {
             int parts = GameRnd() & 3;
             switch (parts) {
@@ -1647,7 +1648,7 @@ void cPl::r1_DownDamage()
     }
 }
 
-/* It lies on its face. */
+/* The player lies face down. */
 void cPl::r1_UtuDownDamage()
 {
     plStatus |= PL_STATUS_DM;
@@ -1672,7 +1673,7 @@ void cPl::r1_UtuDownDamage()
     }
 }
 
-/* It lies on its back. */
+/* The player lies face up. */
 void cPl::r1_AoDownDamage()
 {
     plStatus |= PL_STATUS_DM;
@@ -1697,7 +1698,7 @@ void cPl::r1_AoDownDamage()
     }
 }
 
-/* It gets up from its face. */
+/* The player gets up from lying face down. */
 void cPl::r1_utu_okiDamage()
 {
     plStatus |= PL_STATUS_DM;
@@ -1726,7 +1727,7 @@ void cPl::r1_utu_okiDamage()
     }
 }
 
-/* It hits the ground after a flight and bounces. */
+/* The player hits the ground after a flight and bounces. */
 void cPl::r1_bound_Damage()
 {
     plStatus |= PL_STATUS_DM;
@@ -1746,7 +1747,7 @@ void cPl::r1_bound_Damage()
         timer = 0;
     }
         /* fall through */
-    case 1: /* at the end of the motion it lies on its back */
+    case 1: /* when the motion ends, lies face up */
         if (!motStopTimer) {
             dmMove[2] *= 0.7f;
             if (motion.moveMotion())
@@ -1768,7 +1769,7 @@ void cPl::r1_bound_Damage()
     }
 }
 
-/* It gets up from its back. */
+/* The player gets up from lying face up. */
 void cPl::r1_ao_okiDamage()
 {
     plStatus |= PL_STATUS_DM;
@@ -1797,7 +1798,7 @@ void cPl::r1_ao_okiDamage()
     }
 }
 
-/* It is dazed. */
+/* The player is stunned. */
 void cPl::r1_piyo_Damage()
 {
     dmStatus |= PL_DMST_PIYO;
@@ -1812,7 +1813,7 @@ void cPl::r1_piyo_Damage()
         plSeReq3D(PL_SE_BANK_PL, PL_SE_PIYO, pos);
         rno2++;
         /* fall through */
-    case 1: { /* sways for 240 frames; turning the stick makes it shorter, and the motion faster */
+    case 1: { /* sways for 240 frames; moving the stick shortens the time and speeds up the motion */
         timer--;
         f32 speed = getPlMotionSpeed(this);
         if (plPiyoGachaCk() == 1) {
@@ -1839,7 +1840,7 @@ void cPl::r1_piyo_Damage()
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         break;
     }
-    case 2: /* comes to itself until the motion ends */
+    case 2: /* recovers until the motion ends */
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 setDmCnt(60);
@@ -1851,7 +1852,7 @@ void cPl::r1_piyo_Damage()
     }
 }
 
-/* The player shakes the stick or the cross of the pad to wake up. */
+/* 1 = the player moves the stick or the direction buttons in this frame, to recover sooner. */
 int cPl::plPiyoGachaCk()
 {
     return (padBitTrg & PL_PAD_BIT_MOVE) != 0;
@@ -1875,7 +1876,7 @@ void cPl::r1_uki_ao_kaiten_Damage()
     dmStatus |= PL_DMST_FLY;
 }
 
-/* It has hit a wall and falls down at it. */
+/* The player has hit a wall and falls down in front of it. */
 void cPl::r1_kabe_dwon_Damage()
 {
     plStatus |= PL_STATUS_DM;
@@ -1896,7 +1897,7 @@ void cPl::r1_kabe_dwon_Damage()
         setDmCnt(motStopTimer + 40);
         copyVec(airMove, unitVec);
         /* fall through */
-    case 1: /* falls; then it lies on its face */
+    case 1: /* falls; then lies face down */
         if (++timer < 60)
             dmStatus |= PL_DMST_FALL;
         else
@@ -1915,7 +1916,7 @@ void cPl::r1_kabe_dwon_Damage()
     }
 }
 
-/* It has no life left and stands on the ground. */
+/* The player dies on the ground: no health is left. */
 void cPl::r1_Die()
 {
     switch (rno2) {
@@ -1936,7 +1937,7 @@ void cPl::r1_Die()
                 rno2++;
         }
         break;
-    case 2: /* lies there and may be taken away */
+    case 2: /* lies there and may be removed (EMFLG_DIE) */
         emflg |= EMFLG_DIE;
         plStatus |= PL_STATUS_DM;
         if (!motStopTimer)
@@ -1945,7 +1946,7 @@ void cPl::r1_Die()
     }
 }
 
-/* It dies in the air. */
+/* The player dies in the air. */
 void cPl::r1_fly_Die()
 {
     setDmCnt(2);
@@ -1991,7 +1992,7 @@ void cPl::r1_fly_Die()
                 rno2++;
         }
         break;
-    case 4: /* lies on its back */
+    case 4: /* lies face up */
         rno2++;
         resetWepMove();
         motion.setMotion(motionPtr, PL_MOT_AO_DOWN, NULL, 0, sequencePtr, PL_MOT_AO_DOWN, 0.0f, 0.0f,
@@ -2003,7 +2004,7 @@ void cPl::r1_fly_Die()
                 rno2++;
         }
         break;
-    case 6: /* may be taken away */
+    case 6: /* may be removed (EMFLG_DIE) */
         emflg |= EMFLG_DIE;
         plStatus |= PL_STATUS_DM;
         if (!motStopTimer)
@@ -2028,7 +2029,7 @@ void cPl::r1_jumpReady()
     r1_jumpU();
 }
 
-/* A jump, on the way up. A button leads to an attack in the air or lets it glide. */
+/* A jump, on the way up. The buttons start an attack in the air or a glide. */
 void cPl::r1_jumpU()
 {
     int isNext = 0;
@@ -2099,12 +2100,12 @@ int cPl::Pl_Keyck_jumpU()
     return (padBit & PL_PAD_BIT_MOVE) != 0;
 }
 
-/* It falls: after a jump, or when the ground is gone under it. The buttons do the same as on the way up. */
+/* The player falls, after a jump or because there is no ground below. The buttons do the same as on the way up. */
 void cPl::r1_jumpD()
 {
     switch (rno2) {
     case 0: /* begins to fall */
-    case 2: /* another motion has ended in the air: the one for falling takes its place */
+    case 2: /* another motion has ended in the air: back to the falling motion */
         if (rno2 == 0) {
             rno2 = 1;
             plFlag |= PLFLG_AIR;
@@ -2121,7 +2122,7 @@ void cPl::r1_jumpD()
             motion.setMotion(motionPtr, no, NULL, 0, sequencePtr, no, 0.0f, 10.0f, _Motion::FLAG_LOOP);
         }
         /* fall through */
-    case 1: /* falls until it is on the ground */
+    case 1: /* falls until the ground is reached */
         if (plFlag & PLFLG_GROUND) {
             setRno12(PL_RNO1_JUMP_LAND, 0);
             r1_jumpLand();
@@ -2162,7 +2163,7 @@ int cPl::Pl_Keyck_jumpD()
     return (padBit & PL_PAD_BIT_MOVE) != 0;
 }
 
-/* It lands after a jump. */
+/* The player lands after a jump. */
 void cPl::r1_jumpLand()
 {
     switch (rno2) {
@@ -2190,7 +2191,7 @@ void cPl::r1_jumpLand()
     }
 }
 
-/* The motion that gets it out of the way: by the stick, seen from the direction in which it looks, or by kaihiDir. */
+/* The motion of a dodge: from the direction of the stick relative to the view of the player, for the AI from kaihiDir. */
 int cPl::getPl_Keyck_kaihi()
 {
     int no = PL_MOT_KAIHI_M;
@@ -2227,14 +2228,14 @@ void cPl::pl_kaihi_move()
 {
 }
 
-/* It gets out of the way, to the side that getPl_Keyck_kaihi() names. */
+/* A dodge, in the direction of getPl_Keyck_kaihi(). */
 void cPl::r1_kaihi()
 {
     if (!check_EmPl())
         setDmCnt(3);
     plStatus |= PL_STATUS_KAIHI;
     switch (rno2) {
-    case 0: { /* begins, with the motion for this side */
+    case 0: { /* starts the motion for this direction */
         resetWepMove();
         int no = getPl_Keyck_kaihi();
         motion.setMotion(motionPtr, no, NULL, 0, sequencePtr, no, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
@@ -2248,7 +2249,7 @@ void cPl::r1_kaihi()
             setDmCnt(20);
     }
         /* fall through */
-    case 1: /* until the motion ends; PL_ID_MECHA has a sound of its own, at another time for each motion */
+    case 1: /* until the motion ends; PL_ID_MECHA has its own sound, at a different frame for each motion */
         plStatus |= PL_STATUS_NO_TURN;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END)
@@ -2279,13 +2280,13 @@ void cPl::r1_kaihi()
     }
 }
 
-/* It catches itself in the flight of a blow and comes down on its feet. */
+/* The player recovers in the air after a hit and lands on the feet. */
 void cPl::r1_down_kaihi()
 {
     plStatus |= PL_STATUS_KAIHI;
     setDmCnt(2);
     switch (rno2) {
-    case 0: /* turns over in the air, a little way up */
+    case 0: /* turns over in the air, rising a little */
         resetWepMove();
         motion.setMotion(motionPtr, PL_MOT_DOWN_KAIHI, NULL, 0, sequencePtr, PL_MOT_DOWN_KAIHI, 0.0f, 5.0f,
                          _Motion::FLAG_ROOT_MOVE);
@@ -2297,7 +2298,7 @@ void cPl::r1_down_kaihi()
         timer = 0;
         rno2++;
         /* fall through */
-    case 1: /* until it falls or lands */
+    case 1: /* until the motion ends (then the player falls) or the ground is reached */
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 plStatus |= PL_STATUS_JUMP_D;
@@ -2323,7 +2324,7 @@ int cPl::Pl_Keyck_down_kaihi()
     return (padBit & PL_PAD_BIT_MOVE) != 0;
 }
 
-/* It gathers its strength (PLFLG_FEVER). An enemy lets its men attack as well. */
+/* The player charges up (PLFLG_FEVER). An enemy may also make his men attack. */
 void cPl::r1_Tame()
 {
     switch (rno2) {
@@ -2349,7 +2350,7 @@ void cPl::r1_Tame()
         }
         timer4 = 0;
         /* fall through */
-    case 1: /* for 120 frames, or until the player wants something else */
+    case 1: /* for 120 frames */
         plStatus |= PL_STATUS_FREE;
         if (!motStopTimer) {
             if (++timer > 120)
@@ -2434,12 +2435,12 @@ int cPl::r1_hAttackJump_sub()
     return 0;
 }
 
-/* It glides: first up to a height above the ground, then slowly down.
-   dmMove[2] is the height, dmMove[3] how much of the way up is left. */
+/* A glide: rises to a height above the ground, then sinks slowly.
+   dmMove[2] is this height, dmMove[3] the rest of the way up. */
 void cPl::r1_Kakku()
 {
     switch (rno2) {
-    case 0: /* looks how high the ground is; out of an attack while it glided it goes straight on to 2 */
+    case 0: /* measures the height of the ground; after an attack during a glide continues with 2 at once */
         rno2 = 1;
         resetWepMove();
         resetAttackStep();
@@ -2471,7 +2472,7 @@ void cPl::r1_Kakku()
         }
         copyVec(airMove, unitVec);
         break;
-    case 1: /* goes up, more and more slowly, until the motion ends */
+    case 1: /* rises, slower and slower, until the motion ends */
         speedY = dmMove[3] / 8.0f;
         if (speedY >= 10.0f)
             speedY = 10.0f;
@@ -2491,7 +2492,7 @@ void cPl::r1_Kakku()
             }
         }
         break;
-    case 2: /* glides down; the buttons lead to an attack or let it fall */
+    case 2: /* glides down; the buttons start an attack or end the glide */
         if (!motStopTimer) {
             motion.moveMotion();
             if (get_PlId() == LORD_KASUGA)
@@ -2526,7 +2527,7 @@ void cPl::r1_Kakku()
     plStatus |= PL_STATUS_KAKKU;
 }
 
-/* It lands after it has glided. */
+/* The player lands after a glide. */
 void cPl::r1_KakkuLand()
 {
     switch (rno2) {
@@ -2555,7 +2556,7 @@ void cPl::r1_KakkuLand()
     }
 }
 
-/* The attacks of each character are in its own class (cPl00 and so on); here is what one does that has not got the attack. */
+/* The attacks of each character are in its own class (cPl00 and so on). Here a character without the attack returns to normal. */
 void cPl::r1_lAttack()
 {
     pl_to_normal();
@@ -2657,7 +2658,7 @@ void cPl::r1_spPrepare()
     r1_spCombo();
 }
 
-/* It gets on a horse. */
+/* The player gets on a horse. */
 void cPl::r1_umaRide()
 {
     invincibleTime = 2;
@@ -2665,7 +2666,7 @@ void cPl::r1_umaRide()
     plStatus |= PL_STATUS_NO_TURN;
     plFlag |= PLFLG_UMA_RIDE;
     switch (rno2) {
-    case 0: /* begins; from now on the horse carries it */
+    case 0: /* mounts; from now on the horse carries the player */
         rno2 = 1;
         uma->setUmaNori(this);
         plFlag |= PLFLG_UMA | PLFLG_UMA_NORIORI;
@@ -2688,14 +2689,14 @@ void cPl::r1_umaRide()
     }
 }
 
-/* It gets off its horse. */
+/* The player gets off the horse. */
 void cPl::r1_umaGetdown()
 {
     invincibleTime = 2;
     setDmCnt(2);
     plStatus |= PL_STATUS_NO_TURN;
     switch (rno2) {
-    case 0: /* begins */
+    case 0: /* starts to dismount */
         rno2 = 1;
         plFlag |= PLFLG_UMA_NORIORI;
         uma->setUmaOri();
@@ -2704,7 +2705,7 @@ void cPl::r1_umaGetdown()
         plPadInputClear();
         motion.setMotion(motionPtr, PL_MOT_UMA_GETDOWN, NULL, 0, sequencePtr, PL_MOT_UMA_GETDOWN, 0.0f, 10.0f, 0);
         /* fall through */
-    case 1: /* until the horse lets it go */
+    case 1: /* until the horse releases the player */
         if (!motStopTimer) {
             if (!(*uma->getUmaState() & cEm35::UMA_STATE_ORI)) {
                 uma = NULL;
@@ -2724,7 +2725,7 @@ void cPl::r1_umaGetdown()
         gravity = gravityDef;
         speedY = -gravityDef * 6.0f;
         /* fall through */
-    case 3: /* falls until it is on the ground */
+    case 3: /* falls until the ground is reached */
         if (!motStopTimer) {
             motion.moveMotion();
             if (plFlag & PLFLG_GROUND) {
@@ -2736,7 +2737,7 @@ void cPl::r1_umaGetdown()
     }
 }
 
-/* On the horse, which stands. In all these steps nothing hits the rider: blows are for the horse (Dm_ck). */
+/* On a standing horse. In all states on a horse the rider cannot be hit: attacks hit the horse (Dm_ck). */
 void cPl::r1_umaWait()
 {
     invincibleTime = 2;
@@ -2759,14 +2760,14 @@ void cPl::r1_umaWait()
     }
 }
 
-/* On the horse, which runs. */
+/* On a running horse. */
 void cPl::r1_umaRun()
 {
     invincibleTime = 2;
     setDmCnt(2);
     plStatus |= PL_STATUS_NO_TURN;
     switch (rno2) {
-    case 0: /* begins, at the same place of the motion as the horse */
+    case 0: /* starts at the same frame of the motion as the horse */
         rno2 = 1;
         resetWepMove();
         resetAttackStep();
@@ -2782,14 +2783,14 @@ void cPl::r1_umaRun()
     }
 }
 
-/* On the horse, which comes to a stop. */
+/* On a horse that comes to a stop. */
 void cPl::r1_umaStop()
 {
     invincibleTime = 2;
     setDmCnt(2);
     plStatus |= PL_STATUS_NO_TURN;
     switch (rno2) {
-    case 0: /* begins, at the same place of the motion as the horse */
+    case 0: /* starts at the same frame of the motion as the horse */
         rno2 = 1;
         resetWepMove();
         resetAttackStep();
@@ -2806,7 +2807,7 @@ void cPl::r1_umaStop()
     }
 }
 
-/* The light attack from the horse. */
+/* The light attack on a horse. */
 void cPl::r1_umalAttack()
 {
     invincibleTime = 2;
@@ -2823,7 +2824,7 @@ void cPl::r1_umalAttack()
         motion.setMotion(motionPtr, PL_MOT_UMA_L_ATTACK, NULL, 0, sequencePtr, PL_MOT_UMA_L_ATTACK, 0.0f, 0.0f, 0);
     }
         /* fall through */
-    case 1: /* strikes until the motion ends */
+    case 1: /* attacks until the motion ends */
         plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
@@ -2843,7 +2844,7 @@ void cPl::r1_umalAttack()
     }
 }
 
-/* The heavy attack from the horse. Nothing leads here. */
+/* The heavy attack on a horse. No state leads here. */
 void cPl::r1_umahAttack()
 {
     invincibleTime = 2;
@@ -2858,7 +2859,7 @@ void cPl::r1_umahAttack()
         plPadInputClear();
         motion.setMotion(motionPtr, PL_MOT_UMA_H_ATTACK, NULL, 0, sequencePtr, PL_MOT_UMA_H_ATTACK, 0.0f, 10.0f, 0);
         /* fall through */
-    case 1: /* strikes until the motion ends */
+    case 1: /* attacks until the motion ends */
         plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
@@ -2871,7 +2872,7 @@ void cPl::r1_umahAttack()
     }
 }
 
-/* A blow has hit its horse. */
+/* The horse has been hit. */
 void cPl::r1_umaDamage()
 {
     invincibleTime = 2;
@@ -2894,7 +2895,7 @@ void cPl::r1_umaDamage()
     }
 }
 
-/* A blow has thrown down its horse. */
+/* The horse has been knocked down. */
 void cPl::r1_umaButtobi()
 {
     invincibleTime = 2;
@@ -2902,7 +2903,7 @@ void cPl::r1_umaButtobi()
     plStatus |= PL_STATUS_DM | PL_STATUS_NO_TURN;
     dmStatus |= PL_DMST_HUTTOBI;
     switch (rno2) {
-    case 0: /* loses its seat */
+    case 0: /* is thrown out of the saddle */
         rno2++;
         resetWepMove();
         plFlag |= PLFLG_UMA_NORIORI;
@@ -2919,7 +2920,7 @@ void cPl::r1_umaButtobi()
         gravity = 0.0f;
         plSeReq3D(PL_SE_BANK_PL, PL_SE_UMA_BUTTOBI, pos);
         /* fall through */
-    case 1: /* at the end of the motion it leaves the horse and flies away backwards */
+    case 1: /* when the motion ends, leaves the horse and flies away backwards */
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 rno2++;
@@ -2939,7 +2940,7 @@ void cPl::r1_umaButtobi()
             }
         }
         break;
-    case 2: /* flies until it is on the ground */
+    case 2: /* flies until the ground is reached */
         if (!motStopTimer)
             motion.moveMotion();
         if (plFlag & PLFLG_GROUND) {
@@ -2957,7 +2958,7 @@ void cPl::r1_umaButtobi()
                              _Motion::FLAG_ROOT_MOVE);
         }
         break;
-    case 4: /* at the end of the motion it lies on its back */
+    case 4: /* when the motion ends, lies face up */
         if (motion.moveMotion() == _Motion::STATE_END) {
             plFlag &= ~PLFLG_UMA_NORIORI;
             uma = NULL;
@@ -2978,7 +2979,7 @@ void cPl::r1_umaRunStart()
     r1_umaRun();
 }
 
-/* The rider does what the horse does. */
+/* The rider follows the state of the horse. */
 void cPl::set_umaNextAct()
 {
     u32 state = *uma->getUmaState();
@@ -3009,7 +3010,7 @@ void cPl::plUmaChgAct()
     }
 }
 
-/* The two attacks of a horse: a short one for a tenth of the gauge, and a long one for a whole gauge. */
+/* The two special attacks on a horse: the short one costs a tenth of the gauge, the long one a whole gauge. */
 void cPl::plUmaCheck()
 {
     plFlag &= ~PLFLG_UMA_RIDE;
@@ -3067,12 +3068,12 @@ void cPl::plUmaCheck()
     }
 }
 
-/* A scene moves it: the motions of evtMotNo one after the other, the last one again and again. */
+/* A cutscene moves the character: the motions of evtMotNo one after the other, the last one again and again. */
 void cPl::r1_event()
 {
     plStatus |= PL_STATUS_ATTACK;
     switch (rno2) {
-    case 0: { /* stands in the first picture of the first motion */
+    case 0: { /* stands in the first frame of the first motion */
         rno2 = 1;
         plFlag &= ~PLFLG_AIR;
         timer = 0;
@@ -3082,7 +3083,7 @@ void cPl::r1_event()
         PartsInit();
         break;
     }
-    case 1: /* is shown from now on */
+    case 1: /* becomes visible */
         rno2 = 2;
         Show();
         /* fall through */
@@ -3293,8 +3294,8 @@ void cPl::plVitalCalc()
     hpAdd(equipHpAdd);
 }
 
-/* A character of the darkness with a weapon of the darkness pays for each swing with life. Returns how much in this frame;
-   the bit in the sequence of the motion that tells the moment differs from character to character. */
+/* A character of darkness with a weapon of darkness loses health with every swing. Returns the loss in this frame.
+   bitTbl: the bit in the sequence of the motion that marks the swing. */
 int cPl::ck_DarkWepHpDown()
 {
     int sub = 0;
@@ -3318,7 +3319,7 @@ int cPl::ck_DarkWepHpDown()
     return sub;
 }
 
-/* A hit with a weapon of the darkness gives some life back. */
+/* A hit with a weapon of darkness gives some health back. */
 void cPl::hpAddDarkWepHit(int add)
 {
     if (isSpCombo() == 1)
@@ -3673,7 +3674,7 @@ void cPl::dmLandEffSet()
 
 void cPl::plEquip_Proc()
 {
-    /* The time for the battle against the clock in each scenery, in seconds */
+    /* The time limit of PL_EQUIPFLG_TIME_LIMIT for each stage, in seconds */
     static s16 timeTbl[] = {
         240, 345, 450, 390, 270, 435, 300, 300, 390, 210, 195, 195, 180, 210, 450, 165, -1, 240
     };

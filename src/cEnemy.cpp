@@ -13,7 +13,7 @@
 
 #define SOURCE_FILE "D:/muhon/prog/cEnemy.cpp"
 
-/* x, not below min and not above max */
+/* x, limited to the range from min to max */
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
 void cEnemy::CalcWorldLight()

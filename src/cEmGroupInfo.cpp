@@ -24,7 +24,7 @@
 
 #define SOURCE_FILE "D:/muhon/prog/cEmGroupInfo.cpp"
 
-/* The numbers of the signs on the map: first the units, then the walls and the goals. */
+/* The numbers of the marks on the map: first the units, then the walls and the goals. */
 enum
 {
     MAP_NO_WALL = 100,
@@ -34,13 +34,13 @@ enum
 cEmGroupInfo *pEmGroupInfo;
 
 f32 EmGroupSetType[4][5][2] = {
-    { { 0.0f, 0.0f }, { 10.0f, 15.0f }, { -15.0f, 15.0f }, { 30.0f, 30.0f }, { -30.0f, 30.0f } },      /* a V with the leader at its point */
-    { { 0.0f, 0.0f }, { 15.0f, -15.0f }, { -15.0f, -15.0f }, { 30.0f, -30.0f }, { -30.0f, -30.0f } },  /* the same, turned round */
+    { { 0.0f, 0.0f }, { 10.0f, 15.0f }, { -15.0f, 15.0f }, { 30.0f, 30.0f }, { -30.0f, 30.0f } },      /* a V with the leader at its tip */
+    { { 0.0f, 0.0f }, { 15.0f, -15.0f }, { -15.0f, -15.0f }, { 30.0f, -30.0f }, { -30.0f, -30.0f } },  /* the same V, pointing the other way */
     { { 0.0f, 0.0f }, { 15.0f, 0.0f }, { -15.0f, 0.0f }, { 30.0f, 0.0f }, { -30.0f, 0.0f } },          /* a row */
-    { { 0.0f, 0.0f }, { 8.0f, 8.0f }, { 8.0f, -8.0f }, { -8.0f, -8.0f }, { -8.0f, 8.0f } }             /* around it */
+    { { 0.0f, 0.0f }, { 8.0f, 8.0f }, { 8.0f, -8.0f }, { -8.0f, -8.0f }, { -8.0f, 8.0f } }             /* the men around the leader */
 };
 
-/* The distance of two places, without the height. */
+/* The distance between two points, without the height. */
 f32 lengthXZ(f32 *a, f32 *b)
 {
     VEC p;
@@ -136,13 +136,13 @@ void cEmGroupInfo::freeUnitWork()
     }
 }
 
-/* Whether the one with this name has been beaten, in spite of the function's name. */
+/* 1 = the character with this name is defeated, in spite of the name of the function. */
 int cEmGroupInfo::getBsyouLive(u32 no)
 {
     return nameDead[no];
 }
 
-/* It should have been unitWork[unitNo], here and in the next one: only the first unit gets the flag. */
+/* A slip: unitWork[unitNo] is missing, here and in stopUnitDieTimer(), so the flag is always that of the first unit. */
 void cEmGroupInfo::startUnitDieTimer(u32 unitNo)
 {
     unitWork->flag |= UNIT_DIE_TIMER;
@@ -153,7 +153,7 @@ void cEmGroupInfo::stopUnitDieTimer(u32 unitNo)
     unitWork->flag &= ~UNIT_DIE_TIMER;
 }
 
-/* The next one of the groups that createGroupInfoAll() has made. */
+/* Takes the next unused group from those that createGroupInfoAll() has made. */
 cEmGroupInfo::EM_GROUP_INFO *cEmGroupInfo::createGroupInfo()
 {
     EM_GROUP_INFO *p = &group[groupUseNum];
@@ -189,7 +189,7 @@ cEmGroupInfo::EM_UNIT_MOVE *cEmGroupInfo::setUnitWork(u32 unitNo, _EM_UNIT_DATA 
     return &unitWork[unitNo];
 }
 
-/* How a unit is shown on the map. */
+/* Sets how a unit is marked on the map. */
 void cEmGroupInfo::setNaviMapEffect(u8 unitNo, u8 effect)
 {
     EM_UNIT_MOVE *unit = get_UnitWork(this, unitNo); /* not used */
@@ -235,7 +235,8 @@ u8 cEmGroupInfo::getNaviMapEffectOld(u8 unitNo)
     return unitWork[unitNo].naviEffectOld;
 }
 
-/* A friend is lost: ten times, once in a second, the generals of the enemies call their men to attack (move_EvtRoot). */
+/* An allied leader has fallen or his unit's time has run out: ten times, once per second, the enemy generals order
+   their men to attack (move_EvtRoot). */
 void cEmGroupInfo::setFever()
 {
     SndSE.seReq2D(EmCtrl.seBankNo, SE_BATTLE_SIGN, 0);
@@ -315,7 +316,7 @@ static inline GROUP_ID_TBL *getGroupIdTbl(int no)
     return &Group_id_tbl[no];
 }
 
-/* Makes a group of soldiers at a place where groups are made; emId: the leader that it belongs to. -1 = there is no room. */
+/* Makes a group of soldiers at a spawn point. emId: the leader that it belongs to. -1 = there is no room. */
 int cEmGroupInfo::setGroup(SET_GENE_DATA *data, u32 emId)
 {
     EM_GROUP_INFO *p = dieFirst;
@@ -392,7 +393,8 @@ int cEmGroupInfo::directGroupSet_Gene(EM_GROUP_INFO *p, SET_GENE_DATA *data)
     return 0;
 }
 
-/* Puts a group without models into the square of a place. warp: from a place without ground it goes to the next point of its way. */
+/* Puts a group without models into the grid cell of pos. warp: if there is no ground at pos, the group moves to the next point
+   of its route. */
 int cEmGroupInfo::directGroupSet_Pos(EM_GROUP_INFO *p, f32 *pos, s8 warp)
 {
     copyVec(p->pos, pos);
@@ -448,7 +450,7 @@ int cEmGroupInfo::getUnitPos_NaviMap(u32 unitNo, f32 *pos, u32 &side)
     return 1;
 }
 
-/* Whether the lord of the enemies leads the unit. */
+/* Whether the ruler of the enemies leads the unit. */
 int cEmGroupInfo::ckSouDaiSyou(u32 unitNo)
 {
     if (!unitWork)
@@ -486,7 +488,7 @@ int cEmGroupInfo::defaultEnemyCk(u32 id, u32 side)
     return 0;
 }
 
-/* Whether this kind of soldier can get into a panic. */
+/* Whether this kind of soldier can panic. */
 int cEmGroupInfo::kyoukouEnemyCk(u32 id, u32 side)
 {
     if (EmCtrl.ck_DemonArmy(side) == 1)
@@ -507,7 +509,7 @@ int cEmGroupInfo::kyoukouEnemyCk(u32 id, u32 side)
     return 0;
 }
 
-/* The unit goes over to the other side; groups that have no models of that side in memory go out of the battle. */
+/* The unit changes sides; groups whose models for that side are not in memory leave the battle. */
 void cEmGroupInfo::chengeUnitTekiMikata(u32 unitNo)
 {
     if (unitNo != -1) {
@@ -622,7 +624,7 @@ void cEmGroupInfo::delUnit(EM_GROUP_INFO *p)
     }
 }
 
-/* A group from a place where groups are made goes out of the battle; no: its place in geneHozon. */
+/* A group from a spawn point leaves the battle. no: its index in geneHozon. */
 void cEmGroupInfo::clrGeneHozon(int no)
 {
     EM_GROUP_INFO *p = geneHozon[no].group;
@@ -637,7 +639,7 @@ void cEmGroupInfo::clrGeneHozon(int no)
     }
 }
 
-/* Whether two squares of the stage are more than two apart. */
+/* Whether two cells of the grid are more than two cells apart. */
 static inline int blockFarCk(int a, int b)
 {
     int ax = a % cEmGroupInfo::BLOCK_NUM;
@@ -657,7 +659,7 @@ static inline int blockFarCk(int a, int b)
     return far;
 }
 
-/* Takes the groups that come near the camera out of the squares of the stage. */
+/* Moves the groups that the camera sees from the cells of the grid to the list of groups that get models. */
 void cEmGroupInfo::move_wait()
 {
     VEC pos;
@@ -672,7 +674,7 @@ void cEmGroupInfo::move_wait()
     int z = (int)(pos[2] / STAGE_BLOCK_SIZE);
     int blockNo = EmCtrl.getBlockNo(pos);
     clipBlockNum = 0;
-    /* clipBlock has only room for CLIP_BLOCK_MAX of them. */
+    /* clipBlock has room for only CLIP_BLOCK_MAX of them; nothing checks this. */
     for (int i = 0; i < cScroll::DRAW_BLOCK_NUM; i++) {
         no = g_rScr->GetDrawBlockIndexByIndex(i, x, z);
         if (no > -1) {
@@ -695,7 +697,7 @@ void cEmGroupInfo::move_wait()
         }
     }
     for (int i = 0; i < clipBlockNum; i++) {
-        /* It should have been j that counts. */
+        /* a slip: counts i instead of j */
         for (int j = i + 1; i < clipBlockNum; i++) {
             if (clipBlock[i].dist > clipBlock[j].dist) {
                 CLIP_BLOCK tmp = clipBlock[i];
@@ -785,13 +787,13 @@ void cEmGroupInfo::move_wait()
     }
 }
 
-/* The square of the stage that a place is in. */
+/* The cell of the grid that pos is in. */
 static inline int getPosBlockNo(f32 *pos, f32 blockSize)
 {
     return (int)(pos[2] / blockSize) * cEmGroupInfo::BLOCK_NUM + (int)(pos[0] / blockSize);
 }
 
-/* Makes the models of the groups that the camera sees now; one enemy in each frame, all at once when the battle begins. */
+/* Makes the models of the groups that the camera sees now: one enemy per frame, all at once when the battle starts. */
 void cEmGroupInfo::move_act_wait()
 {
     VEC rotOfs;
@@ -968,7 +970,7 @@ nextGroup:
             em->setNameId(p->info[i].nameId);
             em->variant = p->info[i].variant;
             em->spType = p->info[i].spType;
-            /* offFrame was counted by gameFrameCnt, not by gameTimerCnt. */
+            /* a slip: offFrame was taken from gameFrameCnt, not from gameTimerCnt */
             if (p->info[i].offFrame + 180 > Game.get_pRoom()->get_gameTimerCnt()) {
                 em->settBasaraUpTime(p->info[i].basaraUpTime);
             } else {
@@ -1044,7 +1046,7 @@ nextGroup:
     gameStart = 0;
 }
 
-/* Makes the models of a whole group for an event. */
+/* Makes the models of a whole group for a scripted event. */
 void cEmGroupInfo::evtEmWorkCreate_Unique_em_id(u32 emId)
 {
     VEC rotOfs;
@@ -1100,7 +1102,7 @@ void cEmGroupInfo::evtEmWorkCreate_Unique_em_id(u32 emId)
             if (EmCtrl.getEmWorkType((eEmId)p->info[i].id) == 0) {
                 em = stock[0].getLast();
                 if (!em) {
-                    /* Without memory em would not be set. */
+                    /* without free memory em stays NULL */
                     if (Memory.getHeapRest(cMemory::HEAP_ENEMY))
                         em = (cEnemyHuman *)EmCtrl.CreateEm((eEmId)p->info[i].id, 0);
                 } else {
@@ -1175,7 +1177,7 @@ void cEmGroupInfo::evtEmWorkCreate_Unique_em_id(u32 emId)
     }
 }
 
-/* The event is over: takes the models of evtEmWorkCreate_Unique_em_id away again. */
+/* The scripted event is over: removes the models of evtEmWorkCreate_Unique_em_id again. */
 void cEmGroupInfo::evtEmWorkReset_Unique_em_id(u32 emId)
 {
     EM_GROUP_INFO *p = pEmGroupInfo->getEmGroupInfo_Unique_em_id(emId);
@@ -1221,7 +1223,8 @@ void cEmGroupInfo::evtEmWorkReset_Unique_em_id(u32 emId)
     }
 }
 
-/* The groups whose models are in memory: who is beaten, what their leaders say, and which models are no longer needed. */
+/* The groups whose models are in memory: finds out who is defeated, sends the messages of the leaders, and removes models
+   that are no longer needed. */
 void cEmGroupInfo::move_act()
 {
     EM_GROUP_INFO *next;
@@ -1248,7 +1251,7 @@ void cEmGroupInfo::move_act()
                             for (EM_GROUP_INFO **it = unitWork[p->unitNo].group.begin(); it != unitWork[p->unitNo].group.end(); it++) {
                                 EM_GROUP_INFO *g = *it;
 
-                                /* The members of p, not those of g. */
+                                /* a slip: these are the members of p each time, not those of g */
                                 for (int j = 0; j < GROUP_EM_MAX; j++) {
                                     if (p->info[j].em && kyoukouEnemyCk(p->info[j].em->emType, p->unit->data.side) == 1)
                                         p->info[j].em->setKyoukou(unitWork[g->unitNo].kyoukouTime);
@@ -1346,7 +1349,7 @@ void cEmGroupInfo::move_act()
                     if (p->info[i].nameId != -1)
                         nameDead[p->info[i].nameId] = 1;
                     p->info[i].flag &= ~EM_INFO_BOSS;
-                    /* Another unit without a leader can come over: each of these has the same chance as that none does. */
+                    /* Another unit without a leader may change sides: every candidate gets the same chance, and so does the case that none does */
                     u32 num = 0;
                     for (u32 j = 0; j < 4; j++) {
                         if (unitWork[p->unitNo].data.turnUnit[j])
@@ -1472,7 +1475,7 @@ void cEmGroupInfo::move_act()
     }
 }
 
-/* A new group comes from a place in front of the player, far away; emId: the leader that it belongs to. */
+/* A new group appears at a spawn point in the view of the camera, more than 250 away. emId: the leader that it belongs to. */
 void cEmGroupInfo::enemyRndSet(u32 emId)
 {
     VEC pos;
@@ -1502,7 +1505,7 @@ void cEmGroupInfo::enemyRndSet(u32 emId)
     }
 }
 
-/* Sets one that the player has left behind (Tadakatsu) to such a place, high in the air. */
+/* Moves a group that the player has left behind (Tadakatsu) to such a spawn point, high in the air. */
 int cEmGroupInfo::enemyGeneWarp(EM_GROUP_INFO *p)
 {
     VEC pos;
@@ -1544,7 +1547,7 @@ int cEmGroupInfo::enemyGeneWarp(EM_GROUP_INFO *p)
     return 0;
 }
 
-/* Takes one whose model stays in memory out of the picture. */
+/* Hides an enemy whose model stays in memory. */
 void cEmGroupInfo::noDelDispOff(EM_INFO *info)
 {
     cEnemyHuman *em = info->em;
@@ -1569,7 +1572,7 @@ void cEmGroupInfo::noDelDispOff(EM_INFO *info)
     copyVec(em->get_oldWMat()[3], em->getWMat2()[3]);
 }
 
-/* And brings it back at another place. */
+/* Shows such an enemy again, at another position. */
 void cEmGroupInfo::noDelDispOn(EM_INFO *info, f32 *pos, f32 *ang)
 {
     cPl *em = (cPl *)info->em;
@@ -1607,7 +1610,7 @@ void cEmGroupInfo::noDelDispOn(EM_INFO *info, f32 *pos, f32 *ang)
     }
 }
 
-/* Takes the models of a group out of memory and puts it back into the squares of the stage. */
+/* Removes the models of a group from memory and puts the group back into the cells of the grid. */
 void cEmGroupInfo::delAct(EM_GROUP_INFO *p)
 {
     u32 dieNum;
@@ -1695,7 +1698,7 @@ void cEmGroupInfo::memCk()
 {
 }
 
-/* Takes the models of all groups away; the camera calls for them anew. */
+/* Removes the models of all groups; those that the camera sees get new ones. */
 void cEmGroupInfo::allGameWaitDel()
 {
     for (int i = 0; i < groupNum; i++) {
@@ -1717,7 +1720,7 @@ void cEmGroupInfo::allGameWaitDel()
     }
 }
 
-/* Takes a group out of its list, whatever it does; kind 0: not when its models are in memory. */
+/* Takes a group out of the list it is in, whatever its state; kind 0: not if its models are in memory. */
 void cEmGroupInfo::gameWaitDel(EM_GROUP_INFO *p, u8 kind)
 {
     switch (p->state) {
@@ -1796,7 +1799,7 @@ static inline EM_MOVEING *getUmaWork(cEmCtrl *ctrl)
     return work;
 }
 
-/* Puts one and what it carries on the list of what is drawn. */
+/* Adds an enemy and what it carries to the list of objects to draw. */
 void cEmGroupInfo::enemyDraw(EM_INFO *info)
 {
     if (Flg_ck(Sys.stopFlag, STOP_EM_DISP))
@@ -1858,7 +1861,7 @@ void cEmGroupInfo::AddEmGroupInfo_act(EM_GROUP_INFO *p)
     }
 }
 
-/* Makes room for num models: the group that is farthest from the camera goes. 0 = done, -1 = none is farther than p. */
+/* Makes room for num models by removing the group that is farthest from the camera. 0 = done, -1 = no group is farther away than p. */
 int cEmGroupInfo::ckEmGroupInfo_act_wait(EM_GROUP_INFO *p, u32 num)
 {
     if (actLast) {
@@ -1889,7 +1892,7 @@ int cEmGroupInfo::ckEmGroupInfo_act_wait(EM_GROUP_INFO *p, u32 num)
     return -1;
 }
 
-/* The nearest to the camera comes first; but none goes in front of the first. */
+/* Sorts p into the list by its distance to the camera, the nearest first; but no group is put in front of the first one. */
 void cEmGroupInfo::AddEmGroupInfo_act_wait(EM_GROUP_INFO *p)
 {
     p->state = GROUP_ACT_WAIT;
@@ -2058,7 +2061,7 @@ void cEmGroupInfo::Event_RootStart_uniq(u32 emId, u32 rootNo, u8 kind, f32 speed
     Event_RootStart_Unit(p->unitNo, rootNo, kind, speed);
 }
 
-/* A unit follows a way through the stage from its nearest point on. */
+/* Makes a unit follow a route through the stage, starting at the point nearest to it. */
 void cEmGroupInfo::Event_RootStart_Unit(u32 unitNo, u32 rootNo, u8 kind, f32 speed)
 {
     if (unitNo < unitNum && unitWork) {
@@ -2110,7 +2113,7 @@ void cEmGroupInfo::Event_RootCancel_uniq(u32 emId)
     Event_RootCancel_Unit(p->unitNo);
 }
 
-/* The soldiers of a group are no longer on their way. */
+/* The soldiers of a group no longer follow a route. */
 static inline void clrEventRoot(cEmGroupInfo::EM_GROUP_INFO *p)
 {
     p->emflg &= ~EMFLG_ALWAYS_MOVE;
@@ -2135,7 +2138,7 @@ void cEmGroupInfo::Event_RootCancel_Unit(u32 unitNo)
     }
 }
 
-/* The next point of the way, when the last one was reached; 1 behind the last point. */
+/* Gets the next point of the route once the last one is reached. 1 = there are no more points. */
 int cEmGroupInfo::check_RootTarget(EM_GROUP_INFO *p)
 {
     if (!p->rootPosOn) {
@@ -2147,7 +2150,7 @@ int cEmGroupInfo::check_RootTarget(EM_GROUP_INFO *p)
     return 0;
 }
 
-/* A step on the way of a group that has no models. */
+/* Moves a group without models along its route, for one frame. */
 void cEmGroupInfo::RootMove_ClipOut(EM_GROUP_INFO *p)
 {
     VEC move;
@@ -2187,7 +2190,7 @@ void cEmGroupInfo::setOkRange(u32 unitNo, f32 range)
     unitWork[unitNo].okRange = range;
 }
 
-/* Near enough to the point: the next one is looked for (check_RootTarget). */
+/* If the group is close enough to its point, check_RootTarget() gets the next one. */
 void cEmGroupInfo::Check_TargetRng(EM_GROUP_INFO *p)
 {
     f32 len = capVu0LengthAB(p->pos, p->rootPos);
@@ -2196,7 +2199,7 @@ void cEmGroupInfo::Check_TargetRng(EM_GROUP_INFO *p)
         p->rootPosOn = 0;
 }
 
-/* The signs of the units on the map that end by themselves. */
+/* Counts down the marks of the units on the map that end by themselves. */
 void cEmGroupInfo::unitNaviMatpMove()
 {
     if (Flg_ck(Sys.stopFlag, STOP_ENEMY))
@@ -2214,7 +2217,7 @@ void cEmGroupInfo::unitNaviMatpMove()
     }
 }
 
-/* What runs against the clock: the panic, the units whose time runs out; then the units on their way. */
+/* What runs against the clock: panic, the attack orders of setFever(), units whose time runs out; then the units on a route. */
 void cEmGroupInfo::move_EvtRoot()
 {
     if (Flg_ck(Sys.stopFlag, STOP_ENEMY))
@@ -2384,7 +2387,7 @@ void cEmGroupInfo::move_RootUnitArray()
     }
 }
 
-/* Which point of the way is the nearest; 1 when it has none. */
+/* Finds the point of the route that is nearest to pos. 1 = the route has no points. */
 int cEmGroupInfo::get_EvtRootNearPoint(f32 *pos, UNIT_ROOT_DATA *root, u16 &no)
 {
     VEC point = { 0.0f, 0.0f, 0.0f, 1.0f };
@@ -2409,7 +2412,7 @@ int cEmGroupInfo::get_EvtRootNearPoint(f32 *pos, UNIT_ROOT_DATA *root, u16 &no)
     return 0;
 }
 
-/* Sets a group without models to its next point when it is farther away than range. */
+/* Moves a group without models straight to its next point if that is farther away than range. */
 int cEmGroupInfo::check_PointRange_Out(EM_GROUP_INFO *p, f32 range)
 {
     VEC pos;
@@ -2423,7 +2426,7 @@ int cEmGroupInfo::check_PointRange_Out(EM_GROUP_INFO *p, f32 range)
     return 1;
 }
 
-/* A group with models goes on from the nearest point when it is farther from its own than range. */
+/* A group with models continues from the nearest point of the route if its current one is farther away than range. */
 int cEmGroupInfo::check_PointRange_In(EM_GROUP_INFO *p, f32 range)
 {
     if (capVu0LengthAB(p->pos, p->rootPos) < range)
@@ -2446,7 +2449,7 @@ void cEmGroupInfo::check_NearPointRootData(EM_GROUP_INFO *p)
     }
 }
 
-/* A group without models waits in the square where it is now, */
+/* A group without models stops following its route and waits in the cell of the grid that it is in. */
 void cEmGroupInfo::Set_GoalRoot_ClipOut(EM_GROUP_INFO *p)
 {
     p->flag &= ~GROUP_POS_FREE;
@@ -2454,7 +2457,7 @@ void cEmGroupInfo::Set_GoalRoot_ClipOut(EM_GROUP_INFO *p)
     directGroupSet_Pos(p, p->pos, 1);
 }
 
-/* and one with models takes this place as its own. */
+/* A group with models stops following its route; its present position becomes its base. */
 void cEmGroupInfo::Set_GoalRoot_ClipIn(EM_GROUP_INFO *p)
 {
     for (int i = 0; i < p->infoNum; i++) {
@@ -2468,7 +2471,7 @@ void cEmGroupInfo::Set_GoalRoot_ClipIn(EM_GROUP_INFO *p)
     }
 }
 
-/* Whether the camera sees the place and its square is one of those that are drawn. */
+/* Whether the camera sees pos and its cell of the grid is one of those that are drawn. */
 int cEmGroupInfo::check_ClipIn(f32 *pos)
 {
     VEC camPos;
@@ -2486,7 +2489,7 @@ int cEmGroupInfo::check_ClipIn(f32 *pos)
     return 0;
 }
 
-/* Whether the camera is near enough for models. */
+/* Whether the camera is near enough to pos for models. */
 int cEmGroupInfo::check_MoveArrayIn(f32 *pos)
 {
     VEC camPos;
@@ -2506,7 +2509,7 @@ void cEmGroupInfo::Group_warp_uniq(u32 emId, f32 *pos)
     Group_warp_Group(getEmGroupInfo_Unique_em_id(emId), pos);
 }
 
-/* Takes the models of a group away and sets it to another place. */
+/* Removes the models of a group and moves it to another position. */
 void cEmGroupInfo::Group_warp_Group(EM_GROUP_INFO *p, f32 *pos)
 {
     if (p) {
@@ -2587,13 +2590,13 @@ void cEmGroupInfo::Unit_warp_Unit(u32 unitNo, f32 *pos)
     }
 }
 
-/* Whether the name is one of a friend's leaders. */
+/* Whether the name is that of an allied leader. */
 int cEmGroupInfo::ckMikataBusyou(int nameId)
 {
     return nameId >= 24 && nameId <= 36;
 }
 
-/* The same for the enemies, */
+/* Whether the name is that of an enemy leader. */
 int cEmGroupInfo::ckTekiBusyou(int nameId)
 {
     if (nameId != -1 && nameId < 13)
@@ -2601,7 +2604,7 @@ int cEmGroupInfo::ckTekiBusyou(int nameId)
     return 0;
 }
 
-/* and for those of them that count for MSG_BOSS_DIE_4 and _8. */
+/* Whether the name is that of an enemy leader who counts for MSG_BOSS_DIE_4 and _8. */
 int cEmGroupInfo::ckNameTekiBusyou(int nameId)
 {
     if (nameId != -1 && nameId < 10)
@@ -2609,7 +2612,7 @@ int cEmGroupInfo::ckNameTekiBusyou(int nameId)
     return 0;
 }
 
-/* The place where a unit appears on the map or goes from it. */
+/* Marks on the map where a unit appears or disappears. */
 int cEmGroupInfo::Set_MaviUnit(u32 unitNo, u8 on)
 {
     VEC pos;
@@ -2643,7 +2646,7 @@ int cEmGroupInfo::Set_MaviBlink(u32 unitNo, u8 on)
     return 0;
 }
 
-/* A wall on the map at the place of a model of the stage. */
+/* Shows a wall on the map, at the position of a model of the stage. */
 int cEmGroupInfo::Set_MaviWall(u32 no, u8 on, bool blink)
 {
     if (no >= 200)
@@ -2696,7 +2699,7 @@ void cEmGroupInfo::set_EmInfo_KeyFlag_uniq(u32 emId, u8 flag, u8 on)
     set_EmInfo_KeyFlag(getEmGroup_Unique_em_id(emId), flag, on);
 }
 
-/* Whether it has the player as its target. */
+/* Whether the player is the target of this enemy. */
 int cEmGroupInfo::is_Target_Pl(EM_INFO *info)
 {
     if (!info->em)
@@ -2725,7 +2728,7 @@ int cEmGroupInfo::set_NotCallMsg(u32 emId, u8 on)
     return 0;
 }
 
-/* Puts a group into its square of the stage. */
+/* Puts a group into its cell of the grid. */
 void cEmGroupInfo::setArray(EM_GROUP_INFO *p, int blockNo)
 {
     block.add(p, blockNo);
@@ -2757,20 +2760,20 @@ int cEmGroupInfo::get_UnitPos(u32 unitNo, f32 *pos)
     return 0;
 }
 
-/* Mitsuhide puts everybody in panic for 15 seconds. */
+/* Mitsuhide makes everybody panic for 15 seconds. */
 void cEmGroupInfo::setKyoukouMituhide()
 {
     kyoukouTime = 15 * 60;
     kyoukouSide = KYOUKOU_BOTH;
 }
 
-/* A unit is in panic for time frames. */
+/* A unit panics for time frames. */
 void cEmGroupInfo::setKyoukou(u32 unitNo, int time)
 {
     unitWork[unitNo].kyoukouTime = time;
 }
 
-/* All units of a side, or of both. */
+/* All units of one side, or of both, panic. */
 void cEmGroupInfo::setKyoukouAll(s16 side, int time)
 {
     if (time > 0) {
@@ -2822,7 +2825,7 @@ void cEmGroupInfo::set_Die_Time(u32 unitNo, int time)
     unitWork[unitNo].data.dieTime = time;
 }
 
-/* A message, and what somebody says to it. */
+/* A message, followed by the reply to it. */
 void cEmGroupInfo::send_Msg_Sp(u16 no, u16 nextNo)
 {
     if (PlCtrl.ckPlEquipBit(PL_EQUIP_RANDOM_VOICE) == 1)

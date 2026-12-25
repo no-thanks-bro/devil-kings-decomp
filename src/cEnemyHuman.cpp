@@ -17,9 +17,9 @@
 
 enum
 {
-    BLOCK_NUM_X = 60, /* how many blocks of the stage lie side by side */
-    ATTR_DAMAGE = 300, /* what thunder and ice take from the life */
-    DARK_HIT_HP = 250, /* what a blow with darkness gives back to the one who struck */
+    BLOCK_NUM_X = 60, /* number of cells of the stage grid in one row */
+    ATTR_DAMAGE = 300, /* the health that thunder and ice cost */
+    DARK_HIT_HP = 250, /* the health that a hit with darkness gives back to the attacker */
     DARK_HIT_HP_WEAK = 10
 };
 
@@ -49,7 +49,7 @@ enum
     DM_SE_ICE = 0x3B
 };
 
-/* The block of the stage that p is in, as the ways between the points count them. */
+/* The cell of the grid that p is in, in the numbering of the route data. */
 static inline int getRootBlockNo(cRoot &root, f32 *p)
 {
     return (int)(p[0] / root.blockSize) + (int)(p[2] / root.blockSize) * root.blockNumX;
@@ -581,7 +581,7 @@ void cEnemyHuman::zokusei_mark_eff_call()
                                 else
                                     em->addDarkHitHP(DARK_HIT_HP);
                             }
-                            break; /* found stays 0 here: the other groups are searched too */
+                            break; /* found stays 0 here, so the other groups are searched too */
                         }
                     }
                     if (found == 1)
@@ -613,7 +613,7 @@ void cEnemyHuman::zokusei_mark_eff_call()
         } else {
             lifeDownSet(ATTR_DAMAGE);
         }
-        /* it goes on to those that stand near */
+        /* the thunder spreads to characters nearby */
         u32 flagOld = emflg;
         ATK_CK_WORK atk;
         atk.range = 20.0f;

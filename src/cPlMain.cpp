@@ -34,7 +34,7 @@ enum
     EFF_DAMAGE_TAMA = 0x199
 };
 
-/* What the computer does to get out of the way: one step, then the end of the list. */
+/* What the AI does to dodge: one action, then the end of the list. */
 EMPL_ACTION kaihi_act1[2] = { { EMPL_ACTION::EMPL_ACT_KAIHI_M }, { EMPL_ACTION::EMPL_ACT_END } };
 EMPL_ACTION kaihi_act2[2] = { { EMPL_ACTION::EMPL_ACT_KAIHI_B }, { EMPL_ACTION::EMPL_ACT_END } };
 EMPL_ACTION kaihi_act3[2] = { { EMPL_ACTION::EMPL_ACT_KAIHI_L }, { EMPL_ACTION::EMPL_ACT_END } };
@@ -42,14 +42,15 @@ EMPL_ACTION kaihi_act4[2] = { { EMPL_ACTION::EMPL_ACT_KAIHI_R }, { EMPL_ACTION::
 EMPL_ACTION kaihi_act5[2] = { { EMPL_ACTION::EMPL_ACT_KAIHI_B }, { EMPL_ACTION::EMPL_ACT_END } };
 EMPL_ACTION *kaihi_tbl[6] = { kaihi_act1, kaihi_act2, kaihi_act3, kaihi_act4, kaihi_act5, NULL };
 
-/* Above this random number (0 to 255) it gets out of the way; for each war that the player has come to. */
+/* By battleCounter: above this random number (0 to 255) the AI answers a hit with a single dodge (kaihi_tbl),
+   otherwise with a list of kaihiTbl. */
 u8 kaihi_rand_tbl[13] = { 250, 250, 250, 230, 230, 230, 230, 230, 230, 230, 230, 230, 230 };
-/* It thinks about it every so many frames. */
+/* By battleCounter: while it is being hit, the AI decides once in so many frames. */
 u8 kaihi_rate_tbl[13] = { 45, 45, 40, 35, 30, 10, 10, 10, 10, 10, 10, 10, 10 };
-/* The same in the air. */
+/* The same while a hit makes it fly. */
 u8 fly_kaihi_rate_tbl[13] = { 50, 40, 30, 30, 20, 20, 20, 20, 20, 20, 20, 20, 20 };
 
-/* The files of the six weapons of each character: eEmId, 0xFFFF = none. */
+/* The weapons of each character, two for each of its six choices: eEmId, WEP_NONE = none. */
 u16 PlSelWepTbl[cPl::PL_KIND_MAX][cPl::WEP_KIND_MAX][2] = {
     { { 0x26D, cPl::WEP_NONE }, { 0x26E, cPl::WEP_NONE }, { 0x26F, cPl::WEP_NONE },
       { 0x270, cPl::WEP_NONE }, { 0x271, cPl::WEP_NONE }, { 0x272, cPl::WEP_NONE } }, /* 0 */
@@ -97,8 +98,8 @@ u16 PlSelWepTbl[cPl::PL_KIND_MAX][cPl::WEP_KIND_MAX][2] = {
       { 0x303, 0x303 }, { 0x304, 0x304 }, { 0x300, 0x300 } } /* 21 */
 };
 
-/* Goes on with the step that the player asks for. seq: the sequence of the motion, which says what may break it off
-   now; NULL = everything may. */
+/* Starts the action that the player asks for. seq: the sequence of the motion, which says which actions may interrupt it
+   now; NULL = all of them. */
 void cPl::checkPadChangeAction(u32 *seq)
 {
     u8 *no;
@@ -169,7 +170,7 @@ void cPl::checkPadChangeAction(u32 *seq)
     }
 }
 
-/* What the player wants, as far as the motion (seq as above) and its state let it. */
+/* The action that the player asks for, as far as the motion (seq as above) and the state of the character allow it. */
 int cPl::getPlPadStat(u32 *seq)
 {
     int norm;
@@ -274,7 +275,7 @@ int cPl::getPlPadStatUma(u32 *seq)
     return PL_PAD_STAT_NONE;
 }
 
-/* A blow has hit it: whether it counts, how much life it costs, what sounds and effects it makes, and the step it leads to. */
+/* The character has been hit: decides whether the hit counts, how much health it costs, its sounds and effects, and the next state. */
 void cPl::Dm_ck()
 {
     moveDmCnt();
@@ -309,7 +310,7 @@ void cPl::Dm_ck()
     dieTime = 0;
     if (ckInvincible())
         return;
-    /* It guards, and the blow comes from the front */
+    /* The character guards, and the attack comes from the front */
     if ((plStatus & (PL_STATUS_GUARD | PL_STATUS_GUARD_LOOP)) && !(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_CRITICAL)
         && !(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_NO_GUARD) && Dest_ck(pos, ang[1], dm.pos, PI * 2 / 3)) {
         guardTime = 0;
@@ -432,7 +433,7 @@ void cPl::Dm_ck()
             damage = (int)(damage * 1.05f);
             damage = damage < 100 ? 100 : (damage > 8000 ? 8000 : damage);
         }
-        if (!(dm.emflg & EMFLG_PL)) { /* only the player can beat it */
+        if (!(dm.emflg & EMFLG_PL)) { /* only the player can defeat it */
             damage = hp > initHp / 2 ? damage / 10 : 0;
         } else {
             if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_WEAK)
@@ -476,7 +477,7 @@ void cPl::Dm_ck()
     }
     if (check_EmPl()) {
         emplKind = PL_EMPL_ATTACK;
-        /* The shots of Nouhime: only every third one makes it reel */
+        /* The shots of Nouhime: only every third one makes the character flinch */
         if (!(emflg & EMFLG_DIE_EVENT) && (dm.emflg & EMFLG_PL) && PlCtrl.pPl->getId() == LORD_NOUHIME && dm.atk.type == CPL_ATK_TYPE_L) {
             if (dmComboNum < 3 || (plStatus & PL_STATUS_KAIHI)) {
                 if (plStatus & PL_STATUS_KAIHI)
@@ -505,8 +506,8 @@ void cPl::Dm_ck()
                     }
                     if (dm.emflg & EMFLG_PL) {
                         cPl *pl = PlCtrl.pPl;
-                        /* A blow that repeats itself (dmRepeat) counts one more for the combo: with the fourth of the six weapons
-                           of every character, and with the sixth one of these five */
+                        /* A repeated hit (dmRepeat) counts one more for the combo with the fourth of the six weapons of every character,
+                           and with the sixth weapon of these five */
                         if (pl->wepKind == 3)
                             add++;
                         if (pl->wepKind == 5) {
@@ -564,8 +565,8 @@ void cPl::Dm_ck()
                 }
                 if (dm.emflg & EMFLG_PL) {
                     cPl *pl = PlCtrl.pPl;
-                    /* A blow that repeats itself (dmRepeat) counts one more for the combo: with the fourth of the six weapons
-                       of every character, and with the sixth one of these five */
+                    /* A repeated hit (dmRepeat) counts one more for the combo with the fourth of the six weapons of every character,
+                       and with the sixth weapon of these five */
                     if (pl->wepKind == 3)
                         add++;
                     if (pl->wepKind == 5) {
@@ -621,7 +622,7 @@ void cPl::Dm_ck()
             return;
         }
     }
-    /* It takes the damage, but goes on with what it does */
+    /* The character takes the damage, but continues its action */
     if (plFlag & PLFLG_NO_REEL) {
         nowDamage = -1;
         padVibReq(PL_VIB_0, 15, 0, 0, 0, 0, NULL);
@@ -793,7 +794,7 @@ void cPl::Dm_ck()
     }
 }
 
-/* Hit in the air: how it flies on. */
+/* Vertical speed and gravity of a character that is hit in the air. */
 void cPl::fly_dm_moveY_set()
 {
     if (check_EmPl()) {
@@ -846,7 +847,7 @@ void cPl::setDefaultWepAttack(u8 no)
     }
 }
 
-/* Did the motion pass this frame in this step? */
+/* 1 = the motion has passed this frame since the last call of moveMotion(). */
 int cPl::motFramePassCheck(f32 frame)
 {
     f32 now = motion.motion[MOTION_HALF_0].frame;
@@ -894,7 +895,7 @@ int cPl::spCheck()
     return 1;
 }
 
-/* Takes so much of the special gauge. */
+/* Uses up a part of the super combo gauge, in percent of one full gauge. */
 int cPl::spDown(u32 percent)
 {
     int num;
@@ -908,7 +909,7 @@ int cPl::spDown(u32 percent)
     return 1;
 }
 
-/* The special gauge that can be used at once: with the right equipment the life fills up what is missing. */
+/* The part of the super combo gauge that can be used now: with PL_EQUIPFLG_HP_GAUGE, health makes up for what is missing. */
 static inline int getUsableGauge(cPl *pl)
 {
     int max = pl->maxSuperComboGauge;
@@ -927,7 +928,7 @@ static inline int getUsableGauge(cPl *pl)
     return have;
 }
 
-/* Is so much there? */
+/* 1 = this part of the super combo gauge is available. */
 int cPl::spDownCk(u32 percent)
 {
     int need;
@@ -939,7 +940,7 @@ int cPl::spDownCk(u32 percent)
     return getUsableGauge(this) >= need;
 }
 
-/* Can the player start this one of the two chosen special attacks now? */
+/* 1 = the player can start this one of the two equipped special attacks now. */
 int cPl::ck_ryuhaStart(u8 idx)
 {
     if (!ck_ryuhaStartSub(idx))
@@ -969,7 +970,7 @@ int cPl::plRyuhaOkCk(u8)
     return 1;
 }
 
-/* Adds to the special gauge; what is over goes into the next stock. 1 = all of them are full. */
+/* Adds to the super combo gauge; the surplus goes into the next stock. 1 = the gauge and all stocks are full. */
 int cPl::spAdd(int num)
 {
     if (emflg & EMFLG_DIE_EVENT)
@@ -998,7 +999,7 @@ int cPl::spAdd(int num)
     return 0;
 }
 
-/* Takes from it. useHp: with the right equipment the life pays for what is missing. 1 = a stock was opened for it. */
+/* Takes from the super combo gauge. useHp: with PL_EQUIPFLG_HP_GAUGE, health pays for what is missing. 1 = a stock was used up. */
 int cPl::spSub(int num, u8 useHp)
 {
     if (emflg & EMFLG_DIE_EVENT)
@@ -1155,7 +1156,7 @@ void cPl::setWepAtkSe(u32 seq)
     }
 }
 
-/* Turns from one angle to the other by this part of the way (0 to 1). */
+/* The angle between from and to, at this part of the turn (0 to 1). */
 f32 cPl::Ang_mult_late(f32 to, f32 from, f32 rate)
 {
     from = Adjust_theta(from);
@@ -1232,7 +1233,8 @@ void cPl::getItem(u8 num)
     }
 }
 
-/* out[3] = the place dist in front of from, or in front of the wall that is in the way, on the ground. */
+/* out[0] = a position on the ground in front of from[0]: at the distance dist, or at the wall in between, and from there
+   back by 1.415 * r. */
 void cPl::setWarpPos(f32 dist, f32, f32 r, MTX from, MTX out)
 {
     VEC dir;
@@ -1566,7 +1568,7 @@ int cPl::get_plSeBankNo(u8 bank)
     return no;
 }
 
-/* The sounds of an enemy are all in one bank: those of the styles from 100 on, 20 for each. */
+/* The sounds of an enemy are all in one bank: those of the special attacks start at 100, 20 for each. */
 int cPl::change_plEmSeCode(u8 bank, u32 no)
 {
     u32 seNo = no;
@@ -1588,8 +1590,8 @@ int cPl::change_plEmSeCode(u8 bank, u32 no)
     return seNo;
 }
 
-/* The sound that the sequence of the motion asks for: five bits for the bank (5 to 12 = the styles 0 to 7), then the
-   number in it. All bits set = none. */
+/* The sound in the sequence of the motion: five bits for the bank (5 to 12 = the special attacks 0 to 7), then the
+   number in the bank. All bits set = none. */
 void cPl::seqSEChk()
 {
     u32 bank = motion.motion[MOTION_HALF_0].se >> 11;
@@ -1762,7 +1764,7 @@ void cPl::getSpHitCode(s8 step, u32 *bank, u32 *no)
     *no = n;
 }
 
-/* The sound of the blow that has hit it: the attacker knows which one. */
+/* The sound of the hit that the character has taken; it depends on the attack and on the attacker. */
 void cPl::setHitSe()
 {
     u32 bank;
@@ -1870,7 +1872,7 @@ void cPl::blur_set_KARI()
     blurStep = 1;
 }
 
-/* Lines over the picture. Started by blur_set_KARI(). */
+/* Lines over the screen. Started by blur_set_KARI(). */
 void cPl::blur_move_KARI()
 {
     VEC col;
@@ -1879,13 +1881,13 @@ void cPl::blur_move_KARI()
     col[2] = 255.0f;
     col[3] = 12.0f;
     switch (blurStep) {
-    case 1: /* begins with full strength */
+    case 1: /* starts at full strength */
         blurTime = 0;
         blurPower = 80;
         filter_sys.ReqBlurEffLines(101, 10, 80, 30, 100, 100, 0, 0, 1, 10, 0, 360, col);
         blurStep++;
         /* fall through */
-    case 2: /* after 100 frames it gets weaker, until nothing is left */
+    case 2: /* after 100 frames fades out */
         blurTime++;
         if ((s16)blurTime >= 100) {
             blurPower -= 2;
@@ -1899,7 +1901,7 @@ void cPl::blur_move_KARI()
     }
 }
 
-/* The light of the stage goes down while a super combo runs. */
+/* The light of the stage during a super combo. dark = 1: dark, with black fog; 0: a little brighter than the normal light. */
 void cPl::setSpComboLight(u8 dark, int time)
 {
     VEC col;
@@ -2058,7 +2060,7 @@ void cPl::plDmCancelActionCk()
     checkPadChangeAction(&seq);
 }
 
-/* A blow has hit so many times; damage is not used. basaraUp: it adds to the gauge, the more the longer the combo is. */
+/* Counts num hits for the combo; damage is not used. basaraUp: the hits also fill the super combo gauge, the more the longer the combo is. */
 void cPl::addComboCounter(u32 num, u32 damage, u32 basaraUp)
 {
     int comboTbl[8] = { 1, 99, 199, 299, 399, 400, 100000, -1 };
@@ -2120,8 +2122,8 @@ void cPl::set_SpStatData_1(u32 stat, f32 num)
     spStatFlag |= stat;
 }
 
-/* The actions of the computer: each presses the buttons that a player would press for it (padTrg, padOn, padBit).
-   0 = it goes on in the next frame, 1 = it is over. */
+/* The actions of the AI: each one presses the buttons that a player would press (padTrg, padOn, padBit).
+   0 = the action continues in the next frame, 1 = it is finished. */
 int cPl::set_lAttack(EMPL_ACTION *, int step)
 {
     if (!(plFlag & PLFLG_GROUND))
@@ -2133,7 +2135,7 @@ int cPl::set_lAttack(EMPL_ACTION *, int step)
     return 1;
 }
 
-/* One of the two styles. */
+/* One of the two equipped special attacks. */
 int cPl::set_RyuhaAttack(EMPL_ACTION *, u32 no)
 {
     if (no >= 3)
@@ -2141,7 +2143,7 @@ int cPl::set_RyuhaAttack(EMPL_ACTION *, u32 no)
     if (!ck_ryuhaStart(no))
         return 1;
     switch (emplActStep) {
-    case 0: /* presses the button until the style has begun */
+    case 0: /* presses the button until the special attack starts */
         ryuhaSel = no;
         if (ryuhaSel == 0)
             padTrg |= PL_PAD_RYUHA0;
@@ -2150,7 +2152,7 @@ int cPl::set_RyuhaAttack(EMPL_ACTION *, u32 no)
         if (nowAttackType == ryuhaNo[(u8)ryuhaSel] + CPL_ATK_TYPE_RYUHA0)
             emplActStep++;
         break;
-    case 1: /* until it is over */
+    case 1: /* until it ends */
         if (nowAttackType != ryuhaNo[(u8)ryuhaSel] + CPL_ATK_TYPE_RYUHA0)
             return 1;
         break;
@@ -2158,19 +2160,19 @@ int cPl::set_RyuhaAttack(EMPL_ACTION *, u32 no)
     return 0;
 }
 
-/* A jump with the light attack in the air. */
+/* A jump, then the light attack in the air. */
 int cPl::set_lJumpAttack(EMPL_ACTION *)
 {
     if (spStatFlag & SP_STAT_NO_JUMP)
         return 0;
     switch (emplActStep) {
-    case 0: /* presses the button for the jump */
+    case 0: /* presses the jump button */
         emplActTimer = 0;
         padTrg |= PL_PAD_JUMP;
         padTrg &= ~(PL_PAD_L_ATTACK | PL_PAD_L2_ATTACK);
         emplActStep++;
         break;
-    case 1: /* goes on with it until it is in the air */
+    case 1: /* keeps pressing it until the character is in the air */
         if (plFlag & PLFLG_AIR) {
             emplActStep = 2;
         } else {
@@ -2178,7 +2180,7 @@ int cPl::set_lJumpAttack(EMPL_ACTION *)
             padTrg &= ~(PL_PAD_L_ATTACK | PL_PAD_L2_ATTACK);
         }
         break;
-    case 2: /* presses the one for the attack as soon as it falls, until it lands */
+    case 2: /* presses the attack button as soon as the character falls, until it lands */
         if (plStatusOld & PL_STATUS_JUMP_D) {
             padTrg |= PL_PAD_L_ATTACK;
             padTrg &= ~PL_PAD_JUMP;
@@ -2213,19 +2215,19 @@ int cPl::set_lJumpAttack(EMPL_ACTION *)
     return 0;
 }
 
-/* The same with the heavy attack. */
+/* A jump, then the heavy attack in the air. */
 int cPl::set_hJumpAttack(EMPL_ACTION *)
 {
     if (spStatFlag & SP_STAT_NO_JUMP)
         return 0;
     switch (emplActStep) {
-    case 0: /* presses the button for the jump */
+    case 0: /* presses the jump button */
         emplActTimer = 0;
         padTrg |= PL_PAD_JUMP;
         padTrg &= ~(PL_PAD_L_ATTACK | PL_PAD_L2_ATTACK);
         emplActStep++;
         break;
-    case 1: /* goes on with it until it is in the air */
+    case 1: /* keeps pressing it until the character is in the air */
         if (plFlag & PLFLG_AIR) {
             emplActStep = 2;
         } else if (!(plStatusOld & PL_STATUS_JUMP_U)) {
@@ -2233,7 +2235,7 @@ int cPl::set_hJumpAttack(EMPL_ACTION *)
             padTrg &= ~(PL_PAD_L_ATTACK | PL_PAD_L2_ATTACK);
         }
         break;
-    case 2: /* presses the one for the attack as soon as it falls, until the attack has begun */
+    case 2: /* presses the attack button as soon as the character falls, until the attack starts */
         if (plStatusOld & PL_STATUS_JUMP_D) {
             padTrg |= PL_PAD_L2_ATTACK;
             padTrg &= ~PL_PAD_JUMP;
@@ -2254,7 +2256,7 @@ int cPl::set_hJumpAttack(EMPL_ACTION *)
             return 1;
         }
         break;
-    case 3: /* until it lands */
+    case 3: /* until the character lands */
         if ((plStatusOld & PL_STATUS_JUMP_LAND) || (plFlag & PLFLG_GROUND)) {
             padTrg &= ~PL_PAD_L2_ATTACK;
             return 1;
@@ -2358,7 +2360,7 @@ int cPl::set_Ukagai(EMPL_ACTION *)
     return 1;
 }
 
-/* It gets out of the way to the left; the three behind it do the same to the other sides. */
+/* Dodges to the left; the next three functions do the same in the other directions. */
 int cPl::set_Kaihi_L(EMPL_ACTION *)
 {
     if (plStatusOld & PL_STATUS_NO_GUARD) {
@@ -2366,17 +2368,17 @@ int cPl::set_Kaihi_L(EMPL_ACTION *)
         return 1;
     }
     switch (emplActStep) {
-    case 0: /* holds the button of the guard and gives the direction */
+    case 0: /* holds the guard button and sets the direction */
         padOn |= PL_PAD_GUARD;
         kaihiDir |= PL_KAIHI_L;
         emplActStep++;
         /* fall through */
-    case 1: /* until it moves */
+    case 1: /* until the dodge starts */
         padOn |= PL_PAD_GUARD;
         if (plStatusOld & PL_STATUS_KAIHI)
             emplActStep++;
         return 0;
-    case 2: /* until it is over */
+    case 2: /* until the dodge ends */
         if (plStatusOld & PL_STATUS_KAIHI)
             return 0;
         break;
@@ -2463,7 +2465,7 @@ int cPl::set_Kaihi_B(EMPL_ACTION *)
     return 1;
 }
 
-/* The conditions: 1 = it is true. */
+/* Tests the condition of an if: 1 = true. */
 int cPl::set_IF(EMPL_ACTION *act)
 {
     switch (act->ifKind) {
@@ -2480,7 +2482,7 @@ int cPl::set_IF(EMPL_ACTION *act)
     return 1;
 }
 
-/* It gathers its strength, by chance. */
+/* Charges up, or not, at random (act->num). */
 int cPl::set_Tame(EMPL_ACTION *act)
 {
     switch (emplActStep) {
@@ -2490,7 +2492,7 @@ int cPl::set_Tame(EMPL_ACTION *act)
         emplActStep++;
         padOn |= PL_PAD_TAME;
         break;
-    case 1: /* until it is over */
+    case 1: /* until the charging ends */
         if (rno1 == PL_RNO1_TAME)
             return 0;
         return 1;
@@ -2531,7 +2533,7 @@ int cPl::set_Next_tbl(EMPL_ACTION *act)
     return act->nextNo;
 }
 
-/* A new list begins: one of the eight of list no. */
+/* Starts a new list of actions: one of the eight in row no of the table. */
 void cPl::setNowAct(u32 no, EMPL_ACTION **tbl)
 {
     nowAct = tbl[no * 8 + (GameRnd() & 7)];
@@ -2554,7 +2556,7 @@ void cPl::addEmplActTblNo()
     atkHitBit = 0;
 }
 
-/* The place in the list behind the endif, and below behind the else, of the if with this number. */
+/* The index in the list after the endif (getMyIfElse: after the else) that belongs to the if with this number. */
 int cPl::getMyIfEnd(u16 no)
 {
     u16 i = 0;
@@ -2596,7 +2598,7 @@ int cPl::getEmplActTblNo()
     return emplActTblNo;
 }
 
-/* The computer plays the character: it chooses a list of actions and does them one after the other. */
+/* The AI plays the character: it chooses a list of actions and carries them out one after the other. */
 void cPl::eplSubMove()
 {
     if (rno1 == PL_RNO1_EVENT) {
@@ -2613,7 +2615,7 @@ void cPl::eplSubMove()
         plFirst = 0;
     else
         plFirst = 1;
-    int isCancel = 0; /* it may break off a light blow that has hit it */
+    int isCancel = 0; /* 1 = the character may break off the flinch from a light hit to dodge */
     Search_Target();
     padOn = 0;
     if (plStatusOld & PL_STATUS_ATK_HIT)
@@ -2639,7 +2641,7 @@ void cPl::eplSubMove()
     }
     if (kaihiTimer > 0)
         kaihiTimer--;
-    /* The player strikes near it, or has hit it: does it get out of the way? */
+    /* The player attacks near the character, or the character is being hit: does it dodge? */
     if (emplKind == PL_EMPL_ATTACK && noKaihi == 0) {
         if (!(plStatusOld & PL_STATUS_DM)) {
             if (kaihiTimer == 0 && !(plFlag & PLFLG_FEVER) && (emBaseFlg & EMBASEFLG_TARGET_PL)
@@ -2879,20 +2881,20 @@ void cPl::eplSubMove()
         padBit = 0;
 }
 
-/* The lists of the computer: a file for each character. */
+/* The lists of actions of the AI: one file for each character. */
 enum
 {
     FILE_EMPL_ACT = 4012,
-    EMPL_ACT_LIST_NUM = 8 /* lists in one row of a table; one of them is drawn by lot */
+    EMPL_ACT_LIST_NUM = 8 /* lists in one row of a table; one of them is chosen at random */
 };
 
-/* Makes the address of a list from its place in the file. */
+/* Turns the offset of a list in the file into its address. */
 static inline void addAddress(EMPL_ACTION *&act, u32 *&file)
 {
     act = (EMPL_ACTION *)((u32)act + (u32)file);
 }
 
-/* The file: two numbers, then twice the four tables, each with the number of its rows in front. */
+/* The file: two numbers, then two sets of four tables, each table after the number of its rows. */
 void cPl::eplAlgLoad()
 {
     u32 *file = (u32 *)FileReadAlloc(plKind + FILE_EMPL_ACT, cMemory::HEAP_EM_PLAYER, NULL);
@@ -2924,7 +2926,8 @@ void cPl::eplAlgLoad()
     }
 }
 
-/* The time in which every blow costs more life and fills the gauge. It stands still while it lies or flies. */
+/* The time in which every hit costs the character more health and counts more for the combo. It pauses while the character
+   flies, lies on the ground or is stunned. */
 void cPl::moveBasaraUpTimer()
 {
     if (!(dmStatusOld & (PL_DMST_FLY | PL_DMST_FLY_BOUND | PL_DMST_FALL | PL_DMST_DOWN | PL_DMST_HUTTOBI)) && !(plFlag & PLFLG_PIYO) && basaraUpTime > 0)
@@ -2964,7 +2967,7 @@ void cPl::kageDispSet(u8 on)
     effect_sys.eff_disp(on, PL_EFF_BIG_KAGE_BODY_2, cEFF_SYSTEM::EFF_NONE, NULL, this);
 }
 
-/* It has borne light blows without reeling: the count begins anew. */
+/* Resets the count of the damage that the character has withstood without flinching. */
 void cPl::plGamanClear()
 {
     gamanDamage = 0.0f;
@@ -2998,7 +3001,7 @@ u8 cPl::get_ryuhaIdx(u8 no)
     return idx;
 }
 
-/* The button of the pad for a style. */
+/* The button of a special attack; 0 = it is not equipped. */
 int cPl::get_RyuhaBatton(u8 no)
 {
     u16 batton = 0;
