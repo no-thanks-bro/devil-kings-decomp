@@ -99,7 +99,7 @@ stops this and both stay. A block that is there once, in FRONT of its second use
 ## 25 December, fourth pass: outside of the menus, from the game's assembly
 
 - Solved: mc `mcSetFileWorkArea`: `buf` itself is the cursor and `data = req->data;` is read back (`idioms.md`).
-- cPlMain `setSpComboLight`: `switch (id)` with three cases that do nothing, between the two calls. Any three numbers match, with one or two `break`s, with `default` too; in front of `GetInitAmbScr` 72.7%. So a three-way choice stood there
+- cPlMain `setSpComboLight`: `switch (id)` with three cases that do nothing, between the two calls. Any three numbers match, with one or two `break`s, with `default` too; in front of `GetInitAmbScr` 72.7%. With something in the cases, it stays in the code: the same values again 71%, the addition in each case 80%; so they were empty. So a three-way choice stood there
   that leaves nothing; the only one in the function is the one of the three lords, which the other arm has with values. This is what is written now.
 - cMotion2 `pkMtnALLOffsetToPhysicalAddress`: the sister `MtnOffsetToPhysicalAddress` has the same head, reads `num` first and matches without a loop; so something stood here that is not there. In both schedulings `lbu` (4) wins over
   `addiu` (2), so it needs the edge of a loop, the edge of a block that is gone after the second scheduling, or an unready base; a copy of the parameter as the base is out (both would be alive over the call, in two registers).
