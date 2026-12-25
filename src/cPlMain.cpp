@@ -1041,7 +1041,7 @@ void cPl::setDamageEff()
             break;
         }
         if (dm.atk.attr == ATK_CK_WORK::ATK_ATTR_NONE)
-            effect_sys.emi_set(effNo, NULL, NULL, getPartsPtr(1)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+            effect_sys.emi_set(effNo, NULL, NULL, getPartsPtr(PL_PARTS_WAIST)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
     }
     u32 guard = 0;
     switch (dm.atk.attr) {
@@ -1134,7 +1134,7 @@ void cPl::setCamParam(f32 a, f32 b, f32 c, f32 d, f32 e)
 
 void cPl::getItem(u8 num)
 {
-    effect_sys.emi_set(EFF_GET_ITEM, NULL, NULL, getPartsPtr(1)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    effect_sys.emi_set(EFF_GET_ITEM, NULL, NULL, getPartsPtr(PL_PARTS_WAIST)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
     for (u8 i = 0; i < num; i++) {
         s16 kind = ComboRewardCtrl.get_ItemData(i);
         switch (kind) {
@@ -1988,7 +1988,7 @@ void cPl::plResurrect()
 {
     hp = initHp;
     emflg &= ~EMFLG_DIE_EVENT;
-    effect_sys.emi_set(EFF_RESURRECT, NULL, NULL, getPartsPtr(1)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    effect_sys.emi_set(EFF_RESURRECT, NULL, NULL, getPartsPtr(PL_PARTS_WAIST)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
     plSeReq3D(PL_SE_BANK_CORE, 12, pos);
 }
 

@@ -1833,7 +1833,7 @@ void cPl::r1_kabe_dwon_Damage()
                          _Motion::FLAG_LOOP | _Motion::FLAG_ROOT_MOVE);
         resetAttackStep();
         plPadInputClear();
-        effect_sys.emi_set(EFF_KABE, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        effect_sys.emi_set(EFF_KABE, NULL, NULL, partsMat(getPartsPtr(PL_PARTS_WAIST)), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         if (plStatusOld & PL_STATUS_ATTACK)
             plStatus |= PL_STATUS_ATTACK_END;
         if (GameRnd() & 4)

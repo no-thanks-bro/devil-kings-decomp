@@ -6,15 +6,6 @@
 #include "cEmCtrl.h"
 #include "caplib.h"
 
-/* The parts of the player that he strikes with */
-enum
-{
-    PARTS_PL_ARM_R = 8,
-    PARTS_PL_ARM_L = 13,
-    PARTS_PL_FOOT_L = 16, /* GUESS: which side is which */
-    PARTS_PL_FOOT_R = 17
-};
-
 cPlWep0400::cPlWep0400()
 {
 }
@@ -25,7 +16,7 @@ cPlWep0400::~cPlWep0400()
 
 void cPlWep0400::Initialize()
 {
-    int partsNo[2] = {PARTS_PL_ARM_R, PARTS_PL_ARM_L};
+    int partsNo[2] = {PL_PARTS_HAND_R, PL_PARTS_HAND_L};
 
     commonInitialize();
     cParts::scale[0] = 1.0f;
@@ -65,11 +56,11 @@ void cPlWep0400::attackPosScale(u32, VEC &, ATK_CK_WORK &)
         setAttackTbl(this, 0, 0, 20.0f * 0.01f, 0.0f, 0.0f, 0.0f);
         break;
     case cPl::ATTACK_POS_SCALE_TYPE_JUMP_H:
-        attackPlPartsNo[0] = PARTS_PL_FOOT_R;
+        attackPlPartsNo[0] = PL_PARTS_FOOT_R;
         setAttackTbl(this, 0, 0, 6.0f, 0.0f, 0.0f, 0.0f);
         break;
     case cPl::ATTACK_POS_SCALE_TYPE_RYUHA0:
-        attackPlPartsNo[0] = PARTS_PL_FOOT_R;
+        attackPlPartsNo[0] = PL_PARTS_FOOT_R;
         setAttackTbl(this, 0, 0, 8.0f, 0.0f, 0.0f, 6.0f);
         break;
     case cPl::ATTACK_POS_SCALE_TYPE_RYUHA1:
@@ -96,14 +87,14 @@ void cPlWep0400::attackPosScale(u32, VEC &, ATK_CK_WORK &)
         case 4:
         case 5:
             if (wepNo == 0)
-                attackPlPartsNo[0] = PARTS_PL_ARM_R;
+                attackPlPartsNo[0] = PL_PARTS_HAND_R;
             if (wepNo == 1)
-                attackPlPartsNo[0] = PARTS_PL_ARM_L;
+                attackPlPartsNo[0] = PL_PARTS_HAND_L;
             setAttackTbl(this, 0, 0, 6.0f, 0.0f, 0.0f, 1.0f);
             break;
         case 3:
             if (wepNo == 0)
-                attackPlPartsNo[0] = PARTS_PL_FOOT_L;
+                attackPlPartsNo[0] = PL_PARTS_SHIN_R;
             setAttackTbl(this, 0, 0, 6.0f, 0.0f, 0.0f, 1.0f);
             break;
         }
@@ -139,7 +130,7 @@ void cPlWep0400::plWepCk()
     if (parentPl->motion.motion[MOTION_HALF_0].motionNo == cPl04::MOT_L_ATTACK_JUMP)
         setAttackTbl(this, 0, 0, 20.0f * 0.01f, 0.0f, 0.0f, 0.0f);
     if (parentPl->motion.motion[MOTION_HALF_0].motionNo == cPl04::MOT_H_ATTACK_JUMP_LOOP) {
-        attackPlPartsNo[0] = PARTS_PL_FOOT_R;
+        attackPlPartsNo[0] = PL_PARTS_FOOT_R;
         setAttackTbl(this, 0, 0, 6.0f, 0.0f, 0.0f, 0.0f);
     }
     if (parentPl->motion.getMotionNo(MOTION_HALF_0) == cPl04::MOT_RYUHA1_SHOT ||

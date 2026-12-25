@@ -12,12 +12,6 @@ enum /* WepKind */
     WEP_KIND_TURNED = 5 /* the first one is held at an angle */
 };
 
-/* The part of the player that strikes in style 3 */
-enum
-{
-    PL_PARTS_FOOT_R = 17
-};
-
 cPlWep0200::cPlWep0200()
 {
 }

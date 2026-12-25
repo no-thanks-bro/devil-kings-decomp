@@ -37,15 +37,6 @@ enum
     MOT_RYUHA4 = 173
 };
 
-enum
-{
-    PARTS_FOREARM_R = 7,
-    PARTS_HAND_R = 8,
-    PARTS_HAND_L = 13,
-    PARTS_FOOT_R = 17,
-    PARTS_FOOT_L = 20
-};
-
 /* The effects */
 enum
 {
@@ -202,24 +193,24 @@ void cPl07::Initialize()
         attackKind[CPL_ATK_TYPE_JUMP_L][step] = ATK_CK_WORK::ATK_KIND_WEAK;
     zanzouKindSub = 0;
     zanzouKind = 0;
-    jntNo[CPL_JNT_TBL_HAND_R] = 8;
-    jntNo[CPL_JNT_TBL_HAND_L] = 13;
-    jntNo[CPL_JNT_TBL_FOOT_L] = 20;
-    jntNo[CPL_JNT_TBL_FOOT_R] = 17;
-    jntNo[CPL_JNT_TBL_ROOT] = 0;
-    jntNo[CPL_JNT_TBL_SHIN_L] = 19;
-    jntNo[CPL_JNT_TBL_SHIN_R] = 16;
-    jntNo[CPL_JNT_TBL_ARM_L] = 11;
-    jntNo[CPL_JNT_TBL_ARM_R] = 6;
-    jntNo[CPL_JNT_TBL_FOREARM_L] = 12;
-    jntNo[CPL_JNT_TBL_FOREARM_R] = 7;
-    jntNo[CPL_JNT_TBL_CHEST] = 3;
-    jntNo[CPL_JNT_TBL_WAIST] = 1;
+    jntNo[CPL_JNT_TBL_HAND_R] = PL_PARTS_HAND_R;
+    jntNo[CPL_JNT_TBL_HAND_L] = PL_PARTS_HAND_L;
+    jntNo[CPL_JNT_TBL_FOOT_L] = PL_PARTS_FOOT_L;
+    jntNo[CPL_JNT_TBL_FOOT_R] = PL_PARTS_FOOT_R;
+    jntNo[CPL_JNT_TBL_ROOT] = PL_PARTS_ROOT;
+    jntNo[CPL_JNT_TBL_SHIN_L] = PL_PARTS_SHIN_L;
+    jntNo[CPL_JNT_TBL_SHIN_R] = PL_PARTS_SHIN_R;
+    jntNo[CPL_JNT_TBL_ARM_L] = PL_PARTS_ARM_L;
+    jntNo[CPL_JNT_TBL_ARM_R] = PL_PARTS_ARM_R;
+    jntNo[CPL_JNT_TBL_FOREARM_L] = PL_PARTS_FOREARM_L;
+    jntNo[CPL_JNT_TBL_FOREARM_R] = PL_PARTS_FOREARM_R;
+    jntNo[CPL_JNT_TBL_CHEST] = PL_PARTS_CHEST;
+    jntNo[CPL_JNT_TBL_WAIST] = PL_PARTS_WAIST;
     for (step = 0; step < 8; step++) {
         ryuhaHitSe[2][0].no = 54;
         ryuhaHitSe[2][1].no = 54;
     }
-    createYarareAtWork(1, 0, 10.0f, 0.0f, 0.0f, 0.0f);
+    createYarareAtWork(PL_PARTS_WAIST, 0, 10.0f, 0.0f, 0.0f, 0.0f);
     atkParamTbl = atkParam;
     atkParamNoTbl = atkParamNo[0];
     rno0 = 0;
@@ -342,8 +333,8 @@ void cPl07::r0_init()
     effect_sys.emi_set(PL_EFF_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_SHIN_L])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
     VEC effPos = {0.0f, -2.4f, 0.0f, 1.0f};
-    effect_sys.emi_set(PL_EFF_LIMB, effPos, NULL, getPartsPtr(19)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    effect_sys.emi_set(PL_EFF_LIMB, effPos, NULL, getPartsPtr(16)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    effect_sys.emi_set(PL_EFF_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_SHIN_L)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    effect_sys.emi_set(PL_EFF_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_SHIN_R)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
 }
 
 void cPl07::r1_lAttack()
@@ -440,7 +431,7 @@ void cPl07::r1_l2Attack()
         chargeLevel = 1;
         tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL07_ARROW, this, 8);
         if (tobiNo >= 0)
-            TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PARTS_HAND_R)->worldMat[0]);
+            TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PL_PARTS_HAND_R)->worldMat[0]);
         else
             tobiNo = TOBI_NONE;
         resetWepMove();
@@ -481,7 +472,7 @@ void cPl07::r1_l2Attack()
                 timer3 = 0;
             else
                 timer4 = 1;
-            effect_sys.emi_set(EFF_CHARGE_UP, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+            effect_sys.emi_set(EFF_CHARGE_UP, NULL, NULL, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             plSeReq3D(PL_SE_BANK_PL, 81, pos);
         }
         if (!motStopTimer) {
@@ -496,17 +487,17 @@ void cPl07::r1_l2Attack()
             if (getTimer(this) >= 10) {
                 timer2 %= 2;
                 if (timer2 == 0)
-                    effect_sys.emi_set(EFF_CHARGE, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                    effect_sys.emi_set(EFF_CHARGE, NULL, NULL, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 timer2++;
                 if (chargeLevel == 0) {
                     timer3 %= 5;
                     if (timer3 == 0)
-                        effect_sys.emi_set(EFF_CHARGE_0, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                        effect_sys.emi_set(EFF_CHARGE_0, NULL, NULL, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                     timer3++;
                 } else {
                     timer3 %= 4;
                     if (timer3 == 0)
-                        effect_sys.emi_set(EFF_CHARGE_1, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                        effect_sys.emi_set(EFF_CHARGE_1, NULL, NULL, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                     timer3++;
                 }
             }
@@ -545,18 +536,18 @@ void cPl07::r1_l2Attack()
                         TobiCtrl.Tobi_Cancel(tobiNo);
                         tobiNo = TOBI_NONE;
                     }
-                    data.mat = getPartsPtr(PARTS_HAND_R)->worldMat[0];
+                    data.mat = getPartsPtr(PL_PARTS_HAND_R)->worldMat[0];
                     set_plAtkWork(&data.atk, 5.0f, (CPL_ATK_TYPE)nowAttackType, 2, 7);
                     for (u16 i = 0; i < 5; i++) {
                         tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL07_ARROW_CHARGE, this, 8);
                         if (tobiNo >= 0) {
-                            TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PARTS_HAND_R)->worldMat[0]);
+                            TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PL_PARTS_HAND_R)->worldMat[0]);
                             TobiCtrl.Tobi_Shot2(tobiNo, data, NULL, i, NULL);
                         }
                         tobiNo = TOBI_NONE;
                     }
                 } else {
-                    data.mat = getPartsPtr(PARTS_HAND_R)->worldMat[0];
+                    data.mat = getPartsPtr(PL_PARTS_HAND_R)->worldMat[0];
                     set_plAtkWork(&data.atk, 5.0f, (CPL_ATK_TYPE)nowAttackType, attackStep, 7);
                     if (tobiNo != TOBI_NONE) {
                         TobiCtrl.Tobi_Shot2(tobiNo, data, NULL, 0, NULL);
@@ -566,17 +557,17 @@ void cPl07::r1_l2Attack()
                         for (u16 i = 1; i < 3; i++) {
                             tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL07_ARROW, this, 8);
                             if (tobiNo >= 0) {
-                                TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PARTS_HAND_R)->worldMat[0]);
+                                TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PL_PARTS_HAND_R)->worldMat[0]);
                                 TobiCtrl.Tobi_Shot2(tobiNo, data, NULL, i, NULL);
                             }
                             tobiNo = TOBI_NONE;
                         }
                     }
                 }
-                effect_sys.emi_set(EFF_CHARGE_SHOT, NULL, NULL, getPartsPtr(PARTS_FOREARM_R)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-                effect_sys.emi_set(EFF_CHARGE_SHOT_2, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-                effect_sys.eff_del(EFF_CHARGE_0, cEFF_SYSTEM::EFF_KIND_0, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0);
-                effect_sys.eff_del(EFF_CHARGE, cEFF_SYSTEM::EFF_KIND_0, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0);
+                effect_sys.emi_set(EFF_CHARGE_SHOT, NULL, NULL, getPartsPtr(PL_PARTS_FOREARM_R)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                effect_sys.emi_set(EFF_CHARGE_SHOT_2, NULL, NULL, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                effect_sys.eff_del(EFF_CHARGE_0, cEFF_SYSTEM::EFF_KIND_0, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0);
+                effect_sys.eff_del(EFF_CHARGE, cEFF_SYSTEM::EFF_KIND_0, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0);
             }
         }
         break;
@@ -733,7 +724,7 @@ void cPl07::r1_Attack_ryuha0()
         rno2++;
         tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL07_ARROW, this, 8);
         if (tobiNo >= 0)
-            TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PARTS_HAND_R)->worldMat[0]);
+            TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PL_PARTS_HAND_R)->worldMat[0]);
         else
             tobiNo = TOBI_NONE;
         resetWepMove();
@@ -774,7 +765,7 @@ void cPl07::r1_Attack_ryuha0()
                 timer3 = 0;
             else
                 timer4 = 1;
-            effect_sys.emi_set(EFF_CHARGE_UP, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+            effect_sys.emi_set(EFF_CHARGE_UP, NULL, NULL, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             plSeReq3D(PL_SE_BANK_USERYUHA, 1, pos);
         }
         if (!motStopTimer) {
@@ -789,17 +780,17 @@ void cPl07::r1_Attack_ryuha0()
             if (getTimer(this) >= 10) {
                 timer2 %= 2;
                 if (timer2 == 0)
-                    effect_sys.emi_set(EFF_CHARGE, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                    effect_sys.emi_set(EFF_CHARGE, NULL, NULL, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 timer2++;
                 if (chargeLevel == 0) {
                     timer3 %= 5;
                     if (timer3 == 0)
-                        effect_sys.emi_set(EFF_CHARGE_0, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                        effect_sys.emi_set(EFF_CHARGE_0, NULL, NULL, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                     timer3++;
                 } else {
                     timer3 %= 4;
                     if (timer3 == 0)
-                        effect_sys.emi_set(EFF_CHARGE_1, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                        effect_sys.emi_set(EFF_CHARGE_1, NULL, NULL, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                     timer3++;
                 }
             }
@@ -836,18 +827,18 @@ void cPl07::r1_Attack_ryuha0()
                         TobiCtrl.Tobi_Cancel(tobiNo);
                         tobiNo = TOBI_NONE;
                     }
-                    data.mat = getPartsPtr(PARTS_HAND_R)->worldMat[0];
+                    data.mat = getPartsPtr(PL_PARTS_HAND_R)->worldMat[0];
                     set_plAtkWork(&data.atk, 5.0f, (CPL_ATK_TYPE)nowAttackType, 3, 7);
                     for (u16 i = 0; i < 5; i++) {
                         tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL07_ARROW_CHARGE, this, 8);
                         if (tobiNo >= 0) {
-                            TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PARTS_HAND_R)->worldMat[0]);
+                            TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PL_PARTS_HAND_R)->worldMat[0]);
                             TobiCtrl.Tobi_Shot2(tobiNo, data, NULL, i, NULL);
                         }
                         tobiNo = TOBI_NONE;
                     }
                 } else {
-                    data.mat = getPartsPtr(PARTS_HAND_R)->worldMat[0];
+                    data.mat = getPartsPtr(PL_PARTS_HAND_R)->worldMat[0];
                     set_plAtkWork(&data.atk, 5.0f, (CPL_ATK_TYPE)nowAttackType, attackStep, 7);
                     if (tobiNo != TOBI_NONE) {
                         TobiCtrl.Tobi_Shot2(tobiNo, data, NULL, 0, NULL);
@@ -857,17 +848,17 @@ void cPl07::r1_Attack_ryuha0()
                         for (u16 i = 1; i < 3; i++) {
                             tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL07_ARROW, this, 8);
                             if (tobiNo >= 0) {
-                                TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PARTS_HAND_R)->worldMat[0]);
+                                TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PL_PARTS_HAND_R)->worldMat[0]);
                                 TobiCtrl.Tobi_Shot2(tobiNo, data, NULL, i, NULL);
                             }
                             tobiNo = TOBI_NONE;
                         }
                     }
                 }
-                effect_sys.emi_set(EFF_CHARGE_SHOT, NULL, NULL, getPartsPtr(PARTS_FOREARM_R)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-                effect_sys.emi_set(EFF_CHARGE_SHOT_2, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-                effect_sys.eff_del(EFF_CHARGE_0, cEFF_SYSTEM::EFF_KIND_0, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0);
-                effect_sys.eff_del(EFF_CHARGE, cEFF_SYSTEM::EFF_KIND_0, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0);
+                effect_sys.emi_set(EFF_CHARGE_SHOT, NULL, NULL, getPartsPtr(PL_PARTS_FOREARM_R)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                effect_sys.emi_set(EFF_CHARGE_SHOT_2, NULL, NULL, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                effect_sys.eff_del(EFF_CHARGE_0, cEFF_SYSTEM::EFF_KIND_0, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0);
+                effect_sys.eff_del(EFF_CHARGE, cEFF_SYSTEM::EFF_KIND_0, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0);
             }
         }
         break;
@@ -914,11 +905,11 @@ void cPl07::r1_Attack_ryuha1()
         motion.setMotion(motionPtr, MOT_RYUHA1, NULL, 0, sequencePtr, MOT_RYUHA1, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
         tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL07_RYUHA1, this, 8);
         if (tobiNo >= 0)
-            TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PARTS_HAND_R)->worldMat[0]);
+            TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PL_PARTS_HAND_R)->worldMat[0]);
         else
             tobiNo = TOBI_NONE;
-        effect_sys.emi_set(EFF_RYUHA1_FOOT_L, NULL, NULL, getPartsPtr(PARTS_FOOT_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        effect_sys.emi_set(EFF_RYUHA1_FOOT_R, NULL, NULL, getPartsPtr(PARTS_FOOT_R)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+        effect_sys.emi_set(EFF_RYUHA1_FOOT_L, NULL, NULL, getPartsPtr(PL_PARTS_FOOT_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+        effect_sys.emi_set(EFF_RYUHA1_FOOT_R, NULL, NULL, getPartsPtr(PL_PARTS_FOOT_R)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         plSeReq3D(PL_SE_BANK_USERYUHA, 0, pos);
         timer2 = 0;
     case 1:
@@ -940,7 +931,7 @@ void cPl07::r1_Attack_ryuha1()
             if (motFramePassCheck(36.0f)) {
                 TOBI_ATTACK_DATA data;
 
-                data.mat = getPartsPtr(PARTS_HAND_R)->worldMat[0];
+                data.mat = getPartsPtr(PL_PARTS_HAND_R)->worldMat[0];
                 set_plAtkWork(&data.atk, 5.0f, (CPL_ATK_TYPE)nowAttackType, 2, 7);
                 if (tobiNo != TOBI_NONE) {
                     TobiCtrl.Tobi_Shot2(tobiNo, data, NULL, 0xFF, NULL);
@@ -1006,17 +997,17 @@ void cPl07::r1_Attack_ryuha1()
             if (motFramePassCheck(3.0f)) {
                 TOBI_ATTACK_DATA data;
 
-                data.mat = getPartsPtr(PARTS_HAND_R)->worldMat[0];
+                data.mat = getPartsPtr(PL_PARTS_HAND_R)->worldMat[0];
                 set_plAtkWork(&data.atk, 5.0f, (CPL_ATK_TYPE)nowAttackType, 3, 7);
                 for (u16 i = 0; i < 4; i++) {
                     tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL07_RYUHA1, this, 8);
                     if (tobiNo >= 0 && tobiNo != TOBI_NONE) {
-                        TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PARTS_HAND_R)->worldMat[0]);
+                        TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PL_PARTS_HAND_R)->worldMat[0]);
                         TobiCtrl.Tobi_Shot2(tobiNo, data, NULL, i + (timer - 1) * 4, NULL);
                     }
                     tobiNo = TOBI_NONE;
                 }
-                effect_sys.emi_set(EFF_RYUHA1_SHOT, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                effect_sys.emi_set(EFF_RYUHA1_SHOT, NULL, NULL, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 plSeReq3D(PL_SE_BANK_USERYUHA, 1, pos);
             }
         }
@@ -1055,10 +1046,10 @@ void cPl07::r1_Attack_ryuha2()
         motion.setMotion(motionPtr, MOT_RYUHA2, NULL, 0, sequencePtr, MOT_RYUHA2, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
         tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL07_LIGHTNING, this, 8);
         if (tobiNo >= 0)
-            TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PARTS_HAND_R)->worldMat[0]);
+            TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PL_PARTS_HAND_R)->worldMat[0]);
         else
             tobiNo = TOBI_NONE;
-        effect_sys.emi_set(EFF_RYUHA2, NULL, NULL, getPartsPtr(0)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+        effect_sys.emi_set(EFF_RYUHA2, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         plSeReq3D(PL_SE_BANK_USERYUHA, 0, pos);
     case 1:
         if (!motStopTimer) {
@@ -1067,13 +1058,13 @@ void cPl07::r1_Attack_ryuha2()
             } else if (motFramePassCheck(32.0f)) {
                 TOBI_ATTACK_DATA data;
 
-                data.mat = getPartsPtr(PARTS_HAND_R)->worldMat[0];
+                data.mat = getPartsPtr(PL_PARTS_HAND_R)->worldMat[0];
                 set_plAtkWork(&data.atk, 5.0f, (CPL_ATK_TYPE)nowAttackType, 1, 7);
                 if (tobiNo != TOBI_NONE) {
                     TobiCtrl.Tobi_Shot(tobiNo, data, NULL);
                     tobiNo = TOBI_NONE;
                 }
-                effect_sys.emi_set(EFF_RYUHA2_SHOT, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                effect_sys.emi_set(EFF_RYUHA2_SHOT, NULL, NULL, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             }
         }
         break;
@@ -1107,7 +1098,7 @@ void cPl07::r1_Attack_ryuha3()
         timer2 = 0;
         tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL07_BIGARROW, this, 8);
         if (tobiNo >= 0)
-            TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PARTS_HAND_R)->worldMat[0]);
+            TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PL_PARTS_HAND_R)->worldMat[0]);
         else
             tobiNo = TOBI_NONE;
         plSeReq3D(PL_SE_BANK_USERYUHA, 0, pos);
@@ -1125,8 +1116,8 @@ void cPl07::r1_Attack_ryuha3()
                     VEC atkPos = {0.0f, 0.0f, 0.0f, 1.0f};
                     VEC oldPos;
 
-                    sceVu0ApplyMatrix(oldPos, getPartsPtr(PARTS_HAND_R)->get_oldLMat()[0], atkPos);
-                    sceVu0ApplyMatrix(atkPos, getPartsPtr(PARTS_HAND_R)->getWMat2()[0], atkPos);
+                    sceVu0ApplyMatrix(oldPos, getPartsPtr(PL_PARTS_HAND_R)->get_oldLMat()[0], atkPos);
+                    sceVu0ApplyMatrix(atkPos, getPartsPtr(PL_PARTS_HAND_R)->getWMat2()[0], atkPos);
                     pl_AttackCk(&work, rate * 10.0f, atkPos, oldPos, CPL_ATK_TYPE_RYUHA3, 1, 9);
                 }
                 if (motFramePassCheck(138.0f)) {
@@ -1135,7 +1126,7 @@ void cPl07::r1_Attack_ryuha3()
                     int num = setHomingData(target, &targetPos, 4);
                     TOBI_ATTACK_DATA data;
 
-                    data.mat = getPartsPtr(PARTS_HAND_R)->worldMat[0];
+                    data.mat = getPartsPtr(PL_PARTS_HAND_R)->worldMat[0];
                     set_plAtkWork(&data.atk, 5.0f, (CPL_ATK_TYPE)nowAttackType, 2, 8);
                     if (tobiNo != TOBI_NONE) {
                         TobiCtrl.Tobi_Shot2(tobiNo, data, target[0], 0, &targetPos);
@@ -1144,13 +1135,13 @@ void cPl07::r1_Attack_ryuha3()
                     for (u16 i = 0; i < 3; i++) {
                         tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL07_BIGARROW, this, 8);
                         if (tobiNo >= 0) {
-                            TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PARTS_HAND_R)->worldMat[0]);
+                            TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PL_PARTS_HAND_R)->worldMat[0]);
                             cEnemy *em = i + 1 < num ? target[i + 1] : NULL;
                             TobiCtrl.Tobi_Shot2(tobiNo, data, em, i + 1, &targetPos);
                         }
                         tobiNo = TOBI_NONE;
                     }
-                    effect_sys.emi_set(EFF_RYUHA3_SHOT, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                    effect_sys.emi_set(EFF_RYUHA3_SHOT, NULL, NULL, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                     plSeReq3D(PL_SE_BANK_USERYUHA, 1, pos);
                 }
                 if (motFramePassCheck(142.0f))
@@ -1205,7 +1196,7 @@ void cPl07::r1_Attack_ryuha4()
                 speedY = 0.6f * 3.0f;   /* GUESS: this and the next one as products */
                 gravity = 5.0f * 0.01f;
                 copyVec(airMove, unitVec);
-                effect_sys.emi_set(EFF_RYUHA4_JUMP, NULL, NULL, getPartsPtr(0)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                effect_sys.emi_set(EFF_RYUHA4_JUMP, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 plSeReq3D(PL_SE_BANK_USERYUHA, 0, pos);
             }
         }
@@ -1226,8 +1217,8 @@ void cPl07::r1_Attack_ryuha4()
         timer4 = 0;
         speedY = 0.0f;
         gravity = 0.0f;
-        effect_sys.emi_set(EFF_RYUHA4_HAND_L, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        effect_sys.emi_set(EFF_RYUHA4_FOREARM, NULL, NULL, getPartsPtr(PARTS_FOREARM_R)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+        effect_sys.emi_set(EFF_RYUHA4_HAND_L, NULL, NULL, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+        effect_sys.emi_set(EFF_RYUHA4_FOREARM, NULL, NULL, getPartsPtr(PL_PARTS_FOREARM_R)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         plSeReq3D(PL_SE_BANK_USERYUHA, 1, pos);
     case 4:
         setDmCnt(2);
@@ -1241,8 +1232,8 @@ void cPl07::r1_Attack_ryuha4()
                 } else {
                     timer2 = 0;
                     timer3 = 0;
-                    effect_sys.emi_set(EFF_RYUHA4_HAND_L, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-                    effect_sys.emi_set(EFF_RYUHA4_FOREARM, NULL, NULL, getPartsPtr(PARTS_FOREARM_R)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                    effect_sys.emi_set(EFF_RYUHA4_HAND_L, NULL, NULL, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                    effect_sys.emi_set(EFF_RYUHA4_FOREARM, NULL, NULL, getPartsPtr(PL_PARTS_FOREARM_R)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 }
                 break;
             }
@@ -1251,9 +1242,9 @@ void cPl07::r1_Attack_ryuha4()
                 if (tobiNo >= 0) {
                     TOBI_ATTACK_DATA data;
 
-                    data.mat = getPartsPtr(PARTS_HAND_R)->worldMat[0];
+                    data.mat = getPartsPtr(PL_PARTS_HAND_R)->worldMat[0];
                     set_plAtkWork(&data.atk, 20.0f, (CPL_ATK_TYPE)nowAttackType, 1, 7);
-                    TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PARTS_HAND_R)->worldMat[0]);
+                    TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PL_PARTS_HAND_R)->worldMat[0]);
                     TobiCtrl.Tobi_Shot2(tobiNo, data, NULL, timer3, NULL);
                 }
                 tobiNo = TOBI_NONE;
@@ -1303,16 +1294,16 @@ void cPl07::r1_spCombo()
         motion.setMotion(motionPtr, MOT_SP_COMBO, NULL, 0, sequencePtr, MOT_SP_COMBO, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
         tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_ARROWRAIN, this, 8);
         if (tobiNo >= 0)
-            TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PARTS_HAND_R)->worldMat[0]);
+            TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PL_PARTS_HAND_R)->worldMat[0]);
         else
             tobiNo = TOBI_NONE;
-        effect_sys.emi_set(EFF_SP_COMBO_BODY, NULL, NULL, getPartsPtr(0)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        effect_sys.emi_set(EFF_SP_COMBO_HAND, NULL, NULL, getPartsPtr(PARTS_HAND_R)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        effect_sys.emi_set(EFF_SP_COMBO_HAND, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+        effect_sys.emi_set(EFF_SP_COMBO_BODY, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+        effect_sys.emi_set(EFF_SP_COMBO_HAND, NULL, NULL, getPartsPtr(PL_PARTS_HAND_R)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+        effect_sys.emi_set(EFF_SP_COMBO_HAND, NULL, NULL, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_SP_COMBO_GROUND, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        effect_sys.emi_set(EFF_SP_COMBO_HAND_L, NULL, NULL, getPartsPtr(PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+        effect_sys.emi_set(EFF_SP_COMBO_HAND_L, NULL, NULL, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_SP_COMBO_WEP, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        effect_sys.emi_set(EFF_SP_COMBO, NULL, NULL, getPartsPtr(0)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+        effect_sys.emi_set(EFF_SP_COMBO, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         setSpComboLight(1, 30);
         plCameraReq(15, 0);
         Flg_on(Sys.stopFlag, STOP_ENEMY);
@@ -1325,7 +1316,7 @@ void cPl07::r1_spCombo()
             } else if (motFramePassCheck(155.0f)) {
                 TOBI_ATTACK_DATA data;
 
-                data.mat = getPartsPtr(PARTS_HAND_R)->worldMat[0];
+                data.mat = getPartsPtr(PL_PARTS_HAND_R)->worldMat[0];
                 set_plAtkWork(&data.atk, 5.0f, (CPL_ATK_TYPE)nowAttackType, 1, 8);
                 if (tobiNo != TOBI_NONE) {
                     TobiCtrl.Tobi_Shot2(tobiNo, data, NULL, 0, NULL);
@@ -1334,7 +1325,7 @@ void cPl07::r1_spCombo()
                 for (u16 i = 1; i < 12; i++) {
                     tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_ARROWRAIN, this, 8);
                     if (tobiNo >= 0) {
-                        TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PARTS_HAND_R)->worldMat[0]);
+                        TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PL_PARTS_HAND_R)->worldMat[0]);
                         TobiCtrl.Tobi_Shot2(tobiNo, data, NULL, i, NULL);
                     }
                     tobiNo = TOBI_NONE;
@@ -1370,7 +1361,7 @@ void cPl07::r1_spCombo()
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 Voice.playVoice(get_PlId(), 4, 1, 100);
-                effect_sys.eff_del(EFF_SP_COMBO, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(0)->worldMat, this, 0);
+                effect_sys.eff_del(EFF_SP_COMBO, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
                 plSpComboEndProc();
                 pl_to_normal();
                 retSpComboLight(30);

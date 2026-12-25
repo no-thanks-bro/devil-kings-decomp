@@ -5,11 +5,6 @@
 #include "cEmCtrl.h"
 
 /* What it wears on its hand (GUESS), seen only in the attacks without the hammer. */
-enum
-{
-    PARTS_PL_HAND_L = 13
-};
-
 cPlWep0806::cPlWep0806()
 {
 }
@@ -24,7 +19,7 @@ void cPlWep0806::Initialize()
     cParts::scale[0] = 1.0f;
     cParts::scale[1] = 1.0f;
     cParts::scale[2] = 1.0f;
-    attachParent(parentPl, PARTS_PL_HAND_L);
+    attachParent(parentPl, PL_PARTS_HAND_L);
     attackNum = 1;
     keep_AttackTbl(1);
     attackPosScaleType = 0;

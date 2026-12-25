@@ -401,11 +401,23 @@ enum PL_RNO1
     PL_RNO1_EVENT = 64
 };
 
-/* The parts of a player */
+/* The parts of a player; they are the same for all (cPl::jntNo). */
 enum
 {
     PL_PARTS_ROOT = 0,
-    PL_PARTS_BODY = 2
+    PL_PARTS_WAIST = 1,
+    PL_PARTS_BODY = 2,
+    PL_PARTS_CHEST = 3,
+    PL_PARTS_ARM_R = 6,
+    PL_PARTS_FOREARM_R = 7,
+    PL_PARTS_HAND_R = 8,
+    PL_PARTS_ARM_L = 11,
+    PL_PARTS_FOREARM_L = 12,
+    PL_PARTS_HAND_L = 13,
+    PL_PARTS_SHIN_R = 16,
+    PL_PARTS_FOOT_R = 17,
+    PL_PARTS_SHIN_L = 19,
+    PL_PARTS_FOOT_L = 20
 };
 
 /* What a player starts with. */

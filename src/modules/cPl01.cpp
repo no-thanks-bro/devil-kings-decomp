@@ -222,26 +222,26 @@ void cPl01::Initialize()
     attackKind[CPL_ATK_TYPE_SP][0] = ATK_CK_WORK::ATK_KIND_SIRI_MOTI;
     zanzouKindSub = 0;
     zanzouKind = 0;
-    jntNo[CPL_JNT_TBL_HAND_R] = 8;
-    jntNo[CPL_JNT_TBL_HAND_L] = 13;
-    jntNo[CPL_JNT_TBL_FOOT_L] = 20;
-    jntNo[CPL_JNT_TBL_FOOT_R] = 17;
-    jntNo[CPL_JNT_TBL_ROOT] = 0;
-    jntNo[CPL_JNT_TBL_SHIN_L] = 19;
-    jntNo[CPL_JNT_TBL_SHIN_R] = 16;
-    jntNo[CPL_JNT_TBL_ARM_L] = 11;
-    jntNo[CPL_JNT_TBL_ARM_R] = 6;
-    jntNo[CPL_JNT_TBL_FOREARM_L] = 12;
-    jntNo[CPL_JNT_TBL_FOREARM_R] = 7;
-    jntNo[CPL_JNT_TBL_CHEST] = 3;
-    jntNo[CPL_JNT_TBL_WAIST] = 1;
+    jntNo[CPL_JNT_TBL_HAND_R] = PL_PARTS_HAND_R;
+    jntNo[CPL_JNT_TBL_HAND_L] = PL_PARTS_HAND_L;
+    jntNo[CPL_JNT_TBL_FOOT_L] = PL_PARTS_FOOT_L;
+    jntNo[CPL_JNT_TBL_FOOT_R] = PL_PARTS_FOOT_R;
+    jntNo[CPL_JNT_TBL_ROOT] = PL_PARTS_ROOT;
+    jntNo[CPL_JNT_TBL_SHIN_L] = PL_PARTS_SHIN_L;
+    jntNo[CPL_JNT_TBL_SHIN_R] = PL_PARTS_SHIN_R;
+    jntNo[CPL_JNT_TBL_ARM_L] = PL_PARTS_ARM_L;
+    jntNo[CPL_JNT_TBL_ARM_R] = PL_PARTS_ARM_R;
+    jntNo[CPL_JNT_TBL_FOREARM_L] = PL_PARTS_FOREARM_L;
+    jntNo[CPL_JNT_TBL_FOREARM_R] = PL_PARTS_FOREARM_R;
+    jntNo[CPL_JNT_TBL_CHEST] = PL_PARTS_CHEST;
+    jntNo[CPL_JNT_TBL_WAIST] = PL_PARTS_WAIST;
     ryuhaHitSe[0][0].no = 28;
     ryuhaHitSe[0][1].no = 52;
     ryuhaHitSe[1][0].no = 28;
     ryuhaHitSe[1][1].no = 52;
     ryuhaHitSe[2][0].no = 28;
     ryuhaHitSe[4][0].no = 28;
-    createYarareAtWork(1, 0, 10.0f, 0.0f, 0.0f, 0.0f);
+    createYarareAtWork(PL_PARTS_WAIST, 0, 10.0f, 0.0f, 0.0f, 0.0f);
     atkParamTbl = atkParam;
     atkParamNoTbl = atkParamNo[0];
     rno0 = 0;
@@ -276,8 +276,8 @@ void cPl01::r0_init()
     effect_sys.emi_set(PL_EFF_LIMB, NULL, NULL, getPartsPtr(jntNo[CPL_JNT_TBL_SHIN_L])->worldMat, this, EFF_CORE_10,
                        cEFF_SYSTEM::EFF_KIND_0, 0, 0);
     VEC effPos = {0.0f, -2.4f, 0.0f, 1.0f};
-    effect_sys.emi_set(PL_EFF_LIMB, effPos, NULL, getPartsPtr(19)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-    effect_sys.emi_set(PL_EFF_LIMB, effPos, NULL, getPartsPtr(16)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    effect_sys.emi_set(PL_EFF_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_SHIN_L)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+    effect_sys.emi_set(PL_EFF_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_SHIN_R)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
 }
 
 void cPl01::plCk()
@@ -287,20 +287,20 @@ void cPl01::plCk()
         if (motion.motion[MOTION_HALF_0].motionNo != MOT_ROKU) {
             if (--rokuEffTime <= 0) {
                 rokuEffTime = 3;
-                effect_sys.emi_set(EFF_ROKU_WAIT, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,
+                effect_sys.emi_set(EFF_ROKU_WAIT, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
                                    cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             }
         }
         if (motion.motion[MOTION_HALF_0].motionNo == MOT_ROKU_WAIT) {
             if (--rokuWaitEffTime <= 0) {
                 rokuWaitEffTime = 6;
-                effect_sys.emi_set(EFF_ROKU_WAIT_PARTS, NULL, NULL, getPartsPtr(8)->worldMat, this, 0,
+                effect_sys.emi_set(EFF_ROKU_WAIT_PARTS, NULL, NULL, getPartsPtr(PL_PARTS_HAND_R)->worldMat, this, 0,
                                    cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 effect_sys.emi_set(EFF_ROKU_WAIT_PARTS, NULL, NULL, getPartsPtr(21)->worldMat, this, 0,
                                    cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 effect_sys.emi_set(EFF_ROKU_WAIT_PARTS, NULL, NULL, getPartsPtr(22)->worldMat, this, 0,
                                    cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-                effect_sys.emi_set(EFF_ROKU_WAIT_PARTS, NULL, NULL, getPartsPtr(13)->worldMat, this, 0,
+                effect_sys.emi_set(EFF_ROKU_WAIT_PARTS, NULL, NULL, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0,
                                    cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 effect_sys.emi_set(EFF_ROKU_WAIT_PARTS, NULL, NULL, getPartsPtr(23)->worldMat, this, 0,
                                    cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
@@ -405,7 +405,7 @@ void cPl01::roku_check()
             ckPlFlagBits &= ~CK_PLFLG_ROKU;
             if (check_EmPl())
                 plFlag &= ~PLFLG_NO_DAMAGE;
-            effect_sys.emi_set(EFF_ROKU_END, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,
+            effect_sys.emi_set(EFF_ROKU_END, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             sp_eff_del();
             if (rno1 == PL_RNO1_WAIT)
@@ -435,8 +435,8 @@ void cPl01::roku_check()
 
 void cPl01::sp_eff_del()
 {
-    effect_sys.eff_del(EFF_ROKU_BODY, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(0)->worldMat, this, 0);
-    effect_sys.eff_del(EFF_SP_COMBO_ROKU, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(0)->worldMat, this, 0);
+    effect_sys.eff_del(EFF_ROKU_BODY, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
+    effect_sys.eff_del(EFF_SP_COMBO_ROKU, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
 }
 
 void cPl01::seqFreeChk(u32 seq)
@@ -499,7 +499,7 @@ void cPl01::r1_lAttack()
             }
             if (ck_PlFlag(CK_PLFLG_ROKU) == 1) {
                 if (motion.motion[MOTION_HALF_0].seqFlag & PL_SEQ_EFF)
-                    effect_sys.emi_set(EFF_ROKU_L_ATTACK, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,
+                    effect_sys.emi_set(EFF_ROKU_L_ATTACK, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
                                        cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             } else if (attackStep >= 8) {
                 if (motFramePassCheck(30.0f) == 1) {
@@ -603,11 +603,11 @@ void cPl01::r1_l2Attack()
                     if (motFramePassCheck(frames[i])) {
                         TOBI_ATTACK_DATA data;
 
-                        data.mat = getPartsPtr(0)->worldMat[0];
+                        data.mat = getPartsPtr(PL_PARTS_ROOT)->worldMat[0];
                         set_plAtkWork(&data.atk, 3.0f, (CPL_ATK_TYPE)nowAttackType, attackStep, 9);
                         tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL01_L2ATK, this, 0);
                         if (tobiNo >= 0 && tobiNo != TOBI_NONE) {
-                            TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(0)->worldMat[0]);
+                            TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PL_PARTS_ROOT)->worldMat[0]);
                             TobiCtrl.Tobi_Shot2(tobiNo, data, NULL, i, NULL);
                         }
                         tobiNo = TOBI_NONE;
@@ -629,11 +629,11 @@ void cPl01::r1_l2Attack()
                     if (motFramePassCheck(frame)) {
                         TOBI_ATTACK_DATA data;
 
-                        data.mat = getPartsPtr(0)->worldMat[0];
+                        data.mat = getPartsPtr(PL_PARTS_ROOT)->worldMat[0];
                         set_plAtkWork(&data.atk, 8.0f, (CPL_ATK_TYPE)nowAttackType, attackStep, 9);
                         tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_TAIKI_2, this, 0);
                         if (tobiNo >= 0 && tobiNo != TOBI_NONE) {
-                            TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(0)->worldMat[0]);
+                            TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PL_PARTS_ROOT)->worldMat[0]);
                             TobiCtrl.Tobi_Shot2(tobiNo, data, NULL, kind, NULL);
                         }
                         tobiNo = TOBI_NONE;
@@ -667,7 +667,7 @@ void cPl01::r1_l2Attack()
             }
             if (motNo == MOT_L2_ATTACK_7 && motion.motion[MOTION_HALF_0].frame <= 31.0f) {
                 if (timer2 == 0)
-                    effect_sys.emi_set(EFF_L2_ATTACK_7, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,
+                    effect_sys.emi_set(EFF_L2_ATTACK_7, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
                                        cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 timer2 = (timer2 + 1) % 3;
             }
@@ -1085,7 +1085,7 @@ void cPl01::r1_Attack_ryuha1()
     }
     }
     if (motion.motion[MOTION_HALF_0].seqFlag & PL_SEQ_EFF) {
-        effect_sys.emi_set(EFF_RYUHA1_PARTS, NULL, NULL, getPartsPtr(13)->worldMat, this, 0,
+        effect_sys.emi_set(EFF_RYUHA1_PARTS, NULL, NULL, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_RYUHA1_PARTS, NULL, NULL, getPartsPtr(23)->worldMat, this, 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
@@ -1118,7 +1118,7 @@ void cPl01::r1_Attack_ryuha2()
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_RYUHA2_WEP, NULL, NULL, plWep[4]->getPartsPtr(0)->worldMat, plWep[4], 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        effect_sys.emi_set(EFF_RYUHA2_BODY, NULL, NULL, getPartsPtr(8)->worldMat, this, 0,
+        effect_sys.emi_set(EFF_RYUHA2_BODY, NULL, NULL, getPartsPtr(PL_PARTS_HAND_R)->worldMat, this, 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_RYUHA2_2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         roku_end_set();
@@ -1508,8 +1508,8 @@ void cPl01::r1_spCombo()
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_SP);
         plCameraReq(0, 0);
         sp_eff_del();
-        effect_sys.emi_set(EFF_SP_COMBO, NULL, NULL, getPartsPtr(0)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        effect_sys.emi_set(EFF_SP_COMBO_ROKU, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,
+        effect_sys.emi_set(EFF_SP_COMBO, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+        effect_sys.emi_set(EFF_SP_COMBO_ROKU, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         retSpComboLight(1);
         Flg_on(Sys.stopFlag, STOP_ENEMY);
@@ -1548,9 +1548,9 @@ void cPl01::r1_spCombo()
             if (motFramePassCheck(2.0f) == 1)
                 setSpComboLight(0, 30);
             if (motFramePassCheck(36.0f) == 1) {
-                effect_sys.emi_set(EFF_ROKU_BODY, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,
+                effect_sys.emi_set(EFF_ROKU_BODY, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
                                    cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-                effect_sys.eff_del(EFF_SP_COMBO, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(0)->worldMat, this, 0);
+                effect_sys.eff_del(EFF_SP_COMBO, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
                 Flg_off(Sys.stopFlag, STOP_ENEMY);
             }
             if (motFramePassCheck(110.0f))
