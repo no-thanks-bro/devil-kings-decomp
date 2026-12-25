@@ -23,7 +23,7 @@ void Trans_Clipmatrix_set()
     MTX view;
     cCamera *cam = &CamWork;
     copyMtx(view, cam->worldView);
-    f32 dist = 224.0f / tanf(cam->fov * 3.14159265f / 360.0f);
+    f32 dist = 224.0f / tanf(cam->fov * PI / 360.0f);
     f32 aspectX = 0.8f;
     f32 aspectY = 224.0f / 480.0f;
     f32 center = 2048.0f;
@@ -38,7 +38,7 @@ void Trans_Clipmatrix_set()
     T_Wc[3][2] = -(2.0f * farZ * nearZ) / (farZ - nearZ);
     T_Wc[3][3] = 0.0f;
     capVu0MulMatrix2(T_Wc, T_Wc, view);
-    sceVu0InversMatrix(T_Iwc, T_Wc);
+    sceVu0InversMatrix(T_Iwc, T_Wc); /* not used: the next lines write another matrix there */
 
     sceVu0UnitMatrix(T_Iwc);
     T_Iwc[0][0] = dist * aspectX * size / nearZ;
@@ -94,14 +94,14 @@ void cObj::CameraHitAlphaMove()
     case CAMERA_HIT_FADED:
         break;
     case CAMERA_HIT_FADE_OUT:
-        alpha -= 6;
-        if (alpha < 0x20) {
-            alpha = 0x20;
+        alpha -= ALPHA_CAMERA_HIT_STEP;
+        if (alpha < ALPHA_CAMERA_HIT) {
+            alpha = ALPHA_CAMERA_HIT;
             cameraHitState = CAMERA_HIT_FADED;
         }
         break;
     case CAMERA_HIT_FADE_IN:
-        alpha += 6;
+        alpha += ALPHA_CAMERA_HIT_STEP;
         if (alpha > ALPHA_OPAQUE) {
             alpha = ALPHA_OPAQUE;
             cameraHitState = CAMERA_HIT_NONE;

@@ -324,7 +324,7 @@ void cDebug::cockpitTest_main()
     pPoly4F->SetRot(angle);
     pPoly4F->SetTrans(trans);
     angle += 0.01f;
-    if (angle >= 6.2831855f)
+    if (angle >= 2.0f * PI)
         angle = 0.0f;
     pPoly4F->DrawOn();
     pPoly4FT->DrawOn();
@@ -379,7 +379,7 @@ void cDebug::autoLoopStageInitProc()
     for (i = 0; i < num; i++) {
         sceSnprintf(message, DEBUG_TEXT_SIZE - 1, "d:/muhon/data/se/sp%02d%d.bd", Game.playerNo, i);
         int size = Check_file_size(message);
-        if (size < 0)
+        if (size < 0) /* nothing shows this text */
             sceSnprintf(error, sizeof(error) - 1, "一番ファイルサイズの大きい固有技のサウンドバンクを検出するためのファイルサイズ取得でエラー。[%s]\n", message);
         if (firstSize < size) {
             secondSize = firstSize;
@@ -460,7 +460,10 @@ void cDebug::autoLoopStageExitProc()
     }
 }
 
-int PlayerNoListUSA[PLAYER_LIST_NUM] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 13, 15};
+int PlayerNoListUSA[PLAYER_LIST_NUM] = {
+    LORD_MASAMUNE, LORD_YUKIMURA, LORD_NOBUNAGA, LORD_NOUHIME, LORD_SHINGEN, LORD_KENSHIN,
+    LORD_RANMARU, LORD_ITSUKI, LORD_SASUKE, LORD_XAVIER, LORD_TADAKATSU, LORD_KASUGA
+};
 
 void cDebug::autoLoopCharaChk()
 {

@@ -54,12 +54,21 @@ struct T32_PACK
 
 struct PARTS_PTR_TBL
 {
-    u32 *ptr[32][100];
+    u32 *ptr[cPartsManager::PARTS_KIND_MAX][cPartsManager::PARTS_FILE_MAX];
 };
 
 struct PARTS_FILE_TBL
 {
-    int fileNo[32][100];
+    int fileNo[cPartsManager::PARTS_KIND_MAX][cPartsManager::PARTS_FILE_MAX];
+};
+
+/* The three files for a player and a room */
+enum
+{
+    PACK_FILE_MDB = 0,
+    PACK_FILE_MOTION = 1,
+    PACK_FILE_T32 = 2,
+    PACK_FILE_NUM = 3
 };
 
 int Pack_data_top[22] = {
@@ -152,7 +161,7 @@ void cObjLoad::t32AllLoad()
     if (Flg_ck(Sys.debugFlag, DBG_EM_PACK_OFF))
         return;
 
-    T32_PACK *pack = (T32_PACK *)FileReadAlloc(Pack_data_top[Game.get_playerNo()] + Game.get_roomNo() * 3 + 2, cMemory::HEAP_DEFAULT, NULL);
+    T32_PACK *pack = (T32_PACK *)FileReadAlloc(Pack_data_top[Game.get_playerNo()] + Game.get_roomNo() * PACK_FILE_NUM + PACK_FILE_T32, cMemory::HEAP_DEFAULT, NULL);
     PACK_ENTRY *entry = (PACK_ENTRY *)((u32)pack + pack->plOffset);
     for (u32 i = 0; i < pack->plNum; i++, entry++) {
         t32[entry->fileNo - FILE_T32_TOP] = (void *)(entry->offset + (u32)pack);
@@ -207,7 +216,7 @@ void cObjLoad::mdbAllLoad()
     MDB_PACK *pack = NULL;
     u32 data = 0;
     if (!Flg_ck(Sys.debugFlag, DBG_EM_PACK_OFF)) {
-        data = (u32)FileReadAlloc(Pack_data_top[Game.get_playerNo()] + Game.get_roomNo() * 3, cMemory::HEAP_TEXTURE, NULL);
+        data = (u32)FileReadAlloc(Pack_data_top[Game.get_playerNo()] + Game.get_roomNo() * PACK_FILE_NUM + PACK_FILE_MDB, cMemory::HEAP_TEXTURE, NULL);
         pack = (MDB_PACK *)data;
         PACK_ENTRY *entry = (PACK_ENTRY *)(data + pack->mdbOffset);
         for (u32 i = 0; i < pack->mdbNum; i++, entry++) {
@@ -231,7 +240,7 @@ void cObjLoad::pkmAllLoad()
 {
     if (Flg_ck(Sys.debugFlag, DBG_EM_PACK_OFF))
         return;
-    MOTION_PACK *pack = (MOTION_PACK *)FileReadAlloc(Pack_data_top[Game.get_playerNo()] + Game.get_roomNo() * 3 + 1, cMemory::HEAP_MOTION, NULL);
+    MOTION_PACK *pack = (MOTION_PACK *)FileReadAlloc(Pack_data_top[Game.get_playerNo()] + Game.get_roomNo() * PACK_FILE_NUM + PACK_FILE_MOTION, cMemory::HEAP_MOTION, NULL);
     PACK_ENTRY *entry = (PACK_ENTRY *)((u32)pack + pack->pkmOffset);
     for (u32 i = 0; i < pack->pkmNum; i++, entry++) {
         pkm[entry->fileNo - FILE_PKM_TOP] = (void *)(entry->offset + (u32)pack);
@@ -274,7 +283,7 @@ void cObjLoad::noPackDataLoad()
 void cObjLoad::mdbPartsLoad()
 {
     if (Flg_ck(Sys.debugFlag, DBG_EM_PACK_OFF)) {
-        for (u32 kind = 0; kind < 20; kind++) {
+        for (u32 kind = 0; kind < cPartsManager::PARTS_KIND_NUM; kind++) {
             for (u32 i = 0; i < mdbListNum; i++)
                 grPartsManager->LoadPartsDataSingle(kind, (u32 *)mdbList[i], cMemory::HEAP_TEXTURE, 0);
         }

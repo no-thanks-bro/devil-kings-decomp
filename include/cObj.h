@@ -49,6 +49,8 @@ public:
     {
         ORIGIN_PARTS_MAX = 40,
         ALPHA_OPAQUE = 0x80,
+        ALPHA_CAMERA_HIT = 0x20, /* CameraHitAlphaMove(): how transparent a model becomes */
+        ALPHA_CAMERA_HIT_STEP = 6,
         OTZ_MIN = 40, /* how far a model may be sorted to the front and to the back */
         OTZ_MAX = 1000,
         OTZ_ALPHA = 39 /* a transparent one: in front of all others */
@@ -56,9 +58,9 @@ public:
 
     cObj();
     virtual ~cObj();
-    void SetOriginParts(cOriginParts *);
-    void l_mat_blend(f32);
-    void matrix_blend(const f32 (*)[4], f32, const f32 (*)[4], f32, MTX);
+    void SetOriginParts(cOriginParts *parts);
+    void l_mat_blend(f32 rate);
+    void matrix_blend(const f32 (*a)[4], f32 rateA, const f32 (*b)[4], f32 rateB, MTX out);
     u8 IsAlphaSort() { return alphaSort; }
     void AlphaSortON() { alphaSort = 1; }
     void AlphaSortOFF() { alphaSort = 0; }
@@ -76,11 +78,11 @@ public:
     virtual bool isShow() { return (state & OBJ_SHOW) != 0; }
     virtual void SetDrawPriorityOffset(int offset);
     virtual void setupModel_MdbT(u32 data, int kind);
-    virtual void setupModel_MdbTCopy(cObj *from, int kind);
-    virtual void FreeT32(int no);
-    virtual void setupModel_T32T(int no, u32 data, u32 a, u32 b, u32 c, int kind);
-    virtual void setupModel_T32TScroll(int no, u32 data, u32 a, u32 b, u32 c, int kind);
-    virtual void setupModel_T32T_NoLoad(int no, u32 data, u32 a, u32 b, u32 c, int kind);
+    virtual void setupModel_MdbTCopy(cObj *from, int copyParts);
+    virtual void FreeT32(int data);
+    virtual void setupModel_T32T(int texFileNo, u32 data, u32 texFile, u32 addr, u32 clutNo, int kind);
+    virtual void setupModel_T32TScroll(int texFileNo, u32 data, u32 texFile, u32 addr, u32 clutNo, int kind);
+    virtual void setupModel_T32T_NoLoad(int texFileNo, u32 data, u32 texFile, u32 addr, u32 clutNo, int kind);
     virtual int GetAlphaState();
     /* The part no, counted from the first one. */
     cParts *getPartsPtr(int no)
@@ -143,8 +145,8 @@ public:
             return obj->parentObj;
         return NULL;
     }
-    void setMotionPtr(void *a) { motionPtr = a; }
-    void setSequencePtr(void *a) { sequencePtr = a; }
+    void setMotionPtr(void *motion) { motionPtr = motion; }
+    void setSequencePtr(void *sequence) { sequencePtr = sequence; }
     void *getMotionPtr() { return motionPtr; }
     void *getSequencePtr() { return sequencePtr; }
     virtual void CameraHitAlphaReset() {}
@@ -158,7 +160,7 @@ public:
         for (cParts *parts = child; parts; parts = parts->child)
             parts->cloth = new (cMemory::HEAP_DEFAULT, 0, COBJ_H_NAME, 361) PEN_CLOTH;
     }
-    void setUniqueId(u32 a) { uniqueId = a; }
+    void setUniqueId(u32 id) { uniqueId = id; }
     u32 getUniqueId() const { return uniqueId; }
     cOriginParts *GetOriginPartsPointer(u32 no)
     {

@@ -164,7 +164,7 @@ void PenClothMove3(cEnemy *em, CLOTH_INFO *info, u32 noWind)
     }
     capVu0SubVectorXYZ(dir, oldMat[3], mat[3]);
     sceVu0ScaleVectorXYZ(dir, dir, info->moveRate);
-    capVu0Sqrt(dir[0] * dir[0] + dir[2] * dir[2]);
+    capVu0Sqrt(dir[0] * dir[0] + dir[2] * dir[2]); /* nothing uses the length */
 
     no = info->partsNo;
     for (i = 0; i < info->num; i++, no++) {
@@ -299,7 +299,8 @@ void PenClothMove3(cEnemy *em, CLOTH_INFO *info, u32 noWind)
         }
     }
 
-    /* the matrices of the joints */
+    /* The matrices of the joints. A mistake of the game: without limitAng nothing has set base for a joint that hangs on
+       no other one. */
     bool reset = false; /* GUESS: a switch that is always off; what it did is not in the game */
     no = info->partsNo;
     for (i = 0; i < info->num; i++, no++) {
@@ -435,6 +436,7 @@ int penClothAtCkParallel(f32 *pos, f32 *parentPos, cEnemy *em, CLOTH_INFO *info)
         dot += y * line[1];
         f32 z = center[2] - from[2];
         dot += z * line[2];
+        /* A mistake of the game: rate is a part of line, but it goes along dir, which has the length 1. */
         f32 rate = dot * inverse;
         push[0] = dir[0] * rate + from[0] - center[0];
         push[1] = dir[1] * rate + from[1] - center[1];

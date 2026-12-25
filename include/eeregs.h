@@ -19,6 +19,10 @@
 #define GS_BGCOLOR ((volatile u64 *)0x120000E0)
 #define GS_CSR ((volatile u64 *)0x12001000)
 
+/* GS_CSR: there was a vertical blank, writing it takes the report back; and which half of the picture is shown */
+#define GS_CSR_VSINT 0x8
+#define GS_CSR_FIELD_SHIFT 13
+
 /* DMA channel 1, to the vector unit */
 #define D1_CHCR ((volatile u32 *)0x10009000)
 #define D1_MADR ((volatile u32 *)0x10009010)

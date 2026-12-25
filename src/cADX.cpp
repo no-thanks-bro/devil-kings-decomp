@@ -258,6 +258,7 @@ int cADX::asyncReadAlloc(int fileNo, cMemory::HEAP_KIND kind)
     return asyncId;
 }
 
+/* id is not looked at: only one file is read at a time. */
 int cADX::isAsyncReadAllocEnd(int id, void **data, u32 *size)
 {
     if (ADXF_GetStat(asyncFile) != ADXF_STAT_READEND)

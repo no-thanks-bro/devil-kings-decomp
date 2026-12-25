@@ -38,6 +38,15 @@
 
 #define SPR ((QWORD *)SCRATCHPAD)
 
+/* The place of the picture on the screen. A pixel is 5 clocks of the display wide, a line of a field 2 lines high. */
+enum
+{
+    DISPLAY_X = 636,
+    DISPLAY_Y = 50,
+    DISPLAY_PIXEL_W = 5,
+    DISPLAY_PIXEL_H = 2
+};
+
 char Serial_no[] = "CAPCOM-Aug 23 2005-17:25:33-CAPCOM";
 int Disp_ctr = 0;
 
@@ -75,7 +84,7 @@ int main()
     Main_init(sys);
     Main_draw_clear();
     Main.vsyncNum = 1;
-    *GS_CSR |= 8;
+    *GS_CSR |= GS_CSR_VSINT;
     *T0_MODE = TIMER_COUNT | TIMER_GATE_VBLANK | TIMER_CLOCK_HBLANK;
     while (1) {
         capGsDBuffDc *dbuff;
@@ -133,7 +142,7 @@ int Main_Get_Vsync(int cause)
     Sys.vsyncCount++;
     Adx.vsyncIntrFunc();
     gsCsr = *GS_CSR;
-    Sys.oddField = !((gsCsr >> 13) & 1);
+    Sys.oddField = !((gsCsr >> GS_CSR_FIELD_SHIFT) & 1);
     if (Flg_ck(Sys.sysFlag, SYS_LOADING))
         Main_loading_vsync();
     ExitHandler();
@@ -206,10 +215,10 @@ void Main_draw_clear()
     SYSTEM_WORK *sys = &Sys;
 
     Mem.packetNow = Mem.packet;
-    ClearOt(sys->ot, 0x100);
-    ClearOt(sys->mojiOt, 2);
-    ClearOt(sys->otFront, 0x20);
-    ClearOt(sys->otBack, 0x20);
+    ClearOt(sys->ot, SYS_OT_NUM);
+    ClearOt(sys->mojiOt, SYS_OT_MOJI_NUM);
+    ClearOt(sys->otFront, SYS_OT_FRONT_NUM);
+    ClearOt(sys->otBack, SYS_OT_BACK_NUM);
     Moji_sys_init();
 }
 
@@ -240,10 +249,10 @@ void Main_draw_ot()
     gif->d[0] = SCE_GS_SET_ALPHA(0, 1, 0, 1, 0);
     gif->d[1] = SCE_GS_ALPHA_2;
     gif = SPR + 4;
-    gif->d[0] = 5;
+    gif->d[0] = SCE_GS_SET_CLAMP(1, 1, 0, 0, 0, 0);
     gif->d[1] = SCE_GS_CLAMP_2;
     gif = SPR + 5;
-    gif->d[0] = SCE_GS_SET_ZBUF(VinfoSub[VRAM_ZBUFF].addr >> 5, 10, 0);
+    gif->d[0] = SCE_GS_SET_ZBUF(VinfoSub[VRAM_ZBUFF].addr >> 5, SCE_GS_PSMZ16S & 0xF, 0);
     gif->d[1] = SCE_GS_ZBUF_2;
     gif = SPR;
     gif->d[0] = DMATAG_END | 5;
@@ -253,9 +262,9 @@ void Main_draw_ot()
     gif->d[1] = SCE_GIF_REG_AD;
     sceDmaSync((sceDmaChan *)D2_CHCR, 0, 0);
     sceDmaSend((sceDmaChan *)D2_CHCR, (void *)(SCRATCHPAD | SCRATCHPAD_DMA));
-    DrawOt(&sys->ot[0xFF]);
+    DrawOt(&sys->ot[SYS_OT_NUM - 1]);
     Moji_env_set();
-    DrawOt(&sys->mojiOt[1]);
+    DrawOt(&sys->mojiOt[SYS_OT_MOJI_NUM - 1]);
     Fade.trans();
     if (Flg_ck(sys->sysFlag, SYS_RECT_OUT)) {
         QWORD tag;
@@ -270,7 +279,7 @@ void Main_draw_ot()
         MoveImage(VinfoSub[VRAM_STENCIL].addr, info->tex0Field.TBP0, info->tex0Field.TBW, info->tex0Field.PSM, Main.rectX,
                   Main.rectY, Main.rectW, Main.rectH);
         LoadImageT32s(12);
-        DrawOt(&sys->otFront[0x1F]);
+        DrawOt(&sys->otFront[SYS_OT_FRONT_NUM - 1]);
         sceDmaSync((sceDmaChan *)D1_CHCR, 0, 0);
         sceDmaSync((sceDmaChan *)D2_CHCR, 0, 0);
     }
@@ -335,7 +344,7 @@ void MainGsSwapDBuffDc(capGsDBuffDc *dbuff, int no)
         u64 start = GetTimerSystemTime();
         ((tT_MODE *)T0_MODE)->CUE = 1;
         while (HSyncFlag == 0) {
-            if (GetTimerSystemTime() - start >= 28141) { /* the line took too long: once more */
+            if (GetTimerSystemTime() - start >= 28141) { /* three lines have passed: once more */
                 start = GetTimerSystemTime();
                 *T0_COUNT = 0;
             }
@@ -382,7 +391,7 @@ void MainGsSetDefDBuffDc(capGsDBuffDc *dbuff, s16 psm, s16 w, s16 h, s16 ztest, 
         dbuff->disp[0].env.pmode.ALP = alp;
     }
     dbuff->disp[0].dispfb1 = dbuff->disp[1].dispfb1 = SCE_GS_SET_DISPFB(VinfoSub[VRAM_COCKPIT].addr >> 5, 8, SCE_GS_PSMCT32, 0, 0);
-    dbuff->disp[0].display1 = dbuff->disp[1].display1 = SCE_GS_SET_DISPLAY(636, 50, 4, 0, 2559, 63);
+    dbuff->disp[0].display1 = dbuff->disp[1].display1 = SCE_GS_SET_DISPLAY(DISPLAY_X, DISPLAY_Y, DISPLAY_PIXEL_W - 1, 0, 512 * DISPLAY_PIXEL_W - 1, 63);
     if (frame) {
         dbuff->disp[1].env.smode2.FFMD = 0;
         dbuff->disp[0].env.smode2.FFMD = 0;
@@ -420,8 +429,10 @@ void MainSetRect(u32 x, u32 y, u32 w, u32 h)
     Main.rectH = h;
     dbuff->disp[1].dispfb1 = SCE_GS_SET_DISPFB(VinfoSub[VRAM_COCKPIT].addr >> 5, w >> 6, SCE_GS_PSMCT32, 0, 0);
     dbuff->disp[0].dispfb1 = SCE_GS_SET_DISPFB(VinfoSub[VRAM_COCKPIT].addr >> 5, w >> 6, SCE_GS_PSMCT32, 0, 0);
-    dbuff->disp[1].display1 = SCE_GS_SET_DISPLAY(636 + x * 5, 50 + y * 2, 4, 0, w * 5 - 1, h * 2 - 1);
-    dbuff->disp[0].display1 = SCE_GS_SET_DISPLAY(636 + x * 5, 50 + y * 2, 4, 0, w * 5 - 1, h * 2 - 1);
+    dbuff->disp[1].display1 = SCE_GS_SET_DISPLAY(DISPLAY_X + x * DISPLAY_PIXEL_W, DISPLAY_Y + y * DISPLAY_PIXEL_H, DISPLAY_PIXEL_W - 1, 0,
+                                                 w * DISPLAY_PIXEL_W - 1, h * DISPLAY_PIXEL_H - 1);
+    dbuff->disp[0].display1 = SCE_GS_SET_DISPLAY(DISPLAY_X + x * DISPLAY_PIXEL_W, DISPLAY_Y + y * DISPLAY_PIXEL_H, DISPLAY_PIXEL_W - 1, 0,
+                                                 w * DISPLAY_PIXEL_W - 1, h * DISPLAY_PIXEL_H - 1);
 }
 
 void MainResetRect()

@@ -328,7 +328,12 @@ public:
     enum
     {
         EXTERNAL_CHAR_MAX = 32,
-        PACK_TEX_TOP = 4, /* loadMsgPack(): the first texture in the file */
+        /* loadMsgPack(): the parts of the file */
+        PACK_MSG = 0,
+        PACK_REPLACE = 1,
+        PACK_FONT = 2,
+        PACK_ASCII = 3,
+        PACK_TEX_TOP = 4, /* the first texture */
         LINE_ALL = 0xFFFF /* lineEnd: to the end */
     };
     enum

@@ -130,7 +130,7 @@ u32 cSndSE::bankLoadRequest(u32 bdFileNo, u32 phdFileNo, u32 tsbFileNo)
             return i;
         }
     }
-    return 0;
+    return 0; /* no bank is free */
 }
 
 void cSndSE::resetBankLoadRequest()
@@ -162,20 +162,20 @@ void cSndSE::loadBankData(u32 bankNo, u32 bdFileNo, u8 **bd, u32 phdFileNo, u8 *
     u8 *tsbFile;
     u8 *bdFile;
 
-    phdFile = (u8 *)FileReadAlloc(phdFileNo, cMemory::HEAP_SOUND, 0);
+    phdFile = (u8 *)FileReadAlloc(phdFileNo, cMemory::HEAP_SOUND, NULL);
     CseDmc.RegistPhd(bankNo, phdFile);
-    if (phd != 0)
+    if (phd != NULL)
         *phd = phdFile;
 
-    tsbFile = (u8 *)FileReadAlloc(tsbFileNo, cMemory::HEAP_SOUND, 0);
+    tsbFile = (u8 *)FileReadAlloc(tsbFileNo, cMemory::HEAP_SOUND, NULL);
     CseDmc.RegistTsb(bankNo, tsbFile);
-    if (tsb != 0)
+    if (tsb != NULL)
         *tsb = tsbFile;
 
     size = 0;
     bdFile = (u8 *)FileReadAlloc(bdFileNo, cMemory::HEAP_DEFAULT, &size);
     CseDmc.SendBd(bankNo, bdFile, size, 0);
-    if (bd != 0)
+    if (bd != NULL)
         *bd = bdFile;
     CseDmc.Server();
     spuMap.bankSize[bankNo] = size;
@@ -214,7 +214,7 @@ int cSndSE::loadSoundData()
 {
     static u32 bankNo = 0;
     static u32 step = 0;
-    static u8 *bd = 0;
+    static u8 *bd = NULL;
 
     if (bankNo >= BANK_NUM) {
         bankNo = 0;
@@ -233,10 +233,10 @@ int cSndSE::loadSoundData()
     switch (step) {
     case STEP_START:
         step++;
-        bd = 0;
+        bd = NULL;
         break;
     case STEP_LOAD:
-        loadBankData(bankNo, bank->bdFileNo, &bd, bank->phdFileNo, 0, bank->tsbFileNo, 0);
+        loadBankData(bankNo, bank->bdFileNo, &bd, bank->phdFileNo, NULL, bank->tsbFileNo, NULL);
         step++;
         break;
     case STEP_WAIT:
@@ -277,7 +277,7 @@ void cSndSE::updateVolumeSE()
 {
     f32 rate = (masterVolumeRate / 100.0f) * (userVolumeRate / 100.0f) + 0.0001f;
 
-    f32 volume = rate * 127.0f;
+    f32 volume = rate * CCseDmc::VOLUME_MAX;
 
     nowVolumeRate = (int)(rate * 100.0f);
     u32 volumeInt = (u32)volume;

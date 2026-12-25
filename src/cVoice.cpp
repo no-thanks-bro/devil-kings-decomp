@@ -49,7 +49,7 @@ void cVoice::playVoice(u32 charaNo, u32 no, u32 flag, u32 volume)
 void cVoice::playVoiceID(u32 charaNo, u32 no, u32 flag, u32 volume)
 {
     if (charaNo >= ID_CHARA_MAX)
-        charaNo = 1;
+        charaNo = 1; /* LORD_MASAMUNE of cGame.h */
     playVoice(charaNo + CATEGORY_ID, no, flag, volume);
 }
 

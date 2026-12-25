@@ -41,7 +41,7 @@ cScenario::~cScenario()
 /* Makes the room of the battle; its class is in the module of the room. */
 void cScenario::Init()
 {
-    for (u32 i = 0; i < 8; i++)
+    for (u32 i = 0; i < sizeof(Sys.roomFlag) / sizeof(Sys.roomFlag[0]); i++)
         Sys.roomFlag[i] = 0;
     if (room)
         room = NULL;

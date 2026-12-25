@@ -78,6 +78,7 @@ public:
     void Move();
     /* Gives the number of the light. */
     int SetPointLight(int priority, f32 *pos, f32 range, f32 *color, f32 power);
+    /* no: of the light in the cut, one more than what SetPointLight() gives. */
     void KillPointLight(int no);
     /* The matrices for a model at pos: the directions of the lights, and their colours with the ambient one. */
     void LightMatSet(MTX light, MTX color, MTX world, f32 *pos, f32 *ambient);
@@ -96,6 +97,7 @@ public:
     void ResetToInitAmbScr();
     void ResetToInitAmbChr();
     void ResetToInitFogOfs();
+    /* Moves it to the same distance on the other side, not to 0: a mistake of the game, SetFogOfs() takes the end itself. */
     void ResetToInitFogOfs(int time);
     void GetInitAmbScr(f32 *color);
     void GetInitAmbChr(f32 *color);
@@ -106,7 +108,7 @@ public:
     void SetAmbScr(f32 *color, int time);
     void SetAmbChr(f32 *color, int no, int time);
     void SetFogCol(u8 r, u8 g, u8 b, int time);
-    /* The fog comes nearer by ofs, step by step in time frames. */
+    /* The near end of the fog moves to ofs behind its place in the file, step by step in time frames. */
     void SetFogOfs(f32 ofs, int time);
     void ResetToInitFog();
     void GetInitFog(u8 *r, u8 *g, u8 *b);

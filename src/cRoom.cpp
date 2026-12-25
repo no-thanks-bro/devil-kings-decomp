@@ -16,6 +16,7 @@ f32 WaterYTbl[] = {
     -10000.0f, -10000.0f, -10000.0f, -10000.0f, -10000.0f, -10000.0f, -10000.0f, -10000.0f
 };
 
+/* The music at the start, for each scenery: numbers of cADX::playStream(). */
 u32 StageStartBGMFilecodeTbl[] = {
     11, 12, 13, 14, 15, 16, 17, 18, 19, 47, 19, 22, 23, 24, 25, 26,
     27, 11, 26, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11,
@@ -48,7 +49,7 @@ int RoomEnemyArmyTbl[] = {
     ARMY_AKECHI, ARMY_TAKEDA, ARMY_IMAGAWA, ARMY_MAEDA, ARMY_XAVIER,
     ARMY_AKECHI,
     ARMY_ODA, ARMY_UESUGI, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, ARMY_UESUGI, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 };
 
 #include "cEmCtrl.h"
@@ -100,6 +101,9 @@ int RoomEnemyArmyTbl[] = {
     Memory.set_heapKindCheckFlag(0);                                               \
     delete obj
 
+/* A flag of STOP_FLAG in its word of Sys.stopFlag. */
+#define STOP_BIT(no) (0x80000000 >> ((no) & 31))
+
 enum
 {
     FILE_ROOM_BGM_EQUIP = 39, /* the player's equipment has its own music */
@@ -111,10 +115,10 @@ enum
     FILE_SND_STAGE_TOP = 2448, /* three files for each stage */
     FILE_ROOM_DATA_TOP = 5292,
     FILE_ROOT_TOP = 5465,
-    /* what still moves in a pause */
-    STOP_PAUSE_0 = 0xEFFFFFDF, /* all but STOP_VIBRATE and STOP_ALPHA_FOG */
-    STOP_PAD_DISCONNECT_0 = 0xFFFFFFDF, /* all but STOP_ALPHA_FOG */
-    STOP_PAUSE_1 = 0x5FFFFFFF /* all but STOP_STAGE and STOP_SCROLL_DISP */
+    /* the two words of Sys.stopFlag in a pause: everything stands still but these */
+    STOP_PAUSE_0 = ~(STOP_BIT(STOP_VIBRATE) | STOP_BIT(STOP_ALPHA_FOG)),
+    STOP_PAD_DISCONNECT_0 = ~STOP_BIT(STOP_ALPHA_FOG),
+    STOP_PAUSE_1 = ~(STOP_BIT(STOP_STAGE) | STOP_BIT(STOP_SCROLL_DISP))
 };
 
 cRoom::cRoom()
@@ -471,7 +475,7 @@ void cRoom::init0()
         set_emComBankNo(SndSE.bankLoadRequest(FILE_SND_EM_COM_2, cSndSE::FILE_PHD_NEXT, cSndSE::FILE_TSB_NEXT));
     } else if (Game.get_roomNo() == STAGE_DEFENCE) {
         switch (EmCtrl.ckR010EmComData()) {
-        case 0:
+        case 0: /* the player's own army is that of Oda */
             set_emComBankNo(SndSE.bankLoadRequest(FILE_SND_EM_COM, cSndSE::FILE_PHD_NEXT, cSndSE::FILE_TSB_NEXT));
             break;
         case 1:
@@ -542,7 +546,7 @@ void cRoom::init1()
     armyMikata = Game.get_playerArmy(Game.get_playerNo());
     armyTeki = Game.get_stageEnemyArmy(Game.get_roomNo());
     if (Game.get_room() == STAGE_DEFENCE && armyMikata == ARMY_ODA)
-        armyTeki = 1;
+        armyTeki = ARMY_UESUGI;
     Replay.Initialize();
     PlCtrl.init();
     g_rScr->ClearScrArray();
@@ -663,7 +667,7 @@ void cRoom::main()
         && !Flg_ck(Sys.roomFlag, ROOM_FLAG_WIN_MSG) && !Flg_ck(Sys.sysFlag, SYS_PAD_DISCONNECT))
         resultFrameCnt++;
     if (Flg_ck(Sys.roomFlag, ROOM_FLAG_WIN)) {
-        /* here the time is always the same */
+        /* here the time is always the same: four minutes */
         if (Game.get_room() == STAGE_DEFENCE)
             resultFrameCnt = 14400;
         Game.battleFrame = resultFrameCnt;
@@ -750,7 +754,7 @@ void cRoom::roomDataSet()
 
     roomData = (int *)FileReadAlloc(no + FILE_ROOM_DATA_TOP, cMemory::HEAP_ROOM, NULL);
     WorldLight.LightLitSet(getDataExt("LIT", 0));
-    for (int i = 0; i < 22; i++)
+    for (int i = 0; i < EM_ID_PL_NUM; i++)
         WorldLight.LightLitSetPL(getDataExt("PLI", 0), i);
     WorldLight.LightLitSetPL(getDataExt("PLI", cWorldLight::CHR_ITEM), cWorldLight::CHR_ITEM);
     WorldLight.Reset();
@@ -764,7 +768,7 @@ void cRoom::roomDataSet()
         scroll->alphaFogZ = afg[0];
         scroll->alphaFogRate = afg[1];
     }
-    for (int i = 0; i < 8; i++)
+    for (int i = 0; i < cScroll::CLIP_TABLE_MAX; i++)
         g_rScr->clipTable[i] = (CLIP_TABLE *)getDataExt("CLP", i);
     pScrSetWork->scrModelSet_Data(scrNo);
     afg = (f32 *)getDataExt("AFG", 0);

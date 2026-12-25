@@ -37,6 +37,7 @@ void cAtariData::cAtari_Init(u8 *data)
 void cAtariData::cAtari_Release()
 {
     for (u16 i = 0; i < blockNum; i++) {
+        /* the first round gives the whole list back, the others find nothing */
         for (u32 j = 0; j < block[i].num; j++) {
             if (block[i].obj) {
                 Memory.set_heapKindCheckFlag(0);
@@ -59,7 +60,7 @@ void cAtariData::setFileData(u8 *data)
         file = (ATARI_FILE *)data;
         fileBlock = (ATARI_FILE_BLOCK *)(data + sizeof(ATARI_FILE));
         u16 num = file->blockNum;
-        if (num & 1)
+        if (num & 1) /* the polygons begin at a multiple of 16 bytes */
             num++;
         filePoly = (cAtmPoly *)(data + (num * sizeof(ATARI_FILE_BLOCK) + sizeof(ATARI_FILE)));
         for (u32 i = 0; i < file->blockNum; i++)
@@ -80,7 +81,7 @@ int cAtariData::CheckBlock(A_BLOCK_DATA &line, u16 no)
 /* Seen from above: does the line from one point to the other cross a line that is parallel to the x or the z axis? */
 int cAtariData::CheckSenbun(f32 *from, f32 *to, f32 x0, f32 z0, f32 x1, f32 z1)
 {
-    f32 lineX = -1.0f;
+    f32 lineX = -1.0f; /* the one that is used is not -1 */
     f32 lineZ = -1.0f;
     f32 minX = 0.0f;
     f32 maxX = 0.0f;
@@ -173,7 +174,8 @@ int cAtariData::CheckSenbun(f32 *from, f32 *to, f32 x0, f32 z0, f32 x1, f32 z1)
     return 0;
 }
 
-/* The squares of a line, from one to the next over the side that it crosses. */
+/* The squares of a line, from one to the next over the side that it crosses. Nothing stops it at ATARI_LINE_BLOCK_MAX:
+   the callers look only afterwards. */
 void cAtariData::SearchBlockNo2(A_BLOCK_DATA &line, f32 *from, f32 *to)
 {
     enum
@@ -183,8 +185,8 @@ void cAtariData::SearchBlockNo2(A_BLOCK_DATA &line, f32 *from, f32 *to)
         SIDE_RIGHT = 4,
         SIDE_TOP = 8
     };
-    f32 rate = 0.005f;
-    f32 size = 200.0f;
+    f32 rate = 1.0f / ATARI_BLOCK_SIZE;
+    f32 size = ATARI_BLOCK_SIZE;
     u16 numX = file->blockNumX;
     u16 blockZ = blockAxis(rate, from[2]);
     u16 endZ = blockAxis(rate, to[2]);
@@ -246,7 +248,7 @@ void cAtariData::SearchBlockNo(A_BLOCK_DATA &line, f32 *from, f32 *to)
     u16 row[9];
     u32 rowNum;
     u32 i;
-    f32 rate = 0.005f;
+    f32 rate = 1.0f / ATARI_BLOCK_SIZE;
     u16 numX = file->blockNumX;
     u16 blockZ = blockAxis(rate, from[2]);
     u16 blockX = blockAxis(rate, from[0]);
@@ -288,7 +290,7 @@ void cAtariData::SearchBlockNo(A_BLOCK_DATA &line, f32 *from, f32 *to)
     f32 dirZ = to[2] - from[2];
     f32 length = dirX * dirX + dirZ * dirZ;
     length = sqrtf(length);
-    f32 stepX = dirX * 160.0f / length;
+    f32 stepX = dirX * 160.0f / length; /* a little less than a square */
     f32 stepZ = dirZ * 160.0f / length;
     int end = 0;
     f32 count = 1.0f;
@@ -412,7 +414,7 @@ void cAtariData::HitCheckBlock(f32 *from, f32 *to, u32 kind, u16 no)
     }
 }
 
-/* The polygon that was hit the last time is tried first. */
+/* The polygon that was hit the last time is tried first; when it is hit again, the others are not looked at. */
 void cAtariData::HitCheckBlockSavePolyDataPointer(f32 *from, f32 *to, u32 kind, u16 no, cAtmPoly **last)
 {
     VEC pos;
@@ -542,6 +544,7 @@ void cAtariData::HitCheckBlock_Obj2(f32 *from, f32 *to, u32 kind, u16 no, u32 ob
     }
 }
 
+/* The same: the objects do not use last. */
 void cAtariData::HitCheckBlock_Obj2SavePolyPointer(f32 *from, f32 *to, u32 kind, u16 no, u32 objKind, int *objNum,
                                                    cObj **obj, cAtmPoly **last)
 {
@@ -693,7 +696,8 @@ u32 *cAtariData::HitCheck(u32 &num, f32 *from, f32 *to, u32 kind, u32 kind2, u32
     return (u32 *)this;
 }
 
-/* The same; the polygon that was hit is kept for the next time. */
+/* The same; the polygon that was hit is kept for the next time. A mistake of the game: for a polygon of an object nothing
+   sets cHitPoly::poly, so that an older one is kept. */
 u32 *cAtariData::HitCheckPointerSave(u32 &num, f32 *from, f32 *to, u32 kind, u32 kind2, cAtmPoly **last, u32 objKind,
                                      int *objNum, cObj **obj)
 {
@@ -801,6 +805,7 @@ int cAtariData::HitCheckBlock_Obj2_One(f32 *from, f32 *to, u32 kind, u16 no)
     return 0;
 }
 
+/* The same: last is not used. */
 int cAtariData::HitCheckBlock_Obj2_OneSavePolyDataPointer(f32 *from, f32 *to, u32 kind, u16 no, cAtmPoly **last)
 {
     for (int i = 0; i < block[no].num; i++) {
@@ -985,7 +990,7 @@ int cAtariData::Get_BlockPoint(u16 from, u16 no, f32 *pos, f32 radius)
 /* Notes the objects that reach into a square, out of the squares around it. */
 void cAtariData::Check_BlockAndBlock(A_BLOCK_DATA &around, u16 no)
 {
-    cScrSetMdl *found[28];
+    cScrSetMdl *found[28]; /* nothing tests that there are not more */
     int num = 0;
 
     for (u32 i = 0; i < around.num; i++) {

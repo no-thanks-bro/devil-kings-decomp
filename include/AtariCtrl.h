@@ -43,6 +43,9 @@ enum
     ATARI_LINE_BLOCK_MAX = 32
 };
 
+/* How long the side of a square is. */
+#define ATARI_BLOCK_SIZE 200.0f
+
 /* The squares of the stage that a line goes through. */
 struct A_BLOCK_DATA
 {
@@ -110,44 +113,45 @@ class cAtariData
 public:
     cAtariData();
     ~cAtariData();
-    void cAtari_Init(u8 *);
+    void cAtari_Init(u8 *data);
     void cAtari_Release();
-    void setFileData(u8 *);
-    int CheckBlock(A_BLOCK_DATA &, u16);
-    int CheckSenbun(f32 *, f32 *, f32, f32, f32, f32);
-    void SearchBlockNo2(A_BLOCK_DATA &, f32 *, f32 *);
-    void SearchBlockNo(A_BLOCK_DATA &, f32 *, f32 *);
-    int HitCheckPolygon(VEC &, f32 *, f32 *, f32 *, f32 *, f32 *, f32 *, f32 *);
-    void HitCheckBlock(f32 *, f32 *, u32, u16);
-    void HitCheckBlockSavePolyDataPointer(f32 *, f32 *, u32, u16, cAtmPoly **);
-    void RotateObj(MTX, f32 *, f32 *, f32 *);
+    void setFileData(u8 *data);
+    int CheckBlock(A_BLOCK_DATA &line, u16 no);
+    int CheckSenbun(f32 *from, f32 *to, f32 x0, f32 z0, f32 x1, f32 z1);
+    void SearchBlockNo2(A_BLOCK_DATA &line, f32 *from, f32 *to);
+    void SearchBlockNo(A_BLOCK_DATA &line, f32 *from, f32 *to);
+    int HitCheckPolygon(VEC &out, f32 *from, f32 *to, f32 *p0, f32 *p1, f32 *p2, f32 *p3, f32 *normal);
+    void HitCheckBlock(f32 *from, f32 *to, u32 kind, u16 no);
+    void HitCheckBlockSavePolyDataPointer(f32 *from, f32 *to, u32 kind, u16 no, cAtmPoly **last);
+    void RotateObj(MTX corner, f32 *normal, f32 *pos, f32 *ang);
+    /* kind: which polygons count, objKind: which of them note the object too; kind2 is only tested for 0. */
     int HitCheckBlock_Poly(f32 *from, f32 *to, u32 kind, u8 *data, f32 *pos, f32 *ang, u32 objKind);
-    void HitCheckBlock_Obj2(f32 *, f32 *, u32, u16, u32, int *, cObj **);
-    void HitCheckBlock_Obj2SavePolyPointer(f32 *, f32 *, u32, u16, u32, int *, cObj **, cAtmPoly **);
-    int SortDivide(f32 *, u16, u16);
-    u16 SortSub(MTX, cHitPoly *, f32 *, u16, u16, f32);
-    void QuickSort(MTX, cHitPoly *, f32 *, u16, u16);
-    void SortData(f32 *);
-    u32 *HitCheck(u32 &, f32 *, f32 *, u32, u32, u32, int *, cObj **);
-    u32 *HitCheckPointerSave(u32 &, f32 *, f32 *, u32, u32, cAtmPoly **, u32, int *, cObj **);
-    int HitCheckBlock_Poly_One(f32 *, f32 *, u32, u8 *, f32 *, f32 *);
-    int HitCheckBlock_Obj2_One(f32 *, f32 *, u32, u16);
-    int HitCheckBlock_Obj2_OneSavePolyDataPointer(f32 *, f32 *, u32, u16, cAtmPoly **);
-    int HitCheckBlock_One(f32 *, f32 *, u32, u16);
-    int HitCheckBlock_OneSavePolyPointer(f32 *, f32 *, u32, u16, cAtmPoly **);
-    int HitCheck(f32 *, f32 *, u32, u32);
-    int HitCheckPointerSaveBool(f32 *, f32 *, u32, u32, cAtmPoly **);
-    int getKoten(u32 *, u32, f32 *);
-    int getHosen(u32 *, u32, f32 *);
-    int getFlag(u32 *, u32, u32 &);
-    f32 getHankei(void *);
-    int Get_BlockPoint(u16, u16, f32 *, f32);
-    void Check_BlockAndBlock(A_BLOCK_DATA &, u16);
+    void HitCheckBlock_Obj2(f32 *from, f32 *to, u32 kind, u16 no, u32 objKind, int *objNum, cObj **obj);
+    void HitCheckBlock_Obj2SavePolyPointer(f32 *from, f32 *to, u32 kind, u16 no, u32 objKind, int *objNum, cObj **obj, cAtmPoly **last);
+    int SortDivide(f32 *dist, u16 first, u16 last);
+    u16 SortSub(MTX pos, cHitPoly *poly, f32 *dist, u16 first, u16 last, f32 middle);
+    void QuickSort(MTX pos, cHitPoly *poly, f32 *dist, u16 first, u16 last);
+    void SortData(f32 *from);
+    u32 *HitCheck(u32 &num, f32 *from, f32 *to, u32 kind, u32 kind2, u32 objKind, int *objNum, cObj **obj);
+    u32 *HitCheckPointerSave(u32 &num, f32 *from, f32 *to, u32 kind, u32 kind2, cAtmPoly **last, u32 objKind, int *objNum, cObj **obj);
+    int HitCheckBlock_Poly_One(f32 *from, f32 *to, u32 kind, u8 *data, f32 *pos, f32 *ang);
+    int HitCheckBlock_Obj2_One(f32 *from, f32 *to, u32 kind, u16 no);
+    int HitCheckBlock_Obj2_OneSavePolyDataPointer(f32 *from, f32 *to, u32 kind, u16 no, cAtmPoly **last);
+    int HitCheckBlock_One(f32 *from, f32 *to, u32 kind, u16 no);
+    int HitCheckBlock_OneSavePolyPointer(f32 *from, f32 *to, u32 kind, u16 no, cAtmPoly **last);
+    int HitCheck(f32 *from, f32 *to, u32 kind, u32 kind2);
+    int HitCheckPointerSaveBool(f32 *from, f32 *to, u32 kind, u32 kind2, cAtmPoly **last);
+    int getKoten(u32 *result, u32 no, f32 *out);
+    int getHosen(u32 *result, u32 no, f32 *out);
+    int getFlag(u32 *result, u32 no, u32 &out);
+    f32 getHankei(void *data);
+    int Get_BlockPoint(u16 from, u16 no, f32 *pos, f32 radius);
+    void Check_BlockAndBlock(A_BLOCK_DATA &around, u16 no);
     void Set_BlockArray();
     /* Cuts the stage into squares, each with a list of the objects that stand in it. */
     void initBlock(u32 numX, u32 numZ)
     {
-        blockSize = 200.0f;
+        blockSize = ATARI_BLOCK_SIZE;
         blockHeap = cMemory::HEAP_DEFAULT;
         blockNumX = numX;
         blockNumZ = numZ;

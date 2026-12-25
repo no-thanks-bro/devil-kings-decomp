@@ -47,7 +47,7 @@ f32 pos_tbl[128][2] = {
 cWorldLight::cWorldLight()
 {
     for (int i = 0; i < CHR_MAX; i++)
-        chrLight[i] = 0;
+        chrLight[i] = NULL;
     file = (LIGHT_FILE *)initFile;
     cut = &initCut;
     light = &initLight;
@@ -152,6 +152,7 @@ void cWorldLight::Move()
         }
     }
     if (isFogColorMove == 1) {
+        /* in whole numbers: a colour that changes by less than fogColorTime jumps at the end */
         fogColor[0] = fogColorStart[0] + (fogColorTarget[0] - fogColorStart[0]) / fogColorTime * fogColorCount;
         fogColor[1] = fogColorStart[1] + (fogColorTarget[1] - fogColorStart[1]) / fogColorTime * fogColorCount;
         fogColor[2] = fogColorStart[2] + (fogColorTarget[2] - fogColorStart[2]) / fogColorTime * fogColorCount;
@@ -190,6 +191,7 @@ int cWorldLight::SetPointLight(int priority, f32 *pos, f32 range, f32 *color, f3
             goto set; /* a free place: no other light has to give way */
         }
     }
+    /* A mistake of the game: when the first one is to give way, no stays -1 and nothing is set. */
     slot = &pointLight[0];
     for (j = 1; j < POINT_LIGHT_MAX; j++) {
         if (slot->priority < pointLight[j].priority) {
@@ -264,7 +266,7 @@ void cWorldLight::LightMatSetPL(MTX lightMat, MTX color, MTX world, f32 *pos, f3
     MTX inverse;
     VEC ambientColor;
 
-    if (own == 0)
+    if (own == NULL)
         return;
     if (no == CHR_ITEM) {
         copyVec(own->pos, pos);
@@ -275,7 +277,7 @@ void cWorldLight::LightMatSetPL(MTX lightMat, MTX color, MTX world, f32 *pos, f3
     }
     sceVu0InversMatrix(inverse, world);
     lightMat[3][3] = 1.0f;
-    memcpy(&own[1], &light[1], sizeof(LIGHT_DATA) * 2);
+    memcpy(&own[1], &light[1], sizeof(LIGHT_DATA) * (LIGHT_NUM - 1));
     for (int i = LIGHT_NUM; i != 0; i--) {
         f32 rate;
 
@@ -307,7 +309,7 @@ void cWorldLight::LightMatSetItem(MTX lightMat, MTX color, MTX world, f32 *pos, 
     MTX inverse;
     VEC ambientColor;
 
-    if (own == 0)
+    if (own == NULL)
         return;
     copyVec(own->pos, pos);
     own->pos[0] += pos_tbl[no][0] * 0.1f;
@@ -317,7 +319,7 @@ void cWorldLight::LightMatSetItem(MTX lightMat, MTX color, MTX world, f32 *pos, 
     own->color[2] = 1.3f;
     sceVu0InversMatrix(inverse, world);
     lightMat[3][3] = 1.0f;
-    memcpy(&own[1], &light[1], sizeof(LIGHT_DATA) * 2);
+    memcpy(&own[1], &light[1], sizeof(LIGHT_DATA) * (LIGHT_NUM - 1));
     for (int i = LIGHT_NUM; i != 0; i--) {
         f32 rate;
 
@@ -356,6 +358,7 @@ void cWorldLight::LightMatSetScrOld(MTX lightMat, MTX color, MTX world, f32 *pos
         lightMat[3][i - 1] = light[i - 1].power / (light[i - 1].range * light[i - 1].range);
         copyVec(lightColor[i - 1], light[i - 1].color);
     }
+    /* x of the second and the third light minus y and z of the place: mistakes of the game */
     lightMat[0][0] = light[0].pos[0] - pos[0];
     lightMat[1][0] = light[0].pos[1] - pos[1];
     lightMat[2][0] = light[0].pos[2] - pos[2];
@@ -409,7 +412,7 @@ int cWorldLight::LightLitSetPL(u32 adr, int no)
 {
     if (adr == 0)
         return 0;
-    chrLight[no] = (LIGHT_DATA *)(adr + 0x10);
+    chrLight[no] = (LIGHT_DATA *)(adr + 0x10); /* behind the head of the file */
     return 1;
 }
 

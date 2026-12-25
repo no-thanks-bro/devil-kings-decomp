@@ -31,7 +31,7 @@ cMovie::cMovie()
     player = NO_PLAYER;
     stopping = 0;
     requested = 0;
-    poly = 0;
+    poly = NULL;
 }
 
 cMovie::~cMovie()
@@ -75,7 +75,7 @@ void cMovie::playFullScreenMovie()
     else
         mwPlyStartAfs(player, cADX::AFS_LINK_DATA_01, fileNo);
     playerStatus = mwPlyGetStat(player);
-    oldPlayerStatus = 0;
+    oldPlayerStatus = MWE_PLY_STAT_STOP;
     mode = MODE_FULL_SCREEN;
     Game.RecordMovieGalleryData(fileNo);
 }
@@ -104,7 +104,7 @@ void cMovie::playTextureMovie()
     else
         mwPlyStartAfs(player, cADX::AFS_LINK_DATA_01, fileNo);
     playerStatus = mwPlyGetStat(player);
-    oldPlayerStatus = 0;
+    oldPlayerStatus = MWE_PLY_STAT_STOP;
     mode = MODE_TEXTURE;
     textureAddr = addr;
     Game.RecordMovieGalleryData(fileNo);
@@ -113,15 +113,15 @@ void cMovie::playTextureMovie()
 
         poly = grIdDrawManager->ReqIdPoly4FTM();
         poly->SetPriority(31);
-        poly->SetSquareRect(0.0f, 0.0f, 512.0f, 448.0f);
+        poly->SetSquareRect(0.0f, 0.0f, MOVIE_WIDTH, MOVIE_HEIGHT);
         rgba[0] = 128.0f;
         rgba[1] = 128.0f;
         rgba[2] = 128.0f;
         rgba[3] = 128.0f;
         poly->SetRgba(rgba);
-        poly->SetUV(0.0f, 0.0f, 1.0f, 0.875f);
+        poly->SetUV(0.0f, 0.0f, 1.0f, MOVIE_HEIGHT / 512.0f); /* the texture has 512 x 512 */
         poly->DrawOff();
-        poly->SetTexInfo(TEXTURE_ADDR, 512, SCE_GS_PSMCT32, 9, 9);
+        poly->SetTexInfo(TEXTURE_ADDR, MOVIE_WIDTH, SCE_GS_PSMCT32, 9, 9);
     }
 }
 
@@ -181,13 +181,13 @@ void cMovie::main()
             if (mwPlyIsSvrBdr() == 1 && reading == 0) {
                 mwPlyDestroy(player);
                 player = NO_PLAYER;
-                playerStatus = 0;
+                playerStatus = MWE_PLY_STAT_STOP;
                 frameNo = NO_FRAME;
                 stopping = 0;
                 totalFrameNum = NO_FRAME;
                 if ((flag & FLAG_POLY) && poly) {
                     grIdDrawManager->ReturnIdObject(poly);
-                    poly = 0;
+                    poly = NULL;
                 }
                 if (requested == 1) {
                     if (reqTextureAddr == 0)
@@ -261,7 +261,7 @@ void cMovie::transMovieImage2FrameBuffer(u32 *image, u32 addr, int width, int he
         else
             frameAddr = VinfoSub[VRAM_FRAME1].addr;
         for (i = 0; i < width / 16; i++) {
-            sceGsSetDefLoadImage(&load, frameAddr, 8, SCE_GS_PSMCT32, i * 16, 0, 16, height);
+            sceGsSetDefLoadImage(&load, frameAddr, MOVIE_WIDTH / 64, SCE_GS_PSMCT32, i * 16, 0, 16, height);
             FlushCache(WRITEBACK_DCACHE);
             sceGsExecLoadImage(&load, image + i * height * 16);
         }

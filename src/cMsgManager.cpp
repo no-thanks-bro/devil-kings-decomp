@@ -75,9 +75,9 @@ bool isMsgCloseCode(s16 code)
     case MSG_TAG_SCALE_END:
     case MSG_TAG_SCALE_X_END:
     case MSG_TAG_SCALE_Y_END:
-        return 1;
+        return true;
     }
-    return 0;
+    return false;
 }
 
 int getMsgCodeParamNum(s16 code)
@@ -561,7 +561,8 @@ int cMsgManager::loadMsgPack(u32 fileNo)
     if ((u32)pack.getPackDataNum() <= PACK_TEX_TOP) {
         return 0;
     }
-    if (!fontCode.load(pack.get(2)) || !msgDat.load(pack.get(0)) || !replaceDat.load(pack.get(1)) || !asciiTable.load(pack.get(3))) {
+    if (!fontCode.load(pack.get(PACK_FONT)) || !msgDat.load(pack.get(PACK_MSG)) || !replaceDat.load(pack.get(PACK_REPLACE))
+        || !asciiTable.load(pack.get(PACK_ASCII))) {
         return 0;
     }
     setupMsgInfo();
@@ -629,29 +630,29 @@ MsgType cMsgManager::getMsgType(u32 no)
     if (!msg || !info || info->length == 0) {
         return type;
     }
-        switch (-msg[0]) {
-        case MSG_TAG_TYPE_0:
-            type.kind = MsgType::KIND_TALK;
-            type.type0.param[0] = msg[1];
-            type.type0.param[1] = msg[2];
-            type.type0.param[2] = msg[3];
-            break;
-        case MSG_TAG_TYPE_1:
-            type.kind = MsgType::KIND_TACTICS;
-            type.type1 = msg[1];
-            break;
-        case MSG_TAG_TYPE_3:
-            type.kind = MsgType::KIND_3;
-            break;
-        case MSG_TAG_TYPE_4:
-            type.kind = MsgType::KIND_VOICE;
-            type.type4.param[0] = msg[1];
-            type.type4.param[1] = msg[2];
-            break;
-        default:
-            type.kind = MsgType::KIND_NONE;
-            break;
-        }
+    switch (-msg[0]) {
+    case MSG_TAG_TYPE_0:
+        type.kind = MsgType::KIND_TALK;
+        type.type0.param[0] = msg[1];
+        type.type0.param[1] = msg[2];
+        type.type0.param[2] = msg[3];
+        break;
+    case MSG_TAG_TYPE_1:
+        type.kind = MsgType::KIND_TACTICS;
+        type.type1 = msg[1];
+        break;
+    case MSG_TAG_TYPE_3:
+        type.kind = MsgType::KIND_3;
+        break;
+    case MSG_TAG_TYPE_4:
+        type.kind = MsgType::KIND_VOICE;
+        type.type4.param[0] = msg[1];
+        type.type4.param[1] = msg[2];
+        break;
+    default:
+        type.kind = MsgType::KIND_NONE;
+        break;
+    }
     return type;
 }
 
@@ -1119,6 +1120,7 @@ f32 cMsgManager::drawFloat(f32 value, f32 x, f32 y, f32 scaleX, f32 scaleY, f32 
 {
     f32 w = 0.0f;
     if (isRight == true) {
+        /* 0 in the place of digits, so that the width of the part behind the point is wrong: a mistake of the game */
         x -= getValueW_float(value, scaleX, 0);
     }
     int whole = (int)value;
@@ -1129,6 +1131,7 @@ f32 cMsgManager::drawFloat(f32 value, f32 x, f32 y, f32 scaleX, f32 scaleY, f32 
         w += marginX;
         int part = (int)((value - whole) * powf(10.0f, digits));
         part = abs(part);
+        /* another one: 1.05 is shown as 1.5, the 0 is not drawn */
         w += drawInt(part, x + w, y, scaleX, scaleY, rgba, false, 0, center);
         w += marginX;
     }

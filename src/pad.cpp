@@ -14,6 +14,7 @@
 enum
 {
     PAD_ID_ANALOG = 7,        /* the controller with two sticks and motors */
+    NO_BUTTON = 0xFFFF,        /* PAD_DATA::button: a bit that is 0 is a button that is pressed */
     STICK_MIDDLE = 0x80808080, /* the four values of the sticks */
     STICK_LOW = 80,            /* analog2Digital: outside of these the stick counts as a button */
     STICK_HIGH = 176
@@ -46,6 +47,7 @@ void classPAD_WORK::init()
         scePrintf("ERROR:scePadPortOpen1\n");
     if (!scePadPortOpen(1, 0, dma2))
         scePrintf("ERROR:scePadPortOpen2\n");
+    /* port2 stays as it is: all 0, also its actAlign */
     port1.step = PAD_STEP_ID;
     port1.flag = 0;
     port1.id = 0;
@@ -146,10 +148,10 @@ void classPAD_WORK::main()
                 port1.step = PAD_STEP_ID;
                 break;
             }
-            data1.button = 0xffff;
+            data1.button = NO_BUTTON;
         }
     } else {
-        data1.button = 0xffff;
+        data1.button = NO_BUTTON;
         data1.stick = STICK_MIDDLE;
         if (state[0] == scePadStateDiscon) {
             port1.flag = 0;
@@ -249,10 +251,11 @@ void classPAD_WORK::main()
                 port2.step = PAD_STEP_ID;
                 break;
             }
-            data2.button = 0xffff;
+            data2.button = NO_BUTTON;
         }
     } else {
-        data2.button = 0xffff;
+        /* without a new start when the controller is gone, unlike the first one */
+        data2.button = NO_BUTTON;
         data2.stick = STICK_MIDDLE;
     }
     if (!(port2.flag & PAD_ANALOG))

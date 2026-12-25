@@ -230,6 +230,15 @@ struct capGsDBuffDc
     sceGsClear clear2;    /* 0x460 */
 };
 
+/* How many depths the chains of the packets have. */
+enum
+{
+    SYS_OT_NUM = 0x100,
+    SYS_OT_FRONT_NUM = 0x20,
+    SYS_OT_BACK_NUM = 0x20,
+    SYS_OT_MOJI_NUM = 2
+};
+
 struct SYSTEM_WORK
 {
     JOY_WORK pad[2];         /* 0x000 */
@@ -255,10 +264,10 @@ struct SYSTEM_WORK
     u8 bgROld;               /* 0x648 */
     u8 bgGOld;               /* 0x649 */
     u8 bgBOld;               /* 0x64A */
-    u32 ot[0x100];           /* 0x64C: chains of the packets, cleared by Main_draw_clear() */
-    u32 otFront[0x20];       /* 0xA4C: drawn last, with SYS_RECT_OUT only */
-    u32 otBack[0x20];        /* 0xACC: GUESS: the name; cleared, but never drawn */
-    u32 mojiOt[2];           /* 0xB4C: the chains of the text for the developers, 1 is in front */
+    u32 ot[SYS_OT_NUM];          /* 0x64C: chains of the packets, cleared by Main_draw_clear() */
+    u32 otFront[SYS_OT_FRONT_NUM]; /* 0xA4C: drawn last, with SYS_RECT_OUT only */
+    u32 otBack[SYS_OT_BACK_NUM]; /* 0xACC: GUESS: the name; cleared, but never drawn */
+    u32 mojiOt[SYS_OT_MOJI_NUM]; /* 0xB4C: the chains of the text for the developers, 1 is in front */
     u32 sysFlag[1];          /* 0xB54: SYS_FLAG */
     u32 sysFlagOld[1];       /* 0xB58: in the last frame */
     u32 debugFlag[3];        /* 0xB5C: DEBUG_FLAG */
