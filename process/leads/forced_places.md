@@ -77,3 +77,27 @@ Match values of `tools/try.py`; "without" = the forced line simply left out.
 - cVram `Mem2vram_addr_id`: `fileNo` must come before `kind` (`lreg.py`: 13 uses against 12, without the second test 11). `switch`, two arms, `||`, `&&`, a test of `sent`: 91.5%; a test of another type or of VRAM_EFF stays in the code (98 to 99%).
 - cPlMain `setSpComboLight`: no test of the player in the second half of the code; three cases with one `break` are enough. One or two cases, an `if`, nothing: 72.7%.
 - r007 `room_TimeEffect`: the share as a local, a constant, an inline function (three), the sum with `int`: 69%; added once at the end 64%.
+
+## 25 December, fourth pass: outside of the menus, from the game's assembly
+
+- Solved: mc `mcSetFileWorkArea`: `buf` itself is the cursor and `data = req->data;` is read back (`idioms.md`).
+- cPlMain `setSpComboLight`: `switch (id)` with three cases that do nothing, between the two calls. Any three numbers match, with one or two `break`s, with `default` too; in front of `GetInitAmbScr` 72.7%. So a three-way choice stood there
+  that leaves nothing; the only one in the function is the one of the three lords, which the other arm has with values. This is what is written now.
+- cMotion2 `pkMtnALLOffsetToPhysicalAddress`: the sister `MtnOffsetToPhysicalAddress` has the same head, reads `num` first and matches without a loop; so something stood here that is not there. In both schedulings `lbu` (4) wins over
+  `addiu` (2), so it needs the edge of a loop, the edge of a block that is gone after the second scheduling, or an unready base; a copy of the parameter as the base is out (both would be alive over the call, in two registers).
+  `data` in the test, in the sum or as the base of `motion`, `motion` set twice, two pointers, the entry in a local, `u32 *` with `+=`: 97.7%; the test in front of `package` 50%. `permute.py` (4 minutes): nothing.
+- Damage `attack_ck`: 98.42% with `u32 flag = atk->flag;` in front of the test for ATK_FLAG_PASS_PL, all registers right. What is left: the compiler moves the tests at the top of the loop to its end, up to the first exit after which
+  it has counted 30 instructions (`expand_end_loop`). In ours the last one is `break` of EMFLG_PL_SELF, number 25; the mark of the loop then stands at the label behind it and `reorg.c` takes the jump there for a likely one. With 6 more
+  instructions in front (inline functions, whatever leaves no code) that test stays where it is. Without the local the edge must stand right behind `isHit`; behind `pl == parent` 98.42%, other registers.
+  Next idea: the local and existing inline functions in the first five tests. Excluded: `&&` in one condition 94.7%, `goto` 96.3%, with the local too, nested once or twice 90 to 92%, `for (; a && b;)`, `while (pl != em)`, `||` for the first two, `continue` in place
+  of `break` 96.6%, a loop over one player 75%, `pl` set in the loop 85 to 87%, a local for `emflg` too 87%.
+- main `MainGsSetDefDBuffDc`: `if (rect)` asked twice, `|= 0xFF` for one or both, a copy through `int`, `| 0xFF` on the value of `org`, a cast to `s16`: 97.72%, one `li`.
+- cEvent `evtSet`: `loopCnt` from a local 65%, `list->work` in a local, `frame` before `work`, a pointer to the model 61.5%, a test of `list` 11%. `permute.py` (4 minutes): 65.4%, `endFrame` first. The constant shares `$v0` with the load behind it in all of them:
+  the two lives do not touch, and the one that is dealt out first takes it. Only a second use of the 1 behind the load that leaves no code gives `$v1`: a second store of 1 into `playing`, nothing else in memory is known to be 1.
+- cVram `Mem2vram_addr_id`: the uses are countable in the code: `kind` 12, `this` 9 without the counter and 2 for each `count++`. 11 are not enough to be dealt out before `kind`, so `count++` stood at least three times, and the test for VRAM_EM decided
+  between two of them (its `li` is in the game). Which test parted the other two cannot be seen.
+- sub_mori `cQue::push`: evidence for a jump into the block: it does not use the address of `item[no]` that the test for PRIORITY_TOP has just made, so two ways led into it before the first `cse`; and the way from the test does not ask
+  `now == first`. An inline function for the search with `||` (three forms) 46 to 50%, a flag with `u16` 89.9%. `switch` with `case PRIORITY_TOP:` inside of the `if` gives the right jumps too (94.8%, five registers), which is the same jump by another name.
+- cRoomResult `move`, `show`: the block twice 713 instructions, as an inline function 709, the game 517: it was there once. The table leads to two different places and no flag is tested: a flag and falling through into MOVE_CURSOR 97.7%, its test and `= 0` stay.
+- cRoomResult `score_move`, `end`: the same condition asked again behind `if / else` 99.40%, all blocks as in the game, but the first way goes through the second question; a flag set to 1 in both places 99.09%, that way leads to the end as in the game,
+  but `= 0` and the test stay; the condition in a flag 92 to 94%, the condition the other way round 98.1%. So the game jumps past the question.
