@@ -329,7 +329,7 @@ void cEm06::em06_WingMove()
 }
 
 /* It hovers and turns to the player, until he is near. Where the ground is close under it, it comes down
-   and goes on on its feet. */
+   and walks from then on. */
 void cEm06::em06_r1_move_wait00()
 {
     switch (rno2) {

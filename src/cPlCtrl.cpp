@@ -33,6 +33,7 @@ enum
 
 static int moveCount = 0;
 
+/* For the characters that need none; then one table for each of the others, named by the number of the character. */
 static WEAPON_FILE WeaponFileNone[] = {
     { -1, 0 }
 };

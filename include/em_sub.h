@@ -11,7 +11,7 @@
 f32 Get_theta_AB(f32 a, f32 b);
 /* Turns from b towards a, at most by step. */
 f32 Rot_theta_AB(f32 a, f32 b, f32 step);
-/* Whether to lies in the direction angle, seen from from; range on both sides. */
+/* Is the point `to` in the direction `angle` from the point `from`, at most `range` beside it? */
 int Dest_ck(VEC &from, f32 angle, VEC &to, f32 range);
 /* The height of the first ground between start and end; attr says what it is. */
 f32 GetPosYStEdAttr(f32 *start, f32 *end, u32 kind, u32 &attr);

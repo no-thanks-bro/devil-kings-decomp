@@ -174,6 +174,7 @@ void capVu0ScaleVectorXYZ2(f32 *out, f32 *v, f32 scale)
                      "sqc2 $vf6, 0(%0)" : : "r"(out), "r"(v), "f"(scale) : "$8");
 }
 
+/* The sine as a sum: the factors of angle^9, ^7, ^5 and ^3 */
 f32 sinTbl[4] __attribute__((aligned(16))) = { 2.601887e-06f, -0.00019807414f, 0.0083330255f, -0.16666657f };
 
 f32 capVu0Sin(f32 angle)
@@ -319,10 +320,12 @@ void capVu0SinCos(f32 *out, f32 angle)
                      "sqc2 $vf4, 0(%0)" : : "r"(out), "f"(angle), "i"(sinTbl) : "$6", "$7", "$8", "$9", "$f0");
 }
 
+/* The arc tangent as a sum: the factors of the odd powers from 1 to 15, then PI / 4 */
 f32 atanTbl[10] __attribute__((aligned(16))) = {
     0.99999934f, -0.33329856f, 0.19946536f, -0.13908534f, 0.09642004f,
     -0.055909887f, 0.02186123f, -0.004054058f, 0.7853982f, 0.0f
 };
+/* What is added to it in each eighth of the circle */
 f32 quadTbl[8] = { 0.0f, 1.5707964f, 1.5707964f, 3.1415927f, -3.1415927f, -1.5707964f, -1.5707964f, 0.0f };
 
 /* A slip: the first instruction, which should make a 0 to compare with, clears y itself, so y always counts as 0. */
@@ -864,4 +867,5 @@ void capVu0MakeScaleMatrix(f32 (*out)[4], f32 *scale)
     out[2][2] = scale[2];
 }
 
+/* The same factors as in sinTbl */
 f32 ecossinTbl[4] __attribute__((aligned(16))) = { 2.601887e-06f, -0.00019807414f, 0.0083330255f, -0.16666657f };

@@ -9,6 +9,7 @@
 
 cWorldLight WorldLight;
 
+/* x and z on a circle with a radius of 50, in 128 steps. The light of an item stands on a tenth of it. */
 f32 pos_tbl[128][2] = {
     { -50.0f, -0.08f }, { -49.936f, -2.532f }, { -49.752f, -4.978f }, { -49.448f, -7.412f },
     { -49.025f, -9.828f }, { -48.484f, -12.22f }, { -47.826f, -14.583f }, { -47.053f, -16.911f },

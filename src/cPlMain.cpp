@@ -935,7 +935,7 @@ int cPl::spDownCk(u32 percent)
     return getUsableGauge(this) >= need;
 }
 
-/* Can it use this one of its two styles now? */
+/* Can the player start this one of the two chosen special attacks now? */
 int cPl::ck_ryuhaStart(u8 idx)
 {
     if (!ck_ryuhaStartSub(idx))

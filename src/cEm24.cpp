@@ -79,10 +79,10 @@ enum
     SE_PL_COM_EXPLOSION = 0xD2 /* of cRoom::plComBankNo */
 };
 
-/* How often it takes each way to throw its bombs, 256 in all. */
+/* How often cEm24 takes each of its three ways to throw bombs, 256 in all. */
 u8 Em24_Bomb_type_tbl[cEm24::BOMB_TYPE_NUM] = {0x60, 0x60, 0x40};
 
-/* Where the bombs come down, seen from itself. */
+/* Where the bombs of the first way come down, seen from cEm24 */
 VEC Em24_TargetPos_0[8] = {
     {-57.0f, 0.0f, 58.0f, 1.0f},
     {-80.0f, 0.0f, 34.0f, 1.0f},
@@ -94,6 +94,7 @@ VEC Em24_TargetPos_0[8] = {
     {57.0f, 0.0f, 58.0f, 1.0f}
 };
 
+/* The same for the second way */
 VEC Em24_TargetPos_1[8] = {
     {-44.0f, 0.0f, 28.0f, 1.0f},
     {-44.0f, 0.0f, -28.0f, 1.0f},
@@ -105,6 +106,7 @@ VEC Em24_TargetPos_1[8] = {
     {65.0f, 0.0f, -45.0f, 1.0f}
 };
 
+/* The same for the third way */
 VEC Em24_TargetPos_2[10] = {
     {-44.0f, 0.0f, 28.0f, 1.0f},
     {-44.0f, 0.0f, -28.0f, 1.0f},

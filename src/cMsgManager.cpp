@@ -8,6 +8,7 @@
 
 #define SOURCE_FILE "D:/muhon/prog/cMsgManager.cpp"
 
+/* The colours of MSG_TAG_COLOR */
 VEC f_vColorTable[] = {
     { 128.0f, 128.0f, 128.0f, 128.0f },
     { 64.0f, 64.0f, 64.0f, 128.0f },
@@ -23,6 +24,7 @@ VEC f_vColorTable[] = {
 /* Added to the place of a letter in its texture: the lines above and below it stay out. */
 static VEC fontUvAdd = { 0.0f, 0.35f * FONT_UV_SCALE, -0.0f, -0.35f * FONT_UV_SCALE };
 
+/* The signs of MSG_TAG_EXTERNAL_CHAR */
 static cMsgManager::EXTERNAL_CHAR externalCharTable[] = {
     { { 0.25f, 0.0f, 0.5f, 0.25f }, { 0.0f, 0.0f, 0.0f, 0.0f } },
     { { 0.0f, 0.0f, 0.25f, 0.25f }, { 0.0f, 0.0f, 0.0f, 0.0f } },

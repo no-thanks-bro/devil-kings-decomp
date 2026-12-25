@@ -146,7 +146,7 @@ public:
     u32 wepDll[WEP_DLL_MAX];    /* 0x5A8: files of the modules with the player's weapons */
     u32 emWepDll[EM_PL_MAX][WEP_DLL_MAX]; /* 0x5D0: the same for each of the others */
     int startEvtFlag;           /* 0x760: the scene at the start runs */
-    u8 scrNo;                   /* 0x764: which scenery: STAGE; both STAGE_KAWANAKAJIMA have the first one */
+    u8 scrNo;                   /* 0x764: which scenery: STAGE; STAGE_KAWANAKAJIMA_A and _B have the first one */
     u8 event_no;                /* 0x765 */
     u8 released;                /* 0x766 */
     int stpData;                /* 0x768 */

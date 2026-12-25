@@ -2,7 +2,7 @@
 #include "cEmCtrl.h"
 #include "cYarare.h"
 
-/* Both hang it to the end of the list of the owner, once. */
+/* This and setYarareToObj() put the place at the end of the list of its owner, if it is not there yet. */
 void cYarare::setYarareToSetYarare(SET_YARARE &obj)
 {
     cYarare *last = obj.yarare;

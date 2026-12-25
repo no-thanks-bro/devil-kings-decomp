@@ -26,6 +26,7 @@ enum
     PITCH_OCTAVE = 1200 /* 100 = a semitone */
 };
 
+/* The first line is as loud everywhere, the others end at different distances. */
 static ATT_POINT AttTbl[][ATT_POINT_NUM] = {
     { { 0, 100 }, { 0, 100 }, { 0, 100 }, { 0, 100 }, { 0, 100 }, { 0, 100 }, { 0, 100 }, { 0, 100 } },
     { { 50, 100 }, { 100, 80 }, { 150, 50 }, { 200, 30 }, { 300, 15 }, { 400, 10 }, { 600, 0 }, { 800, 0 } },

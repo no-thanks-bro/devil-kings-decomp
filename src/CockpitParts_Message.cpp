@@ -42,7 +42,7 @@ static u8 RoomFaceKindTbl[28] = {
 };
 static f32 NameY = 52.0f;
 
-/* Does the same one go on? */
+/* Does the speaker of prev go on speaking in next? */
 static inline int isSameSpeaker(const MsgPageInfo *next, const MsgPageInfo *prev)
 {
     int isSame = 0;

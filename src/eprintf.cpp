@@ -57,6 +57,7 @@ const char *pPrintPageName[PAGE_MAX] = {
     "PAGE_NONE",
 };
 
+/* The colours of a text by their number */
 static u32 moji_color[8] = {0x80808080, 0x80800000, 0x80000080, 0x80800080, 0x80008000, 0x80808000, 0x80008080, 0x80404040};
 
 MOJI_WORK Moji;

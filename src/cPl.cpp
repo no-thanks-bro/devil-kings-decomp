@@ -3224,7 +3224,7 @@ void cPl::plVitalCalc()
     hpAdd(equipHpAdd);
 }
 
-/* One of the darkness with a weapon of the darkness pays for each swing with its life. How much it is in this frame;
+/* A character of the darkness with a weapon of the darkness pays for each swing with life. Returns how much in this frame;
    the bit in the sequence of the motion that tells the moment differs from character to character. */
 int cPl::ck_DarkWepHpDown()
 {
@@ -3249,7 +3249,7 @@ int cPl::ck_DarkWepHpDown()
     return sub;
 }
 
-/* And a hit with it gives some of it back. */
+/* A hit with a weapon of the darkness gives some life back. */
 void cPl::hpAddDarkWepHit(int add)
 {
     if (isSpCombo() == 1)

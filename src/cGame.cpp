@@ -77,6 +77,7 @@ enum
     MOVIE_FILE_MAX = 40
 };
 
+/* For each piece of music, from GALLERY_FILE_FIRST on: its place in the gallery, and whether it opens only after the result. */
 MUSIC_GALLERY_CONVERT MusicGalleryConvertData[] = {
     { 2, 0 }, { 1, 0 }, { 0, 0 }, { 2, 0 }, { 3, 0 }, { 36, 0 },
     { GALLERY_NONE, 0 }, { GALLERY_NONE, 0 }, { GALLERY_NONE, 0 }, { 13, 1 }, { 16, 1 }, { 17, 1 },
