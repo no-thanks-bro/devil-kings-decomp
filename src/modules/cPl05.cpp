@@ -638,8 +638,8 @@ int cPl05::cPl05_Keyck_ryuha0_2()
     }
 }
 
-/* Gives up health for the special gauge, 50 in every second frame, as long as the button is held, health is left and
-   the gauge is not full. */
+/* Gives up health for the super combo gauge, 50 in every second frame, as long as the button is held, health is left
+   and the gauge and its stocks are not full. */
 void cPl05::r1_Attack_ryuha1()
 {
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_NO_FLINCH;

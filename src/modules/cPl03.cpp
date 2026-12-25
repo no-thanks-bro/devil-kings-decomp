@@ -562,15 +562,15 @@ void cPl03::r1_hAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
-/* A combo of up to eight attacks, fewer if light attacks came before it. The first one is with the gun; then the
-   attack button adds one with the sword, the second attack button one with the gun. The AI always does all of them with
-   the gun. */
+/* A combo of up to eight attacks, fewer if light or second attacks came before it. The first one is with the gun;
+   then the attack button adds one with the sword, the second attack button one with the gun. The AI always does all of
+   them with the gun. */
 void cPl03::r1_Attack_ryuha0()
 {
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_ATTACK;
     setAttackType(CPL_ATK_TYPE_RYUHA0);
     switch (rno2) {
-    case 0: /* the combo goes on where the light attacks stopped */
+    case 0: /* the combo goes on where the light or second attacks stopped */
         rowStep = attackStep;
         if (attackStep == 0)
             attackStep = 1;
@@ -716,7 +716,7 @@ void cPl03::r1_Attack_ryuha1()
     }
 }
 
-/* Impales an enemy with the sword; something comes out of the ground in front of him. */
+/* Something comes out of the ground in front of him and impales all enemies in a wide range (ATK_KIND_KUSI, frames 75 to 77). */
 void cPl03::r1_Attack_ryuha2()
 {
     VEC ofs = {0.0f, 0.0f, 40.0f, 1.0f};
@@ -1015,9 +1015,9 @@ void cPl03::r1_Attack_ryuha4()
     }
 }
 
-/* Special attack 4, every frame, for DREIN_TIME frames: his cloak hits whoever is near him again and again and no hit
-   interrupts him, but it drains his health, and he cannot guard, jump, dodge or use special attacks. The super combo or
-   a horse end it too. */
+/* Special attack 4, every frame, for DREIN_TIME frames: his cloak hits the enemies near him again and again and no
+   hit interrupts him, but it drains his health, and he cannot guard, jump, dodge, mount a horse or use special attacks.
+   The super combo ends it too, as being on a horse would. */
 void cPl03::drein_end_check()
 {
     plFlag |= PLFLG_NO_RYUHA | PLFLG_NO_UMA;
@@ -1032,7 +1032,7 @@ void cPl03::drein_end_check()
         dreinEffTimer++;
         dreinEffTimer %= 9;
     }
-    /* his light attacks stay his own, but weak up to the eighth; otherwise the cloak attacks */
+    /* his light attacks stay what they are; otherwise the cloak attacks */
     if (motion.motion[MOTION_HALF_0].seqFlag & PL_SEQ_ATK_R) {
         if (motion.motion[MOTION_HALF_0].motionNo == PL_MOT_L_ATTACK
             || motion.motion[MOTION_HALF_0].motionNo == PL_MOT_L_ATTACK + 2

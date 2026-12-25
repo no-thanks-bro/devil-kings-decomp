@@ -1,4 +1,4 @@
-/* Toshiie ("Lark" in the English texts): fights with a long spear and throws projectiles in two of his special attacks. */
+/* Toshiie ("Lark" in the English texts): fights with a long spear and sends out eagles in two of his special attacks. */
 #include "cObj.h"
 #include "cPl00.h"
 #include "cScrSet.h"
@@ -355,7 +355,7 @@ void cPl00::r1_hAttackJump()
         setAttackType(CPL_ATK_TYPE_SP);
 }
 
-/* Throws one projectile straight ahead. */
+/* Sends out an eagle, which flies straight ahead close to the ground (cTobiBase::Pl14_hawk_move). */
 void cPl00::r1_Attack_ryuha0()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA0);
@@ -516,7 +516,7 @@ void cPl00::r1_Attack_ryuha3()
     }
 }
 
-/* Like special attack 0, but with one projectile after the other, each up to 30 degrees to the side. */
+/* Like special attack 0, but with one eagle after the other: every 5 frames from 47 to 83, each up to 30 degrees to the side. */
 void cPl00::r1_Attack_ryuha4()
 {
     setAttackType(CPL_ATK_TYPE_RYUHA4);

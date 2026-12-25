@@ -508,7 +508,7 @@ void cPl04::r1_lAttackBack()
 {
 }
 
-/* Five attacks, each one if the button is pressed again: all with the hands, only the third with the right knee. */
+/* Five attacks, each further one if the button is pressed again: all with the hands, only the third with the right knee. */
 void cPl04::r1_l2Attack()
 {
     u8 motionNo;
@@ -997,7 +997,7 @@ void cPl04::r1_Attack_ryuha2()
     }
 }
 
-/* The same five attacks as in r1_l2Attack. */
+/* The same five motions as in r1_l2Attack, but the fourth attack does not knock the enemies up into the air. */
 void cPl04::r1_Attack_ryuha3()
 {
     u8 motionNo;

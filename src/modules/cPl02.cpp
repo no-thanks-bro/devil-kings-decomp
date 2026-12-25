@@ -974,7 +974,7 @@ void cPl02::r1_Attack_ryuha4()
     setAttackType(CPL_ATK_TYPE_RYUHA4);
     plStatus |= PL_STATUS_RYUHA | PL_STATUS_ATTACK;
     switch (rno2) {
-    case 0: /* preparing */
+    case 0: /* preparing; hits from frame 91 on */
         motion.setMotion(motionPtr, MOT_RYUHA4, NULL, 0, sequencePtr, MOT_RYUHA4, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
         attackStep = 1;
@@ -1089,7 +1089,7 @@ void cPl02::r1_Attack_ryuha4()
         }
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_RYUHA4);
         break;
-    case 4: /* the way back */
+    case 4: /* a last attack that knocks the enemies away, and the way back */
         motion.setMotion(motionPtr, MOT_RYUHA4_END, NULL, 0, sequencePtr, MOT_RYUHA4_END, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();

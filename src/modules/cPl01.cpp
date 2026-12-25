@@ -41,7 +41,7 @@ enum
     EFF_GROUND_HIT_WATER = 0x20E,
     EFF_ROKU_WAIT = 0x241,
     EFF_RYUHA4_END = 0x246,
-    EFF_ROKU_EMPL = 0x271, /* the same as EFF_ROKU for the one that the AI plays */
+    EFF_ROKU_EMPL = 0x271, /* in place of EFF_ROKU when the AI controls him */
     EFF_WEP5 = 0x351,
     EFF_WEP2 = 0x4AF,
     EFF_L2_ATTACK_4 = 0x4D6,
@@ -57,7 +57,7 @@ enum
     SEQ_FOOT_L_EFF = 0x4000000
 };
 
-/* rno2 of the combo with six swords (r1_l2Attack, r1_Attack_ryuha3). Between the two values it cannot be cancelled. */
+/* rno2 of the combo with six swords (r1_l2Attack, r1_Attack_ryuha3). From the first to the second of these values it cannot be cancelled. */
 enum
 {
     ROKU_RENDA_START = 10,
@@ -592,7 +592,7 @@ void cPl01::r1_l2Attack()
                     }
                 }
                 f32 frame = -1.0f;
-                /* the fourth, the seventh and the eighth attack also shoot one of another kind */
+                /* the fourth and the seventh attack have only one of another kind, which stays near him; the eighth has it too */
                 int kind = 0xFF;
                 if (attackStep == 4) {
                     frame = 16.0f;
@@ -1273,7 +1273,8 @@ void cPl01::r1_Attack_ryuha3()
     }
 }
 
-/* The beam: he charges up as long as the button is held, then shoots it. It reaches to the first wall. */
+/* The beam: he charges up as long as the button is held, 120 frames at most, then shoots it. It reaches to the first
+   wall, but not farther than 320. */
 void cPl01::r1_Attack_ryuha4()
 {
     zanzouKind = 2;
@@ -1504,7 +1505,7 @@ void cPl01::r1_Attack_ryuha9()
     }
 }
 
-/* The super combo hits everything around him in frames 30 to 32; then he has the six swords for 600 frames. */
+/* The super combo hits all enemies around him in frames 30 to 32; then he has the six swords for 600 frames. */
 void cPl01::r1_spCombo()
 {
     VEC color = {0.25f, 0.25f, 0.25f, 0.0f}; /* not used */
