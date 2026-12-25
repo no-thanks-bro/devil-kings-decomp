@@ -208,7 +208,7 @@ public:
     BGWk bg[BG_MAX];                         /* 0xE2A0 */
     SSWk flash[FLASH_MAX];                   /* 0xE6F0: the flashing colours, see FlashColorProcessing() */
     SSWk timing[TIMING_MAX];                 /* 0xEB50: delayed actions, see TimingPrpcessing() */
-    s16 flashCount[FLASH_MAX];               /* 0xF250: number of flashes left */
+    s16 flashCount[FLASH_MAX];               /* 0xF250: changes of colour left, two for each flash; or FLASH_ENDLESS */
     u8 flashState[FLASH_MAX];                /* 0xF25A */
     cIdPoly4F *poly4F[1];                    /* 0xF260: the images of work[], for each SS_POLY_KIND */
     cIdPoly4G *poly4G[1];                    /* 0xF264 */
@@ -225,7 +225,7 @@ public:
     s8 padRepeatTimer;                       /* 0xF9FF */
     int cursor[8];                           /* 0xFA00: as in cRoomResult; only set to 0 */
     u8 field_0xfa20[0x12];                   /* 0xFA20: not used */
-    s16 timer;                               /* 0xFA32: of move() and score_move() */
+    s16 timer;                               /* 0xFA32: of move(), score_move() and release() */
     u8 field_0xfa34[0xA0];                   /* 0xFA34: not used */
     f32 addExp;                              /* 0xFAD4: experience still to be added; never set, because cRoomResult has already added it */
     u8 field_0xfad8[0x14];                   /* 0xFAD8: not used */

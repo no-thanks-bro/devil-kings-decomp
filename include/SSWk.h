@@ -20,7 +20,7 @@ struct SSWk
     u8 kind;            /* 0x08: variant within its type */
     u8 request;         /* 0x09: 1 = there is a new action */
     u8 action;          /* 0x0A: SS_ACTION; some types define more */
-    u8 arg;             /* 0x0B: argument of the action; of a text: 1 = hidden by a pause */
+    u8 arg;             /* 0x0B: argument of the action; of a text: 1 = hidden by a pause; of a territory: its colour in flash[] */
     u8 uvNo;            /* 0x0C: current frame of its animation */
     s16 timer;          /* 0x0E: frames until the action starts */
     SS_XY pos;          /* 0x10 */

@@ -24,7 +24,7 @@ struct SSMsg
     SSLetterFade fade; /* 0xC */
 };
 
-/* The selection of the weapon and the items before a battle. */
+/* The selection of the special attacks, the weapon and the items before a battle. */
 class cWeaponSelect : public cIdBase
 {
 public:
@@ -195,8 +195,8 @@ public:
         WORK_ENEMY_NAME = 12,      /* the name of the enemy general */
         WORK_TECH = 13,            /* 2: the names of the equipped special attacks */
         WORK_ITEM_LIST = 15,       /* 12: the items to choose from */
-        WORK_PL_ATTRIBUTE = 27,    /* the symbol of the attribute of the character */
-        WORK_WEAPON_ATTRIBUTE = 28, /* the symbol of the attribute of the equipped weapon */
+        WORK_PL_ATTRIBUTE = 27,    /* the symbol of the element of the character */
+        WORK_WEAPON_ATTRIBUTE = 28, /* the symbol of the element of the equipped weapon */
         WORK_WEAPON_LIST_ATTRIBUTE = 29, /* 6: the same for the weapons to choose from */
         WORK_WEAPON_PARAM_TEXT = 35, /* 6: "ATK" and "DEF" */
         WORK_WEAPON_LV_TEXT = 41,  /* 6: "LV" */
@@ -380,7 +380,7 @@ public:
     int infoRequest;                         /* 0xFC78: INFO: opens or closes that window */
     int movieFileNo;                         /* 0xFC7C: the movie before the battle, 0 = none */
     int movieFileNo2;                        /* 0xFC80: the movie that follows it, 0 = none */
-    u8 cursorEffectNo;                       /* 0xFC84: index of the active light around the cursor */
+    u8 cursorEffectNo;                       /* 0xFC84: which EFFECT_CURSOR is visible: a MENU, or CURSOR_EFFECT_EQUIP + an EQUIP */
     u8 field_0xfc85[0x3];          /* 0xFC85: padding */
     JOY_WORK pad;                            /* 0xFC88 */
     SSMsg msg[MSG_MAX];                      /* 0xFCDC */

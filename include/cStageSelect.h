@@ -24,7 +24,7 @@ struct SSFlashColor
     f32 speed;   /* 0x10: speed of the change to the other colour */
     f32 add;     /* 0x14: added to the speed every frame */
     s16 timer;   /* 0x18: frames until it starts */
-    s16 count;   /* 0x1A: in the second one: number of repetitions, cStageSelect::FLASH_ENDLESS */
+    s16 count;   /* 0x1A: in the second one: number of changes, two for each flash; or cStageSelect::FLASH_ENDLESS */
 };
 
 /* A flashing colour: changes from the first to the second one and back again. */
@@ -130,7 +130,7 @@ public:
     /* The indices in work[] */
     enum
     {
-        LORD_PICTURE_MAX = 14, /* in the order of convert_EMID_to_name_data */
+        LORD_PICTURE_MAX = 14, /* convert_EMID_to_name_data gives the index for each ruler */
         LORD_PICTURE_NOBUNAGA = 8,
         LORD_PICTURE_MITSUHIDE = 9,
         STAGE_NAME_MAX = 17
@@ -538,8 +538,8 @@ public:
     u16 padRepeat;                           /* 0x536: like JOY_WORK::repeat, including the stick */
     s8 padRepeatStep;                        /* 0x538 */
     s8 padRepeatTimer;                       /* 0x539 */
-    u8 cpuCountry[COUNTRY_MAX];              /* 0x53A: the territories of cpuNo, 0xFF = end of the list */
-    u8 cpuTargetCountry[COUNTRY_MAX];        /* 0x549: the territories of cpuTargetNo */
+    u8 cpuCountry[COUNTRY_MAX];              /* 0x53A: the territories of cpuNo with those he wins, 0xFF = end of the list */
+    u8 cpuTargetCountry[COUNTRY_MAX];        /* 0x549: the territories that cpuTargetNo loses */
     u16 countryOwnerOld[COUNTRY_MAX];        /* 0x558: the owners before the battle between AI rulers */
     u8 cpuNo;                                /* 0x576: the AI ruler who attacks */
     u8 cpuTargetNo;                          /* 0x577: the ruler he attacks */
@@ -569,7 +569,7 @@ public:
     u8 nextLord[COUNTRY_MAX];                /* 0xF642: the rulers whose territories border on the player's */
     u8 panelLord[COUNTRY_MAX];               /* 0xF651: the rulers on the panels */
     u8 nextLordNum;                          /* 0xF660 */
-    u8 judgeLordNum;                         /* 0xF661: number of rulers, counted in judge_CPU_battle() */
+    u8 judgeLordNum;                         /* 0xF661: number of rulers next to the player, counted in judge_CPU_battle() */
     u8 panelNum;                             /* 0xF662 */
     s8 panelCursor;                          /* 0xF663 */
     int selectLord;                          /* 0xF664: the ruler under attack */
@@ -579,7 +579,7 @@ public:
     u8 lordCountryNum[GENERAL_MAX];          /* 0xF66C: number of territories of each ruler */
     s8 panelMoveNum;                         /* 0xF681: number of panels that are moving now */
     u8 titleNo;                              /* 0xF682: number of parts of the title that have started */
-    u8 isTitleEnd;                           /* 0xF683: 1 = the last part is shown */
+    u8 isTitleEnd;                           /* 0xF683: 1 = the part that started last is in place, the next one can start */
     u8 cpuOrder;                             /* 0xF684: index in cGame::lordOfRank at which the search for an attacker continues */
     u8 field_0xf685[0x3];                    /* 0xF685: padding */
     int nextR1;                              /* 0xF688: cGame::GAME_R1 */
@@ -589,7 +589,7 @@ public:
     s16 loadNo;                              /* 0xF758: index in SS_load_tex_data */
     s16 loadTexNo;                           /* 0xF75A: index of the texture */
     u8 field_0xf75c[0x4];                    /* 0xF75C: padding */
-    /* Only the steps of these are used. */
+    /* Only the steps and the requests of these are used. */
     SSWk loadWk;                             /* 0xF760 */
     SSWk fireWk;                             /* 0xF840: see FireProcessing() */
     SSWk auraWk[AURA_MAX];                   /* 0xF920: see AuraProcessing() */
@@ -602,7 +602,7 @@ public:
     u8 isTitleLoaded;                        /* 0x10E81 */
     u8 isCountryStay;                        /* 0x10E82: copied to cGame::countryStays */
     u8 field_0x10e83[0x1];                   /* 0x10E83: padding */
-    s16 flashCount[FLASH_MAX];               /* 0x10E84: number of flashes of flash[], FLASH_ENDLESS */
+    s16 flashCount[FLASH_MAX];               /* 0x10E84: changes of colour left in flash[], two for each flash; or FLASH_ENDLESS */
     u8 flashState[FLASH_MAX];                /* 0x10E92: FLASH_STATE */
     cShake shake;                            /* 0x10EA0: of the title */
     cShake field_0x10f20;                    /* 0x10F20: not used */

@@ -223,7 +223,7 @@ SS_W_DATA weapon_select_poly_data[] = {
     { SS_POLY_END, 255, 255, 255, 0, 11, 0 }
 };
 
-/* The positions in the lists of the items (12), the weapons (6) and the techniques (8): targetX, targetY, speedX,
+/* The positions in the lists of the items (12), the weapons (6) and the special attacks (8): targetX, targetY, speedX,
    addX, speedY, addY. Only the positions are used, for the cursors. */
 SSMoveData ws_type04_speed_data[] = {
     { 557.0f, 125.0f, -36.0f, -4.0f, 0.0f, 0.0f },
@@ -443,7 +443,7 @@ u16 ws_PLMemberData[][13] = {
     { 1060, 1061, 1062, 1063, 1064, 1065, 1066, 1067, 1068, 1069, 65535, 0, 0 }
 };
 
-/* The positions of the tick at the equipped weapon, items and techniques */
+/* The positions of the tick at the equipped weapon, items and special attacks */
 SS_XY EquipmentIcon_PosData[] = {
     { 607.0f, 157.0f },
     { 730.0f, 157.0f },

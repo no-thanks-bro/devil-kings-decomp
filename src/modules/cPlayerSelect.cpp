@@ -33,10 +33,10 @@ enum
 {
     FILE_PLAYER_SELECT_ID = 0x125,
     FILE_FREE_SELECT_ID = 0x127,
-    FILE_PL_PICTURE = 0x153, /* the big picture that both files name; ControlAsyncLoad() loads the right one instead */
+    FILE_PL_PICTURE = 0x153, /* the large image that both files name; ControlAsyncLoad() loads the right one instead */
     FILE_MSG_TOP = 0x4B0,
     FILE_MSG_FONT = 0x4B4,
-    EFFECT_PL = 0x4BA,       /* on the big picture when the character changes */
+    EFFECT_PL = 0x4BA,       /* on the large image when the character changes */
     MSG_DIFFICULTY_NONE = 20, /* "Undecided"; the texts before it are the armies of the characters */
     MSG_DIFFICULTY = 21       /* "Easy", the others follow */
 };
@@ -44,7 +44,7 @@ enum
 /* The indices of some parts in work[] */
 enum
 {
-    WORK_ICON = 5,        /* the small pictures of the characters around the cursor */
+    WORK_ICON = 5,        /* the small images of the characters around the cursor */
     WORK_ICON_NUM = 8,
     WORK_FREE_ICON = 7,
     WORK_FREE_ICON_NUM = 7,
@@ -57,7 +57,7 @@ enum
     WORK_FREE_DOWN = 21,
     WORK_FREE_PL_NAME = 22, /* one for each character */
     WORK_GAUGE = 32,      /* 3: the bars for health, attack and defence of the character alone */
-    WORK_FREE_PICTURE = 38, /* the big picture of the character */
+    WORK_FREE_PICTURE = 38, /* the large image of the character */
     WORK_FREE_PL_CURSOR = 39, /* the frame around the character */
     WORK_LEFT = 42,       /* like WORK_FREE_UP */
     WORK_RIGHT = 43,
@@ -100,7 +100,7 @@ enum
 /* The textures in the files of the story mode and of the free mode */
 enum
 {
-    TEX_ICON = 6,         /* the small pictures, one for each character */
+    TEX_ICON = 6,         /* the small images, one for each character */
     TEX_FREE_ICON = 2,
     TEX_STAGE_NAME = 21,
     TEX_NUMBER = 24,
@@ -135,8 +135,8 @@ s8 control_battle_counter = 0;
 
 int test_no;
 int test_max_no;
-u8 disp_whole;         /* the big picture of the character is shown */
-u8 complete_whole[23]; /* the big picture of the character is loaded */
+u8 disp_whole;         /* the large image of the character is shown */
+u8 complete_whole[23]; /* the large image of the character is loaded */
 
 cPlayerSelect::cPlayerSelect()
     : step(STEP_INIT), isStopEvent(0)
@@ -198,7 +198,7 @@ int cPlayerSelect::execute()
         work[WORK_GAUGE + i].w = gauge[i]; \
     }
 
-/* Builds the screen, then waits for the first three big pictures. */
+/* Builds the screen, then waits for the first three large images. */
 void cPlayerSelect::init()
 {
     VEC xywh;
@@ -683,7 +683,8 @@ f32 DiffPartsFPosData[5][2] = {
     { 256.0f, 217.0f }, { 255.0f, 198.0f }, { 256.0f, 237.0f }, { 256.0f, 278.0f }, { 256.0f, 152.0f }
 };
 
-/* The positions of the cursor for two, three and four difficulties in the story mode, which uses PS_YES_NO_CursorData instead */
+/* The positions of the cursor for two, three and four difficulties in the story mode. Never used:
+   select_DIFFICULTY_sub() and SetupDiffParts() take PS_YES_NO_CursorData. */
 f32 PS_Dcursor_PosData[3][4][2] = {
     { { 256.0f, 208.0f }, { 256.0f, 238.0f }, { 0.0f, 0.0f }, { 0.0f, 0.0f } },
     { { 254.0f, 221.0f }, { 254.0f, 256.0f }, { 254.0f, 297.0f }, { 0.0f, 0.0f } },
@@ -697,7 +698,7 @@ f32 PSF_Dcursor_PosData[3][4][2] = {
     { { 256.0f, 202.0f }, { 256.0f, 231.0f }, { 256.0f, 267.0f }, { 256.0f, 293.0f } }
 };
 
-/* The big pictures of the characters */
+/* The large images of the characters */
 PS_LOAD_TEX_DATA PS_load_tex_data[cPlayerSelect::LOAD_MAX] = {
     { 0x152, 4, 0 }, { 0x153, 5, 1 }, { 0x154, 6, 2 }, { 0x155, 7, 3 },
     { 0x156, 8, 4 }, { 0x157, 9, 5 }, { 0x158, 10, 6 }, { 0x159, 11, 7 },
@@ -705,7 +706,7 @@ PS_LOAD_TEX_DATA PS_load_tex_data[cPlayerSelect::LOAD_MAX] = {
     { 0x15E, 16, 12 }, { 0x15F, 17, 13 }, { 0x160, 18, 14 }, { 0x161, 19, 15 }
 };
 
-/* The distance of the effect from the position of the big picture; only the first row is used */
+/* The distance of the effect from the position of the large image; only the first row is used */
 f32 plf_eff_correct_data[GENERAL_MAX][2] = { { 130.0f, 120.0f } };
 f32 pl_eff_correct_data[GENERAL_MAX][2] = { { 130.0f, 120.0f } };
 /* The difficulty of each lot; the last one is that of OMIKUJI_NONE */
@@ -960,7 +961,7 @@ void cPlayerSelect::select_DIFFICULTY_F()
         } \
     }
 
-/* Moves the cursor to another character, and shows the name, the bars and the big picture. */
+/* Moves the cursor to another character, and shows the name, the bars and the large image. */
 void cPlayerSelect::select_PL()
 {
     VEC gauge;
@@ -1555,7 +1556,7 @@ void cPlayerSelect::ss_w_prog_type01(SSWk *wk)
     }
 }
 
-/* The small picture of a character; kind: the distance from the cursor in the row, 0xFF = the one before the cursor.
+/* The small image of a character; kind: the distance from the cursor in the row, 0xFF = the one before the cursor.
    All are dark except the one under the cursor; a character that cannot be chosen yet is invisible. */
 void cPlayerSelect::ss_w_prog_type02(SSWk *wk)
 {
@@ -1781,7 +1782,7 @@ void cPlayerSelect::FadeOut_Alpha(SSWk *wk, f32 alpha)
     poly4FT[wk->polyNo]->SetRgba(rgba);
 }
 
-/* The picture of a stage; kind: its STAGE_PLACE. It is visible only after the stage was cleared, and brightest under the cursor. */
+/* The image of a stage; kind: its STAGE_PLACE. It is visible only after the stage was cleared, and brightest under the cursor. */
 void cPlayerSelect::ss_w_prog_type06(SSWk *wk)
 {
     VEC rgba;
@@ -2119,7 +2120,7 @@ void cPlayerSelect::ss_w_prog_type51(SSWk *wk)
     }
 }
 
-/* Replaces a texture and builds the part again. */
+/* Replaces a texture and builds the part again. Nothing calls it. */
 int cPlayerSelect::Substitution_Tex(u8 no, u32 fileNo, u32 newFileNo)
 {
     SSWk *wk = &work[no];
@@ -2287,8 +2288,8 @@ void cPlayerSelect::SetupDiffCursor1stPos(u8 no)
     }
 }
 
-/* Loads the big pictures of all characters one after the other, starting with the one before the chosen character,
-   and draws the picture of the character under the cursor once it is loaded. */
+/* Loads the large images of all characters one after the other, starting with the one before the chosen character,
+   and draws the image of the character under the cursor once it is loaded. */
 void cPlayerSelect::ControlAsyncLoad()
 {
     enum
@@ -2450,7 +2451,7 @@ void cPlayerSelect::BlackOut()
     Draw_Poly_2d(pos, blackOut.alpha << 24);
 }
 
-/* Plays an effect on the big picture of a character. */
+/* Plays an effect on the large image of a character. */
 void cPlayerSelect::SetupEffect(SSWk *wk, u32 no, s8 priority, u8)
 {
     VEC pos;

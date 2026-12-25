@@ -32,7 +32,7 @@
 enum
 {
     FILE_STAGE_SELECT_ID = 0x123,
-    FILE_PL_PICTURE = 0x153, /* the picture of LORD_MASAMUNE, which the file of the screen names; the files of the
+    FILE_PL_PICTURE = 0x153, /* the image of LORD_MASAMUNE, which the file of the screen names; the files of the
                                 other characters follow the same order */
     FILE_TITLE = 0x24D,      /* the title of the first stage: ControlAsyncLoad() loads the right one */
     FILE_MSG_TOP = 0x4AB,
@@ -51,7 +51,7 @@ enum
     EFFECT_AURA_ODA = 0x4E4,
     EFFECT_CONQUEST = 0x4E5,
     EFFECT_CONQUEST_END = 0x4E6,
-    /* The texts over the map. Those of the battles between lords of the CPU: MSG_LORD_MAX texts for each attacker,
+    /* The texts over the map. Those of the battles between AI lords: MSG_LORD_MAX texts for each attacker,
        one for each defender. The first ones are like "Lark's army has invaded Azure Dragon's territory." */
     MSG_LORD_MAX = 15,
     MSG_CPU_BATTLE_END = 210, /* "Azure Dragon defeated." */
@@ -74,7 +74,7 @@ enum
 /* Textures in the file */
 enum
 {
-    TEX_PANEL = 9, /* the picture of each STAGE_PLACE */
+    TEX_PANEL = 9, /* the image of each STAGE_PLACE */
     TEX_NUMBER = 61
 };
 
@@ -640,7 +640,7 @@ void cStageSelect::main()
     move();
 }
 
-/* Back from a battle: the territories that the player has won change their colour, then the next battle of the CPU is looked for. */
+/* Back from a battle: the territories that the player has won change their colour, then the next battle between AI lords is looked for. */
 void cStageSelect::after_result_main()
 {
     s16 i;
@@ -759,7 +759,7 @@ void cStageSelect::after_result_main()
                     subStep++;
             }
             break;
-        case RESULT_NEXT: /* chooses what follows: a battle of the CPU, an attack on the player, or the player's choice */
+        case RESULT_NEXT: /* chooses what follows: a battle between AI lords, an attack on the player, or the player's choice */
             for (i = 0; i < GENERAL_MAX; i++)
                 generalBackup[i] = SELECT_PLAYER.general[i];
             for (i = 0; i < COUNTRY_MAX; i++)
@@ -793,7 +793,7 @@ void cStageSelect::after_result_main()
     move_ss_work();
 }
 
-/* The player has defended his territories: the fire goes out, then the next battle of the CPU is looked for. */
+/* The player has defended his territories: the fire goes out, then the next battle between AI lords is looked for. */
 void cStageSelect::after_defence_main()
 {
     s16 i;
@@ -858,7 +858,7 @@ void cStageSelect::after_defence_main()
                     subStep++;
             }
             break;
-        case DEFENDED_NEXT: /* chooses what follows: a battle of the CPU, an attack on the player, or the player's choice */
+        case DEFENDED_NEXT: /* chooses what follows: a battle between AI lords, an attack on the player, or the player's choice */
             for (i = 0; i < GENERAL_MAX; i++)
                 generalBackup[i] = SELECT_PLAYER.general[i];
             for (i = 0; i < COUNTRY_MAX; i++)
@@ -1216,7 +1216,7 @@ void cStageSelect::honnouji_main()
     move_ss_work();
 }
 
-/* One lord of the CPU attacks another one and takes his territories; then the next battle is looked for. */
+/* One AI lord attacks another one and takes his territories; then the next battle is looked for. */
 void cStageSelect::cpu_battle_main()
 {
     s16 i;
@@ -1825,7 +1825,8 @@ int cStageSelect::research_battle_country(u8 rank, u32 countryFlag, u8 isAnywher
     return 0xFF;
 }
 
-/* The results of the last search for an attack of the CPU */
+/* Of the last AI attack that setup_CPU_battle() looked for: the territories that can be attacked (bit mask), and the
+   chosen one. Nothing reads them. */
 u32 next_c;
 u32 battle_c;
 
@@ -2773,7 +2774,7 @@ void cStageSelect::ss_w_prog_type05(SSWk *wk)
     }
 }
 
-/* The panel of a lord with a picture of the stage; kind: its index in the row. The first panel is bright, the others
+/* The panel of a lord with an image of the stage; kind: its index in the row. The first panel is bright, the others
    are dark; they change places when the player turns the row. */
 void cStageSelect::ss_w_prog_type06(SSWk *wk)
 {
@@ -3619,7 +3620,7 @@ int cStageSelect::Substitution_Tex(u8 no, u32 fileNo, u32 newFileNo)
     return 1;
 }
 
-/* Returns 1 when the lords of the CPU go on with their battles: more lords are left than the course of the war wants,
+/* Returns 1 when the AI lords go on with their battles: more lords are left than the course of the war wants,
    or more are next to the player than there are panels. */
 int cStageSelect::judge_CPU_battle()
 {
@@ -4039,7 +4040,7 @@ void cStageSelect::Warning_SE()
     }
 }
 
-/* Until a battle of the CPU has been shown, the map keeps the old owners of the territories. This stores the new state, */
+/* Until a battle between AI lords has been shown, the map keeps the old owners of the territories. This stores the new state, */
 void cStageSelect::BackupCPUbattleControlStatus()
 {
     for (s16 i = 0; i < GENERAL_MAX; i++)

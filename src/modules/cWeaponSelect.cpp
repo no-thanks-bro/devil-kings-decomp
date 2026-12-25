@@ -1,4 +1,4 @@
-/* The weapon select screen before a battle. The player chooses two techniques, a weapon and three items ("Prepare"), then starts
+/* The weapon select screen before a battle. The player chooses two special attacks, a weapon and three items ("Prepare"), then starts
    the battle ("Engage"). In the story mode a movie can follow before the battle. */
 #include "cWeaponSelect.h"
 #include "cObj.h"
@@ -91,7 +91,7 @@ enum
 /* The numbers of the files */
 enum
 {
-    FILE_TECH_MOVIE = 0x20,  /* pl00_00.sfd, the first movie of a technique: six for each character */
+    FILE_TECH_MOVIE = 0x20,  /* pl00_00.sfd, the first movie of a special attack: six for each character */
     FILE_WEAPON_SELECT_ID = 0x129,
     /* The next textures are named in the file of the screen; init() loads those of the character and the stage instead. */
     TEX_WEAPON = 0x1EA,      /* the weapons of LORD_MASAMUNE, the file before it those of LORD_TOSHIIE */
@@ -133,10 +133,10 @@ u32 WS_MenuLetterData00[] = { MSG_MENU_EQUIP, MSG_MENU_START };
 
 u32 WS_MenuLetterData01[] = { MSG_EQUIP_TECH, MSG_EQUIP_WEAPON, MSG_EQUIP_ITEM };
 
-/* The other technique or weapon in the same line of the list, for each index */
+/* The other special attack or weapon in the same line of the list, for each index */
 s8 WS_SelectTechCursorData[] = { 1, 0, 3, 2, 5, 4, 7, 6 };
 
-/* The positions of the cursor at the two technique slots */
+/* The positions of the cursor at the two special attack slots */
 SS_XY WS_Menu2CursorData[] = {
     { 168.0f, 144.0f }, { 168.0f, 170.0f },
 };
@@ -195,7 +195,7 @@ u8 WS_type07_FaceUVData[][2] = {
     { 0, 6 }, { 1, 6 }, { 2, 6 },
 };
 
-/* The names of the techniques of a character; the last image is empty */
+/* The names of the special attacks of a character; the last image is empty */
 u8 WS_type07_TechUVData[][2] = {
     { 0, 0 }, { 1, 0 },
     { 0, 1 }, { 1, 1 },
@@ -203,7 +203,7 @@ u8 WS_type07_TechUVData[][2] = {
     { 0, 3 },
 };
 
-/* The index of a technique in the images, texts and movies, for each character in the order of learning */
+/* The index of a special attack in the images, texts and movies, for each character in the order of learning */
 u8 WS_type07_TechUVConvertData[][6] = {
     { 0, 0, 0, 0, 0, 0 },
     { 0, 1, 2, 4, 0, 0 },
@@ -268,7 +268,7 @@ f32 ws_eff_correct_data[][2] = {
     { 18.0f, 126.0f }, { 19.0f, 356.0f }, { 26.0f, 170.0f }, { 26.0f, 234.0f }, { 26.0f, 302.0f },
 };
 
-/* The techniques that each character has at the start */
+/* The special attacks that each character has at the start */
 u8 Tech1stData[][2] = {
     { 0, 1 }, { 0, 1 }, { 0, 1 }, { 0, 1 }, { 0, 1 }, { 0, 1 }, { 0, 1 },
     { 0, 1 }, { 0, 1 }, { 0, 1 }, { 0, 1 }, { 0, 1 }, { 0, 1 }, { 0, 1 },
@@ -353,7 +353,7 @@ void cWeaponSelect::init()
         Game.weaponData[Game.selectPlayerNo][i].level = level;
     }
     PlCtrl.set_wepBaseData_ID(Game.selectPlayerNo, Game.weaponData[Game.selectPlayerNo]);
-    /* The techniques that the level of the character gives */
+    /* The special attacks that the level of the character gives */
     for (i = 0; i < Game.levelData[Game.selectPlayerNo][SELECT_PLAYER.level].ryuhaNum; i++)
         SELECT_PLAYER.hasRyuha[i] = 1;
     top = work;
@@ -636,6 +636,7 @@ void cWeaponSelect::move()
             resumeEffectID(EFFECT_CURSOR, MENU_EQUIP);
             cursorEffectNo = MENU_EQUIP;
             SndSE.seReq2D(Game.get_core0BankNo(), SE_CANCEL, 0);
+            /* the end of the function comes here already, without the gauges */
             move_ss_work();
             for (i = 0; i < MSG_MAX; i++) {
                 if (msg[i].use == 1) {
@@ -956,7 +957,7 @@ void cWeaponSelect::select_MENU()
     }
 }
 
-/* The equipment menu: techniques, weapon or items. */
+/* The equipment menu: special attacks, weapon or items. */
 void cWeaponSelect::select_MENU3()
 {
     s16 i;
@@ -993,7 +994,7 @@ void cWeaponSelect::select_MENU3()
     SndSE.seReq2D(Game.get_core0BankNo(), SE_CURSOR, 0);
 }
 
-/* The techniques: first the slot, then the technique for it. Circle shows the technique as a movie, square empties
+/* The special attacks: first the slot, then the special attack for it. Circle shows the special attack as a movie, square empties
    the slot. */
 void cWeaponSelect::select_TECH()
 {
@@ -1064,7 +1065,7 @@ void cWeaponSelect::select_TECH()
             return;
         }
         break;
-    case CHOICE_DETAIL: /* chooses the technique for the slot */
+    case CHOICE_DETAIL: /* chooses the special attack for the slot */
         if (pad.trg & SCE_PADRright) {
             if (SELECT_PLAYER.hasRyuha[techNo]) {
                 movieWk.request = 1;
@@ -1086,7 +1087,7 @@ void cWeaponSelect::select_TECH()
                         work[WORK_TECH_CHECK + techSlot].action = SS_ON;
                         work[WORK_TECH_CHECK + techSlot].timer = 0;
                         SndSE.seReq2D(Game.get_core0BankNo(), SE_EQUIP, 0);
-                        goto leave_list; /* the technique is equipped: back to the slots, as with triangle */
+                        goto leave_list; /* the special attack is equipped: back to the slots, as with triangle */
                     } else {
                         SndSE.seReq2D(Game.get_core0BankNo(), SE_NG, 0);
                     }
@@ -1276,7 +1277,7 @@ void cWeaponSelect::select_WEAPON()
             break;
         case SCE_PADLleft:
         case SCE_PADLright:
-            if (WS_SelectTechCursorData[weaponCursor] < PL_WEAPON_MAX) /* the table of the techniques; always true here */
+            if (WS_SelectTechCursorData[weaponCursor] < PL_WEAPON_MAX) /* the table of the special attacks; always true here */
                 weaponCursor = WS_SelectWeaponCursorData[weaponCursor];
             break;
         default:
@@ -2459,6 +2460,7 @@ void cWeaponSelect::ss_w_prog_type02(SSWk *wk)
     }
 }
 
+/* Changes the size of a part towards its target. Returns 0 when it is reached. */
 int cWeaponSelect::move_widthXY(SSWk *wk)
 {
     u8 rest = 2;
@@ -2666,7 +2668,7 @@ void cWeaponSelect::ss_w_prog_type04(SSWk *wk)
     }
 }
 
-/* The tick in the lists, at the equipped items, weapon and techniques. */
+/* The tick in the lists, at the equipped items, weapon and special attacks. */
 void cWeaponSelect::ss_w_prog_type05(SSWk *wk)
 {
     int item;
@@ -2703,7 +2705,7 @@ void cWeaponSelect::ss_w_prog_type05(SSWk *wk)
                 wk->pos.x = EquipmentIcon_PosData[SELECT_PLAYER.wepNo].x;
                 wk->pos.y = EquipmentIcon_PosData[SELECT_PLAYER.wepNo].y;
                 break;
-            case 4: /* the techniques */
+            case 4: /* the special attacks */
                 wk->pos.x = TECH_EquipmentIcon_PosData[SELECT_PLAYER.ryuha[0]].x;
                 wk->pos.y = TECH_EquipmentIcon_PosData[SELECT_PLAYER.ryuha[0]].y;
                 break;
@@ -2720,7 +2722,7 @@ void cWeaponSelect::ss_w_prog_type05(SSWk *wk)
     }
 }
 
-/* The picture of a weapon in the list. */
+/* The image of a weapon in the list. */
 void cWeaponSelect::ss_w_prog_type06(SSWk *wk)
 {
     VEC xywh; /* not used */
@@ -2746,7 +2748,7 @@ void cWeaponSelect::ss_w_prog_type06(SSWk *wk)
     }
 }
 
-/* The name of the character, and the names of the techniques in the list. */
+/* The name of the character, and the names of the special attacks in the list. */
 void cWeaponSelect::ss_w_prog_type07(SSWk *wk)
 {
     VEC uv;
@@ -2788,7 +2790,7 @@ void cWeaponSelect::ss_w_prog_type07(SSWk *wk)
             u = WS_type07_FaceUVData[no][0];
             v = WS_type07_FaceUVData[no][1];
             break;
-        case 0: /* the techniques */
+        case 0: /* the special attacks */
         case 1:
         case 2:
         case 3:
@@ -2813,7 +2815,7 @@ void cWeaponSelect::ss_w_prog_type07(SSWk *wk)
     }
 }
 
-/* An image out of a texture with several: the equipped weapon and techniques, the signs of the elements, the name of the enemy general. */
+/* An image out of a texture with several: the equipped weapon and special attacks, the signs of the elements, the name of the enemy general. */
 void cWeaponSelect::ss_w_prog_type08(SSWk *wk)
 {
     VEC uv;
@@ -2900,7 +2902,7 @@ void cWeaponSelect::ss_w_prog_type08(SSWk *wk)
                     u = WS_type08_EMNameUVData[SELECT_PLAYER.lastLord[Game.mode]][0];
                     v = WS_type08_EMNameUVData[SELECT_PLAYER.lastLord[Game.mode]][1];
                     break;
-                case 11: /* the equipped techniques */
+                case 11: /* the equipped special attacks */
                     no = WS_type07_TechUVConvertData[Game.selectPlayerNo][SELECT_PLAYER.ryuha[0]];
                     u = WS_type07_TechUVData[no][0];
                     v = WS_type07_TechUVData[no][1];
@@ -2925,7 +2927,7 @@ void cWeaponSelect::ss_w_prog_type08(SSWk *wk)
     }
 }
 
-/* The picture of an item in the list, dark for an item that the player does not have. */
+/* The image of an item in the list, dark for an item that the player does not have. */
 void cWeaponSelect::ss_w_prog_type09(SSWk *wk)
 {
     static u32 texNo;
@@ -2993,7 +2995,7 @@ void cWeaponSelect::ss_w_prog_type09(SSWk *wk)
     }
 }
 
-/* The picture of an equipped item. */
+/* The image of an equipped item. */
 void cWeaponSelect::ss_w_prog_type10(SSWk *wk)
 {
     static u32 texNo;
@@ -3029,7 +3031,7 @@ hide:
                 wk->action = SS_OFF;
                 item = SELECT_PLAYER.item[wk->kind];
                 if (item == ITEM_NONE)
-                    goto hide; /* an empty slot has no picture: hides it, as SS_OFF */
+                    goto hide; /* an empty slot has no image: hides it, as SS_OFF */
                 texNo = ws_ItemTexData[item / 4];
                 item %= 4;
                 ss_w_get_UV(wk, uv);
@@ -3791,7 +3793,7 @@ void cWeaponSelect::SetupEffectAllOff()
         hideEffectID(EFFECT_CURSOR, i);
 }
 
-/* Gives the character the two techniques of the start. */
+/* Gives the character the two special attacks of the start. */
 void cWeaponSelect::Setup_1stTech(u16)
 {
     s16 i;

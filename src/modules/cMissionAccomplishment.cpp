@@ -127,7 +127,7 @@ u8 MA_type07_FaceUVData[][2] = {
     { 0, 10 }, { 1, 10 }, { 0, 11 }, { 1, 11 },
 };
 
-/* The same for the techniques; the last one: not learned yet */
+/* The same for the special attacks; the last one: not learned yet */
 u8 MA_type07_TechUVData[7][2] = {
     { 0, 0 }, { 1, 0 }, { 2, 0 }, { 3, 0 },
     { 0, 1 }, { 1, 1 }, { 2, 1 },
@@ -1712,7 +1712,7 @@ void cMissionAccomplishment::ss_w_prog_type06(SSWk *wk)
     }
 }
 
-/* The face of the character and the techniques. No part has this type. */
+/* The face of the character and the special attacks. No part has this type. */
 void cMissionAccomplishment::ss_w_prog_type07(SSWk *wk)
 {
     VEC uv;
@@ -1812,7 +1812,7 @@ void cMissionAccomplishment::ss_w_prog_type08(SSWk *wk)
         if (--wk->timer <= 0) {
             wk->step++;
             wk->request = 0;
-            wk->add.x = wk->w;
+            wk->add.x = wk->w; /* its full size, from here on */
             wk->add.y = wk->h;
             data = ma_type08_data[0];
             rate = *data++;
@@ -1894,7 +1894,7 @@ void cMissionAccomplishment::ss_w_prog_type08(SSWk *wk)
     }
 }
 
-/* Returns 0 when the part has its size. */
+/* Changes the size of a part towards its target. Returns 0 when it is reached. */
 int cMissionAccomplishment::move_widthXY(SSWk *wk)
 {
     u8 rest = 2;

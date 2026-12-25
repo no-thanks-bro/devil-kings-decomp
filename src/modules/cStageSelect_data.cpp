@@ -705,7 +705,7 @@ int ConvertOriginalStageData[] = {
     0x2000, 0x4000, 0x40, 0x80, 0x2, 0x8, 0x800, 0x40, 0x1000, 0x100, 0x0
 };
 
-/* The STAGE_PLACE whose picture is on the panel of each lord; the last two are PANEL_LORD_HONNOUJI_A and _B */
+/* The STAGE_PLACE whose image is on the panel of each lord; the last two are PANEL_LORD_HONNOUJI_A and _B */
 u8 convert_stage_photo_data[] = {
     7, 2, 0, 9, 0, 4, 1, 0, 0, 0, 10,
     13, 14, 0, 0, 0, 3, 11, 6, 12, 8, 9,
@@ -743,7 +743,7 @@ int convert_last_result_stage_data[] = {
     8, 15, 4, 7, 14, 5, 17, 16, 0
 };
 
-/* The index of the picture and of the name of each lord, counted from cStageSelect::WORK_LORD and WORK_LORD_NAME */
+/* The index of the image and of the name of each lord, counted from cStageSelect::WORK_LORD and WORK_LORD_NAME */
 u8 convert_EMID_to_name_data[] = {
     6, 2, 0, 8, 0, 4, 1, 0, 0, 0, 9,
     12, 13, 0, 0, 0, 3, 10, 5, 11, 7, 0

@@ -210,7 +210,7 @@ public:
     u8 field_0xee9c[2];               /* 0xEE9C: not used */
     u8 generalRank[22];               /* 0xEE9E: a new ranking by strength, see SetupCPURanking() */
     JOY_WORK pad;                     /* 0xEEB4 */
-    s16 clearStageNum;                /* 0xEF08: number of bits set in clearStage, see Reserch_ClearStageNum() */
+    s16 clearStageNum;                /* 0xEF08: number of cleared stages without "Border Patrol", see Reserch_ClearStageNum() */
     u16 cursorPad;                    /* 0xEF0A: the button that last moved the cursor */
     s16 cursor;                       /* 0xEF0C: 0 to CURSOR_MAX - 1 */
     u16 plNo;                         /* 0xEF0E: the character under the cursor */
@@ -222,7 +222,7 @@ public:
     int dispPlNo;                     /* 0xEF4C: the character whose large image is drawn */
     s16 loadCount;                    /* 0xEF50: the same number as loadNum */
     u8 isStopEvent;                   /* 0xEF52: 1 = an event stream is stopped too at the end */
-    SSWk loadWk;                      /* 0xEF60: only its steps are used */
+    SSWk loadWk;                      /* 0xEF60: only its steps and request are used */
     cAsyncLoadRTManager asyncLoad;    /* 0xF040 */
     u8 field_0xf388[0x98];            /* 0xF388: not used */
     int stageMask;                    /* 0xF420: bit mask of the stages that can be selected */
