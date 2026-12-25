@@ -1,3 +1,4 @@
+#include "cObj.h"
 #include "cGame.h"
 #include "cADX.h"
 #include "cBootPadCheck.h"
@@ -5,6 +6,7 @@
 #include "cCaptureManager.h"
 #include "cDLLManager.h"
 #include "cEffSys.h"
+#include "cEmCtrl.h"
 #include "cFilter.h"
 #include "cGallery.h"
 #include "cIdDrawManager.h"
@@ -42,7 +44,6 @@
 #include "main.h"
 #include "mc.h"
 #include "trans.h"
-#include "include_asm.h"
 
 #define SOURCE_FILE "D:/muhon/prog/cGame.cpp"
 
@@ -72,12 +73,41 @@ enum
     GALLERY_MOVIE_MAX = 29
 };
 
-extern MUSIC_GALLERY_CONVERT MusicGalleryConvertData[52];
-extern u8 MovieGalleryConvertData[40];
-extern u32 MovieGalleryCode[GALLERY_MOVIE_MAX];
-extern s8 PlusParmeterData[];
-extern u16 ConvertPLIData[];
-extern u16 ConvertPLIData2[];
+MUSIC_GALLERY_CONVERT MusicGalleryConvertData[] = {
+    { 2, 0 }, { 1, 0 }, { 0, 0 }, { 2, 0 }, { 3, 0 }, { 36, 0 },
+    { GALLERY_NONE, 0 }, { GALLERY_NONE, 0 }, { GALLERY_NONE, 0 }, { 13, 1 }, { 16, 1 }, { 17, 1 },
+    { 15, 1 }, { 7, 1 }, { 9, 1 }, { 19, 1 }, { 10, 1 }, { 20, 1 },
+    { 21, 1 }, { GALLERY_NONE, 1 }, { 22, 1 }, { 23, 1 }, { 11, 1 }, { 12, 1 },
+    { 24, 1 }, { 5, 1 }, { 14, 1 }, { GALLERY_NONE, 1 }, { 4, 1 }, { 18, 1 },
+    { GALLERY_NONE, 1 }, { 8, 1 }, { GALLERY_NONE, 1 }, { GALLERY_NONE, 1 }, { 25, 1 }, { 6, 1 },
+    { GALLERY_NONE, 1 }, { GALLERY_NONE, 1 }, { 27, 1 }, { 29, 1 }, { 26, 1 }, { GALLERY_NONE, 1 },
+    { GALLERY_NONE, 1 }, { 30, 1 }, { 31, 1 }, { 32, 1 }, { 28, 1 }, { 33, 1 },
+    { 33, 1 }, { 34, 1 }, { GALLERY_NONE, 1 }
+};
+
+/* The same for the films. */
+u8 MovieGalleryConvertData[] = {
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
+    10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+    20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
+    30, 31, 32, 33, 34, 35, 36, 37, 38, 39
+};
+
+/* The file of each film in the gallery. */
+static u32 MovieGalleryCode[GALLERY_MOVIE_MAX] = {
+    2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+    12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+    22, 23, 24, 25, 26, 27, 28, 29, 30
+};
+
+/* Which value of get_PlEquipUpData() a kind of item adds to */
+s8 PlusParmeterData[] = {cPlCtrl::PLUS_ATTACK, cPlCtrl::PLUS_DEFENCE, cPlCtrl::PLUS_LIFE, cPlCtrl::PLUS_RECOVER};
+
+/* From the order in the menu to the number of the player, and back */
+u16 ConvertPLIData[] = {3, 1, 2, 15, 4, 5, 6, 9, 7, 8, 11, 13};
+u16 ConvertPLIData2[] = {
+    0xFFFF, 1, 2, 0, 4, 5, 6, 8, 9, 7, 0xFFFF, 10, 0xFFFF, 11, 0xFFFF, 3, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF
+};
 
 cGame Game;
 
@@ -795,4 +825,35 @@ u16 cGame::ConvertPLID2(u16 no)
     return ConvertPLIData2[no];
 }
 
-INCLUDE_ASM(get_ryuhaNo__5cGameUc);
+int cGame::get_ryuhaNo(u8 no)
+{
+    const u8 ryuhaTbl[22][RYUHA_MAX] = {
+        { 0, 1, 2, 3, 4, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
+        { 0, 1, 2, 4, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
+        { 0, 1, 2, 3, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
+        { 1, 2, 3, 5, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
+        { 0, 1, 2, 4, 5, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
+        { 2, 1, 3, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
+        { 0, 1, 3, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
+        { 1, 2, 3, 4, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
+        { 0, 1, 3, 4, 5, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
+        { 1, 2, 3, 4, 5, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
+        { 0, 1, 2, 3, 4, 5, 0xFF, 0xFF, 0xFF, 0xFF },
+        { 1, 2, 3, 4, 5, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
+        { 0, 1, 2, 3, 4, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
+        { 0, 1, 2, 3, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
+        { 0, 1, 2, 3, 4, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
+        { 0, 1, 2, 3, 4, 5, 0xFF, 0xFF, 0xFF, 0xFF },
+        { 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
+        { 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
+        { 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
+        { 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
+        { 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
+        { 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF }
+    };
+    int ryuha = data.player[selectPlayerNo].ryuha[no];
+
+    if ((u8)ryuha == RYUHA_NONE)
+        return ryuha;
+    return ryuhaTbl[selectPlayerNo][ryuha];
+}
