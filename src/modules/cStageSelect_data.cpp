@@ -31,8 +31,8 @@ SSPolyData stage_select_poly_data[] = {
     { SS_POLY_4FT, 6, 4, 0, 24, 1, 0 },
     { SS_POLY_4FT, 0, 0, 0, 25, 0, 0 },
     { SS_POLY_4FT, 0, 0, 0, 26, 0, 0 },
-    { SS_POLY_4FT, 1, 99, 0, 89, 1, 0 },
-    { SS_POLY_4FT, 1, 99, 0, 90, 1, 0 },
+    { SS_POLY_4FT, 1, cStageSelect::KIND_ARROW, 0, 89, 1, 0 },
+    { SS_POLY_4FT, 1, cStageSelect::KIND_ARROW, 0, 90, 1, 0 },
     { SS_POLY_4FT, 1, 0, 0, 54, 0, 0 },
     { SS_POLY_4FT, 1, 0, 0, 55, 0, 0 },
     { SS_POLY_4FT, 1, 0, 0, 56, 0, 0 },
@@ -123,7 +123,7 @@ SSPolyData stage_select_poly_data[] = {
     { SS_POLY_4FT, 9, 12, 0, 163, 0, 0 },
     { SS_POLY_4FT, 9, 13, 0, 164, 0, 0 },
     { SS_POLY_4FT, 9, 14, 0, 165, 0, 0 },
-    { SS_POLY_4FT, 1, 98, 0, 166, 0, 0 },
+    { SS_POLY_4FT, 1, cStageSelect::KIND_HOMELAND, 0, 166, 0, 0 },
     { SS_POLY_4FT, 0, 0, 0, 133, 2, 0 },
     { SS_POLY_4FT, 4, 0, 0, 134, 0, 0 },
     { SS_POLY_4FT, 1, 0, 0, 132, 1, 0 },
@@ -698,7 +698,7 @@ GENERAL_INIT_DATA general_init_data[][GENERAL_MAX] = {
     }
 };
 
-/* GUESS: the stages of each lord, as bits. Nothing reads it. */
+/* The country that each lord has at the start, as a bit. Nothing reads it. */
 int ConvertOriginalStageData[] = {
     0x80, 0x4, 0x10, 0x200, 0x200, 0x10, 0x2, 0x200, 0x1, 0x10, 0x400,
     0x2000, 0x4000, 0x40, 0x80, 0x2, 0x8, 0x800, 0x40, 0x1000, 0x100, 0x0
@@ -747,10 +747,13 @@ u8 convert_EMID_to_name_data[] = {
     12, 13, 0, 0, 0, 3, 10, 5, 11, 7, 0
 };
 
-/* GUESS: the lord whom each one belongs to. Nothing reads it. */
+/* The lord whom each one serves, or he himself. Nothing reads it. */
 u8 convert_boss_number_data[] = {
-    3, 1, 5, 3, 3, 5, 6, 3, 8, 5, 3,
-    11, 12, 13, 3, 6, 16, 17, 18, 19, 20, 0
+    LORD_NOBUNAGA, LORD_MASAMUNE, LORD_SHINGEN, LORD_NOBUNAGA, LORD_NOBUNAGA,
+    LORD_SHINGEN, LORD_KENSHIN, LORD_NOBUNAGA, LORD_ITSUKI, LORD_SHINGEN,
+    LORD_NOBUNAGA, LORD_XAVIER, LORD_SHIMADSU, LORD_TADAKATSU, LORD_NOBUNAGA,
+    LORD_KENSHIN, LORD_HOUJO, LORD_MOURI, LORD_TOKUGAWA, LORD_CHOSOGABE,
+    LORD_IMAGAWA, 0
 };
 
 /* The message about each lord that was beaten */
@@ -1073,7 +1076,8 @@ SSFlashData FlashColorData[] = {
         { { 127.0f, 127.0f, 127.0f, 128.0f }, -2.0f, -0.4f, 10, 2 } } }
 };
 
-/* GUESS: where the fire of a war stands in each country. Nothing reads it, SetupFireEffect() takes MapPointPosData. */
+/* Where the fire of a war stands in each country; what the last two are for is not known. Nothing reads it, SetupFireEffect() takes
+   MapPointPosData. */
 f32 FirePosData[COUNTRY_MAX][4] = {
     { 412.0f, 44.0f, -1.0f, -1.0f },
     { 376.0f, 106.0f, -1.0f, -1.0f },

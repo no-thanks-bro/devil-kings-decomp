@@ -98,6 +98,12 @@ public:
         LORD_PICTURE_MAX = 14,
         STAGE_NAME_MAX = 17
     };
+    /* SSWk::kind of ss_w_prog_type01() */
+    enum
+    {
+        KIND_HOMELAND = 98,
+        KIND_ARROW = 99
+    };
     enum WORK_NO
     {
         WORK_HEAD_STAGE = 2,    /* the headline "Battle Stage" */

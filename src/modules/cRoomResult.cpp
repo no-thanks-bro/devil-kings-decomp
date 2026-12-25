@@ -34,7 +34,7 @@ enum
     TEX_NUMBER = 0x21,
     TEX_OMIKUJI = 0x162,
     TEX_WEAPON = 0x1EA, /* the weapons of each character */
-    TEX_NO_LOAD = 0x24D,
+    TEX_TITLE = 0x24D,  /* the title of a stage, not needed here */
     TEX_STAGE = 0x26C,  /* the name of each stage */
     FILE_MSG = 0x4BE,
     FILE_MSG_REPLACE = 0x4BF,
@@ -313,7 +313,7 @@ void cRoomResult::init()
         if (game->omikujiType != OMIKUJI_NONE)
             loadId.loadReplaceTexture(TEX_OMIKUJI, OmikujiTexData[game->omikujiType], &texManager);
     }
-    loadId.setNoLoadTexture(TEX_NO_LOAD);
+    loadId.setNoLoadTexture(TEX_TITLE);
     loadId.settingTexManager(&texManager, true);
     wk = work;
     for (i = 0; i < WORK_MAX; i++) {
@@ -2113,7 +2113,7 @@ void cRoomResult::ss_w_prog_type05(SSWk *wk)
                 wk->addW = *data++;
                 wk->addH = *data++;
             } else {
-                wk->subStep = 99;
+                wk->subStep = SS_STEP_END;
             }
         }
         break;

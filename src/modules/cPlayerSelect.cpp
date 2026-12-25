@@ -1005,6 +1005,7 @@ void cPlayerSelect::select_PLF()
     }
 }
 
+/* The stages stand in five rows of four; the first two places of the first row are empty. */
 void cPlayerSelect::select_STAGE()
 {
     if (clearStageNum >= 2) {

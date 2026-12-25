@@ -2225,7 +2225,7 @@ void cStageSelect::ss_w_prog_type00(SSWk *wk)
     }
 }
 
-/* Is shown and hidden; the kind 98 goes to the place of the player's country, the kind 99 is there only for a while. */
+/* Is shown and hidden; KIND_HOMELAND goes to the place of the player's country, KIND_ARROW is there only for a while. */
 void cStageSelect::ss_w_prog_type01(SSWk *wk)
 {
     switch (wk->step) {
@@ -2234,7 +2234,7 @@ void cStageSelect::ss_w_prog_type01(SSWk *wk)
             wk->timer--;
             if (wk->timer <= 0) {
                 wk->step++;
-                if (wk->kind == 98) {
+                if (wk->kind == KIND_HOMELAND) {
                     SSWk *place = &work[WORK_COUNTRY_LIGHT + convert_stage_name_data[Game.selectPlayerNo]];
                     wk->pos = place->pos;
                 }
@@ -2242,7 +2242,7 @@ void cStageSelect::ss_w_prog_type01(SSWk *wk)
         }
         break;
     case SS_STEP_ON:
-        if (wk->kind == 99) {
+        if (wk->kind == KIND_ARROW) {
             wk->timer--;
             if (wk->timer <= 0)
                 wk->action = SS_OFF;

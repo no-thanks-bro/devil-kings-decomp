@@ -1584,7 +1584,7 @@ void cMissionAccomplishment::ss_w_prog_type08(SSWk *wk)
                 wk->addW = *data++;
                 wk->addH = *data++;
             } else {
-                wk->subStep = 99;
+                wk->subStep = SS_STEP_END;
             }
         }
         break;
