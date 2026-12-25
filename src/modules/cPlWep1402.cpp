@@ -35,7 +35,7 @@ void cPlWep1402::Initialize()
     attachParent(parentPl, 13);
     attackNum = 0;
     keep_AttackTbl(0);
-    attackPosScaleType = 0;
+    attackPosScaleType = cPl::ATTACK_POS_SCALE_TYPE_L;
     zanzouEffCallPartsNum = 1;
 }
 

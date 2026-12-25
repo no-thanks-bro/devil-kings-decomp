@@ -27,21 +27,21 @@ void cPlWep0600::Initialize()
     attachParent(parentPl, 8);
     attackNum = 1;
     keep_AttackTbl(1);
-    attackPosScaleType = 0;
+    attackPosScaleType = cPl::ATTACK_POS_SCALE_TYPE_L;
     setAttackTbl(this, 0, 0, 10.0f, 0.0f, 8.0f, 10.0f);
     zanzouEffCallPartsNum = 1;
     zanzouEff[0][0].partsNo = 0;
     zanzouEff[0][0].effNo = 0x3C;
     zanzouEff[1][0].partsNo = 0;
     zanzouEff[1][0].effNo = 0x3C;
-    wepAtkSeNo[0][0] = 0;
-    wepAtkSeNo[0][1] = 1;
-    wepAtkSeNo[0][2] = 2;
-    wepAtkSeNo[0][3] = 3;
-    wepAtkSeNo[0][4] = 4;
-    wepAtkSeNo[0][5] = 5;
-    wepAtkSeNo[0][6] = 6;
-    wepAtkSeNo[0][7] = 7;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][0] = 0;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][1] = 1;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][2] = 2;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][3] = 3;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][4] = 4;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][5] = 5;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][6] = 6;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][7] = 7;
     hitSe = 0;
 }
 
@@ -87,7 +87,7 @@ void cPlWep0600::attackPosScale(u32 no, VEC &pos, ATK_CK_WORK &work)
         setAttackTbl(this, 0, 0, 10.0f, 0.0f, 8.0f, 10.0f);
         break;
     case cPl::ATTACK_POS_SCALE_TYPE_SP:
-        switch (hide) { /* how far the shot of the super combo reaches */
+        switch (subKind) { /* how far the shot of the super combo reaches */
         case 0:
             setAttackTbl(this, 0, 0, 40.0f, 0.0f, 0.0f, 0.0f);
             break;

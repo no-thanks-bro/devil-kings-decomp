@@ -196,37 +196,37 @@ void cPl02::CreateWeapon()
         get_pPlWep()[0] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id0, level));
         plWep[0]->zanzouOn = 1;
         plWep[0]->wepNo = 0;
-        plWep[0]->hide = 0;
+        plWep[0]->subKind = 0;
     }
     if (id1 != WEP_NONE) {
         get_pPlWep()[1] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id1, level));
         plWep[1]->zanzouOn = 1;
         plWep[1]->wepNo = 1;
-        plWep[1]->hide = 0;
+        plWep[1]->subKind = 0;
     }
     if (wepKind == 3) {
         get_pPlWep()[2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)EM_ID_WEP3_R, level));
         plWep[2]->wepNo = 2;
-        plWep[2]->hide = 0;
+        plWep[2]->subKind = 0;
         get_pPlWep()[3] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)EM_ID_WEP3_L, level));
         plWep[3]->wepNo = 3;
-        plWep[3]->hide = 0;
+        plWep[3]->subKind = 0;
     }
     if (wepKind == 4) {
         get_pPlWep()[2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)EM_ID_WEP4_R, level));
         plWep[2]->wepNo = 2;
-        plWep[2]->hide = 1;
+        plWep[2]->subKind = 1;
         get_pPlWep()[3] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)EM_ID_WEP4_L, level));
         plWep[3]->wepNo = 3;
-        plWep[3]->hide = 1;
+        plWep[3]->subKind = 1;
     }
     if (wepKind == 5) {
         get_pPlWep()[2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)EM_ID_WEP5_R, level));
         plWep[2]->wepNo = 2;
-        plWep[2]->hide = 1;
+        plWep[2]->subKind = 1;
         get_pPlWep()[3] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)EM_ID_WEP5_L, level));
         plWep[3]->wepNo = 3;
-        plWep[3]->hide = 1;
+        plWep[3]->subKind = 1;
     }
 }
 
@@ -1167,7 +1167,7 @@ void cPl02::r1_spCombo()
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_SP_COMBO_PARTS1, NULL, NULL, getPartsPtr(PL_PARTS_WAIST)->worldMat, plWep[1], 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        Voice.playVoice(get_PlId(), 3, 1, 100);
+        Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO, cVoice::FLAG_WAIT, 100);
         Flg_on(Sys.stopFlag, STOP_ENEMY);
         rno2++;
     case 1:
@@ -1217,7 +1217,7 @@ void cPl02::r1_spCombo()
         if (motFramePassCheck(504.0f) == 1)
             attackStep = 2;
         if (motFramePassCheck(539.0f) == 1)
-            Voice.playVoice(get_PlId(), 4, 1, 100);
+            Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO_2, cVoice::FLAG_WAIT, 100);
         if (motFramePassCheck(530.0f) == 1)
             Flg_on(Sys.stopFlag, STOP_ENEMY);
         if (motFramePassCheck(628.0f) == 1)
@@ -1344,7 +1344,7 @@ void cPl02::plEquip_Shingen()
                 effect_sys.emi_set(EFF_SHINGEN, effPos, effAng, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 plSeReq3D(PL_SE_BANK_PL, 10, effPos);
                 u32 voiceNo = GameRnd() % 2 + 0x86;
-                Voice.playVoice(5, voiceNo, 1, 100);
+                Voice.playVoice(5, voiceNo, cVoice::FLAG_WAIT, 100);
             }
             shingenTimer++;
             shingenTimer %= 120;

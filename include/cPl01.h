@@ -14,6 +14,39 @@ enum
 class cPl01 : public cPl
 {
 public:
+    /* His motions (the common ones: PL_MOT) */
+    enum
+    {
+        MOT_L_ATTACK_JUMP = 50, /* three of them */
+        MOT_H_ATTACK_JUMP = 71,
+        MOT_H_ATTACK_JUMP_LOOP = 72,
+        MOT_H_ATTACK_JUMP_LAND = 74,
+        MOT_SP_COMBO = 110,
+        MOT_RYUHA0 = 130,
+        MOT_RYUHA4 = 140,
+        MOT_RYUHA4_TAME = 141,
+        MOT_RYUHA4_SHOT = 142,
+        MOT_RYUHA4_BEAM = 143,
+        MOT_RYUHA4_END = 144,
+        MOT_ROKU = 150, /* it draws all six swords */
+        MOT_ROKU_WAIT = 151,
+        MOT_ROKU_RENDA = 157,   /* blow after blow with six swords */
+        MOT_ROKU_RENDA_R = 158,
+        MOT_ROKU_RENDA_R_END = 159,
+        MOT_ROKU_RENDA_L = 160,
+        MOT_ROKU_RENDA_L_END = 161,
+        MOT_ROKU_L_ATTACK = 162,
+        MOT_ROKU_L_ATTACK_BACK = 163,
+        MOT_RYUHA1 = 180,
+        MOT_RYUHA1_UP = 181,
+        MOT_RYUHA1_END = 184,
+        MOT_RYUHA2 = 190,
+        MOT_L2_ATTACK = 200,
+        MOT_L2_ATTACK_BACK = 201,
+        MOT_L2_ATTACK_4 = 206,
+        MOT_L2_ATTACK_7 = 212,
+        MOT_L2_ATTACK_8 = 214
+    };
     enum /* ckPlFlagBits */
     {
         CK_PLFLG_BEAM = 0x2,         /* it gathers strength for its beam, or shoots it */
@@ -37,11 +70,11 @@ public:
     virtual void Release();
     virtual void r0_init();
     virtual void plCk();
-    void AttrWepEffSet(u32);
-    void AttrWepEffDel(u32);
+    void AttrWepEffSet(u32 bit);
+    void AttrWepEffDel(u32 bit);
     void roku_check();
     void sp_eff_del();
-    virtual void seqFreeChk(u32);
+    virtual void seqFreeChk(u32 seq);
     virtual void r1_lAttack();
     virtual void r1_lAttackBack();
     virtual void r1_l2Attack();
@@ -56,8 +89,8 @@ public:
     virtual void r1_Attack_ryuha9();
     virtual void r1_spCombo();
     void spEnd();
-    virtual void setDefaultWepAttack(u8);
-    void setWepEffFlagSet(u8);
+    virtual void setDefaultWepAttack(u8 no);
+    void setWepEffFlagSet(u8 on);
     void roku_end_set();
     virtual int cPl01_Keyck_ryuha1_0();
     virtual int cPl01_Keyck_ryuha1_1();

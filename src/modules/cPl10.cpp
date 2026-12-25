@@ -129,7 +129,7 @@ void cPl10::CreateWeapon()
                 get_pPlWep()[j + 2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)EM_ID_WEP_ARMOR, level));
                 plWep[j + 2]->zanzouOn = 0;
                 plWep[j + 2]->wepNo = 0;
-                plWep[j + 2]->hide = j;
+                plWep[j + 2]->subKind = j;
             }
             break;
         }
@@ -286,8 +286,8 @@ void cPl10::AttrWepEffSet(u32 flag)
         break;
     }
     if (on) {
-        effect_sys.emi_set(effNo, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 8, kind, 0, group);
-        effect_sys.emi_set(effNo, NULL, NULL, plWep[1]->getPartsPtr(0)->worldMat, plWep[1], 8, kind, 0, group);
+        effect_sys.emi_set(effNo, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], EFF_CORE_PRIORITY, kind, 0, group);
+        effect_sys.emi_set(effNo, NULL, NULL, plWep[1]->getPartsPtr(0)->worldMat, plWep[1], EFF_CORE_PRIORITY, kind, 0, group);
         ckPlFlagBits |= flag;
     }
 }
@@ -662,7 +662,7 @@ void cPl10::r1_Attack_ryuha2()
 
                 data.mat = plWep[0]->getPartsPtr(0)->worldMat[0];
                 set_plAtkWork(&data.atk, 5.0f, (CPL_ATK_TYPE)get_nowAttackType(), 2, 7);
-                tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_SENBON, this, 0);
+                tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_SENBON, this, PL_PARTS_ROOT);
                 if (tobiNo >= 0 && tobiNo != TOBI_NONE) {
                     TobiCtrl.Tobi_Control(tobiNo, plWep[0]->getPartsPtr(0)->worldMat[0]);
                     TobiCtrl.Tobi_Shot2(tobiNo, data, NULL, 0, NULL);
@@ -686,7 +686,7 @@ void cPl10::r1_Attack_ryuha2()
 
                 data.mat = plWep[1]->getPartsPtr(0)->worldMat[0];
                 set_plAtkWork(&data.atk, 5.0f, (CPL_ATK_TYPE)get_nowAttackType(), 2, 7);
-                tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_SENBON, this, 0);
+                tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_SENBON, this, PL_PARTS_ROOT);
                 if (tobiNo >= 0 && tobiNo != TOBI_NONE) {
                     TobiCtrl.Tobi_Control(tobiNo, plWep[1]->getPartsPtr(0)->worldMat[0]);
                     TobiCtrl.Tobi_Shot2(tobiNo, data, NULL, 1, NULL);
@@ -938,12 +938,12 @@ void cPl10::r1_spCombo()
         effect_sys.emi_set(EFF_SP_COMBO, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         Flg_on(Sys.stopFlag, STOP_ENEMY);
         timer = 0;
-        Voice.playVoice(get_PlId(), 3, 1, 100);
+        Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO, cVoice::FLAG_WAIT, 100);
     }
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                Voice.playVoice(get_PlId(), 4, 1, 100);
+                Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO_2, cVoice::FLAG_WAIT, 100);
                 effect_sys.eff_del(EFF_SP_LOOP, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
                 retSpComboLight(30);
                 pl_to_normal();

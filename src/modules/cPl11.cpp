@@ -121,31 +121,31 @@ void cPl11::CreateWeapon()
         get_pPlWep()[0] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id0, level));
         plWep[0]->zanzouOn = 1;
         plWep[0]->wepNo = 0;
-        plWep[0]->hide = 0;
+        plWep[0]->subKind = 0;
     }
     if (id1 != WEP_NONE) {
         get_pPlWep()[1] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id1, level));
         plWep[1]->zanzouOn = 1;
         plWep[1]->wepNo = 1;
-        plWep[1]->hide = 0;
+        plWep[1]->subKind = 0;
     }
     if (!check_EmPl()) {
         get_pPlWep()[2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL11_SP, level));
         plWep[2]->zanzouOn = 0;
-        plWep[2]->hide = 2;
+        plWep[2]->subKind = 2;
     }
     for (u16 i = 0; i < RYUHA_MAX; i++) {
         switch (ryuhaNo[i]) {
         case 1:
             get_pPlWep()[3] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL11_RYUHA1, level));
             plWep[3]->zanzouOn = 0;
-            plWep[3]->hide = 1;
+            plWep[3]->subKind = 1;
             break;
         case 4:
             for (u16 j = 0; j < ARMOR_MAX; j++) {
                 get_pPlWep()[j + 4] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL11_ARMOR, level));
                 plWep[j + 4]->zanzouOn = 0;
-                plWep[j + 4]->hide = j;
+                plWep[j + 4]->subKind = j;
             }
             break;
         }
@@ -267,8 +267,8 @@ void cPl11::AttrWepEffSet(u32 flag)
         break;
     }
     if (on) {
-        effect_sys.emi_set(effNo, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 8, kind, 0, group);
-        effect_sys.emi_set(effNo, NULL, NULL, plWep[1]->getPartsPtr(0)->worldMat, plWep[1], 8, kind, 0, group);
+        effect_sys.emi_set(effNo, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], EFF_CORE_PRIORITY, kind, 0, group);
+        effect_sys.emi_set(effNo, NULL, NULL, plWep[1]->getPartsPtr(0)->worldMat, plWep[1], EFF_CORE_PRIORITY, kind, 0, group);
         ckPlFlagBits |= flag;
     }
 }
@@ -885,7 +885,7 @@ void cPl11::r1_Attack_ryuha2()
             } else {
                 if (motFramePassCheck(70.0f)) {
                     for (u16 i = 0; i < 3; i++) {
-                        tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL11_RYUHA2, this, 0);
+                        tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL11_RYUHA2, this, PL_PARTS_ROOT);
                         if (tobiNo >= 0) {
                             TOBI_ATTACK_DATA data;
                             data.mat = worldMat[0];
@@ -1116,7 +1116,7 @@ void cPl11::r1_spCombo()
         setSpComboLight(1, 30);
         plFlag |= PLFLG_COMBO_TIMER_STOP;
         plCameraReq(15, 0);
-        Voice.playVoice(get_PlId(), 3, 1, 100);
+        Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO, cVoice::FLAG_WAIT, 100);
     }
     case 1:
         if (motStopTimer)
@@ -1127,7 +1127,7 @@ void cPl11::r1_spCombo()
             plSpComboEndProc();
         } else {
             if (motFramePassCheck(380.0f) == 1)
-                Voice.playVoice(get_PlId(), 4, 1, 100);
+                Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO_2, cVoice::FLAG_WAIT, 100);
             f32 frame = motion.motion[MOTION_HALF_0].frame;
             if (motFramePassCheck(22.0f))
                 effect_sys.emi_set(EFF_SP_COMBO_2, NULL, NULL, worldMat, this, 0,
@@ -1222,7 +1222,7 @@ void cPl11::r1_spCombo()
                     sceVu0RotMatrixY(mat, unitMat, Adjust_theta(ang[1] + shotAng[no][i] * (PI / 180.0f)));
                     sceVu0ApplyMatrix(target, mat[0], target);
                     capVu0AddVectorXYZ(target, center, target);
-                    tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL11_SP, this, 0);
+                    tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL11_SP, this, PL_PARTS_ROOT);
                     if (tobiNo >= 0) {
                         TOBI_ATTACK_DATA data;
                         data.mat = worldMat[0];

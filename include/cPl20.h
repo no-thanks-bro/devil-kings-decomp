@@ -13,7 +13,7 @@ public:
     virtual void Initialize();
     virtual void Release();
     virtual void plCk();
-    virtual void seqFreeChk(u32);
+    virtual void seqFreeChk(u32 seq);
     virtual void r0_init();
     virtual void r1_lAttack();
     virtual void r1_lAttackBack();

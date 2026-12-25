@@ -25,17 +25,17 @@ void cPlWep0400::Initialize()
     attachParent(parentPl, partsNo[wepNo]);
     attackNum = 1;
     keep_AttackTbl(1);
-    attackPosScaleType = 0;
+    attackPosScaleType = cPl::ATTACK_POS_SCALE_TYPE_L;
     setAttackTbl(this, 0, 0, 20.0f * 0.01f, 0.0f, 0.0f, 0.0f);
     zanzouEffCallPartsNum = 1;
-    wepAtkSeNo[0][0] = 0;
-    wepAtkSeNo[0][1] = 1;
-    wepAtkSeNo[0][2] = 2;
-    wepAtkSeNo[0][3] = 3;
-    wepAtkSeNo[0][4] = 4;
-    wepAtkSeNo[0][5] = 5;
-    wepAtkSeNo[0][6] = 6;
-    wepAtkSeNo[0][7] = 7;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][0] = 0;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][1] = 1;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][2] = 2;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][3] = 3;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][4] = 4;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][5] = 5;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][6] = 6;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][7] = 7;
     hitSe = 4;
 }
 

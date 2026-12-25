@@ -309,6 +309,13 @@ enum PL_EFF
     PL_EFF_BIG_KAGE_BODY_2 = 0x4B7
 };
 
+/* The voices of a character (cVoice::playVoice). */
+enum PL_VOICE
+{
+    PL_VOICE_SP_COMBO = 3,  /* during the super combo: the first one */
+    PL_VOICE_SP_COMBO_2 = 4 /* and the second one */
+};
+
 /* cPl::kaihiDir: where the computer lets it get out of the way to */
 enum PL_KAIHI_DIR
 {
@@ -414,7 +421,7 @@ enum PL_RNO1
     PL_RNO1_EVENT = 64
 };
 
-/* The parts of a player; they are the same for all (cPl::jntNo). */
+/* The parts of a player; they are the same for all (cPl::jntNo, CPL_JNT_TBL). */
 enum
 {
     PL_PARTS_ROOT = 0,
@@ -579,7 +586,7 @@ public:
         PL_SE_BANK_PLEMCOM
     };
 
-    /* cPl::jntNo. GUESS: which part each one is, and which side. */
+    /* cPl::jntNo. The right hand is the one with plWep[0] (seqAtkRBitChk). GUESS: which part the others are, and the side of the legs. */
     enum CPL_JNT_TBL
     {
         CPL_JNT_TBL_HAND_R,
@@ -606,8 +613,8 @@ public:
 
     cPl();
     virtual ~cPl();
-    void setPlParam(u32, _PLAYER_PARAM &);
-    void setPlSkill(_PLAYER_SKILL *);
+    void setPlParam(u32 level, _PLAYER_PARAM &param);
+    void setPlSkill(_PLAYER_SKILL *skill);
     void set_Pl_init();
     void set_EmPl_init();
     void commonInitialize();
@@ -639,10 +646,10 @@ public:
     void r0_scenario();
     void WepRelease();
     void SetWepParent();
-    void Settokusyu_trans(f32 *, f32 *);
-    void Settokusyu_flag(u8);
+    void Settokusyu_trans(f32 *move, f32 *turn);
+    void Settokusyu_flag(u8 flag);
     void setWepParam();
-    void get_CreateWepData(u16 &, u16 &, u8 &);
+    void get_CreateWepData(u16 &no, u16 &no2, u8 &isEmPl);
     void plCameraLoad();
     void plCameraReq(u32 no, u8 kind);
     void plGuardTimerCalc();
@@ -662,127 +669,127 @@ public:
     void umaQuickReStart();
     void umaQuickEnd();
     void setPlPadData();
-    void set_eventMotionData(void *, void *, u8 *, u8 *, u8, u32);
-    void get_plNullMove(f32 *, f32 *);
+    void set_eventMotionData(void *motionData, void *sequence, u8 *no, u8 *loopNum, u8 num, u32 fileCode);
+    void get_plNullMove(f32 *move, f32 *turn);
     void dmLandEffSet();
     void plEquip_Proc();
     void plEventFlagOn();
-    int getPlPadStatUma(u32 *);
+    int getPlPadStatUma(u32 *seq);
     virtual void Dm_ck();
     void fly_dm_moveY_set();
     int ckInvincible();
     void invincibleMove();
     f32 calcDefencePower();
     void resetWepMove();
-    int motFramePassCheck(f32);
+    int motFramePassCheck(f32 frame);
     void superComboStartCheck();
     int spCheck();
-    int spDown(u32);
-    int spDownCk(u32);
-    int ck_ryuhaStart(u8);
-    int ck_ryuhaStartSub(u8);
-    int spAdd(int);
-    int spSub(int, u8);
-    void hpAdd(int);
-    void hpSub(int);
+    int spDown(u32 percent);
+    int spDownCk(u32 percent);
+    int ck_ryuhaStart(u8 idx);
+    int ck_ryuhaStartSub(u8 idx);
+    int spAdd(int num);
+    int spSub(int num, u8 useHp);
+    void hpAdd(int num);
+    void hpSub(int num);
     void setSuperComboEnv();
     void resetSuperComboEnv();
-    void setAttackHitEm(cEnemy *);
+    void setAttackHitEm(cEnemy *em);
     void setDamageEff();
-    void setWepZanzouEff(u8);
-    void setWepAtkSe(u32);
-    f32 Ang_mult_late(f32, f32, f32);
+    void setWepZanzouEff(u8 no);
+    void setWepAtkSe(u32 seq);
+    f32 Ang_mult_late(f32 to, f32 from, f32 rate);
     void resetEvtCam();
-    void setCamParam(f32, f32, f32, f32, f32);
-    void getItem(u8);
-    void setWarpPos(f32, f32, f32, MTX, MTX);
-    int ck_PlFlag(u32);
-    void set_plAtkWork(ATK_CK_WORK *, f32, CPL_ATK_TYPE, int, u8);
-    int plAtkCk(ATK_CK_WORK *, f32 *, f32 *);
-    int pl_AttackCk(ATK_CK_WORK *, f32, f32 *, f32 *, CPL_ATK_TYPE, int, u8);
+    void setCamParam(f32 a, f32 b, f32 c, f32 d, f32 e);
+    void getItem(u8 num);
+    void setWarpPos(f32 dist, f32, f32 r, MTX from, MTX out);
+    int ck_PlFlag(u32 bit);
+    void set_plAtkWork(ATK_CK_WORK *work, f32 range, CPL_ATK_TYPE type, int step, u8 hitSe);
+    int plAtkCk(ATK_CK_WORK *work, f32 *start, f32 *end);
+    int pl_AttackCk(ATK_CK_WORK *work, f32 range, f32 *start, f32 *end, CPL_ATK_TYPE type, int step, u8 hitSe);
     int getAtkKind();
-    int getAtkKindSub(CPL_ATK_TYPE, int);
+    int getAtkKindSub(CPL_ATK_TYPE type, int step);
     int getAtkAttr();
-    int getAtkAttrSub(CPL_ATK_TYPE);
+    int getAtkAttrSub(CPL_ATK_TYPE type);
     int getAtkFlag();
-    int getAtkFlagSub(CPL_ATK_TYPE, int);
-    void calcAttackAttr(u8 *);
-    void calcAttackAttrSub(u8 *, CPL_ATK_TYPE);
-    f32 calcAttackPower(u8 *);
-    f32 calcAttackPowerSub(u8 *, CPL_ATK_TYPE, int);
-    void plSeReq3D(u8, u32, f32 *);
-    void plSeReq2D(u8, u32, int, f32 *);
-    int get_plSeBankNo(u8);
-    int change_plEmSeCode(u8, u32);
+    int getAtkFlagSub(CPL_ATK_TYPE type, int step);
+    void calcAttackAttr(u8 *attr);
+    void calcAttackAttrSub(u8 *attr, CPL_ATK_TYPE type);
+    f32 calcAttackPower(u8 *attr);
+    f32 calcAttackPowerSub(u8 *attr, CPL_ATK_TYPE type, int step);
+    void plSeReq3D(u8 bank, u32 no, f32 *p);
+    void plSeReq2D(u8 bank, u32 no, int kind, f32 *p);
+    int get_plSeBankNo(u8 bank);
+    int change_plEmSeCode(u8 bank, u32 no);
     void seqSEChk();
-    void getlAttackHitCode(s8, u32, u8, u32 *, u32 *);
-    int getlAttackHitCodeOffset(s8, u32);
-    void getl2AttackHitCode(s8, u32 *, u32 *);
-    void getRyuhaHitCode(u8, s8, u32 *, u32 *);
-    void getSpHitCode(s8, u32 *, u32 *);
+    void getlAttackHitCode(s8 step, u32 rnd, u8 kind, u32 *bank, u32 *no);
+    int getlAttackHitCodeOffset(s8 step, u32 rnd);
+    void getl2AttackHitCode(s8 step, u32 *bank, u32 *no);
+    void getRyuhaHitCode(u8 ryuha, s8 step, u32 *bank, u32 *no);
+    void getSpHitCode(s8 step, u32 *bank, u32 *no);
     void setHitSe();
     void blur_set_KARI();
     void blur_move_KARI();
-    void setSpComboLight(u8, int);
-    void retSpComboLight(int);
-    void padVibReq(u8, u32, u32, u32, u32, u32, u8 *);
+    void setSpComboLight(u8 dark, int time);
+    void retSpComboLight(int time);
+    void padVibReq(u8 kind, u32 time, u32 delay, u32 power, u32 from, u32 to, u8 *data);
     int ck_Moribund();
     void setlAtkStep();
     void pl_to_normal();
     void dm_to_normal();
-    void addExp(int);
+    void addExp(int num);
     void plResurrect();
     void plPiyoCk();
     void plDmCancelActionCk();
     void addComboCounter(u32 num, u32 kind, u32 basaraUp);
-    void set_wepAtkAdj(ATTACK_POS_SCALE_TYPE);
-    void set_SpStatData(_SPSTAT_DATA *);
-    void set_SpStatData_1(u32, f32);
+    void set_wepAtkAdj(ATTACK_POS_SCALE_TYPE type);
+    void set_SpStatData(_SPSTAT_DATA *data);
+    void set_SpStatData_1(u32 stat, f32 num);
     void setNowAct(u32 no, EMPL_ACTION **tbl);
     void resetEmplActTblNo();
     void addEmplActTblNo();
-    int getMyIfEnd(u16);
-    int getMyIfElse(u16);
+    int getMyIfEnd(u16 no);
+    int getMyIfElse(u16 no);
     int getEmplActTblNo();
     void eplAlgLoad();
     virtual void moveBasaraUpTimer();
     void plRevival();
-    virtual void kageDispSet(u8);
+    virtual void kageDispSet(u8 on);
     void plGamanClear();
     void plSpComboEndProc();
-    void plRyuhaGaugeDown(u8);
-    u8 get_ryuhaIdx(u8);
-    int get_RyuhaBatton(u8);
+    void plRyuhaGaugeDown(u8 idx);
+    u8 get_ryuhaIdx(u8 no);
+    int get_RyuhaBatton(u8 no);
     int ck_ComboTimerStop();
     u32 get_addComboCounter();
-    void seqFootEffect(u32);
-    void seqLandEffect(u32);
-    void seqDownEffect(u32);
-    void seqRotControl(u32);
-    void seqCallCamVibe(u32);
-    void seqAtkRBitChk(u32);
-    void seqAtkLBitChk(u32);
-    int seqCallAtkREffChk(u32);
-    int seqCallAtkLEffChk(u32);
-    int seqCallWepAtkSeChk(u32);
-    int seqCallPlAtkVoiceChk(u32);
-    int seqIsMotCancelableByAtk(u32);
-    int seqIsMotCancelableByNorm(u32);
-    int seqIsMotHighLankCancel(u32);
-    int seqNoButtonChk(u32);
-    void plFootEffSet(CPL_JNT_TBL, cEFF_SYSTEM::EFF_KIND, u8);
-    void plFootSEReq(u32);
-    void plSEGroundReq(u32);
-    void moveXZ(VEC &, VEC &);
+    void seqFootEffect(u32 seq);
+    void seqLandEffect(u32 seq);
+    void seqDownEffect(u32 seq);
+    void seqRotControl(u32 seq);
+    void seqCallCamVibe(u32 seq);
+    void seqAtkRBitChk(u32 seq);
+    void seqAtkLBitChk(u32 seq);
+    int seqCallAtkREffChk(u32 seq);
+    int seqCallAtkLEffChk(u32 seq);
+    int seqCallWepAtkSeChk(u32 seq);
+    int seqCallPlAtkVoiceChk(u32 seq);
+    int seqIsMotCancelableByAtk(u32 seq);
+    int seqIsMotCancelableByNorm(u32 seq);
+    int seqIsMotHighLankCancel(u32 seq);
+    int seqNoButtonChk(u32 seq);
+    void plFootEffSet(CPL_JNT_TBL jnt, cEFF_SYSTEM::EFF_KIND kind, u8 group);
+    void plFootSEReq(u32 foot);
+    void plSEGroundReq(u32 no);
+    void moveXZ(VEC &speed, VEC &turn);
     void moveY();
     void moveY_jumpU();
     int moveY_jumpU_sub();
-    void moveY_Ceil_proc(u32 *);
+    void moveY_Ceil_proc(u32 *poly);
     void moveY_jumpD();
     int moveY_jumpD_sub();
     void moveY_ground();
-    void moveY_ground_to_jumpD(f32);
-    void moveY_noride_proc(u32 *);
+    void moveY_ground_to_jumpD(f32 y);
+    void moveY_noride_proc(u32 *poly);
     void setJump();
     virtual void plCk() {}
     int get_jntNo(CPL_JNT_TBL no) { return jntNo[no]; }
@@ -924,9 +931,9 @@ public:
     virtual int getPl_Keyck_kaihi();
     virtual void pl_kaihi_move();
     virtual int Pl_Keyck_down_kaihi();
-    virtual void checkPadChangeAction(u32 *);
-    virtual void setDefaultWepAttack(u8);
-    virtual int getPlPadStat(u32 *);
+    virtual void checkPadChangeAction(u32 *seq);
+    virtual void setDefaultWepAttack(u8 no);
+    virtual int getPlPadStat(u32 *seq);
     virtual void parts_rot_proc();
     virtual void r1_wait();
     virtual void r1_run();
@@ -1015,26 +1022,26 @@ public:
     virtual void plMoveJoyCk();
     virtual void plEquip_Shingen();
     virtual int plRyuhaOkCk(u8);
-    virtual int set_lAttack(EMPL_ACTION *, int);
-    virtual int set_RyuhaAttack(EMPL_ACTION *, u32);
+    virtual int set_lAttack(EMPL_ACTION *, int step);
+    virtual int set_RyuhaAttack(EMPL_ACTION *, u32 no);
     virtual int set_lJumpAttack(EMPL_ACTION *);
     virtual int set_hJumpAttack(EMPL_ACTION *);
-    virtual int set_Move(EMPL_ACTION *);
-    virtual int set_Guard(EMPL_ACTION *);
-    virtual int set_Wait(EMPL_ACTION *);
+    virtual int set_Move(EMPL_ACTION *act);
+    virtual int set_Guard(EMPL_ACTION *act);
+    virtual int set_Wait(EMPL_ACTION *act);
     virtual int set_Ukagai(EMPL_ACTION *);
     virtual int set_Kaihi_L(EMPL_ACTION *);
     virtual int set_Kaihi_R(EMPL_ACTION *);
     virtual int set_Kaihi_M(EMPL_ACTION *);
     virtual int set_Kaihi_B(EMPL_ACTION *);
-    virtual int set_Rnd_Ck(EMPL_ACTION *);
-    virtual int set_Ang_Ck(EMPL_ACTION *);
-    virtual int set_Dist_Ck(EMPL_ACTION *);
-    virtual int set_Next_tbl(EMPL_ACTION *);
-    virtual int set_Hp_Ck(EMPL_ACTION *);
-    virtual int set_AtkHit_Ck(EMPL_ACTION *);
-    virtual int set_IF(EMPL_ACTION *);
-    virtual int set_Tame(EMPL_ACTION *);
+    virtual int set_Rnd_Ck(EMPL_ACTION *act);
+    virtual int set_Ang_Ck(EMPL_ACTION *act);
+    virtual int set_Dist_Ck(EMPL_ACTION *act);
+    virtual int set_Next_tbl(EMPL_ACTION *act);
+    virtual int set_Hp_Ck(EMPL_ACTION *act);
+    virtual int set_AtkHit_Ck(EMPL_ACTION *act);
+    virtual int set_IF(EMPL_ACTION *act);
+    virtual int set_Tame(EMPL_ACTION *act);
     virtual void eplSubMove();
 
     u32 plStatus;                        /* 0x7B0: PL_STATUS */

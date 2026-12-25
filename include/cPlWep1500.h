@@ -20,7 +20,7 @@ public:
     void r0_move1();
     int getSetMotNo();
     int armor_end_ck();
-    virtual void attackPosScale(u32, VEC &, ATK_CK_WORK &);
+    virtual void attackPosScale(u32 no, VEC &pos, ATK_CK_WORK &work);
     void setRno12(u8 a, u8)
     {
         rno1 = a;

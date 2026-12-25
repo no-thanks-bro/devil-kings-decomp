@@ -19,10 +19,10 @@ public:
     void r1_sp();
     void sp_eff_set();
     void r1_typhoon();
-    virtual void attackPosScale(u32, VEC &, ATK_CK_WORK &);
-    void set_sp_kage_pos(s16, f32);
+    virtual void attackPosScale(u32 no, VEC &, ATK_CK_WORK &work);
+    void set_sp_kage_pos(s16 angle, f32 dist);
     int typhoon_end_ck();
-    void set_typhoon_pos(f32, f32);
+    void set_typhoon_pos(f32 angle, f32 dist);
     void setRno12(u8 a, u8)
     {
         rno1 = a;

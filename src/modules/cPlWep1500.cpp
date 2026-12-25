@@ -43,7 +43,7 @@ cPlWep1500::~cPlWep1500()
 void cPlWep1500::Initialize()
 {
     commonInitialize();
-    if (hide == 1) {
+    if (subKind == 1) {
         cParts::scale[0] = parentPl->cParts::scale[0];
         cParts::scale[1] = parentPl->cParts::scale[1];
         cParts::scale[2] = parentPl->cParts::scale[2];
@@ -52,34 +52,34 @@ void cPlWep1500::Initialize()
         cParts::scale[1] = 1.0f;
         cParts::scale[2] = 1.0f;
     }
-    if (hide == 0) {
+    if (subKind == 0) {
         if (wepNo != 0)
             attachParent(parentPl, parentPl->get_jntNo(cPl::CPL_JNT_TBL_HAND_L));
         else
             attachParent(parentPl, parentPl->get_jntNo(cPl::CPL_JNT_TBL_HAND_R));
     }
-    if (hide == 1) {
+    if (subKind == 1) {
         attackNum = 1;
         keep_AttackTbl(1);
-        attackPosScaleType = 0;
+        attackPosScaleType = cPl::ATTACK_POS_SCALE_TYPE_L;
         setAttackTbl(this, 0, 1, 1.0f, 0.0f, 0.0f, 0.0f);
     } else {
         attackNum = 1;
         keep_AttackTbl(1);
-        attackPosScaleType = 0;
+        attackPosScaleType = cPl::ATTACK_POS_SCALE_TYPE_L;
         setAttackTbl(this, 0, 1, 7.0f, 0.0f, 0.0f, 5.0f);
     }
     zanzouEffCallPartsNum = 1;
     zanzouEff[0][0].partsNo = 0;
     zanzouEff[0][0].effNo = 0x2D8;
-    wepAtkSeNo[0][0] = 0;
-    wepAtkSeNo[0][1] = 1;
-    wepAtkSeNo[0][2] = 2;
-    wepAtkSeNo[0][3] = 3;
-    wepAtkSeNo[0][4] = 4;
-    wepAtkSeNo[0][5] = 5;
-    wepAtkSeNo[0][6] = 6;
-    wepAtkSeNo[0][7] = 7;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][0] = 0;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][1] = 1;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][2] = 2;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][3] = 3;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][4] = 4;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][5] = 5;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][6] = 6;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][7] = 7;
     hitSe = 3;
 }
 
@@ -95,7 +95,7 @@ void cPlWep1500::r0_init()
 
 void cPlWep1500::r0_move()
 {
-    switch (hide) {
+    switch (subKind) {
     case 0:
         r0_move0();
         break;

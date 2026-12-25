@@ -51,7 +51,7 @@ void cPlWep0800::Initialize()
     attachParent(parentPl, parentPl->get_jntNo(cPl::CPL_JNT_TBL_HAND_R));
     attackNum = 2;
     keep_AttackTbl(2);
-    attackPosScaleType = 0;
+    attackPosScaleType = cPl::ATTACK_POS_SCALE_TYPE_L;
     setAttackTbl(this, 0, 0, 4.0f, 0.0f, 0.0f, 4.0f);
     setAttackTbl(this, 1, 0, 6.0f, 0.0f, 0.0f, 10.0f);
     zanzouEffCallPartsNum = 1;
@@ -59,14 +59,14 @@ void cPlWep0800::Initialize()
     zanzouEff[0][1].effNo = 0xFFFFFFFF;
     zanzouEff[1][1].partsNo = 0;
     zanzouEff[1][1].effNo = 0xFFFFFFFF;
-    wepAtkSeNo[0][0] = 0;
-    wepAtkSeNo[0][1] = 1;
-    wepAtkSeNo[0][2] = 2;
-    wepAtkSeNo[0][3] = 3;
-    wepAtkSeNo[0][4] = 4;
-    wepAtkSeNo[0][5] = 5;
-    wepAtkSeNo[0][6] = 6;
-    wepAtkSeNo[0][7] = 7;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][0] = 0;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][1] = 1;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][2] = 2;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][3] = 3;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][4] = 4;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][5] = 5;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][6] = 6;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][7] = 7;
 }
 
 void cPlWep0800::Release()
@@ -180,13 +180,13 @@ void cPlWep0800::plWepCk()
         if (parentPl->get_WepKind() == WEP_KIND_BIG)
             setPartsScale(PARTS_WEP_HEAD, 11.7f);
     }
-    if (hide == 0) {
-        if (attackPosScaleType == 0) {
+    if (subKind == 0) {
+        if (attackPosScaleType == cPl::ATTACK_POS_SCALE_TYPE_L) {
             setAttackTbl(this, 0, 0, 4.0f, 0.0f, 0.0f, 4.0f);
             setAttackTbl(this, 1, 0, 6.0f, 0.0f, 0.0f, 10.0f);
         }
     } else {
-        if (attackPosScaleType == 0) {
+        if (attackPosScaleType == cPl::ATTACK_POS_SCALE_TYPE_L) {
             switch (parentPl->get_attackStep()) {
             case 0:
             case 1:
@@ -275,7 +275,7 @@ void cPlWep0800::attack()
             type = parentPl->get_nowAttackType();
             step = parentPl->get_attackStep();
         }
-        if (hide)
+        if (subKind)
             parentPl->set_plAtkWork(&work, attackRange[i], (cPl::CPL_ATK_TYPE)type, step, 9);
         else
             parentPl->set_plAtkWork(&work, attackRange[i], (cPl::CPL_ATK_TYPE)type, step, 0);

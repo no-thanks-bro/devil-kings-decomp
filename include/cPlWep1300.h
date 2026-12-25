@@ -10,7 +10,7 @@ class ATK_CK_WORK;
 class cPlWep1300 : public cPlWep
 {
 public:
-    enum /* hide: what it is */
+    enum /* subKind: what it is */
     {
         KIND_WEP = 0,
         KIND_MODE = 1,  /* changes its form with the mode of the player */
@@ -35,7 +35,7 @@ public:
     void r0_move2();
     void r0_move3();
     int shield_end_ck();
-    virtual void attackPosScale(u32, VEC &, ATK_CK_WORK &);
+    virtual void attackPosScale(u32 no, VEC &pos, ATK_CK_WORK &work);
     void setRno12(u8 a, u8)
     {
         rno1 = a;

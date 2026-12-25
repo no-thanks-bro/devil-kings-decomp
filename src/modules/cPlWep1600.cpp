@@ -85,7 +85,7 @@ void cPlWep1600::Initialize()
     cParts::scale[2] = 1.0f;
     if (plId == PL_ID_17 || plId == PL_ID_20)
         attachParent(parentPl, PARTS_17_20);
-    else if (plId == PL_ID_16 && hide)
+    else if (plId == PL_ID_16 && subKind)
         attachParent(parentPl, PARTS_16);
     else if (wepNo != 0)
         attachParent(parentPl, parentPl->get_jntNo(cPl::CPL_JNT_TBL_HAND_L));
@@ -94,7 +94,7 @@ void cPlWep1600::Initialize()
     attackNum = pointTbl[plId - PL_ID_16].num;
     keep_AttackTbl(attackNum);
     ATTACK_POINT *point = pointTbl[plId - PL_ID_16].point;
-    attackPosScaleType = 0;
+    attackPosScaleType = cPl::ATTACK_POS_SCALE_TYPE_L;
     for (u16 i = 0; i < (u32)attackNum; i++) {
         attackPartsNo[i] = point[i].partsNo;
         attackRange[i] = point[i].range;
@@ -126,14 +126,14 @@ void cPlWep1600::Initialize()
         zanzouEff[0][0].effNo = EFF_ZANZOU_NONE;
         break;
     }
-    wepAtkSeNo[0][0] = 0;
-    wepAtkSeNo[0][1] = 1;
-    wepAtkSeNo[0][2] = 2;
-    wepAtkSeNo[0][3] = 3;
-    wepAtkSeNo[0][4] = 4;
-    wepAtkSeNo[0][5] = 5;
-    wepAtkSeNo[0][6] = 6;
-    wepAtkSeNo[0][7] = 7;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][0] = 0;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][1] = 1;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][2] = 2;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][3] = 3;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][4] = 4;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][5] = 5;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][6] = 6;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][7] = 7;
     hitSe = 9;
 }
 

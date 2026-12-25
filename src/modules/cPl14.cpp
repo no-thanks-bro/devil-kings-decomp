@@ -103,11 +103,6 @@ enum
     WEP_SAYA_2 /* the sheath with the sword in it */
 };
 
-enum
-{
-    ALPHA_MAX = 0x80
-};
-
 static ATK_PARAM atkParam[] = {
     {0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0},
     {ATK_PARAM::ATK_PARAM_DM_CNT, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 5},
@@ -510,7 +505,7 @@ void cPl14::r1_Attack_ryuha0()
             target[0] = pos[0] + target[0];
             target[1] = pos[1] + target[1];
             target[2] = pos[2] + target[2];
-            tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL14_HAWK, this, 2);
+            tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL14_HAWK, this, PL_PARTS_BODY);
             if (tobiNo >= 0) {
                 mat = worldMat[0];
                 mat[3][1] += 40.0f;
@@ -556,7 +551,7 @@ void cPl14::r1_Attack_ryuha1()
             if (seqCallfreeChk(seq, SEQ_VANISH))
                 plWep[WEP_SWORD]->alpha = 0;
             else
-                plWep[WEP_SWORD]->alpha = ALPHA_MAX;
+                plWep[WEP_SWORD]->alpha = ALPHA_OPAQUE;
         }
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_RYUHA1);
         break;
@@ -578,7 +573,7 @@ void cPl14::r1_Attack_ryuha1()
             if (seqCallfreeChk(seq, SEQ_VANISH))
                 plWep[WEP_SWORD]->alpha = 0;
             else
-                plWep[WEP_SWORD]->alpha = ALPHA_MAX;
+                plWep[WEP_SWORD]->alpha = ALPHA_OPAQUE;
         }
         effect_sys.emi_set(EFF_RYUHA1_WEP, NULL, NULL, plWep[WEP_SWORD]->getPartsPtr(0)->worldMat, plWep[WEP_SWORD], 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
@@ -664,10 +659,10 @@ void cPl14::r1_Attack_ryuha2()
                 plWep[WEP_SAYA]->alpha = 0;
                 plWep[WEP_SAYA_2]->alpha = 0;
             } else {
-                alpha = ALPHA_MAX;
-                plWep[WEP_SWORD]->alpha = ALPHA_MAX;
-                plWep[WEP_SAYA]->alpha = ALPHA_MAX;
-                plWep[WEP_SAYA_2]->alpha = ALPHA_MAX;
+                alpha = ALPHA_OPAQUE;
+                plWep[WEP_SWORD]->alpha = ALPHA_OPAQUE;
+                plWep[WEP_SAYA]->alpha = ALPHA_OPAQUE;
+                plWep[WEP_SAYA_2]->alpha = ALPHA_OPAQUE;
             }
         }
         if (!motStopTimer) {
@@ -809,7 +804,7 @@ void cPl14::r1_Attack_ryuha4()
             target[0] = pos[0] + target[0];
             target[1] = pos[1] + target[1];
             target[2] = pos[2] + target[2];
-            tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL14_HAWK, this, 2);
+            tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL14_HAWK, this, PL_PARTS_BODY);
             if (tobiNo >= 0) {
                 mat = worldMat[0];
                 mat[3][1] += 40.0f;
@@ -859,12 +854,12 @@ void cPl14::r1_spCombo()
         if (!check_EmPl())
             effect_sys.emi_set(EFF_SP_COMBO_PL, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         plSeReq3D(PL_SE_BANK_PL, 10, pos);
-        Voice.playVoice(get_PlId(), 3, 1, 100);
+        Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO, cVoice::FLAG_WAIT, 100);
         rno2++;
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                plWep[WEP_SWORD]->hide = cPlWep1400::SP_REACH_40;
+                plWep[WEP_SWORD]->subKind = cPlWep1400::SP_REACH_40;
                 rno2++;
             }
         }
@@ -890,7 +885,7 @@ void cPl14::r1_spCombo()
     case 3:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                plWep[WEP_SWORD]->hide = cPlWep1400::SP_REACH_80;
+                plWep[WEP_SWORD]->subKind = cPlWep1400::SP_REACH_80;
                 attackStep = 3;
                 rno2 = 6;
             }
@@ -903,14 +898,14 @@ void cPl14::r1_spCombo()
     case 5:
         if (motFramePassCheck(20.0f) == 1) {
             attackStep = 3;
-            plWep[WEP_SWORD]->hide = cPlWep1400::SP_REACH_80;
+            plWep[WEP_SWORD]->subKind = cPlWep1400::SP_REACH_80;
         }
         if (cPl14_Keyck_sp_0() != 1)
             rno2++;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 attackStep = 2;
-                plWep[WEP_SWORD]->hide = cPlWep1400::SP_REACH_60;
+                plWep[WEP_SWORD]->subKind = cPlWep1400::SP_REACH_60;
                 rno2++;
             }
         }
@@ -953,12 +948,12 @@ void cPl14::r1_spCombo()
             if (seqCallfreeChk(seq, SEQ_VANISH))
                 plWep[WEP_SWORD]->alpha = 0;
             else
-                plWep[WEP_SWORD]->alpha = ALPHA_MAX;
+                plWep[WEP_SWORD]->alpha = ALPHA_OPAQUE;
         }
         if (motFramePassCheck(189.0f) == 1)
             attackStep = 4;
         if (motFramePassCheck(210.0f) == 1)
-            Voice.playVoice(get_PlId(), 4, 1, 100);
+            Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO_2, cVoice::FLAG_WAIT, 100);
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_SP);
         break;
     }
@@ -1030,16 +1025,16 @@ void cPl14::plCk()
     }
     if (nowAttackType != CPL_ATK_TYPE_RYUHA2 && ck_PlFlag(CK_RYUHA2) == 1) {
         if (check_EmPl() != 1) {
-            alpha = ALPHA_MAX;
-            plWep[WEP_SWORD]->alpha = ALPHA_MAX;
-            plWep[WEP_SAYA]->alpha = ALPHA_MAX;
-            plWep[WEP_SAYA_2]->alpha = ALPHA_MAX;
+            alpha = ALPHA_OPAQUE;
+            plWep[WEP_SWORD]->alpha = ALPHA_OPAQUE;
+            plWep[WEP_SAYA]->alpha = ALPHA_OPAQUE;
+            plWep[WEP_SAYA_2]->alpha = ALPHA_OPAQUE;
         }
     }
     if (nowAttackType != CPL_ATK_TYPE_RYUHA1 && ck_PlFlag(CK_RYUHA1) == 1) {
         ckPlFlagBits &= ~CK_RYUHA0;
         if (check_EmPl() != 1)
-            plWep[WEP_SWORD]->alpha = ALPHA_MAX;
+            plWep[WEP_SWORD]->alpha = ALPHA_OPAQUE;
     }
     if (nowAttackType != CPL_ATK_TYPE_SP) {
         if (nowAttackType != CPL_ATK_TYPE_RYUHA2 && ck_PlFlag(CK_RYUHA2) == 1) {

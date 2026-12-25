@@ -36,21 +36,21 @@ void cPlWep0312::Initialize()
     attachParent(parentPl, 2);
     attackNum = 1;
     keep_AttackTbl(1);
-    attackPosScaleType = 0;
+    attackPosScaleType = cPl::ATTACK_POS_SCALE_TYPE_L;
     setAttackTbl(this, 0, 0, 5.0f, 0.0f, 0.0f, 5.0f);
     zanzouEffCallPartsNum = 1;
     zanzouEff[0][0].partsNo = 0;
     zanzouEff[0][0].effNo = EFF_ZANZOU;
     zanzouEff[1][0].partsNo = 0;
     zanzouEff[1][0].effNo = EFF_ZANZOU;
-    wepAtkSeNo[0][0] = 33;
-    wepAtkSeNo[0][1] = 33;
-    wepAtkSeNo[0][2] = 33;
-    wepAtkSeNo[0][3] = 34;
-    wepAtkSeNo[0][4] = 34;
-    wepAtkSeNo[0][5] = 34;
-    wepAtkSeNo[0][6] = 34;
-    wepAtkSeNo[0][7] = 34;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][0] = 33;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][1] = 33;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][2] = 33;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][3] = 34;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][4] = 34;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][5] = 34;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][6] = 34;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][7] = 34;
     hitSe = 9;
 }
 

@@ -11,10 +11,10 @@ public:
     virtual ~cPl11();
     virtual void CreateWeapon();
     virtual void plCk();
-    virtual void seqFreeChk(u32);
+    virtual void seqFreeChk(u32 seq);
     void mecha_die_eff_set();
-    void AttrWepEffSet(u32);
-    void AttrWepEffDel(u32);
+    void AttrWepEffSet(u32 flag);
+    void AttrWepEffDel(u32 flag);
     virtual void Initialize();
     virtual void Release();
     virtual void r0_init();
@@ -33,9 +33,9 @@ public:
     virtual void r1_Attack_ryuha4();
     virtual void r1_Attack_ryuha5();
     virtual void r1_spCombo();
-    void set_jet_eff(u8);
+    void set_jet_eff(u8 strong);
     virtual void parts_rot_proc();
-    virtual int plRyuhaOkCk(u8);
+    virtual int plRyuhaOkCk(u8 no);
 
     f32 partsAng;         /* 0x16F0: how far its two wheels have turned */
     s16 mechaTimer;       /* 0x16F4: frames until the next spark while it breaks down */

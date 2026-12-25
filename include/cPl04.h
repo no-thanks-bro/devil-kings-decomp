@@ -28,7 +28,7 @@ public:
     virtual void r1_Attack_ryuha4();
     virtual void r1_Attack_ryuha5();
     virtual void r1_spCombo();
-    virtual void setDefaultWepAttack(u8);
+    virtual void setDefaultWepAttack(u8 hand);
     virtual void plCk();
     virtual int cPl04_Keyck_ryuha1_0();
     virtual int cPl04_Keyck_ryuha2_0();

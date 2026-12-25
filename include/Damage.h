@@ -102,6 +102,11 @@ public:
     };
     enum ATK_SE
     {
+        /* The attacks of a player; 0 to 2 are the light one */
+        ATK_SE_PL_L2 = 3,
+        ATK_SE_PL_SP = 4,
+        ATK_SE_PL_RYUHA0 = 5,
+        ATK_SE_PL_RYUHA9 = 14,
         ATK_SE_THUNDER = 0x10,
         /* The weapons of the soldiers (cEmBase::em_check_WepType_SE) */
         ATK_SE_SWORD = 0x10,

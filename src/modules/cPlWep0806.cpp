@@ -22,7 +22,7 @@ void cPlWep0806::Initialize()
     attachParent(parentPl, PL_PARTS_HAND_L);
     attackNum = 1;
     keep_AttackTbl(1);
-    attackPosScaleType = 0;
+    attackPosScaleType = cPl::ATTACK_POS_SCALE_TYPE_L;
     setAttackTbl(this, 0, 0, 4.0f, 0.0f, 0.0f, 5.0f);
     zanzouEffCallPartsNum = 1;
     hitSe = 9;
@@ -49,6 +49,6 @@ void cPlWep0806::attackPosScale(u32, VEC &, ATK_CK_WORK &)
 
 void cPlWep0806::plWepCk()
 {
-    if (attackPosScaleType == 0)
+    if (attackPosScaleType == cPl::ATTACK_POS_SCALE_TYPE_L)
         setAttackTbl(this, 0, 0, 4.0f, 0.0f, 0.0f, 0.0f);
 }

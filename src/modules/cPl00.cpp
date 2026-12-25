@@ -392,7 +392,7 @@ void cPl00::r1_Attack_ryuha0()
             target[0] = pos[0] + target[0];
             target[1] = pos[1] + target[1];
             target[2] = pos[2] + target[2];
-            tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL00, this, 2);
+            tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL00, this, PL_PARTS_BODY);
             if (tobiNo >= 0) {
                 mat = worldMat[0];
                 mat[3][1] += 40.0f;
@@ -550,7 +550,7 @@ void cPl00::r1_Attack_ryuha4()
                 target[0] = pos[0] + target[0];
                 target[1] = pos[1] + target[1];
                 target[2] = pos[2] + target[2];
-                tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL00, this, 2);
+                tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL00, this, PL_PARTS_BODY);
                 if (tobiNo >= 0) {
                     mat = *(MTX *)getWMat2();
                     mat[3][1] += 40.0f;
@@ -604,7 +604,7 @@ void cPl00::r1_spCombo()
         if (motFramePassCheck(270.0f) == 1)
             attackStep = 2;
         if (motFramePassCheck(140.0f) == 1)
-            Voice.playVoice(get_PlId(), 4, 1, 100);
+            Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO_2, cVoice::FLAG_WAIT, 100);
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_SP);
         break;
     }

@@ -552,10 +552,10 @@ void cPl06::r1_Attack_ryuha0()
                 plWep[1]->alpha = 0;
                 plWep[2]->alpha = 0;
             } else {
-                alpha = 0x80;
-                plWep[0]->alpha = 0x80;
-                plWep[1]->alpha = 0x80;
-                plWep[2]->alpha = 0x80;
+                alpha = ALPHA_OPAQUE;
+                plWep[0]->alpha = ALPHA_OPAQUE;
+                plWep[1]->alpha = ALPHA_OPAQUE;
+                plWep[2]->alpha = ALPHA_OPAQUE;
             }
         }
         if (!motStopTimer) {
@@ -615,7 +615,7 @@ void cPl06::r1_Attack_ryuha1()
             if (seqCallfreeChk(seq, SEQ_HIDE))
                 plWep[0]->alpha = 0;
             else
-                plWep[0]->alpha = 0x80;
+                plWep[0]->alpha = ALPHA_OPAQUE;
         }
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_RYUHA1);
         break;
@@ -638,7 +638,7 @@ void cPl06::r1_Attack_ryuha1()
             if (seqCallfreeChk(seq, SEQ_HIDE))
                 plWep[0]->alpha = 0;
             else
-                plWep[0]->alpha = 0x80;
+                plWep[0]->alpha = ALPHA_OPAQUE;
         }
         effect_sys.emi_set(EFF_RYUHA1_LOOP, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         if (!motStopTimer) {
@@ -900,21 +900,21 @@ void cPl06::r1_spCombo()
         plCameraReq(14, 0);
         setSpComboLight(1, 30);
         if (check_EmPl() != 1) {
-            alpha = 0x80;
-            plWep[0]->alpha = 0x80;
-            plWep[1]->alpha = 0x80;
-            plWep[2]->alpha = 0x80;
+            alpha = ALPHA_OPAQUE;
+            plWep[0]->alpha = ALPHA_OPAQUE;
+            plWep[1]->alpha = ALPHA_OPAQUE;
+            plWep[2]->alpha = ALPHA_OPAQUE;
         }
         effect_sys.emi_set(EFF_SP_COMBO, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_SP_COMBO_2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         plSeReq3D(PL_SE_BANK_PL, 10, pos);
-        Voice.playVoice(get_PlId(), 3, 1, 100);
+        Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO, cVoice::FLAG_WAIT, 100);
         rno2++;
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                plWep[0]->hide = 0;
-                plWep[0]->hide = 1;
+                plWep[0]->subKind = 0;
+                plWep[0]->subKind = 1;
                 attackStep = 3;
                 rno2 = 6;
             }
@@ -925,7 +925,7 @@ void cPl06::r1_spCombo()
     case 3:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                plWep[0]->hide = 1;
+                plWep[0]->subKind = 1;
                 attackStep = 3;
                 rno2 = 6;
             }
@@ -938,14 +938,14 @@ void cPl06::r1_spCombo()
     case 5:
         if (motFramePassCheck(20.0f) == 1) {
             attackStep = 3;
-            plWep[0]->hide = 1;
+            plWep[0]->subKind = 1;
         }
         if (cPl06_Keyck_sp_0() != 1)
             rno2++;
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
                 attackStep = 2;
-                plWep[0]->hide = 2;
+                plWep[0]->subKind = 2;
                 rno2++;
             }
         }
@@ -984,7 +984,7 @@ void cPl06::r1_spCombo()
             if (seqCallfreeChk(seq, SEQ_HIDE))
                 plWep[0]->alpha = 0;
             else
-                plWep[0]->alpha = 0x80;
+                plWep[0]->alpha = ALPHA_OPAQUE;
         }
         if (motFramePassCheck(122.0f) == 1)
             attackStep = 4;
@@ -992,7 +992,7 @@ void cPl06::r1_spCombo()
             effect_sys.emi_set(EFF_SP_COMBO_HAND, NULL, NULL, getPartsPtr(PL_PARTS_HAND_L)->worldMat, this, 0,
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         if (motFramePassCheck(45.0f) == 1)
-            Voice.playVoice(get_PlId(), 4, 1, 100);
+            Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO_2, cVoice::FLAG_WAIT, 100);
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_SP);
         break;
     }
@@ -1108,16 +1108,16 @@ void cPl06::plCk()
     }
     if (nowAttackType != CPL_ATK_TYPE_RYUHA0 && ck_PlFlag(CK_RYUHA0) == 1) {
         if (check_EmPl() != 1) {
-            alpha = 0x80;
-            plWep[0]->alpha = 0x80;
-            plWep[1]->alpha = 0x80;
-            plWep[2]->alpha = 0x80;
+            alpha = ALPHA_OPAQUE;
+            plWep[0]->alpha = ALPHA_OPAQUE;
+            plWep[1]->alpha = ALPHA_OPAQUE;
+            plWep[2]->alpha = ALPHA_OPAQUE;
         }
     }
     if (nowAttackType != CPL_ATK_TYPE_RYUHA1 && ck_PlFlag(CK_RYUHA1) == 1) {
         ckPlFlagBits &= ~CK_RYUHA1;
         if (check_EmPl() != 1)
-            plWep[0]->alpha = 0x80;
+            plWep[0]->alpha = ALPHA_OPAQUE;
     }
     if (nowAttackType != CPL_ATK_TYPE_SP && nowAttackType != CPL_ATK_TYPE_RYUHA0 && ck_PlFlag(CK_RYUHA0) == 1) {
         ckPlFlagBits &= ~CK_RYUHA0;

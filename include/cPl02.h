@@ -26,8 +26,8 @@ public:
     virtual void r1_Attack_ryuha4();
     virtual void r1_spCombo();
     virtual void plCk();
-    virtual void seqFreeChk(u32);
-    void l2attack_HitSet(s8);
+    virtual void seqFreeChk(u32 seq);
+    void l2attack_HitSet(s8 side);
     virtual void plEquip_Shingen();
     virtual int cPl02_Keyck_ryuha0_0();
     virtual int cPl02_Keyck_ryuha1_0();

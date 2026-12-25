@@ -20,17 +20,17 @@ public:
     void r1_bunshin();
     void r1_sp();
     void r1_typhoon();
-    virtual void attackPosScale(u32, VEC &, ATK_CK_WORK &);
+    virtual void attackPosScale(u32 no, VEC &, ATK_CK_WORK &work);
     void set_motion();
     void get_motion();
     void set_position();
     void get_position();
-    void set_kage_pos(u8, f32 *, f32);
-    void set_app_kage_pos(f32, f32);
-    void set_sp_kage_pos(s16, f32);
+    void set_kage_pos(u8 no, f32 *base, f32 angle);
+    void set_app_kage_pos(f32 x, f32 z);
+    void set_sp_kage_pos(s16 angle, f32 dist);
     int bunshin_end_ck();
     int typhoon_end_ck();
-    void set_typhoon_pos(f32, f32);
+    void set_typhoon_pos(f32 angle, f32 dist);
     void setRno12(u8 a, u8)
     {
         rno1 = a;

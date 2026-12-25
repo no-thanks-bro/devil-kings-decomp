@@ -101,17 +101,17 @@ void cPl12::CreateWeapon()
     if (id0 != WEP_NONE) {
         get_pPlWep()[0] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id0, level));
         plWep[0]->zanzouOn = 1;
-        plWep[0]->hide = 0;
+        plWep[0]->subKind = 0;
     }
     if (id1 != WEP_NONE) {
         get_pPlWep()[1] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id1, level));
         plWep[1]->zanzouOn = 1;
-        plWep[1]->hide = 0;
+        plWep[1]->subKind = 0;
     }
     get_pPlWep()[2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)EM_ID_WEP_PL12_HAND, level));
     plWep[2]->zanzouOn = 0;
     plWep[2]->wepNo = 0;
-    plWep[2]->hide = 1;
+    plWep[2]->subKind = 1;
 }
 
 void cPl12::plCk()
@@ -196,7 +196,7 @@ void cPl12::AttrWepEffSet(u32 flag)
         break;
     }
     if (on) {
-        effect_sys.emi_set(effNo, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 8, kind, 0, group);
+        effect_sys.emi_set(effNo, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], EFF_CORE_PRIORITY, kind, 0, group);
         ckPlFlagBits |= flag;
     }
 }
@@ -778,7 +778,7 @@ void cPl12::r1_Attack_ryuha4()
         motion.setMotion(motionPtr, MOT_RYUHA4_SHOT, NULL, 0, sequencePtr, MOT_RYUHA4_SHOT, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
         timer = 40;
-        tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_HADOUKEN, this, 0);
+        tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_HADOUKEN, this, PL_PARTS_ROOT);
         if (tobiNo >= 0) {
             TOBI_ATTACK_DATA data;
             MTX mat;
@@ -865,7 +865,7 @@ void cPl12::r1_spCombo()
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         retSpComboLight(1);
         plFlag |= PLFLG_COMBO_TIMER_STOP;
-        Voice.playVoice(get_PlId(), 3, 1, 100);
+        Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO, cVoice::FLAG_WAIT, 100);
         Flg_on(Sys.stopFlag, STOP_ENEMY);
         timer = 0;
     }
@@ -878,7 +878,7 @@ void cPl12::r1_spCombo()
                 plSpComboEndProc();
             }
             if (motFramePassCheck(590.0f) == 1)
-                Voice.playVoice(get_PlId(), 4, 1, 100);
+                Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO_2, cVoice::FLAG_WAIT, 100);
             if (motFramePassCheck(125.0f)) {
                 effect_sys.emi_set(EFF_SP_COMBO_LOOP, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
                                    cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);

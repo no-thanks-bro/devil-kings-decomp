@@ -10,7 +10,7 @@
 #include "libgraph.h"
 #include "main.h"
 
-/* The pieces of armour that fly around cPl10 in his style 4: `hide` is the number of the piece. */
+/* The pieces of armour that fly around cPl10 in his style 4: `subKind` is the number of the piece. */
 
 enum
 {
@@ -42,20 +42,20 @@ void cPlWep1005::Initialize()
     cParts::scale[2] = 1.0f;
     attackNum = 0;
     keep_AttackTbl(0);
-    attackPosScaleType = 0;
+    attackPosScaleType = cPl::ATTACK_POS_SCALE_TYPE_L;
     zanzouEffCallPartsNum = 1;
     zanzouEff[0][0].partsNo = 1;
     zanzouEff[0][0].effNo = 0x160;
     zanzouEff[1][0].partsNo = 1;
     zanzouEff[1][0].effNo = 0x160;
-    wepAtkSeNo[0][0] = 0;
-    wepAtkSeNo[0][1] = 1;
-    wepAtkSeNo[0][2] = 2;
-    wepAtkSeNo[0][3] = 3;
-    wepAtkSeNo[0][4] = 4;
-    wepAtkSeNo[0][5] = 5;
-    wepAtkSeNo[0][6] = 6;
-    wepAtkSeNo[0][7] = 7;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][0] = 0;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][1] = 1;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][2] = 2;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][3] = 3;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][4] = 4;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][5] = 5;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][6] = 6;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][7] = 7;
     hitSe = 0;
 }
 
@@ -80,9 +80,9 @@ void cPlWep1005::r0_move()
     switch (rno1) {
     case 0:
         Hide();
-        if ((parentPl->plFlag & PLFLG_ARMOR) && hide < parentPl->armorNum) {
+        if ((parentPl->plFlag & PLFLG_ARMOR) && subKind < parentPl->armorNum) {
             rno1++;
-            u32 motNo = MOT_ARMOR_START + hide * 2;
+            u32 motNo = MOT_ARMOR_START + subKind * 2;
             motion.setMotion(motionPtr, motNo, NULL, 0, sequencePtr, motNo, 0.0f, 0.0f, 0);
             effect_sys.emi_set(EFF_ARMOR_START, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
@@ -106,7 +106,7 @@ void cPlWep1005::r0_move()
     case 2: {
         rno1++;
         Show();
-        u32 motNo = MOT_ARMOR_LOOP + hide * 2;
+        u32 motNo = MOT_ARMOR_LOOP + subKind * 2;
         motion.setMotion(motionPtr, motNo, NULL, 0, sequencePtr, motNo, 0.0f, 0.0f, _Motion::FLAG_LOOP);
         ownMotion = 0;
     }
@@ -154,7 +154,7 @@ void cPlWep1005::attackPosScale(u32 no, VEC &, ATK_CK_WORK &work)
 
 int cPlWep1005::armor_end_ck()
 {
-    if (!(parentPl->plFlag & PLFLG_ARMOR) || parentPl->isEmDie() || hide >= parentPl->armorNum) {
+    if (!(parentPl->plFlag & PLFLG_ARMOR) || parentPl->isEmDie() || subKind >= parentPl->armorNum) {
         rno1 = 0;
         Hide();
         if (parentPl->nowDamage) {

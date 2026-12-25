@@ -159,30 +159,30 @@ void cPl13::CreateWeapon()
         get_pPlWep()[0] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id0, level));
         plWep[0]->zanzouOn = 1;
         plWep[0]->wepNo = 0;
-        plWep[0]->hide = cPlWep1300::KIND_WEP;
+        plWep[0]->subKind = cPlWep1300::KIND_WEP;
     }
     if (id1 != WEP_NONE) {
         get_pPlWep()[1] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id1, level));
         plWep[1]->zanzouOn = 1;
         plWep[1]->wepNo = 1;
-        plWep[1]->hide = cPlWep1300::KIND_WEP;
+        plWep[1]->subKind = cPlWep1300::KIND_WEP;
     }
     get_pPlWep()[WEP_MODE] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL13_MODE, level));
     plWep[WEP_MODE]->zanzouOn = 0;
     plWep[WEP_MODE]->wepNo = 0;
-    plWep[WEP_MODE]->hide = cPlWep1300::KIND_MODE;
+    plWep[WEP_MODE]->subKind = cPlWep1300::KIND_MODE;
     if (!check_EmPl()) {
         get_pPlWep()[WEP_SP] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL13_SP, level));
         plWep[WEP_SP]->zanzouOn = 0;
         plWep[WEP_SP]->wepNo = 0;
-        plWep[WEP_SP]->hide = cPlWep1300::KIND_SP;
+        plWep[WEP_SP]->subKind = cPlWep1300::KIND_SP;
     }
     for (u16 i = 0; i < RYUHA_MAX; i++) {
         if (ryuhaNo[i] == RYUHA_FOREST) {
             for (u16 j = 0; j < SHIELD_MAX; j++) {
                 get_pPlWep()[j + WEP_SHIELD] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL13_SHIELD, level));
                 plWep[j + WEP_SHIELD]->zanzouOn = 0;
-                plWep[j + WEP_SHIELD]->hide = cPlWep1300::KIND_SHIELD;
+                plWep[j + WEP_SHIELD]->subKind = cPlWep1300::KIND_SHIELD;
                 dynamic_cast<cPlWep1300 *>(plWep[j + WEP_SHIELD])->shieldNo = j;
             }
         }
@@ -410,7 +410,7 @@ void cPl13::AttrWepEffSet(u32 flag)
         break;
     }
     if (on) {
-        effect_sys.emi_set(effNo, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 8, kind, 0, group);
+        effect_sys.emi_set(effNo, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], EFF_CORE_PRIORITY, kind, 0, group);
         ckPlFlagBits |= flag;
     }
 }
@@ -1049,7 +1049,7 @@ void cPl13::r1_spCombo()
         timer = 0;
         timer2 = 0;
         timer3 = 0;
-        Voice.playVoice(get_PlId(), 3, 1, 100);
+        Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO, cVoice::FLAG_WAIT, 100);
     }
     case 1:
         if (!motStopTimer) {
@@ -1199,7 +1199,7 @@ void cPl13::r1_spCombo()
                 effect_sys.eff_del(EFF_SP_COMBO, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
             }
             if (motFramePassCheck(453.0f))
-                padVibReq(1, 30, 0, 128, 0, 0, NULL);
+                padVibReq(1, 30, 0, 0x80, 0, 0, NULL);
             if (motFramePassCheck(80.0f))
                 Flg_on(Sys.stopFlag, STOP_ENEMY);
             if (motFramePassCheck(240.0f))
@@ -1209,7 +1209,7 @@ void cPl13::r1_spCombo()
             if (motFramePassCheck(560.0f) == 1)
                 Flg_off(Sys.stopFlag, STOP_ENEMY);
             if (motFramePassCheck(560.0f))
-                Voice.playVoice(get_PlId(), 4, 1, 100);
+                Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO_2, cVoice::FLAG_WAIT, 100);
         }
         break;
     }

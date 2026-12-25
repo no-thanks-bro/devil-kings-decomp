@@ -16,7 +16,7 @@ public:
     virtual void Release();
     virtual void r0_init();
     virtual void r0_move();
-    virtual void attackPosScale(u32, VEC &, ATK_CK_WORK &);
+    virtual void attackPosScale(u32 no, VEC &attackPos, ATK_CK_WORK &work);
     int armor_end_ck();
     void eff_call_ck();
     void setRno12(u8 a, u8)

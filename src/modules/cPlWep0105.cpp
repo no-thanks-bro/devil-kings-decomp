@@ -25,14 +25,14 @@ void cPlWep0105::Initialize()
     attachParent(parentPl, partsNo[wepNo]);
     attackNum = 0;
     zanzouEffCallPartsNum = 1;
-    wepAtkSeNo[0][0] = 33;
-    wepAtkSeNo[0][1] = 33;
-    wepAtkSeNo[0][2] = 33;
-    wepAtkSeNo[0][3] = 34;
-    wepAtkSeNo[0][4] = 34;
-    wepAtkSeNo[0][5] = 34;
-    wepAtkSeNo[0][6] = 34;
-    wepAtkSeNo[0][7] = 34;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][0] = 33;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][1] = 33;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][2] = 33;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][3] = 34;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][4] = 34;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][5] = 34;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][6] = 34;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][7] = 34;
 }
 
 void cPlWep0105::Release()
@@ -56,12 +56,12 @@ void cPlWep0105::r0_move()
         rno1 = 1;
     case 1:
         if (seqCallfreeChk(parentPl->motion.motion[MOTION_HALF_0].seqFlag, SEQ_WEP_CHANGE)) {
-            if (!hide)
+            if (!subKind)
                 Hide();
             else
                 Show();
         } else {
-            if (!hide)
+            if (!subKind)
                 Show();
             else
                 Hide();

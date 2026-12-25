@@ -25,9 +25,9 @@ public:
     virtual void Initialize();
     virtual void Release();
     virtual void plCk();
-    virtual void seqFreeChk(u32);
-    void AttrWepEffSet(u32);
-    void AttrWepEffDel(u32);
+    virtual void seqFreeChk(u32 seq);
+    void AttrWepEffSet(u32 flag);
+    void AttrWepEffDel(u32 flag);
     virtual void r0_init();
     virtual void r1_lAttack();
     virtual void r1_lAttackBack();
@@ -45,7 +45,7 @@ public:
     virtual void r1_Attack_ryuha5();
     virtual void r1_Attack_ryuha6();
     virtual void r1_spCombo();
-    virtual int plRyuhaOkCk(u8);
+    virtual int plRyuhaOkCk(u8 no);
     u8 *get_sui_end_flag() { return &sui_end_flag; }
 
     u8 sui_end_flag;      /* 0x16F0: 1 = it still sucks the life out of its enemy */

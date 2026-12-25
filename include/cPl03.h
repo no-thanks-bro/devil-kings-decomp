@@ -51,9 +51,9 @@ public:
     void drein_end_check();
     virtual void r1_Attack_ryuha5();
     virtual void r1_spCombo();
-    virtual void setDefaultWepAttack(u8);
+    virtual void setDefaultWepAttack(u8 no);
     virtual void plCk();
-    virtual void seqFreeChk(u32);
+    virtual void seqFreeChk(u32 seq);
     virtual int cPl03_Keyck_ryuha0_0();
     virtual int cPl03_Keyck_ryuha0_1();
     int cPl03_Keyck_ryuha3_0();

@@ -17,8 +17,8 @@ public:
     virtual void Release();
     virtual void plCk();
     virtual void seqFreeChk(u32);
-    void AttrWepEffSet(u32);
-    void AttrWepEffDel(u32);
+    void AttrWepEffSet(u32 bit);
+    void AttrWepEffDel(u32 bit);
     virtual void r0_init();
     virtual void r1_lAttack();
     virtual void r1_lAttackBack();
@@ -36,7 +36,7 @@ public:
     virtual void r1_Attack_ryuha4();
     virtual int cPl07_Keyck_ryuha4_0();
     virtual void r1_spCombo();
-    int setHomingData(cEnemy **, MTX, u16);
+    int setHomingData(cEnemy **list, MTX target, u16 num);
 
     enum
     {

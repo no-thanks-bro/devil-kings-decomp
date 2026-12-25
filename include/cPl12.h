@@ -18,9 +18,9 @@ public:
     virtual ~cPl12();
     virtual void CreateWeapon();
     virtual void plCk();
-    virtual void seqFreeChk(u32);
-    void AttrWepEffSet(u32);
-    void AttrWepEffDel(u32);
+    virtual void seqFreeChk(u32 seq);
+    void AttrWepEffSet(u32 flag);
+    void AttrWepEffDel(u32 flag);
     virtual void Initialize();
     virtual void Release();
     virtual void r0_init();
@@ -32,7 +32,7 @@ public:
     virtual void r1_Attack_ryuha1();
     virtual void r1_Attack_ryuha2();
     virtual void r1_Attack_ryuha3();
-    int get_ryuha3_effNo(u32);
+    int get_ryuha3_effNo(u32 attr);
     virtual void r1_Attack_ryuha4();
     virtual int cPl12_Keyck_ryuha4_0();
     void hadou_tame_eff_set();

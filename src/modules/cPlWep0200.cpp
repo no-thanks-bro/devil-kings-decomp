@@ -32,7 +32,7 @@ void cPlWep0200::Initialize()
     attachParent(parentPl, partsNo[wepNo]);
     attackNum = 2;
     keep_AttackTbl(2);
-    attackPosScaleType = 0;
+    attackPosScaleType = cPl::ATTACK_POS_SCALE_TYPE_L;
     setAttackTbl(this, 0, 0, 4.0f, 0.0f, 0.0f, 4.0f);
     setAttackTbl(this, 1, 0, 4.0f, 0.0f, 0.0f, 12.0f);
     zanzouEffCallPartsNum = 1;
@@ -40,14 +40,14 @@ void cPlWep0200::Initialize()
     zanzouEff[0][0].effNo = 0x60;
     zanzouEff[1][0].partsNo = 0;
     zanzouEff[1][0].effNo = 0x60;
-    wepAtkSeNo[0][0] = 0;
-    wepAtkSeNo[0][1] = 1;
-    wepAtkSeNo[0][2] = 2;
-    wepAtkSeNo[0][3] = 3;
-    wepAtkSeNo[0][4] = 4;
-    wepAtkSeNo[0][5] = 5;
-    wepAtkSeNo[0][6] = 6;
-    wepAtkSeNo[0][7] = 7;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][0] = 0;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][1] = 1;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][2] = 2;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][3] = 3;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][4] = 4;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][5] = 5;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][6] = 6;
+    wepAtkSeNo[cPl::CPL_ATK_TYPE_L][7] = 7;
     hitSe = 1;
 }
 
@@ -129,7 +129,7 @@ void cPlWep0200::attackPosScale(u32, VEC &, ATK_CK_WORK &)
 
 void cPlWep0200::plWepCk()
 {
-    if (parentPl->get_WepKind() == WEP_KIND_FOLD && !hide) {
+    if (parentPl->get_WepKind() == WEP_KIND_FOLD && !subKind) {
         MTX rot;
         VEC pos;
         cParts *parts = getPartsPtr(1);
@@ -139,7 +139,7 @@ void cPlWep0200::plWepCk()
         capVu0MulMatrix2(parts->getLMat2(), rot, parts->getLMat2());
         copyVec(parts->getLMat2()[3], pos);
     }
-    if (parentPl->get_WepKind() == WEP_KIND_TURNED && !hide) {
+    if (parentPl->get_WepKind() == WEP_KIND_TURNED && !subKind) {
         if (wepNo == 0)
             ang[2] = 75.0f * (PI / 180.0f);
     }

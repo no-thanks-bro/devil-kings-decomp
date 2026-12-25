@@ -140,14 +140,14 @@ void cPl03::CreateWeapon()
     if (ryuhaNo[0] == 3) {
         for (u32 i = 0; i < CHAOS_MAX; i++) {
             plWep[i + WEP_CHAOS] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL03_CHAOS, level));
-            plWep[i + WEP_CHAOS]->hide = i;
+            plWep[i + WEP_CHAOS]->subKind = i;
             plWep[i + WEP_CHAOS]->Hide();
         }
     }
     if (ryuhaNo[1] == 3) {
         for (u32 i = 0; i < CHAOS_MAX; i++) {
             plWep[i + WEP_CHAOS] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL03_CHAOS, level));
-            plWep[i + WEP_CHAOS]->hide = i;
+            plWep[i + WEP_CHAOS]->subKind = i;
             plWep[i + WEP_CHAOS]->Hide();
         }
     }
@@ -1161,7 +1161,7 @@ void cPl03::r1_spCombo()
         dreinOn = DREIN_NONE;
         dreinTime = 0;
         dreinStep = 0;
-        Voice.playVoice(get_PlId(), 3, 1, 100);
+        Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO, cVoice::FLAG_WAIT, 100);
         rno2++;
         break;
     case 1:
@@ -1201,7 +1201,7 @@ void cPl03::r1_spCombo()
         if (motFramePassCheck(400.0f) == 1)
             attackStep = 2;
         if (motFramePassCheck(459.0f) == 1)
-            Voice.playVoice(get_PlId(), 4, 1, 100);
+            Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO_2, cVoice::FLAG_WAIT, 100);
         if (motFramePassCheck(460.0f) == 1)
             Flg_on(Sys.stopFlag, STOP_ENEMY);
         if (motFramePassCheck(563.0f) == 1)

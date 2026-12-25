@@ -38,9 +38,9 @@ public:
     virtual ~cPl13();
     virtual void CreateWeapon();
     virtual void plCk();
-    virtual void seqFreeChk(u32);
-    void AttrWepEffSet(u32);
-    void AttrWepEffDel(u32);
+    virtual void seqFreeChk(u32 seq);
+    void AttrWepEffSet(u32 flag);
+    void AttrWepEffDel(u32 flag);
     virtual void Initialize();
     virtual void Release();
     virtual void r0_init();
@@ -58,7 +58,7 @@ public:
     virtual void r1_Attack_ryuha9();
     virtual void r1_spCombo();
     virtual int get_run_motNo();
-    virtual int plRyuhaOkCk(u8);
+    virtual int plRyuhaOkCk(u8 no);
     u8 get_mode_step() { return mode_step; }
 
     u8 mode_step;            /* 0x16F0: 0 to 2: how strong the mode is */

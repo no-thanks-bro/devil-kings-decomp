@@ -13,40 +13,6 @@
 #include "global.h"
 #include "main.h"
 
-/* The motions of this player (the common ones: PL_MOT) */
-enum
-{
-    MOT_L_ATTACK_JUMP = 50, /* three of them */
-    MOT_H_ATTACK_JUMP = 71,
-    MOT_H_ATTACK_JUMP_LOOP = 72,
-    MOT_H_ATTACK_JUMP_LAND = 74,
-    MOT_SP_COMBO = 110,
-    MOT_RYUHA0 = 130,
-    MOT_RYUHA4 = 140,
-    MOT_RYUHA4_TAME = 141,
-    MOT_RYUHA4_SHOT = 142,
-    MOT_RYUHA4_BEAM = 143,
-    MOT_RYUHA4_END = 144,
-    MOT_ROKU = 150, /* it draws all six swords */
-    MOT_ROKU_WAIT = 151,
-    MOT_ROKU_RENDA = 157,   /* blow after blow with six swords */
-    MOT_ROKU_RENDA_R = 158,
-    MOT_ROKU_RENDA_R_END = 159,
-    MOT_ROKU_RENDA_L = 160,
-    MOT_ROKU_RENDA_L_END = 161,
-    MOT_ROKU_L_ATTACK = 162,
-    MOT_ROKU_L_ATTACK_BACK = 163,
-    MOT_RYUHA1 = 180,
-    MOT_RYUHA1_UP = 181,
-    MOT_RYUHA1_END = 184,
-    MOT_RYUHA2 = 190,
-    MOT_L2_ATTACK = 200,
-    MOT_L2_ATTACK_BACK = 201,
-    MOT_L2_ATTACK_4 = 206,
-    MOT_L2_ATTACK_7 = 212,
-    MOT_L2_ATTACK_8 = 214
-};
-
 /* The effects */
 enum
 {
@@ -175,19 +141,19 @@ void cPl01::CreateWeapon()
     get_pPlWep()[WEP_SAYA] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)sayaId[kind][0], level));
     plWep[WEP_SAYA]->wepNo = 0;
     plWep[WEP_SAYA]->zanzouOn = 0;
-    plWep[WEP_SAYA]->hide = 1;
+    plWep[WEP_SAYA]->subKind = 1;
     get_pPlWep()[WEP_SAYA + 1] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)sayaId[kind][1], level));
     plWep[WEP_SAYA + 1]->wepNo = 1;
     plWep[WEP_SAYA + 1]->zanzouOn = 0;
-    plWep[WEP_SAYA + 1]->hide = 1;
+    plWep[WEP_SAYA + 1]->subKind = 1;
     get_pPlWep()[WEP_SAYA + 2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)sayaId[kind][2], level));
     plWep[WEP_SAYA + 2]->wepNo = 0;
     plWep[WEP_SAYA + 2]->zanzouOn = 0;
-    plWep[WEP_SAYA + 2]->hide = 0;
+    plWep[WEP_SAYA + 2]->subKind = 0;
     get_pPlWep()[WEP_SAYA + 3] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)sayaId[kind][3], level));
     plWep[WEP_SAYA + 3]->wepNo = 1;
     plWep[WEP_SAYA + 3]->zanzouOn = 0;
-    plWep[WEP_SAYA + 3]->hide = 0;
+    plWep[WEP_SAYA + 3]->subKind = 0;
 }
 
 void cPl01::Initialize()
@@ -362,13 +328,13 @@ void cPl01::AttrWepEffSet(u32 bit)
         kind = cEFF_SYSTEM::EFF_KIND_0;
     }
     if (wepKind == 2) {
-        effect_sys.emi_set(EFF_WEP2, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 8, kind, 0, group);
+        effect_sys.emi_set(EFF_WEP2, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], EFF_CORE_PRIORITY, kind, 0, group);
         ckPlFlagBits |= bit;
     } else if (wepKind == 4) {
-        effect_sys.emi_set(EFF_WEP4, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 8, kind, 0, group);
+        effect_sys.emi_set(EFF_WEP4, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], EFF_CORE_PRIORITY, kind, 0, group);
         ckPlFlagBits |= bit;
     } else if (wepKind == 5) {
-        effect_sys.emi_set(EFF_WEP5, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 8, kind, 0, group);
+        effect_sys.emi_set(EFF_WEP5, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], EFF_CORE_PRIORITY, kind, 0, group);
         ckPlFlagBits |= bit;
     }
 }
@@ -605,7 +571,7 @@ void cPl01::r1_l2Attack()
 
                         data.mat = getPartsPtr(PL_PARTS_ROOT)->worldMat[0];
                         set_plAtkWork(&data.atk, 3.0f, (CPL_ATK_TYPE)nowAttackType, attackStep, 9);
-                        tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL01_L2ATK, this, 0);
+                        tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL01_L2ATK, this, PL_PARTS_ROOT);
                         if (tobiNo >= 0 && tobiNo != TOBI_NONE) {
                             TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PL_PARTS_ROOT)->worldMat[0]);
                             TobiCtrl.Tobi_Shot2(tobiNo, data, NULL, i, NULL);
@@ -631,7 +597,7 @@ void cPl01::r1_l2Attack()
 
                         data.mat = getPartsPtr(PL_PARTS_ROOT)->worldMat[0];
                         set_plAtkWork(&data.atk, 8.0f, (CPL_ATK_TYPE)nowAttackType, attackStep, 9);
-                        tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_TAIKI_2, this, 0);
+                        tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_TAIKI_2, this, PL_PARTS_ROOT);
                         if (tobiNo >= 0 && tobiNo != TOBI_NONE) {
                             TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PL_PARTS_ROOT)->worldMat[0]);
                             TobiCtrl.Tobi_Shot2(tobiNo, data, NULL, kind, NULL);
@@ -1383,7 +1349,7 @@ void cPl01::r1_Attack_ryuha4()
         timer2 = 0;
         effect_sys.emi_set(EFF_RYUHA4_BEAM, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_DENJIN, this, 0);
+        tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_DENJIN, this, PL_PARTS_ROOT);
         if (tobiNo >= 0) {
             TOBI_ATTACK_DATA data;
             MTX mat;
@@ -1514,7 +1480,7 @@ void cPl01::r1_spCombo()
         retSpComboLight(1);
         Flg_on(Sys.stopFlag, STOP_ENEMY);
         plFlag |= PLFLG_COMBO_TIMER_STOP;
-        Voice.playVoice(get_PlId(), 3, 1, 100);
+        Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO, cVoice::FLAG_WAIT, 100);
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
@@ -1554,7 +1520,7 @@ void cPl01::r1_spCombo()
                 Flg_off(Sys.stopFlag, STOP_ENEMY);
             }
             if (motFramePassCheck(110.0f))
-                Voice.playVoice(get_PlId(), 4, 1, 100);
+                Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO_2, cVoice::FLAG_WAIT, 100);
             if (motFramePassCheck(97.0f) == 1)
                 Flg_on(Sys.stopFlag, STOP_ENEMY);
             if (motFramePassCheck(113.0f) == 1)

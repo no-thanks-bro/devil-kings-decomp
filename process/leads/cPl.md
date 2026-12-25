@@ -13,7 +13,7 @@ A random voice: `u32 seNo;`, set in both arms of the `if`, one `plSeReq3D` behin
 - **Every frame:** `plDataProc` (counters, life, gauge, combo). `plMoveJoyCk` turns to the stick; the worn things are in `plEquipDataSet` and `plEquip_Proc`.
 - **Data order:** three tables by character (`scale_tbl`, `kabe_r_tbl`, `atari_r_tbl`) stand behind the literals: file scope, not `static const` in the function.
 - `TxtReader2.h` (behind `cEmCtrl.h`): a class of which only the strings are in the game; needed also by cEmCtrl, main, dbModel, dbEff and TxtReader_x1 to x3. Its bodies are invented to fit the strings.
-Names that nobody can prove yet, with what is known: `cPl::field_0x1628`, `field_0x167e`, `camParam` (only written); `CPL_JNT_TBL` and `PL_SEQ_FOOT_...` (which side).
+Names that nobody can prove yet, with what is known: `cPl::field_0x1628`, `field_0x167e`, `camParam` (only written); the legs of `CPL_JNT_TBL` and `PL_SEQ_FOOT_...` (which side; the hands are proven by `seqAtkRBitChk()`: the right one has `plWep[0]`).
 
 ## Second part of the names: found, nothing renamed yet
 
@@ -23,4 +23,4 @@ Names that nobody can prove yet, with what is known: `cPl::field_0x1628`, `field
 - **Kinds of effects:** named. Plain numbers left in `cEvent.cpp` (99, 5, 6, 180) and `r001.cpp` (180).
 - **`ATK_KIND_...`**: named by the step they lead to in `cEmBase::em_dm_ck` and `cPl::Dm_ck()`.
 - Parts of the body: `PL_PARTS_...` in `cPl.h`, from `jntNo`, the same for all 21 players. Parts without a name yet: 4, 5, 9, 10, 14, 15, 18, 21 to 24, 29, 30. The right and left side stay a guess.
-- Left: members `field_0x...` of `cPl.h`; the players' effects marked GUESS (`EFF_SP_LOOP` ...) need a look at the picture; the character numbers in `cPl.cpp` and `cPlMain.cpp` (`get_PlId() == 13`) are plain; braces of initialisers are written `{0, 0}` and `{ 0, 0 }` in about equal numbers in the whole source.
+- Left: the players' effects marked GUESS (`EFF_SP_LOOP` ...) need a look at the picture; the character numbers in `cPl.cpp` and `cPlMain.cpp` (`get_PlId() == 13`) are plain, `cPl13` is the character 13; the motion 9 (between the guard and the way back from it); bit 0x100 of `coreFlg` (cPl05); the groups 0, 1 (with `EFF_KIND_EVENT`) and 2 of the effects; braces of initialisers are written `{0, 0}` and `{ 0, 0 }` in about equal numbers in the whole source.

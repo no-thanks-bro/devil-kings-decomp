@@ -143,7 +143,7 @@ void cPlWep::attack()
         cParts *parts = getPartsPtr(attackPartsNo[i]);
         copyVec(pos, attackPos[i]);
         int plId = parentPl->get_PlId();
-        if (plId == 1 || plId == 12 || attackPosScaleType != 0)
+        if (plId == 1 || plId == 12 || attackPosScaleType != cPl::ATTACK_POS_SCALE_TYPE_L)
             attackPosScale(i, pos, work);
         sceVu0ApplyMatrix(oldPos, parts->get_oldLMat()[0], pos);
         sceVu0ApplyMatrix(pos, parts->getWMat2()[0], pos);

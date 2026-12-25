@@ -17,7 +17,7 @@ public:
     virtual void r0_init();
     virtual void r0_move();
     int getSetMotNo();
-    virtual void attackPosScale(u32, VEC &, ATK_CK_WORK &);
+    virtual void attackPosScale(u32 no, VEC &pos, ATK_CK_WORK &work);
     void setRno12(u8 a, u8)
     {
         rno1 = a;

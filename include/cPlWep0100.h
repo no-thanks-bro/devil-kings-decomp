@@ -21,7 +21,7 @@ public:
     virtual void Release();
     virtual void r0_init();
     virtual void r0_move();
-    virtual void attackPosScale(u32, VEC &, ATK_CK_WORK &);
+    virtual void attackPosScale(u32 no, VEC &pos, ATK_CK_WORK &work);
     void wep1EffSet();
     void ck_Wep1EffDisp();
     void eff_chg_ck();

@@ -13,9 +13,9 @@ public:
     virtual void Initialize();
     virtual void Release();
     virtual void plCk();
-    virtual void seqFreeChk(u32);
-    void AttrWepEffSet(u32);
-    void AttrWepEffDel(u32);
+    virtual void seqFreeChk(u32 seq);
+    void AttrWepEffSet(u32 flag);
+    void AttrWepEffDel(u32 flag);
     virtual void r0_init();
     virtual void r1_lAttack();
     virtual void r1_lAttackBack();
@@ -33,13 +33,13 @@ public:
     virtual void r1_Attack_ryuha5();
     virtual void r1_spCombo();
     void sp_end();
-    virtual void setDefaultWepAttack(u8);
+    virtual void setDefaultWepAttack(u8 no);
     virtual int cPl09_Keyck_ryuha3_0();
-    void setShadowDisp(u8);
+    void setShadowDisp(u8 on);
     void eff_track_ck();
-    void chain_eff_set(u32, u8);
+    void chain_eff_set(u32 motNo, u8 side);
     void chain_eff_del();
-    virtual int plRyuhaOkCk(u8);
+    virtual int plRyuhaOkCk(u8 no);
 
     enum /* ckPlFlagBits */
     {

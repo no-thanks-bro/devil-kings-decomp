@@ -288,6 +288,16 @@ void cPl04::r0_init()
     effect_sys.emi_set(PL_EFF_KAGE_LIMB, effPos, NULL, getPartsPtr(PL_PARTS_SHIN_R)->worldMat, this, EFF_CORE_10, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
 }
 
+/* The directions of the stick (shotAng, stickAng): degrees, 0x10000 = once around */
+enum
+{
+    ANG_45 = 0x2000,
+    ANG_135 = 0x6000,
+    ANG_225 = 0xA000,
+    ANG_315 = 0xE000,
+    ANG_MASK = 0xFFFF
+};
+
 void cPl04::r1_lAttack()
 {
     u8 motionNo;
@@ -313,40 +323,40 @@ void cPl04::r1_lAttack()
             if (isCombo == 0)
                 shotAng = stickAng;
             if (turn == TURN_NONE) {
-                if (shotAng > 0xA000 && shotAng < 0xE000) {
-                    if ((stickAng > 0 && stickAng < ((shotAng + 0x6000) & 0xFFFF)) ||
-                        (stickAng < 0xFFFF && stickAng > ((shotAng + 0x2000) & 0xFFFF)))
+                if (shotAng > ANG_225 && shotAng < ANG_315) {
+                    if ((stickAng > 0 && stickAng < ((shotAng + ANG_135) & ANG_MASK)) ||
+                        (stickAng < ANG_MASK && stickAng > ((shotAng + ANG_45) & ANG_MASK)))
                         turn = TURN_L;
                 } else {
-                    if (stickAng > ((shotAng + 0x2000) & 0xFFFF) && stickAng < ((shotAng + 0x6000) & 0xFFFF))
+                    if (stickAng > ((shotAng + ANG_45) & ANG_MASK) && stickAng < ((shotAng + ANG_135) & ANG_MASK))
                         turn = TURN_L;
                 }
-                if (shotAng > 0x2000 && shotAng < 0x6000) {
-                    if ((stickAng > 0 && stickAng < ((shotAng - 0x2000) & 0xFFFF)) ||
-                        (stickAng < 0xFFFF && stickAng > ((shotAng - 0x6000) & 0xFFFF)))
+                if (shotAng > ANG_45 && shotAng < ANG_135) {
+                    if ((stickAng > 0 && stickAng < ((shotAng - ANG_45) & ANG_MASK)) ||
+                        (stickAng < ANG_MASK && stickAng > ((shotAng - ANG_135) & ANG_MASK)))
                         turn = TURN_R;
                 } else {
-                    if (stickAng > ((shotAng - 0x6000) & 0xFFFF) && stickAng < ((shotAng - 0x2000) & 0xFFFF))
+                    if (stickAng > ((shotAng - ANG_135) & ANG_MASK) && stickAng < ((shotAng - ANG_45) & ANG_MASK))
                         turn = TURN_R;
                 }
             } else if (turn == TURN_L) {
                 turn = TURN_NONE;
-                if (shotAng > 0x2000 && shotAng < 0x6000) {
-                    if ((stickAng > 0 && stickAng < ((shotAng - 0x2000) & 0xFFFF)) ||
-                        (stickAng < 0xFFFF && stickAng > ((shotAng - 0x6000) & 0xFFFF)))
+                if (shotAng > ANG_45 && shotAng < ANG_135) {
+                    if ((stickAng > 0 && stickAng < ((shotAng - ANG_45) & ANG_MASK)) ||
+                        (stickAng < ANG_MASK && stickAng > ((shotAng - ANG_135) & ANG_MASK)))
                         turn = TURN_R;
                 } else {
-                    if (stickAng > ((shotAng - 0x6000) & 0xFFFF) && stickAng < ((shotAng - 0x2000) & 0xFFFF))
+                    if (stickAng > ((shotAng - ANG_135) & ANG_MASK) && stickAng < ((shotAng - ANG_45) & ANG_MASK))
                         turn = TURN_R;
                 }
             } else {
                 turn = TURN_NONE;
-                if (shotAng > 0xA000 && shotAng < 0xE000) {
-                    if ((stickAng > 0 && stickAng < ((shotAng + 0x6000) & 0xFFFF)) ||
-                        (stickAng < 0xFFFF && stickAng > ((shotAng + 0x2000) & 0xFFFF)))
+                if (shotAng > ANG_225 && shotAng < ANG_315) {
+                    if ((stickAng > 0 && stickAng < ((shotAng + ANG_135) & ANG_MASK)) ||
+                        (stickAng < ANG_MASK && stickAng > ((shotAng + ANG_45) & ANG_MASK)))
                         turn = TURN_L;
                 } else {
-                    if (stickAng > ((shotAng + 0x2000) & 0xFFFF) && stickAng < ((shotAng + 0x6000) & 0xFFFF))
+                    if (stickAng > ((shotAng + ANG_45) & ANG_MASK) && stickAng < ((shotAng + ANG_135) & ANG_MASK))
                         turn = TURN_L;
                 }
             }
@@ -877,7 +887,7 @@ void cPl04::r1_Attack_ryuha2()
         int isShown = plWep[WEP_GATLING]->alpha + 8 >= 0;
 
         if (isShown)
-            plWep[WEP_GATLING]->alpha = 0x80;
+            plWep[WEP_GATLING]->alpha = ALPHA_OPAQUE;
         else
             plWep[WEP_GATLING]->alpha += 8;
         if (!motStopTimer) {
@@ -1264,7 +1274,7 @@ void cPl04::r1_spCombo()
             y = Game.get_pRoom()->getWaterY();
         if (floorFlag & FLOOR_SNOW)
             effPos[1] = y + 2.0f;
-        Voice.playVoice(get_PlId(), 3, 1, 100);
+        Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO, cVoice::FLAG_WAIT, 100);
         effect_sys.emi_set(EFF_SP_COMBO, effPos, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         plSeReq3D(PL_SE_BANK_PL, 10, pos);
         rno2++;
@@ -1290,7 +1300,7 @@ void cPl04::r1_spCombo()
         Vib.setVibStop();
     }
     if (motFramePassCheck(300.0f) == 1)
-        Voice.playVoice(get_PlId(), 4, 1, 100);
+        Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO_2, cVoice::FLAG_WAIT, 100);
     if (motFramePassCheck(201.0f) == 1) {
         effect_sys.emi_set(EFF_SP_COMBO_SCREEN, NULL, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         Flg_off(Sys.stopFlag, STOP_ENEMY);

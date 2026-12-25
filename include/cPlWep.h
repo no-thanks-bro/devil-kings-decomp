@@ -44,7 +44,7 @@ public:
     virtual void r0_move();
     void r0_scenario();
     virtual void Dm_ck();
-    void keep_AttackTbl(u32);
+    void keep_AttackTbl(u32 num);
     virtual void r0_init() = 0;
     virtual void plWepCk() {}
     virtual void attack();
@@ -62,13 +62,13 @@ public:
         rno1 = a;
         rno2 = 0;
     }
-    virtual void attackPosScale(u32, VEC &, ATK_CK_WORK &) = 0;
+    virtual void attackPosScale(u32 no, VEC &pos, ATK_CK_WORK &work) = 0;
 
     u32 wepStatus;                           /* 0x640 */
     u32 wepFlag;                             /* 0x644 */
     int wepNo;                               /* 0x648 */
     u8 zanzouOn;                             /* 0x64C: it leaves a trail */
-    u8 hide;                                 /* 0x64D */
+    u8 subKind;                              /* 0x64D: which of the things it is that the class stands for, or its state: each weapon by itself */
     u8 hitSe;                                /* 0x64E */
     u8 field_0x64f[0x1];                     /* 0x64F: not used by any function */
     union {

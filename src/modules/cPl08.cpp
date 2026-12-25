@@ -447,7 +447,7 @@ void cPl08::r1_l2Attack()
             TOBI_ATTACK_DATA data;
             MTX mat;
 
-            tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL08_SNOWBALL, this, 8);
+            tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL08_SNOWBALL, this, PL_PARTS_HAND_R);
             if (tobiNo >= 0) {
                 mat = getPartsPtr(PL_PARTS_HAND_L)->worldMat[0];
                 data.mat = mat;
@@ -510,7 +510,7 @@ void cPl08::r1_lAttackJump()
                     target[0] = pos[0] + target[0];
                     target[1] = pos[1] + target[1] - 20.0f;
                     target[2] = pos[2] + target[2];
-                    tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL08_JSB, this, 13);
+                    tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL08_JSB, this, PL_PARTS_HAND_L);
                     mat = getPartsPtr(PL_PARTS_HAND_L)->worldMat[0];
                     data.mat = mat;
                     set_plAtkWork(&data.atk, 10.0f, (CPL_ATK_TYPE)nowAttackType, 1, 9);
@@ -524,7 +524,7 @@ void cPl08::r1_lAttackJump()
                     target[0] = pos[0] + target[0];
                     target[1] = pos[1] + target[1] - 20.0f;
                     target[2] = pos[2] + target[2];
-                    tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL08_JSB, this, 8);
+                    tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL08_JSB, this, PL_PARTS_HAND_R);
                     mat = getPartsPtr(PL_PARTS_HAND_R)->worldMat[0];
                     data.mat = mat;
                     set_plAtkWork(&data.atk, 10.0f, (CPL_ATK_TYPE)nowAttackType, 1, 9);
@@ -810,7 +810,7 @@ void cPl08::r1_Attack_ryuha1()
 /* The weapon stays away until the time is over. */
 void cPl08::sude_end_check()
 {
-    plWep[0]->hide = 1;
+    plWep[0]->subKind = 1;
     if (bareHand && --bareHandCount == 0) {
         bareHandCount = 1;
         if (rno1 < PL_RNO1_ATK_HAJIKARE || rno1 == PL_RNO1_KAIHI || rno1 == PL_RNO1_L_ATTACK
@@ -830,7 +830,7 @@ void cPl08::r1_Attack_ryuha2()
         motion.setMotion(getMotionPtr(), MOT_RYUHA2, NULL, 0, getSequencePtr(), MOT_RYUHA2, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
         attackStep = 1;
-        tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL08_SNOWBALL, this, 8);
+        tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL08_SNOWBALL, this, PL_PARTS_HAND_R);
         effect_sys.emi_set(EFF_RYUHA2, NULL, NULL, getPartsPtr(PL_PARTS_FOREARM_L)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         rno2++;
     case 1:
@@ -1027,7 +1027,7 @@ void cPl08::r1_Attack_ryuha5()
             target[0] = pos[0] + target[0];
             target[1] = pos[1] + target[1];
             target[2] = pos[2] + target[2];
-            tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL08_SNOWMAN, this, 2);
+            tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_PL08_SNOWMAN, this, PL_PARTS_BODY);
             mat = worldMat[0];
             mat[3][1] += 40.0f;
             data.mat = mat;
@@ -1062,7 +1062,7 @@ void cPl08::r1_spCombo()
 {
     setAttackType(CPL_ATK_TYPE_SP);
     plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;
-    ckPlFlagBits |= 0x40;
+    ckPlFlagBits |= CK_SP_COMBO;
     if (bareHand == BARE_HAND_ALWAYS) {
         switch (rno2) {
         case 0:
@@ -1076,7 +1076,7 @@ void cPl08::r1_spCombo()
         case 1:
             if (!motStopTimer) {
                 if (motion.moveMotion() == _Motion::STATE_END) {
-                    ckPlFlagBits &= ~0x40;
+                    ckPlFlagBits &= ~CK_SP_COMBO;
                     plSpComboEndProc();
                     Flg_off(Sys.stopFlag, STOP_ENEMY);
                     pl_to_normal();
@@ -1090,7 +1090,7 @@ void cPl08::r1_spCombo()
     } else {
         bareHand = BARE_HAND_OFF;
         bareHandCount = 0;
-        plWep[0]->hide = 0;
+        plWep[0]->subKind = 0;
         switch (rno2) {
         case 0:
             motion.setMotion(motionPtr, MOT_SP_COMBO, NULL, 0, sequencePtr, MOT_SP_COMBO, 0.0f, 10.0f,
@@ -1108,12 +1108,12 @@ void cPl08::r1_spCombo()
             effect_sys.emi_set(EFF_SP_COMBO_4, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             wep1On = 0;
             Flg_on(Sys.stopFlag, STOP_ENEMY);
-            Voice.playVoice(get_PlId(), 3, 1, 100);
+            Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO, cVoice::FLAG_WAIT, 100);
             rno2++;
         case 1:
             if (!motStopTimer) {
                 if (motion.moveMotion() == _Motion::STATE_END) {
-                    ckPlFlagBits &= ~0x40;
+                    ckPlFlagBits &= ~CK_SP_COMBO;
                     effect_sys.eff_del(EFF_SP_COMBO_3, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, worldMat, this, 0);
                     effect_sys.eff_del(EFF_SP_COMBO_BODY, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0);
                     plSpComboEndProc();
@@ -1137,7 +1137,7 @@ void cPl08::r1_spCombo()
                                    0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_SP);
             if (motFramePassCheck(690.0f) == 1)
-                Voice.playVoice(get_PlId(), 4, 1, 100);
+                Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO_2, cVoice::FLAG_WAIT, 100);
             if (motFramePassCheck(680.0f) == 1)
                 Flg_on(Sys.stopFlag, STOP_ENEMY);
             if (motFramePassCheck(768.0f) == 1)
@@ -1174,7 +1174,7 @@ void cPl08::plCk()
     u8 group;
     cEFF_SYSTEM::EFF_KIND kind;
 
-    plWep[0]->hide = 0;
+    plWep[0]->subKind = 0;
     if (equipFlag & PL_EQUIPFLG_BARE_HAND)
         bareHand = BARE_HAND_ALWAYS;
     if (motion.motion[MOTION_HALF_0].motionNo == MOT_BARE_RUN) {
@@ -1193,7 +1193,7 @@ void cPl08::plCk()
     }
     if (bareHand == BARE_HAND_ALWAYS) {
         set_SpStatData_1(SP_STAT_NO_DEFENCE, 0.0f);
-        plWep[0]->hide = 1;
+        plWep[0]->subKind = 1;
         plFlag |= PLFLG_NO_WEP_ATTR;
         plStatus |= PL_STATUS_NO_GUARD;
         plFlag |= PLFLG_NO_UMA;

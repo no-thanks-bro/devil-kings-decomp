@@ -971,7 +971,7 @@ void cPl05::r1_spPrepare()
                            cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         setSuperComboEnv();
         setSpComboLight(0, 30);
-        Voice.playVoice(get_PlId(), 3, 1, 100);
+        Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO, cVoice::FLAG_WAIT, 100);
         timer = 0;
         rno2++;
     case 1:
@@ -1050,7 +1050,7 @@ void cPl05::plCk()
                     effect_sys.eff_del(EFF_SP_LOOP, cEFF_SYSTEM::EFF_KIND_0, NULL, NULL, 0);
                 effect_sys.emi_set(EFF_SP_END, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
                                    cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-                Voice.playVoice(get_PlId(), 4, 1, 100);
+                Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO_2, cVoice::FLAG_WAIT, 100);
             }
         }
     }

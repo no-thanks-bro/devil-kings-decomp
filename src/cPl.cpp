@@ -471,14 +471,14 @@ void cPl::Main()
         moveXZ(move, turn);
     floorFlag = 0;
     if (Flg_ck(Sys.debugFlag, DBG_PL_Y_MANUAL_CONTROL)) {
-        if (Sys.pad[0].rawRightY > 0xB0) {
-            if (Sys.pad[0].rawRightY > 0xF8)
+        if (Sys.pad[PAD_1].rawRightY > 0xB0) {
+            if (Sys.pad[PAD_1].rawRightY > 0xF8)
                 pos[1] += 8.0f;
             else
                 pos[1] += 1.0f;
         }
-        if (Sys.pad[0].rawRightY < 0x50) {
-            if (Sys.pad[0].rawRightY < 8)
+        if (Sys.pad[PAD_1].rawRightY < 0x50) {
+            if (Sys.pad[PAD_1].rawRightY < 8)
                 pos[1] -= 8.0f;
             else
                 pos[1] -= 1.0f;
@@ -557,7 +557,7 @@ void cPl::Main()
             alpha = 0;
         }
     }
-    stickAngle = Sys.pad[0].worldAngle;
+    stickAngle = Sys.pad[PAD_1].worldAngle;
 }
 
 void cPl::plDataProc()
@@ -2290,7 +2290,7 @@ void cPl::r1_Tame()
             motion.moveMotion();
             if (get_PlId() == 16)
                 effect_sys.emi_set(EFF_TAME_16, NULL, NULL, partsMat(plWep[0]->getPartsPtr(0)), plWep[0], 0,
-                                   cEFF_SYSTEM::EFF_KIND_0, 2, 2);
+                                   cEFF_SYSTEM::EFF_KIND_0, cEFF_SYSTEM::EMI_SET_KEEP, 2);
             if (--timer4 <= 0) {
                 timer4 = 27;
                 plSeReq3D(PL_SE_BANK_PLCOM, 0xBD, pos);
@@ -3113,9 +3113,9 @@ void cPl::plCameraReq(u32 no, u8 kind)
         u32 *offset = &((PL_CAMERA_FILE *)data)->offset[no];
         data += *offset;
         if (kind == 0)
-            CamWork.ReqEventCamera((u8 *)data);
+            CamWork.ReqEventCamera(data);
         else
-            CamWork.ReqEventCameraAtPos((u8 *)data, getWMat2()[3]);
+            CamWork.ReqEventCameraAtPos(data, getWMat2()[3]);
     }
 }
 
@@ -3200,9 +3200,9 @@ int cPl::ck_DarkWepHpDown()
     int sub = 0;
     u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
     u32 bitTbl[PL_KIND_MAX] = {0, 0, 0, 0x2000000, 0, 0, 0, 0, 0, 0x20000000, 0x1000000, 0, 0, 0, 0, 0x20000000};
-    if (plAttr != 3)
+    if (plAttr != ATK_CK_WORK::ATK_ATTR_DARK)
         return 0;
-    if (wepAttr != 3)
+    if (wepAttr != ATK_CK_WORK::ATK_ATTR_DARK)
         return 0;
     u32 bit = bitTbl[get_PlId()];
     if (bit == 0)
@@ -3605,7 +3605,7 @@ void cPl::plEquip_Proc()
 void cPl::plEquip_Shingen()
 {
     if (ck_Moribund() && oldHp > 5000)
-        Voice.playVoice(5, 0x86, 1, 100);
+        Voice.playVoice(5, 0x86, cVoice::FLAG_WAIT, 100);
 }
 
 void cPl::plEventFlagOn()

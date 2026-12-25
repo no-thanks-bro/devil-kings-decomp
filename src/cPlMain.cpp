@@ -31,7 +31,7 @@ enum
     EFF_RESURRECT = 0x4C,
     EFF_DAMAGE = 0x84,
     EFF_GET_ITEM = 0xA3,
-    EFF_DAMAGE_24 = 0x199
+    EFF_DAMAGE_TAMA = 0x199
 };
 
 /* What the computer does to get out of the way: one step, then the end of the list. */
@@ -90,7 +90,7 @@ void cPl::checkPadChangeAction(u32 *seq)
         if (ryuhaNo[0] != RYUHA_NONE) {
             useryuhaIdx = 0;
             plRyuhaGaugeDown(0);
-            setRno12(*(no + useryuhaIdx) + PL_RNO1_RYUHA0, 0);
+            setRno12(no[useryuhaIdx] + PL_RNO1_RYUHA0, 0);
         }
         break;
     case PL_PAD_STAT_RYUHA1:
@@ -98,7 +98,7 @@ void cPl::checkPadChangeAction(u32 *seq)
         if (ryuhaNo[1] != RYUHA_NONE) {
             useryuhaIdx = 1;
             plRyuhaGaugeDown(1);
-            setRno12(*(no + useryuhaIdx) + PL_RNO1_RYUHA0, 0);
+            setRno12(no[useryuhaIdx] + PL_RNO1_RYUHA0, 0);
         }
         break;
     case PL_PAD_STAT_RUN:
@@ -316,19 +316,19 @@ void cPl::Dm_ck()
         case CPL_ATK_TYPE_L:
         case CPL_ATK_TYPE_JUMP_L:
         case CPL_ATK_TYPE_JUMP_H:
-        case 19:
-        case 20:
-        case 21:
-        case 22:
-        case 23:
-        case 24:
-        case 25:
+        case cEmBase::EM_ATK_TYPE_B:
+        case cEmBase::EM_ATK_TYPE_S:
+        case cEmBase::EM_ATK_TYPE_DASH:
+        case cEmBase::EM_ATK_TYPE_HAMMER:
+        case cEmBase::EM_ATK_TYPE_TOSSHIN:
+        case ATK_CK_WORK::ATK_TYPE_TAMA:
+        case ATK_CK_WORK::ATK_TYPE_HINOTAMA:
             if (!(dmStatus & PL_DMST_FLY) && (plStatus & PL_STATUS_DM))
                 return;
             break;
         }
     } else {
-        if ((dm.atk.type == 22 || dm.atk.type == 23) && (emflg & EMFLG_ENEMY) && !(dm.emflg & EMFLG_ENEMY))
+        if ((dm.atk.type == cEmBase::EM_ATK_TYPE_HAMMER || dm.atk.type == cEmBase::EM_ATK_TYPE_TOSSHIN) && (emflg & EMFLG_ENEMY) && !(dm.emflg & EMFLG_ENEMY))
             return;
     }
     plFlag &= ~PLFLG_FEVER;
@@ -621,7 +621,7 @@ void cPl::Dm_ck()
         comboCounter = 0;
         comboTimer = 0;
     }
-    padVibReq(1, 30, 0, 128, 0, 0, NULL);
+    padVibReq(1, 30, 0, 0x80, 0, 0, NULL);
     effect_sys.eff_del(cEFF_SYSTEM::EFF_NONE, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, NULL, this, 0);
     if ((plFlag & PLFLG_AIR) || ((seq & PL_SEQ_AIR) && !(dmStatus & PL_DMST_FLY_BOUND))) {
         fly_dm_moveY_set();
@@ -1025,16 +1025,16 @@ void cPl::setDamageEff()
         VEC ang = {0.0f, dm.effAng, 0.0f, 1.0f}; /* not used */
         u32 effNo;
 
-        ang[0] = GameRand_set_sp1_1() * 1.5707964f;
+        ang[0] = GameRand_set_sp1_1() * (PI / 2.0f);
         switch (dm.atk.type) {
-        case 24:
-            effNo = EFF_DAMAGE_24;
+        case ATK_CK_WORK::ATK_TYPE_TAMA:
+            effNo = EFF_DAMAGE_TAMA;
             break;
-        case 19:
-        case 21:
+        case cEmBase::EM_ATK_TYPE_B:
+        case cEmBase::EM_ATK_TYPE_DASH:
             effNo = EFF_DAMAGE;
             break;
-        case 20:
+        case cEmBase::EM_ATK_TYPE_S:
         default:
             effNo = EFF_DAMAGE;
             break;
@@ -1076,7 +1076,7 @@ void cPl::setWepZanzouEff(u8 no)
                 int parts = plWep[i]->getZanzouEffCallParts(kind, j);
                 if (effNo != 0xFFFFFFFF)
                     effect_sys.emi_set(effNo, NULL, NULL, plWep[i]->getPartsPtr(parts)->worldMat, plWep[i], 0,
-                                       (cEFF_SYSTEM::EFF_KIND)kindEff, 2, 2);
+                                       (cEFF_SYSTEM::EFF_KIND)kindEff, cEFF_SYSTEM::EMI_SET_KEEP, 2);
             }
         }
     }
@@ -1244,7 +1244,7 @@ void cPl::set_plAtkWork(ATK_CK_WORK *work, f32 range, CPL_ATK_TYPE type, int ste
     work->kind = getAtkKindSub(type, step);
     work->powerType = plPowerType;
     work->hitSe = hitSe;
-    int no = atkParamNoTbl[type * 8 + step - 1];
+    int no = atkParamNoTbl[type * ATTACK_STEP_MAX + step - 1];
     if (no != 0)
         work->param = atkParamTbl[no];
 }
@@ -1745,46 +1745,46 @@ void cPl::setHitSe()
     }
     bank = plplComBankNo;
     switch (dm.atk.se) {
-    case 16:
+    case ATK_CK_WORK::ATK_SE_SWORD:
         no = (GameRnd() & 1) + 201;
         break;
-    case 17:
+    case ATK_CK_WORK::ATK_SE_SPEAR:
         no = (GameRnd() & 1) + 204;
         break;
-    case 18:
+    case ATK_CK_WORK::ATK_SE_WEP002:
         no = 207;
         break;
-    case 19:
+    case ATK_CK_WORK::ATK_SE_WEP005:
         no = 209;
         break;
-    case 22:
+    case ATK_CK_WORK::ATK_SE_WEP015:
         no = 216;
         break;
-    case 21:
+    case ATK_CK_WORK::ATK_SE_WEP009:
         no = 218;
         break;
-    case 23:
+    case ATK_CK_WORK::ATK_SE_WEP003:
         no = 213;
         break;
-    case 24:
+    case ATK_CK_WORK::ATK_SE_ASHI:
         bank = Game.get_pRoom()->get_stageBankNo();
         no = 52;
         break;
-    case 26:
+    case ATK_CK_WORK::ATK_SE_KAMA:
         bank = Game.get_pRoom()->get_stageBankNo();
         no = 53;
         break;
-    case 20:
+    case ATK_CK_WORK::ATK_SE_WEP010:
         no = 210;
         break;
-    case 25:
+    case ATK_CK_WORK::ATK_SE_UMA:
         no = 50;
         break;
-    case 27:
+    case ATK_CK_WORK::ATK_SE_SMALL_GEAR:
         no = 4;
         bank = Game.get_pRoom()->get_stageBankNo();
         break;
-    case 28:
+    case ATK_CK_WORK::ATK_SE_GEAR:
         no = Game.get_pRoom()->scrNo == 4 ? 6 : 7;
         bank = Game.get_pRoom()->get_stageBankNo();
         break;
@@ -1793,13 +1793,13 @@ void cPl::setHitSe()
     case 2:
         pl->getlAttackHitCode(dm.atk.no, rnd, dm.atk.hitSe, &bank, &no);
         break;
-    case 3:
+    case ATK_CK_WORK::ATK_SE_PL_L2:
         pl->getl2AttackHitCode(dm.atk.no, &bank, &no);
         break;
-    case 4:
+    case ATK_CK_WORK::ATK_SE_PL_SP:
         pl->getSpHitCode(dm.atk.no, &bank, &no);
         break;
-    case 5:
+    case ATK_CK_WORK::ATK_SE_PL_RYUHA0:
     case 6:
     case 7:
     case 8:
@@ -1808,8 +1808,8 @@ void cPl::setHitSe()
     case 11:
     case 12:
     case 13:
-    case 14:
-        pl->getRyuhaHitCode(dm.atk.se - 5, dm.atk.no, &bank, &no);
+    case ATK_CK_WORK::ATK_SE_PL_RYUHA9:
+        pl->getRyuhaHitCode(dm.atk.se - ATK_CK_WORK::ATK_SE_PL_RYUHA0, dm.atk.no, &bank, &no);
         break;
     default:
         return;
@@ -2449,7 +2449,7 @@ int cPl::set_Rnd_Ck(EMPL_ACTION *act)
 
 int cPl::set_Ang_Ck(EMPL_ACTION *act)
 {
-    return Dest_ck(pos, ang[1], targetPos, act->range * 0.017453292f) != 0;
+    return Dest_ck(pos, ang[1], targetPos, act->range * (PI / 180.0f)) != 0;
 }
 
 int cPl::set_Dist_Ck(EMPL_ACTION *act)

@@ -13,6 +13,10 @@ public:
         BARE_HAND_ON = 1,    /* after style 1, for a while */
         BARE_HAND_ALWAYS = 2 /* what it wears says so */
     };
+    enum /* cPl::ckPlFlagBits */
+    {
+        CK_SP_COMBO = 0x40 /* its super combo; only set */
+    };
     enum /* wepEffStep: which effect of the sequence is on the weapon */
     {
         WEP_EFF_NONE = 0,

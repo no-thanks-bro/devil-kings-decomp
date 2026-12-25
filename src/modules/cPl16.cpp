@@ -70,7 +70,7 @@ void cPl16::CreateWeapon()
     get_pPlWep()[2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)(EM_ID_WEP_PL16 + 1), level));
     plWep[2]->zanzouOn = 0;
     plWep[2]->wepNo = 0;
-    plWep[2]->hide = 1;
+    plWep[2]->subKind = 1;
 }
 
 void cPl16::Initialize()

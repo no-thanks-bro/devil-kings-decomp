@@ -13,6 +13,7 @@
 #include "caplib.h"
 #include "global.h"
 #include "main.h"
+#include "pad.h"
 
 /* The motions of this player (the common ones: PL_MOT) */
 enum
@@ -165,13 +166,13 @@ void cPl15::CreateWeapon()
         get_pPlWep()[0] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id0, level));
         plWep[0]->zanzouOn = 1;
         plWep[0]->wepNo = 0;
-        plWep[0]->hide = 0;
+        plWep[0]->subKind = 0;
     }
     if (id1 != WEP_NONE) {
         get_pPlWep()[1] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm((eEmId)id1, level));
         plWep[1]->zanzouOn = 1;
         plWep[1]->wepNo = 1;
-        plWep[1]->hide = 0;
+        plWep[1]->subKind = 0;
     }
     get_pPlWep()[2] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL15_KAGE, level));
     plWep[2]->zanzouOn = 0;
@@ -196,7 +197,7 @@ void cPl15::CreateWeapon()
             for (u16 j = 0; j < ARMOR_MAX; j++) {
                 get_pPlWep()[WEP_NO_ARMOR + j] = dynamic_cast<cPlWep *>(EmCtrl.CreateEm(EM_ID_WEP_PL15_ARMOR, level));
                 plWep[WEP_NO_ARMOR + j]->zanzouOn = 0;
-                plWep[WEP_NO_ARMOR + j]->hide = 1;
+                plWep[WEP_NO_ARMOR + j]->subKind = 1;
                 cPlWep1500 *armor = dynamic_cast<cPlWep1500 *>(plWep[WEP_NO_ARMOR + j]);
                 armor->armorNo = j;
             }
@@ -284,7 +285,7 @@ void cPl15::plCk()
         plFlag &= ~PLFLG_COMBO_TIMER_STOP;
     }
     if (!(emflg & EMFLG_DIE) && !((plStatusOld & PL_STATUS_RYUHA) && nowAttackType == CPL_ATK_TYPE_RYUHA3))
-        alpha = 0x80;
+        alpha = ALPHA_OPAQUE;
     if (nowDamage)
         hitRyuha3Time = HIT_RYUHA3_TIME;
     else if (hitRyuha3Time > 0)
@@ -446,7 +447,7 @@ void cPl15::AttrWepEffSet(u32 flag)
             no = 1;
         else
             no = 0;
-        effect_sys.emi_set(effNo, NULL, NULL, plWep[no]->getPartsPtr(1)->worldMat, plWep[no], 8,
+        effect_sys.emi_set(effNo, NULL, NULL, plWep[no]->getPartsPtr(1)->worldMat, plWep[no], EFF_CORE_PRIORITY,
                            kind, 0, group);
         ckPlFlagBits |= flag;
     }
@@ -654,15 +655,15 @@ void cPl15::r1_l2Attack()
             if (motionNo == MOT_L2_ATTACK + 14 && motFramePassCheck(20.0f))
                 effect_sys.emi_set(EFF_L2_ATTACK_8, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
                                    cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-            L2_SHOT shot1[] = {{16.0f, 12}, {18.0f, 7}, {-1.0f, 0}};
-            L2_SHOT shot2[] = {{20.0f, 7}, {20.0f, 12}, {-1.0f, 0}};
-            L2_SHOT shot3[] = {{27.0f, 7}, {28.0f, 7}, {29.0f, 7}, {-1.0f, 0}};
-            L2_SHOT shot4[] = {{30.0f, 12}, {31.0f, 12}, {32.0f, 12}, {-1.0f, 0}};
-            L2_SHOT shot5[] = {{20.0f, 7}, {20.0f, 12}, {-1.0f, 0}};
-            L2_SHOT shot6[] = {{15.0f, 7}, {15.0f, 12}, {15.0f, 12}, {-1.0f, 0}};
-            L2_SHOT shot7[] = {{9.0f, 7}, {9.0f, 12}, {9.0f, 12}, {-1.0f, 0}};
-            L2_SHOT shot8[] = {{26.0f, 12}, {26.0f, 12}, {27.0f, 12}, {28.0f, 12}, {29.0f, 12},
-                               {30.0f, 12}, {31.0f, 12}, {31.0f, 12}, {-1.0f, 0}};
+            L2_SHOT shot1[] = {{16.0f, PL_PARTS_FOREARM_L}, {18.0f, PL_PARTS_FOREARM_R}, {-1.0f, 0}};
+            L2_SHOT shot2[] = {{20.0f, PL_PARTS_FOREARM_R}, {20.0f, PL_PARTS_FOREARM_L}, {-1.0f, 0}};
+            L2_SHOT shot3[] = {{27.0f, PL_PARTS_FOREARM_R}, {28.0f, PL_PARTS_FOREARM_R}, {29.0f, PL_PARTS_FOREARM_R}, {-1.0f, 0}};
+            L2_SHOT shot4[] = {{30.0f, PL_PARTS_FOREARM_L}, {31.0f, PL_PARTS_FOREARM_L}, {32.0f, PL_PARTS_FOREARM_L}, {-1.0f, 0}};
+            L2_SHOT shot5[] = {{20.0f, PL_PARTS_FOREARM_R}, {20.0f, PL_PARTS_FOREARM_L}, {-1.0f, 0}};
+            L2_SHOT shot6[] = {{15.0f, PL_PARTS_FOREARM_R}, {15.0f, PL_PARTS_FOREARM_L}, {15.0f, PL_PARTS_FOREARM_L}, {-1.0f, 0}};
+            L2_SHOT shot7[] = {{9.0f, PL_PARTS_FOREARM_R}, {9.0f, PL_PARTS_FOREARM_L}, {9.0f, PL_PARTS_FOREARM_L}, {-1.0f, 0}};
+            L2_SHOT shot8[] = {{26.0f, PL_PARTS_FOREARM_L}, {26.0f, PL_PARTS_FOREARM_L}, {27.0f, PL_PARTS_FOREARM_L}, {28.0f, PL_PARTS_FOREARM_L}, {29.0f, PL_PARTS_FOREARM_L},
+                               {30.0f, PL_PARTS_FOREARM_L}, {31.0f, PL_PARTS_FOREARM_L}, {31.0f, PL_PARTS_FOREARM_L}, {-1.0f, 0}};
             L2_SHOT *shotTbl[] = {shot1, shot2, shot3, shot4, shot5, shot6, shot7, shot8};
             for (u16 i = 0; i < 8; i++) {
                 L2_SHOT *shot = shotTbl[attackStep - 1];
@@ -1142,7 +1143,7 @@ void cPl15::r1_Attack_ryuha2()
                 if (motFramePassCheck(30.0f) == 1) {
                     VEC target;
                     setWarpPos(30.0f, ang[1], 10.0f * 0.01f, &pos, &target);
-                    tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_SENKO_2, this, 0);
+                    tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_SENKO_2, this, PL_PARTS_ROOT);
                     if (tobiNo >= 0) {
                         TOBI_ATTACK_DATA data;
                         MTX mat;
@@ -1171,7 +1172,7 @@ void cPl15::r1_Attack_ryuha3()
     switch (rno2) {
     case 0:
         plPadInputClear();
-        alpha = 0x80;
+        alpha = ALPHA_OPAQUE;
         rno2++;
         attackStep = 1;
         resetWepMove();
@@ -1223,7 +1224,7 @@ void cPl15::r1_Attack_ryuha3()
     case 3:
         rno2++;
         motion.setMotion(motionPtr, MOT_RYUHA3, NULL, 0, sequencePtr, MOT_RYUHA3, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
-        alpha = 0x80;
+        alpha = ALPHA_OPAQUE;
         Show();
         copyVec(airMove, unitVec);
         effect_sys.emi_set(EFF_RYUHA3_APPEAR, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK,
@@ -1241,7 +1242,7 @@ void cPl15::r1_Attack_ryuha3()
                          _Motion::FLAG_LOOP);
         speedY = -gravityDef * 10.0f;
         gravity = gravityDef;
-        alpha = 0x80;
+        alpha = ALPHA_OPAQUE;
         Show();
         timer = 0;
         plSeReq3D(PL_SE_BANK_USERYUHA, 2, pos);
@@ -1384,7 +1385,7 @@ void cPl15::r1_spCombo()
         effect_sys.emi_set(EFF_SP_COMBO_BODY, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK,
                            0, 0);
         plFlag |= PLFLG_COMBO_TIMER_STOP;
-        Voice.playVoice(get_PlId(), 3, 1, 100);
+        Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO, cVoice::FLAG_WAIT, 100);
         Flg_on(Sys.stopFlag, STOP_ENEMY);
     case 1:
         if (!motStopTimer) {
@@ -1428,7 +1429,7 @@ void cPl15::r1_spCombo()
             move[1] = 0.0f;
             move[2] = 1.0f;
             move[3] = 1.0f;
-            f32 dir = Ang_mult_late(Sys.pad[0].worldAngle, ang[1], 1.0f);
+            f32 dir = Ang_mult_late(Sys.pad[PAD_1].worldAngle, ang[1], 1.0f);
             sceVu0RotMatrixY(mat, unitMat, dir);
             sceVu0ApplyMatrix(move, mat[0], move);
             pushMove[0] += move[0];
@@ -1453,7 +1454,7 @@ void cPl15::r1_spCombo()
                 pl_to_normal();
             }
             if (motFramePassCheck(10.0f) == 1)
-                Voice.playVoice(get_PlId(), 4, 1, 100);
+                Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO_2, cVoice::FLAG_WAIT, 100);
             if (motFramePassCheck(102.0f))
                 effect_sys.emi_set(EFF_SP_COMBO_END_3, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
                                    cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
