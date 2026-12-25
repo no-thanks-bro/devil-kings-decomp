@@ -140,7 +140,7 @@ void Draw_Line(u16 x0, u16 y0, u16 x1, u16 y1, u32 color)
 
     p->tag = OT_IS_PACKET;
     p->code = PRIM_LINE_F2;
-    p->rgba = color;
+    RGBA_WORD(p->rgba) = color;
     p->pos[0].xy = (u16)((x0 + DISPLAY_X) << 4) | (y0 + DISPLAY_Y) << 4 << 16;
     p->pos[1].xy = (u16)((x1 + DISPLAY_X) << 4) | (y1 + DISPLAY_Y) << 4 << 16;
     p->pos[0].z = 0xFFFE;
@@ -164,7 +164,7 @@ void Draw_Line2(f32 (*pos)[4], u32 num, u32 color)
         num++;
         p->tag = OT_IS_PACKET;
         p->code = (num + 3) << 11 | PRIM_LINE_FN;
-        p->rgba = color;
+        RGBA_WORD(p->rgba) = color;
         p->pos = (u32 *)(p + 1);
         out = p->pos;
         skipOld = 0;
@@ -201,7 +201,7 @@ void Draw_Line3(f32 (*pos)[4], u32 num, u32 color, int z)
         num++;
         p->tag = OT_IS_PACKET;
         p->code = (num + 3) << 11 | PRIM_LINE_FN;
-        p->rgba = color;
+        RGBA_WORD(p->rgba) = color;
         p->pos = (u32 *)(p + 1);
         out = p->pos;
         skipOld = 0;
@@ -252,7 +252,7 @@ void Draw_Poly(f32 (*pos)[4], u32 color)
 
     p->tag = OT_IS_PACKET;
     p->code = PRIM_POLY_F4;
-    p->rgba = color;
+    RGBA_WORD(p->rgba) = color;
     WORLD_TO_SCREEN(point, v, worldScreen, pos[0]);
     setVertex(&p->pos[0], point);
     WORLD_TO_SCREEN(point, v, worldScreen, pos[1]);
@@ -275,10 +275,10 @@ void Draw_GPoly(f32 (*pos)[4], u32 *color)
 
     p->tag = OT_IS_PACKET;
     p->code = PRIM_POLY_G4;
-    p->vtx[0].rgba = color[0];
-    p->vtx[1].rgba = color[1];
-    p->vtx[2].rgba = color[2];
-    p->vtx[3].rgba = color[3];
+    RGBA_WORD(p->vtx[0].rgba) = color[0];
+    RGBA_WORD(p->vtx[1].rgba) = color[1];
+    RGBA_WORD(p->vtx[2].rgba) = color[2];
+    RGBA_WORD(p->vtx[3].rgba) = color[3];
     WORLD_TO_SCREEN(point, v, worldScreen, pos[0]);
     setVertex(&p->vtx[0].pos, point);
     WORLD_TO_SCREEN(point, v, worldScreen, pos[1]);
@@ -301,7 +301,7 @@ void Draw_TexPoly(f32 (*pos)[4], u32 color, f32 (*st)[4])
 
     p->tag = OT_IS_PACKET;
     p->code = PRIM_POLY_FT4_UV;
-    p->rgba = color;
+    RGBA_WORD(p->rgba) = color;
     p->vtx[0].uv = (u32)st[0][0] << 4 | (u32)st[0][1] << 4 << 16;
     p->vtx[1].uv = (u32)st[1][0] << 4 | (u32)st[1][1] << 4 << 16;
     p->vtx[2].uv = (u32)st[2][0] << 4 | (u32)st[2][1] << 4 << 16;
@@ -328,7 +328,7 @@ void Draw_Poly_2d(f32 (*pos)[4], u32 color)
 
     p->tag = OT_IS_PACKET;
     p->code = PRIM_POLY_F4;
-    p->rgba = color;
+    RGBA_WORD(p->rgba) = color;
     copyVec(v, pos[0]);
     sceVu0FTOI4Vector(point, v);
     setVertex(&p->pos[0], point);

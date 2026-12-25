@@ -174,6 +174,13 @@ enum
     OT_IS_PACKET = 0x80000000
 };
 
+struct GS_COLOR
+{
+    u8 r, g, b, a;
+};
+/* The four parts of a colour as one word. */
+#define RGBA_WORD(color) (*(u32 *)&(color))
+
 struct PACKET
 {
     u32 tag;
@@ -187,38 +194,31 @@ struct PACKET_REG : PACKET
 
 struct PACKET_POINT : PACKET
 {
-    u32 rgba;
+    GS_COLOR rgba;
     GS_POINT pos;
 };
 
 struct PACKET_TILE : PACKET
 {
-    u32 rgba;
+    GS_COLOR rgba;
     GS_POINT pos[2];
 };
 
 struct PACKET_LINE_F2 : PACKET
 {
-    u32 rgba;
+    GS_COLOR rgba;
     GS_VERTEX pos[2];
 };
 
 struct PACKET_LINE_F5 : PACKET
 {
-    u32 rgba;
+    GS_COLOR rgba;
     GS_POINT pos[5];
 };
 
 struct PACKET_LINE_FN : PACKET
 {
-    union
-    {
-        u32 rgba;
-        struct
-        {
-            u8 r, g, b, a;
-        };
-    };
+    GS_COLOR rgba;
     u32 *pos;
 };
 
@@ -226,14 +226,14 @@ struct PACKET_LINE_G2 : PACKET
 {
     struct
     {
-        u32 rgba;
+        GS_COLOR rgba;
         GS_POINT pos;
     } vtx[2];
 };
 
 struct PACKET_SPRT : PACKET
 {
-    u32 rgba;
+    GS_COLOR rgba;
     VRAM_INFO *tex;
     u32 clut;
     struct
@@ -247,7 +247,7 @@ struct PACKET_SPRT_UV : PACKET
 {
     VRAM_INFO *tex;
     u32 clut;
-    u32 rgba;
+    GS_COLOR rgba;
     struct
     {
         u32 uv;
@@ -257,7 +257,7 @@ struct PACKET_SPRT_UV : PACKET
 
 struct PACKET_POLY_F4 : PACKET /* also with three corners */
 {
-    u32 rgba;
+    GS_COLOR rgba;
     GS_VERTEX pos[4];
 };
 
@@ -265,7 +265,7 @@ struct PACKET_POLY_FT4 : PACKET
 {
     VRAM_INFO *tex;
     u32 clut;
-    u32 rgba;
+    GS_COLOR rgba;
     struct
     {
         GS_ST st;
@@ -277,7 +277,7 @@ struct PACKET_POLY_FT4_UV : PACKET
 {
     VRAM_INFO *tex;
     u32 clut;
-    u32 rgba;
+    GS_COLOR rgba;
     struct
     {
         u32 uv;
@@ -289,7 +289,7 @@ struct PACKET_POLY_G4 : PACKET
 {
     struct
     {
-        u32 rgba;
+        GS_COLOR rgba;
         GS_VERTEX pos;
     } vtx[4];
 };
@@ -300,7 +300,7 @@ struct PACKET_POLY_GT4 : PACKET
     u32 clut;
     struct
     {
-        u32 rgba;
+        GS_COLOR rgba;
         GS_ST st;
         GS_VERTEX pos;
     } vtx[4];

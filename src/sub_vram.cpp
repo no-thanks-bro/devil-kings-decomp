@@ -13,7 +13,7 @@
 #define SET_PACKET(p, kind) ((p)->tag = OT_IS_PACKET, (p)->code = (kind))
 #define SET_SPRITE(p) (SET_PACKET(p, PRIM_SPRT), (p)->clut = 0)
 /* The four parts of the colour of a packet, as one word. */
-#define SET_RGBA(p, value) (*(u32 *)&(p)->rgba = (value))
+#define SET_RGBA(p, value) (RGBA_WORD((p)->rgba) = (value))
 /* A corner of a packet; place: as SCREEN_XY() makes it. */
 #define SET_POINT(p, place, depth) ((p)->xy = (place), (p)->z = (depth))
 #define TEXTURE_UV(u, v) ((u) << 4 | (v) << 20)

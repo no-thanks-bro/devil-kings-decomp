@@ -291,7 +291,7 @@ int r007::room_TimeEffect(u32 no, u32 &frame)
 
     /* three groups take turns, a third of the time apart */
     if (no & 0x200) {
-        time = 230;
+        time = 230; /* FAKE: the sum in two steps, here and below; in one expression it is another code */
         time += gameFrame;
     }
     if (no & 0x400) {

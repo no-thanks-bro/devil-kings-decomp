@@ -138,7 +138,7 @@ static void moji_print(const char *text, int x, int y, u32 color, int depth)
                 p->clut = 0;
                 if (alpha)
                     p->code = SPRT_CODE(1);
-                p->rgba = moji_color[colorNo];
+                RGBA_WORD(p->rgba) = moji_color[colorNo];
                 u32 code = moji_code(*text) - ' ';
                 u32 u = (code & 0x1F) * MOJI_WIDTH;
                 u32 v = (code & 0xE0) >> 2; /* 32 letters in a row */

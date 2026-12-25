@@ -85,7 +85,7 @@ void classFADE::trans()
 
         tile.tag = OT_IS_PACKET;
         tile.code = TILE_CODE;
-        tile.rgba = r | g << 8 | b << 16 | a << 24;
+        RGBA_WORD(tile.rgba) = r | g << 8 | b << 16 | a << 24;
         tile.pos[0].x = rect.x;
         tile.pos[0].y = rect.y;
         tile.pos[0].z = Z_MAX - pri;
