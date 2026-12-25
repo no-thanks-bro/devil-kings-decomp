@@ -37,6 +37,9 @@ void *pData_00 = NULL;
 /* When the steps of the ride of a super combo end. */
 static u32 scdTimeTbl[] = {35, 65, 95};
 
+/* The right stick moves the camera when it is pushed farther than this. */
+#define FREE_STICK_MIN 96
+
 /* By the number of the player: 0 = in his super combo the stick does not free the camera. */
 int freeCameraMoveTbl[] = {0, 1, 1, 1, 0, 1, 0, 0, 1, 1, 1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0};
 
@@ -273,7 +276,7 @@ int cCamera::set_motion_frame(u16 frame)
     if (frame < motionFrameNum) {
         CAMERA_MOTION *file = (CAMERA_MOTION *)data;
         u32 track[CAMERA_MOTION::TRACK_MAX];
-        data = NULL; /* FAKE: nothing reads it again; without it the compiler takes data for file */
+        data = NULL; /* FAKE: nothing reads it after this */
         track[0] = file->track[0];
         track[1] = file->track[1];
         track[2] = file->track[2];
@@ -299,6 +302,7 @@ int cCamera::set_motion_frame(u16 frame)
         MOTION_VALUE(angle[2]);
         p = angleOfView;
         MOTION_VALUE(fov);
+        /* The file has it in radians, for a picture of 640 dots. */
         fov = fov * 512.0f / 640.0f * (180.0f / PI);
         set_pos_view(motionPos, motionTarget);
     }
@@ -570,8 +574,8 @@ void cCamera::ReqSaveEventCamera()
 }
 
 /* Moves every place of the ride. */
-#define ADD_EV_OFS()                \
-    {                               \
+#define ADD_EV_OFS()                  \
+    {                                 \
         evNow.target[0] += evOfs[0];  \
         evNow.target[1] += evOfs[1];  \
         evNow.target[2] += evOfs[2];  \
@@ -1491,7 +1495,7 @@ void cCamera::Check_PlAction()
         plAction.isAttackBack = 0;
     if (Muki_ck_y(angle[1], pPl->ang[1], PI / 4))
         plAction.sameDir = 0;
-    plAction.sameDir = 1; /* the game has no else here */
+    plAction.sameDir = 1; /* always, the test above has no effect */
     if (pPl->plStatus & PL_STATUS_JUMP_U)
         plAction.jump = PL_ACTION::JUMP_U;
     else if (pPl->plStatus & PL_STATUS_JUMP_D)
@@ -1831,11 +1835,11 @@ void cCamera::move_back_rot()
         reqShake = 0;
     }
     if (step != STEP_FREE) {
-        if (Sys.pad[0].rightX > 96 || Sys.pad[0].rightX < -96) {
+        if (Sys.pad[0].rightX > FREE_STICK_MIN || Sys.pad[0].rightX < -FREE_STICK_MIN) {
             step = STEP_FREE;
             isFree = 1;
         }
-        if (Sys.pad[0].rightY > 96 || Sys.pad[0].rightY < -96) {
+        if (Sys.pad[0].rightY > FREE_STICK_MIN || Sys.pad[0].rightY < -FREE_STICK_MIN) {
             if (step != STEP_FREE) {
                 step = STEP_FREE;
                 isFree = 1;
@@ -1959,17 +1963,17 @@ void cCamera::move_back_rot()
                                  ofs_cam_data.defField_0x14, ofs_cam_data.fov);
         }
         Set_Pl_to_Cam();
-        if (Sys.pad[0].rightX > 96)
+        if (Sys.pad[0].rightX > FREE_STICK_MIN)
             freeTurn = 1.6f;
-        else if (Sys.pad[0].rightX < -96)
+        else if (Sys.pad[0].rightX < -FREE_STICK_MIN)
             freeTurn = -1.6f;
         else
             freeTurn = 0.0f;
         if (reverseX == 1)
             freeTurn = -freeTurn;
-        if (Sys.pad[0].rightY > 96)
+        if (Sys.pad[0].rightY > FREE_STICK_MIN)
             freeUp = 1.2f;
-        else if (Sys.pad[0].rightY < -96)
+        else if (Sys.pad[0].rightY < -FREE_STICK_MIN)
             freeUp = -1.2f;
         else
             freeUp = 0.0f;
@@ -1984,7 +1988,7 @@ void cCamera::move_back_rot()
         Set_ViewPosition();
         Set_CameraPosition();
         move_expl();
-        if (Sys.pad[0].rightX < 96 && Sys.pad[0].rightX > -96) {
+        if (Sys.pad[0].rightX < FREE_STICK_MIN && Sys.pad[0].rightX > -FREE_STICK_MIN) {
             isFree = 0;
             step = STEP_INIT;
         }

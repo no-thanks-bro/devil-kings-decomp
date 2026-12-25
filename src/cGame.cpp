@@ -57,6 +57,7 @@
 
 enum
 {
+    FILE_ID_SOUND = 2430, /* the sounds of the menus: bd, then phd and tsb */
     FILE_LOADING_PICTURE = 2505,
     FILE_ID_MODULE = 6545 /* the module with the menus */
 };
@@ -65,12 +66,15 @@ enum
 struct MUSIC_GALLERY_CONVERT
 {
     u8 no;    /* GALLERY_NONE = not in the gallery */
-    u8 isNew; /* GUESS: goes into cGame::musicGalleryNew */
+    u8 waitsForResult; /* 1 = music of a battle: goes into cGame::musicGalleryNew first */
 };
 
 enum
 {
-    GALLERY_MOVIE_MAX = 29
+    GALLERY_MOVIE_MAX = 29,
+    GALLERY_FILE_FIRST = 2, /* the files 0 and 1 are not in the tables */
+    MUSIC_FILE_MAX = 50,
+    MOVIE_FILE_MAX = 40
 };
 
 MUSIC_GALLERY_CONVERT MusicGalleryConvertData[] = {
@@ -436,7 +440,7 @@ int cGame::isRainyStage(u16 no)
 {
     int rainy = 0;
 
-    if (no == 4 || no == 12)
+    if (no == STAGE_TAKAMATSU || no == STAGE_OKEHAZAMA)
         rainy = 1;
     return rainy;
 }
@@ -447,7 +451,7 @@ void cGame::softReset()
     idBase->toRelease();
     Flg_off(Sys.sysFlag, SYS_SOFT_RESET);
     Game.set_routine_1_next(R1_TITLE);
-    Game.setTitleR1(6);
+    Game.setTitleR1(cTitle::MOVE_TITLE_REQ);
     Flg_on(Sys.sysFlag, SYS_SOFT_RESET_NG);
     isSoftReset = 1;
 }
@@ -506,7 +510,7 @@ void cGame::systemChangeToID()
     DLLManager.loadDLL(FILE_ID_MODULE);
     effect_sys.initIdEffect();
     SndSE.resetBankLoadRequest();
-    core0BankNo = SndSE.bankLoadRequest(0x97E, cSndSE::FILE_PHD_NEXT, cSndSE::FILE_TSB_NEXT);
+    core0BankNo = SndSE.bankLoadRequest(FILE_ID_SOUND, cSndSE::FILE_PHD_NEXT, cSndSE::FILE_TSB_NEXT);
     while (SndSE.loadSoundData() != 1) {
     }
     memset(Sys.stopFlag, 0, sizeof(Sys.stopFlag));
@@ -614,12 +618,12 @@ int cGame::CheckLastBattle()
     return Game.data.player[Game.selectPlayerNo].stageRest == 1;
 }
 
-/* The music of the game has the files from 2 on. */
+/* A piece of music was heard. */
 void cGame::RecordMusicGalleryData(u32 fileNo)
 {
-    int no = fileNo - 2;
+    int no = fileNo - GALLERY_FILE_FIRST;
 
-    if (no >= 50)
+    if (no >= MUSIC_FILE_MAX)
         return;
     if (no < 0)
         return;
@@ -628,18 +632,19 @@ void cGame::RecordMusicGalleryData(u32 fileNo)
         u8 word = galleryNo >> 5;
         u8 bit = galleryNo & 31;
 
-        if (MusicGalleryConvertData[no].isNew == 0)
+        if (MusicGalleryConvertData[no].waitsForResult == 0)
             Game.data.musicGallery[word] |= 1 << bit;
         else
             musicGalleryNew[word] |= 1 << bit;
     }
 }
 
+/* A film was seen. */
 void cGame::RecordMovieGalleryData(u32 fileNo)
 {
-    int no = fileNo - 2;
+    int no = fileNo - GALLERY_FILE_FIRST;
 
-    if (no >= 40)
+    if (no >= MOVIE_FILE_MAX)
         return;
     if (no < 0)
         return;
@@ -702,14 +707,14 @@ void cGame::init_general_status(u16 no)
     s8 i;
 
     for (i = 0; i < GENERAL_MAX; i++)
-        Game.generalState[i] = 0xFF;
+        Game.lordOfRank[i] = LORD_NONE;
     for (i = 0; i < GENERAL_MAX; i++) {
         Game.data.player[no].general[i].no = i;
         Game.data.player[no].general[i].isAlive = init->isAlive;
         Game.data.player[no].general[i].master = init->master;
         Game.data.player[no].general[i].battleRate = init->battleRate;
         Game.data.player[no].general[i].countryFlag = init->countryFlag;
-        Game.data.player[no].general[i].field_0x01 = 0;
+        Game.data.player[no].general[i].isPlayer = 0;
         init++;
     }
 }
@@ -719,7 +724,7 @@ void cGame::ResetIDWork()
 {
     s16 i;
 
-    for (i = 0; i < 16; i++) {
+    for (i = 0; i < PLAYER_MAX; i++) {
         Game.freeLevel[i] = 0xFF;
         Game.freeExp[i] = 0;
     }
@@ -825,31 +830,33 @@ u16 cGame::ConvertPLID2(u16 no)
     return ConvertPLIData2[no];
 }
 
+/* The skill in the place no of the two that the character has with him, as a number of his class (cPl..), RYUHA_NONE = none.
+   PLAYER_STATUS::ryuha counts them in the order of the menu. */
 int cGame::get_ryuhaNo(u8 no)
 {
     const u8 ryuhaTbl[22][RYUHA_MAX] = {
-        { 0, 1, 2, 3, 4, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
-        { 0, 1, 2, 4, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
-        { 0, 1, 2, 3, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
-        { 1, 2, 3, 5, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
-        { 0, 1, 2, 4, 5, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
-        { 2, 1, 3, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
-        { 0, 1, 3, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
-        { 1, 2, 3, 4, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
-        { 0, 1, 3, 4, 5, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
-        { 1, 2, 3, 4, 5, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
-        { 0, 1, 2, 3, 4, 5, 0xFF, 0xFF, 0xFF, 0xFF },
-        { 1, 2, 3, 4, 5, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
-        { 0, 1, 2, 3, 4, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
-        { 0, 1, 2, 3, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
-        { 0, 1, 2, 3, 4, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
-        { 0, 1, 2, 3, 4, 5, 0xFF, 0xFF, 0xFF, 0xFF },
-        { 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
-        { 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
-        { 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
-        { 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
-        { 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
-        { 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF }
+        { 0, 1, 2, 3, 4, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE },
+        { 0, 1, 2, 4, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE },
+        { 0, 1, 2, 3, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE },
+        { 1, 2, 3, 5, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE },
+        { 0, 1, 2, 4, 5, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE },
+        { 2, 1, 3, 0, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE },
+        { 0, 1, 3, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE },
+        { 1, 2, 3, 4, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE },
+        { 0, 1, 3, 4, 5, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE },
+        { 1, 2, 3, 4, 5, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE },
+        { 0, 1, 2, 3, 4, 5, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE },
+        { 1, 2, 3, 4, 5, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE },
+        { 0, 1, 2, 3, 4, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE },
+        { 0, 1, 2, 3, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE },
+        { 0, 1, 2, 3, 4, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE },
+        { 0, 1, 2, 3, 4, 5, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE },
+        { 0, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE },
+        { 0, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE },
+        { 0, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE },
+        { 0, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE },
+        { 0, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE },
+        { 0, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE, RYUHA_NONE }
     };
     int ryuha = data.player[selectPlayerNo].ryuha[no];
 

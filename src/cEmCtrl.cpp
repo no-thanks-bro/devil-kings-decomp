@@ -1189,9 +1189,9 @@ void cEmCtrl::EmSetDataLoad(u8, u8 setNo)
 }
 
 /* How often the war was won in this mode. */
-static inline u8 getWarNum()
+static inline u8 getBattleCounter()
 {
-    return Game.data.player[Game.selectPlayerNo].warNum[Game.mode];
+    return Game.data.player[Game.selectPlayerNo].battleCounter[Game.mode];
 }
 
 /* Reads the strength of the enemies and fits it to the level of the battle. */
@@ -1202,7 +1202,7 @@ void cEmCtrl::em_param_load()
     memcpy(emExt, data->emExt, sizeof(emExt));
     EM_DIFFICULTY_RATE *rateFile = data->difficultyRate;
     memcpy(difficultyRate, rateFile, sizeof(difficultyRate));
-    u32 level = getWarNum();
+    u32 level = getBattleCounter();
     if (level > 9)
         level = 8;
     for (int i = 0; i < EM_TYPE_NUM; i++) {

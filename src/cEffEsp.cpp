@@ -21,6 +21,9 @@
 #define TOP (2048.0f - 312.0f)
 #define BOTTOM (2048.0f + 312.0f)
 #define NEAR_CLIP 2.0f
+/* Where the picture itself begins; it has 512 by 224 dots. */
+#define PICTURE_LEFT (2048.0f - 256.0f)
+#define PICTURE_TOP (2048.0f - 112.0f)
 /* The picture of the GS against the 640 by 480 dots of the television. */
 #define SCREEN_X (512.0f / 640.0f)
 #define SCREEN_Y (224.0f / 480.0f)
@@ -32,7 +35,12 @@ enum
     EFF_HOMING_HIT = 0x350
 };
 
-/* GUESS: the type; nothing reads it. */
+enum
+{
+    BOUND_MAX = 3 /* MOVE_BOUND: how often it touches the ground */
+};
+
+/* GUESS: the type; it is 0 and nothing reads it. */
 f32 ofsofsofs = 0.0f;
 
 /* One picture: smoke, a spark, a shadow. NULL if its texture is not loaded. */
@@ -73,25 +81,25 @@ cEFF_ESP *cEFF_ESP::espSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *o
 
     if (drawType == EFF_DRAW_POLY3D || drawType == EFF_DRAW_POLY3D_DIV || drawType == EFF_DRAW_LINE) {
         switch (data->sizeRandAxis) {
-            case 4:
+            case AXIS_ALL:
                 size[0] = Adjust_theta(size[0] + data->sizeRand * Rand_set_sp1_1());
                 size[1] = Adjust_theta(size[1] + data->sizeRand * Rand_set_sp1_1());
                 size[2] = Adjust_theta(size[2] + data->sizeRand * Rand_set_sp1_1());
                 break;
-            case 1:
+            case AXIS_X:
                 size[0] = Adjust_theta(size[0] + data->sizeRand * Rand_set_sp1_1());
                 break;
-            case 2:
+            case AXIS_Y:
                 size[1] = Adjust_theta(size[1] + data->sizeRand * Rand_set_sp1_1());
                 break;
-            case 3:
+            case AXIS_Z:
                 size[2] = Adjust_theta(size[2] + data->sizeRand * Rand_set_sp1_1());
                 break;
         }
         turnAxis = data->sizeRandAxis;
     } else {
         size[2] = Adjust_theta(size[2] + data->sizeRand * Rand_set_sp1_1());
-        if (data->sizeRandAxis == 4)
+        if (data->sizeRandAxis == AXIS_ALL)
             turnAxis = Rnd() & 3;
         else
             turnAxis = data->sizeRandAxis;
@@ -105,8 +113,8 @@ cEFF_ESP *cEFF_ESP::espSet(EMI_DATA *data, f32 *pos, f32 *ang, MTX *mat, cObj *o
     }
     capVu0AddVectorXYZ(effPos, this->pos, pos);
     if (flag & EFF_ON_SCREEN) {
-        effPos[0] += 2048.0f - 256.0f;
-        effPos[1] += 2048.0f - 112.0f;
+        effPos[0] += PICTURE_LEFT;
+        effPos[1] += PICTURE_TOP;
         effPos[2] += 65535.0f;
         mat = NULL;
     }
@@ -307,6 +315,7 @@ void cEFF_ESP::esp_move01()
     }
 }
 
+/* The same at the height of the one who hit obj. */
 void cEFF_ESP::esp_move07()
 {
     cEnemy *em = (cEnemy *)obj;
@@ -328,6 +337,7 @@ void cEFF_ESP::esp_move07()
     }
 }
 
+/* Turns around its emitter: size[1] in each frame. */
 void cEFF_ESP::esp_move02()
 {
     MTX m;
@@ -377,6 +387,7 @@ void cEFF_ESP::esp_move03()
     }
 }
 
+/* Stands still and unseen until the player comes into its block. */
 void cEFF_ESP::esp_move04()
 {
     switch (rno0) {
@@ -420,7 +431,7 @@ void cEFF_ESP::esp_move05()
         if (pos[1] < ground) {
             boundNum++;
             pos[1] = ground;
-            if (boundNum == 3)
+            if (boundNum == BOUND_MAX)
                 beFlg |= EFF_BE_END;
             spd[1] *= -0.6f;
             spd[0] *= 0.8f;
@@ -450,21 +461,21 @@ void cEFF_ESP::calc_pos()
         else
             copyVec(rot, size);
         switch (turnAxis) {
-            case 4:
+            case AXIS_ALL:
                 addScalarXYZ(rot, rot, rotSpd);
                 rot[0] = Adjust_theta(rot[0]);
                 rot[1] = Adjust_theta(rot[1]);
                 rot[2] = Adjust_theta(rot[2]);
                 break;
-            case 1:
+            case AXIS_X:
                 rot[0] += rotSpd;
                 rot[0] = Adjust_theta(rot[0]);
                 break;
-            case 2:
+            case AXIS_Y:
                 rot[1] += rotSpd;
                 rot[1] = Adjust_theta(rot[1]);
                 break;
-            case 3:
+            case AXIS_Z:
                 rot[2] += rotSpd;
                 rot[2] = Adjust_theta(rot[2]);
                 break;
@@ -528,21 +539,21 @@ void cEFF_ESP::calc_pos()
             }
         }
         switch (turnAxis) {
-            case 4:
+            case AXIS_ALL:
                 addScalarXYZ(ang, ang, rotSpd);
                 ang[0] = Adjust_theta(ang[0]);
                 ang[1] = Adjust_theta(ang[1]);
                 ang[2] = Adjust_theta(ang[2]);
                 break;
-            case 1:
+            case AXIS_X:
                 ang[0] += rotSpd;
                 ang[0] = Adjust_theta(ang[0]);
                 break;
-            case 2:
+            case AXIS_Y:
                 ang[1] += rotSpd;
                 ang[1] = Adjust_theta(ang[1]);
                 break;
-            case 3:
+            case AXIS_Z:
                 ang[2] += rotSpd;
                 ang[2] = Adjust_theta(ang[2]);
                 break;
@@ -1256,16 +1267,16 @@ int cEFF_ESP::poly2d_blur_draw(cEFF_ESP *, u32 *, u32 *)
     uv[4][2] = 1.0f;
     uv[4][3] = 1.0f;
     f32 shift = data->screenShift * 0.01f;
-    uv[0][0] = (middle[0] - (2048.0f - 256.0f)) / 512.0f;
-    uv[0][1] = (middle[1] - (2048.0f - 112.0f)) / 256.0f;
-    uv[1][0] = (corner[0][0] - (2048.0f - 256.0f)) / 512.0f - shift;
-    uv[1][1] = (corner[0][1] - (2048.0f - 112.0f)) / 256.0f - shift;
-    uv[2][0] = (corner[1][0] - (2048.0f - 256.0f)) / 512.0f + shift;
-    uv[2][1] = (corner[1][1] - (2048.0f - 112.0f)) / 256.0f + shift;
-    uv[3][0] = (corner[2][0] - (2048.0f - 256.0f)) / 512.0f + shift;
-    uv[3][1] = (corner[2][1] - (2048.0f - 112.0f)) / 256.0f - shift;
-    uv[4][0] = (corner[3][0] - (2048.0f - 256.0f)) / 512.0f - shift;
-    uv[4][1] = (corner[3][1] - (2048.0f - 112.0f)) / 256.0f + shift;
+    uv[0][0] = (middle[0] - PICTURE_LEFT) / 512.0f;
+    uv[0][1] = (middle[1] - PICTURE_TOP) / 256.0f;
+    uv[1][0] = (corner[0][0] - PICTURE_LEFT) / 512.0f - shift;
+    uv[1][1] = (corner[0][1] - PICTURE_TOP) / 256.0f - shift;
+    uv[2][0] = (corner[1][0] - PICTURE_LEFT) / 512.0f + shift;
+    uv[2][1] = (corner[1][1] - PICTURE_TOP) / 256.0f + shift;
+    uv[3][0] = (corner[2][0] - PICTURE_LEFT) / 512.0f + shift;
+    uv[3][1] = (corner[2][1] - PICTURE_TOP) / 256.0f - shift;
+    uv[4][0] = (corner[3][0] - PICTURE_LEFT) / 512.0f - shift;
+    uv[4][1] = (corner[3][1] - PICTURE_TOP) / 256.0f + shift;
     copyVec(color, this->color);
     color[3] = 0.0f;
 

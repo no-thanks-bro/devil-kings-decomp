@@ -38,9 +38,9 @@ struct EVCAM_DATA
 struct OFS_CAM_DATA
 {
     f32 dist;            /* 0x00 */
-    f32 angX;            /* 0x04: GUESS: of the camera after turning behind the player */
+    f32 angX;            /* 0x04: of the camera behind the player; goes into goalAngle, where nothing reads it */
     f32 turnSpeedMax;    /* 0x08 */
-    f32 turnSpeedMin;    /* 0x0C: GUESS */
+    f32 turnSpeedMin;    /* 0x0C: turnSpeed begins again with it when the player looks to the side */
     f32 targetY;         /* 0x10: it looks at a place so much above the feet */
     f32 field_0x14;      /* 0x14: moves along with the others, but nothing else reads it */
     f32 height;          /* 0x18: of the camera */
@@ -60,10 +60,10 @@ struct OFS_CAM_DATA
     f32 defField_0x14;   /* 0x58 */
     /* the one of cCamera::viewMode 1 */
     f32 nearDist;        /* 0x5C */
-    f32 nearTargetY;     /* 0x60: GUESS: by its place among them; nothing reads it */
+    f32 nearTargetY;     /* 0x60: set like defTargetY, but nothing reads it */
     f32 nearHeight;      /* 0x64 */
-    f32 nearField_0x14;  /* 0x68: GUESS: the same */
-    u16 waitTimeMax;     /* 0x6C: GUESS: for cCamera::waitTime */
+    f32 nearField_0x14;  /* 0x68: the same for defField_0x14 */
+    u16 waitTimeMax;     /* 0x6C: move_dolly(): so many frames without the left stick, then it may go back to MODE_NORMAL */
     u16 field_0x6e;      /* 0x6E: only set to 90 */
 };
 
@@ -108,7 +108,7 @@ public:
     /* explKind: how it shakes */
     enum EXPL_KIND
     {
-        EXPL_SMALL = 0, /* GUESS: nothing asks for the first three */
+        EXPL_SMALL = 0, /* nothing asks for the first three */
         EXPL_MIDDLE = 1,
         EXPL_LARGE = 2,
         EXPL_SP_COMBO = 3,
@@ -137,22 +137,22 @@ public:
             JUMP_D = 3  /* on the way down */
         };
         u8 isRun;         /* 0x00 */
-        u8 isAttack;      /* 0x01: GUESS */
+        u8 isAttack;      /* 0x01: PL_STATUS_ATTACK */
         u8 jump;          /* 0x02: JUMP */
         u8 sameDir;       /* 0x03: looks where the camera looks */
         u8 field_0x04;    /* 0x04: nothing sets it; the camera would turn behind the player only after a second */
-        u8 isJumpLand;    /* 0x05: GUESS */
+        u8 isJumpLand;    /* 0x05: lands after a jump */
         u8 field_0x06;    /* 0x06: not used */
         u8 isMove;        /* 0x07: is no longer where it was in the last frame */
         u8 isMoveX;       /* 0x08 */
         u8 isMoveY;       /* 0x09 */
         u8 isMoveZ;       /* 0x0A */
-        u8 isAttackBack;  /* 0x0B: GUESS: on the way back from a light attack */
+        u8 isAttackBack;  /* 0x0B: on the way back from a light attack */
         u8 isSpCombo;     /* 0x0C */
         u8 isRyuha;       /* 0x0D */
         u8 isSpComboOld;  /* 0x0E: in the last frame */
         u8 isRyuhaOld;    /* 0x0F */
-        u8 isKabe;        /* 0x10: GUESS: a wall is in its way */
+        u8 isKabe;        /* 0x10: a wall is in its way */
         u8 isUma;         /* 0x11: sits on a horse */
         u8 isHuttobi;     /* 0x12: a blow throws it away or pulls it near */
         u8 isFly;         /* 0x13: a blow lets it fly */
@@ -315,7 +315,7 @@ public:
     int evNum;                          /* 0x018: without the last one, which is only the goal */
     int evStop;                         /* 0x01C */
     int evPlaying;                      /* 0x020 */
-    int koyuuNo;                        /* 0x024: GUESS: row of koyuuCamFlgs, always 0 */
+    int koyuuNo;                        /* 0x024: row of koyuuCamFlgs; nothing sets it, so it is always 0 */
     EVCAM_DATA *evData;                 /* 0x028 */
     u8 field_0x02c[0x4]; /* not used */
     EVCAM_DATA evNow;                   /* 0x030 */
@@ -328,7 +328,7 @@ public:
     VEC saveEvOfs;                      /* 0x120 */
 
     MTX worldScreen;                    /* 0x130: from the world to the screen */
-    MTX worldClip;                      /* 0x170: GUESS: the same with the screen from -1 to 1 */
+    MTX worldClip;                      /* 0x170: from the world to a box from -1 to 1 that is larger than the picture, for clipping */
     /* numbers that initialize() sets; only attackAhead is read */
     f32 field_0x1b0;                    /* 0x1B0 */
     f32 field_0x1b4;                    /* 0x1B4 */
@@ -350,8 +350,8 @@ public:
     f32 freeTurn;                       /* 0x1F4: what the right stick adds, in degrees */
     f32 freeUp;                         /* 0x1F8: the same for the height */
     int isFree;                         /* 0x1FC: the right stick moves it */
-    int reverseY;                       /* 0x200: GUESS: the options set both the same */
-    int reverseX;                       /* 0x204 */
+    int reverseY;                       /* 0x200: 1 = the right stick moves it up and down the other way */
+    int reverseX;                       /* 0x204: the same to the sides; the options set both together */
     EV_CAMERA_WORK seqWork[SEQ_WORK_MAX]; /* 0x208 */
     int seqPlaying;                     /* 0x3E8 */
     int seqIndex;                       /* 0x3EC */
@@ -364,7 +364,7 @@ public:
     cPl *pPl;                           /* 0x44C */
     PL_ACTION plAction;                 /* 0x450 */
     u8 field_0x464[0x14]; /* not used */
-    int reqPlCamera;                    /* 0x478: GUESS: plCameraReq() when the ryuha ends */
+    int reqPlCamera;                    /* 0x478: 1 = at the end of the ryuha comes plCameraReq(1), not the usual view */
     u8 reqShake;                        /* 0x47C */
     u8 isShogai;                        /* 0x47D: CheckShogai() found something between it and the player */
     u8 field_0x47e[0x32]; /* not used */
@@ -391,7 +391,7 @@ public:
 
     MTX viewScreen;                     /* 0x560: from the camera to the screen */
     MTX worldView;                      /* 0x5A0: from the world to the camera */
-    MTX viewCenter;                     /* 0x5E0: GUESS: viewScreen, then to 256, 112, the middle of the picture; nothing reads it */
+    MTX viewCenter;                     /* 0x5E0: viewScreen, then to 256, 112, the middle of the picture; nothing reads it */
     VEC target;                         /* 0x620: where it looks */
     VEC targetOld;                      /* 0x630: in the last frame */
     VEC pos;                            /* 0x640 */
@@ -405,7 +405,7 @@ public:
     VEC goalAngle;                      /* 0x6C0 */
     u16 rotTime;                        /* 0x6D0 */
     u16 rotFrame;                       /* 0x6D2 */
-    f32 stickAngle;                     /* 0x6D4: GUESS: taken from the direction of the stick */
+    f32 stickAngle;                     /* 0x6D4: taken from the direction of the left stick while it turns behind the player */
     f32 startStickAngle;                /* 0x6D8 */
     f32 nowStickAngle;                  /* 0x6DC */
     f32 goalStickAngle;                 /* 0x6E0 */
@@ -444,8 +444,8 @@ public:
     u8 saveStep;                        /* 0x7E8 */
     u8 saveExplStep;                    /* 0x7E9 */
     u8 saveField_0x7e2;                 /* 0x7EA */
-    s16 waitTime;                       /* 0x7EC: GUESS: for how long the player has been standing */
-    s16 sideTime;                       /* 0x7EE: GUESS: for how long he has been looking to the side */
+    s16 waitTime;                       /* 0x7EC: frames in which the player runs, in move_dolly() those without the left stick */
+    s16 sideTime;                       /* 0x7EE: frames in which he looks to the side; needs PL_ACTION::field_0x04, so it stays 0 */
     u8 moveFlag;                        /* 0x7F0: MOVEFLG; nothing tests it */
     f32 ahead;                          /* 0x7F4: it looks at a place so much in front of the player */
     f32 turnSpeed;                      /* 0x7F8 */
@@ -454,7 +454,7 @@ public:
     u16 motionFrameNum;                 /* 0x804 */
     u16 motionFirstFrame;               /* 0x806 */
     u16 motionPadding;                  /* 0x808: bytes behind the list of frames */
-    int moveTime;                       /* 0x80C: GUESS: for how long the player has been moving */
+    int moveTime;                       /* 0x80C: frames in which the player moves; a wall halves it */
     int field_0x810;                    /* 0x810: only set to 0 */
     int field_0x814;                    /* 0x814: only set to 0 */
     int isTurned;                       /* 0x818: the turn behind the player is over */

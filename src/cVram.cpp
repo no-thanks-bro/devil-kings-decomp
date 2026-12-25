@@ -209,22 +209,23 @@ void classVRAM::initIDMap()
         VinfoSub[i].loadClutNo = VinfoSub[i].clutNo;
 }
 
-/* Loads the textures of a file, if they are not there yet. Returns the first entry in Vinfo. */
+/* Loads the textures of a file, if they are not there yet. kind: VRAM_..., whose part of the memory they go to.
+   Returns the first entry in Vinfo. */
 u32 classVRAM::Mem2vram_addr_id(int fileNo, u32 *file, VRAM_SEND_TYPE type, u32 addr, u32 clutNo, int kind, u32 flag)
 {
     int sent = 0;
-    int addOn;
+    int addOn; /* 1 = the file goes behind the others of its kind */
     int no;
     int texNo;
 
-    if (type == VRAM_SEND_2) {
+    if (type == VRAM_SEND_T32_OT) {
         if (fileNo != -1) {
             int found = Tex_dat_ck(fileNo, file);
             if (found != -1)
                 return found;
         }
     }
-    if (type != VRAM_SEND_2) {
+    if (type != VRAM_SEND_T32_OT) {
         if (isAddOnArea(kind) == 1) {
             addOn = 1;
             texNo = VinfoSub[kind].texNo;
@@ -240,9 +241,9 @@ u32 classVRAM::Mem2vram_addr_id(int fileNo, u32 *file, VRAM_SEND_TYPE type, u32 
         texNo = GetUsefulVramInfoNo(VRAM_RTRANS0);
         addOn = 1;
     }
-    if (file == 0)
+    if (file == NULL)
         return texNo;
-    if (type == VRAM_SEND_0) {
+    if (type == VRAM_SEND_TIM2) {
         no = Tex_dat_ck(fileNo, file);
         if (no == -1 || (flag & SEND_AGAIN)) {
             LoadImageTim2(texNo, file, addr, clutNo);
@@ -250,19 +251,19 @@ u32 classVRAM::Mem2vram_addr_id(int fileNo, u32 *file, VRAM_SEND_TYPE type, u32 
         } else {
             texNo = no;
         }
-    } else if (type == VRAM_SEND_1) {
+    } else if (type == VRAM_SEND_T32) {
         no = Tex_dat_ck(fileNo, file);
         if (no == -1 || (flag & SEND_AGAIN)) {
-            MappingT32(fileNo, kind, texNo, file, addr, clutNo, kind == VRAM_EFF ? 2 : 1, flag);
+            MappingT32(fileNo, kind, texNo, file, addr, clutNo, kind == VRAM_EFF ? T32_CLUT_AS_FILE : T32_CLUT_AUTO, flag);
             sent = 1;
             LoadImageT32s(texNo);
         } else {
             texNo = no;
         }
-    } else if (type == VRAM_SEND_2) {
+    } else if (type == VRAM_SEND_T32_OT) {
         no = Tex_dat_ck(fileNo, file);
         if (no == -1 || (flag & SEND_AGAIN)) {
-            MappingT32(fileNo, kind, texNo, file, addr, clutNo, kind == VRAM_EFF ? 2 : 1, flag);
+            MappingT32(fileNo, kind, texNo, file, addr, clutNo, kind == VRAM_EFF ? T32_CLUT_AS_FILE : T32_CLUT_AUTO, flag);
             sent = 1;
         } else {
             texNo = no;
@@ -271,18 +272,18 @@ u32 classVRAM::Mem2vram_addr_id(int fileNo, u32 *file, VRAM_SEND_TYPE type, u32 
     if (sent == 1) {
         if (kind == VRAM_SYSTEM) {
             Vinfo[texNo].fileNo = -1;
-            Vinfo[texNo].file = 0;
+            Vinfo[texNo].file = NULL;
         }
         /* FAKE: all three do the same. The game only shows the test of VRAM_EM; the registers ask for one more that left no trace. */
         if (kind == VRAM_EM) {
             count++;
-        } else if (type == VRAM_SEND_0) {
+        } else if (type == VRAM_SEND_TIM2) {
             count++;
         } else {
             count++;
         }
         if (addOn == sent) {
-            if (type == VRAM_SEND_2) {
+            if (type == VRAM_SEND_T32_OT) {
                 VinfoSub[kind].texNo += Vinfo[texNo].num;
             } else {
                 VinfoSub[kind].texNo += Vinfo[texNo].num;

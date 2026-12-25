@@ -2603,13 +2603,13 @@ void cPl::eplSubMove()
                 }
             }
         } else {
-            u8 warNum = Game.data.player[Game.selectPlayerNo].warNum[Game.mode];
-            if (warNum >= 10)
-                warNum = 8;
+            u8 battles = Game.data.player[Game.selectPlayerNo].battleCounter[Game.mode];
+            if (battles >= 10)
+                battles = 8;
             if (!(dmStatusOld & (PL_DMST_FLY | PL_DMST_HUTTOBI))) {
-                if ((u32)Game.get_pRoom()->get_gameNonStopCnt() % kaihi_rate_tbl[warNum] == 0 && id != EM_ID_PL_TOP + 13
+                if ((u32)Game.get_pRoom()->get_gameNonStopCnt() % kaihi_rate_tbl[battles] == 0 && id != EM_ID_PL_TOP + 13
                     && motStopTimer == 0 && dm.atk.type != CPL_ATK_TYPE_SP) {
-                    if (GameRnd() > kaihi_rand_tbl[warNum]) {
+                    if (GameRnd() > kaihi_rand_tbl[battles]) {
                         nowAct = kaihi_tbl[GameRnd() % 5];
                         emplKind = PL_EMPL_KAIHI;
                         if (dm.emflg & EMFLG_PL) {
@@ -2653,7 +2653,7 @@ void cPl::eplSubMove()
                     }
                 }
             } else if (kaihiTimer == 0 && !(plFlag & PLFLG_FEVER) && motStopTimer == 0 && dm.atk.type != CPL_ATK_TYPE_SP
-                       && (u32)Game.get_pRoom()->get_gameNonStopCnt() % fly_kaihi_rate_tbl[warNum] == 0) {
+                       && (u32)Game.get_pRoom()->get_gameNonStopCnt() % fly_kaihi_rate_tbl[battles] == 0) {
                 nowAct = flyKaihiTbl[atkTblNo][GameRnd() & 7];
                 emplActWait = 0;
                 emplKind = PL_EMPL_FLY_KAIHI;

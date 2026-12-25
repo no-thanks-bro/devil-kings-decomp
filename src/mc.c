@@ -42,6 +42,22 @@
 #define TRAILER_USED 1
 #define TRAILER_INVALID 2
 
+/* mcWork.step: where the three requests go on after a jump; they begin with 0 */
+#define STEP_QUIT -1 /* nothing more to do */
+#define STEP_QUIT_2 999 /* the same, after a "no" to MC_OVERWRITE_ASK */
+#define STEP_NEXT_CARD 10
+#define STEP_LOAD_HEADER 10
+#define STEP_SELECT 20
+#define STEP_FORMAT 30
+#define STEP_LOAD 30
+#define STEP_CREATE 40
+#define STEP_CREATE_FILE 42
+#define STEP_SAVE 50
+#define STEP_ASK 100
+#define STEP_ERROR 100
+#define STEP_END 200 /* the message at the end */
+#define STEP_NO_SPACE_ASK 300
+
 /* A size with its trailer */
 #define FULL_SIZE(size) ((size) + (int)sizeof(MC_TRAILER))
 
@@ -771,24 +787,24 @@ static void execFirstCheck(void)
             break;
         }
         if (!mcIsExistCard(mcWork.port)) {
-            mcWork.step = 10;
+            mcWork.step = STEP_NEXT_CARD;
             break;
         }
         if (mcWork.req.file == -1) {
             if (mcIsFormat(mcWork.port)) {
                 if (mcIsExistSaveFile(mcWork.port)) {
                     if (!mcIsInvalidSaveData(mcWork.port)) {
-                        mcWork.step = -1;
+                        mcWork.step = STEP_QUIT;
                     } else {
-                        mcWork.step = 10;
+                        mcWork.step = STEP_NEXT_CARD;
                     }
                 } else if (mcIsExistFreeSpace(mcWork.port)) {
-                    mcWork.step = -1;
+                    mcWork.step = STEP_QUIT;
                 } else {
-                    mcWork.step = 10;
+                    mcWork.step = STEP_NEXT_CARD;
                 }
             } else {
-                mcWork.step = -1;
+                mcWork.step = STEP_QUIT;
             }
             break;
         }
@@ -797,15 +813,15 @@ static void execFirstCheck(void)
                 if (!mcIsInvalidSaveData(mcWork.port)) {
                     mcWork.step++;
                 } else {
-                    mcWork.step = 10;
+                    mcWork.step = STEP_NEXT_CARD;
                     break;
                 }
             } else {
-                mcWork.step = 10;
+                mcWork.step = STEP_NEXT_CARD;
                 break;
             }
         } else {
-            mcWork.step = 10;
+            mcWork.step = STEP_NEXT_CARD;
             break;
         }
     case 3:
@@ -824,31 +840,31 @@ static void execFirstCheck(void)
             if (checkSum(mcWork.buf, mcWork.file[mcWork.file_no].sys_size)) {
                 mcWork.status = MC_LOAD_SYSTEM_END;
                 clearSelect();
-                mcWork.step = 200;
+                mcWork.step = STEP_END;
                 break;
             } else {
                 mcWork.card[mcWork.port] |= CARD_INVALID_DATA;
-                mcWork.step = 10;
+                mcWork.step = STEP_NEXT_CARD;
             }
         } else {
             mcWork.card[mcWork.port] |= CARD_INVALID_DATA;
-            mcWork.step = 10;
+            mcWork.step = STEP_NEXT_CARD;
         }
-    case 10:
+    case STEP_NEXT_CARD:
         mcWork.port++;
         if (mcWork.port < MC_CARD_NUM) {
             mcWork.step = 1;
         } else {
             judgeFirstCheck();
             clearSelect();
-            mcWork.step = 100;
+            mcWork.step = STEP_ASK;
         }
         break;
-    case 100:
+    case STEP_ASK:
         startOp();
         mcWork.watch_port = 0;
         mcWork.step++;
-    case 101:
+    case STEP_ASK + 1:
         if (watchCardStatus(mcWork.watch_port) == RESULT_BUSY) {
             break;
         }
@@ -870,7 +886,7 @@ static void execFirstCheck(void)
             mcWork.status = MC_START;
         }
         break;
-    case 200:
+    case STEP_END:
         if (mcWork.select == SELECT_CHECK) {
             endExec();
         }
@@ -898,7 +914,7 @@ static void execSave(void)
             break;
         }
         if (mcWork.select == SELECT_CANCEL) {
-            mcWork.step = -1;
+            mcWork.step = STEP_QUIT;
             break;
         }
         mcWork.port = mcWork.select;
@@ -913,7 +929,7 @@ static void execSave(void)
         if (!mcIsExistCard(mcWork.port)) {
             mcWork.status = MC_NO_CARD;
             clearSelect();
-            mcWork.step = 100;
+            mcWork.step = STEP_ERROR;
             break;
         }
         if (!mcIsFormat(mcWork.port)) {
@@ -924,16 +940,16 @@ static void execSave(void)
             } else {
                 mcWork.status = MC_NO_SPACE;
                 clearSelect();
-                mcWork.step = 100;
+                mcWork.step = STEP_ERROR;
                 break;
             }
         } else if (mcIsInvalidSaveData(mcWork.port)) {
             mcWork.status = MC_INVALID_FILE;
             clearSelect();
-            mcWork.step = 100;
+            mcWork.step = STEP_ERROR;
             break;
         } else {
-            mcWork.step = 10;
+            mcWork.step = STEP_LOAD_HEADER;
             break;
         }
     case 3:
@@ -950,7 +966,7 @@ static void execSave(void)
         if (mcWork.result == RESULT_OK) {
             if (mcWork.select == SELECT_YES) {
                 clearData();
-                mcWork.step = 20;
+                mcWork.step = STEP_SELECT;
             } else if (mcWork.select == SELECT_NO) {
                 endExec();
             } else {
@@ -959,11 +975,11 @@ static void execSave(void)
         } else {
             mcWork.status = MC_NO_CARD;
             clearSelect();
-            mcWork.step = 100;
+            mcWork.step = STEP_ERROR;
             break;
         }
         break;
-    case 10:
+    case STEP_LOAD_HEADER:
         mcWork.status = MC_LOAD_HEADER;
         mcWork.file_no = mcWork.req.file;
         file = &mcWork.file[mcWork.file_no];
@@ -972,7 +988,7 @@ static void execSave(void)
         mcWork.buf = mcWork.req.data->header;
         startOp();
         mcWork.step++;
-    case 11:
+    case STEP_LOAD_HEADER + 1:
         if (opRead(mcWork.port, mcWork.file_no, mcWork.buf, mcWork.offset, mcWork.size) == RESULT_BUSY) {
             break;
         }
@@ -991,20 +1007,20 @@ static void execSave(void)
                 }
                 data++;
             }
-            mcWork.step = 20;
+            mcWork.step = STEP_SELECT;
         } else {
             mcWork.status = MC_LOAD_HEADER_ERROR;
             clearSelect();
-            mcWork.step = 100;
+            mcWork.step = STEP_ERROR;
             break;
         }
-    case 20:
+    case STEP_SELECT:
         mcWork.status = MC_SELECT_DATA;
         mcWork.file_no = mcWork.req.file;
         clearSelect();
         startOp();
         mcWork.step++;
-    case 21:
+    case STEP_SELECT + 1:
         if (watchCardStatus(mcWork.port) == RESULT_BUSY) {
             break;
         }
@@ -1026,7 +1042,7 @@ static void execSave(void)
                 appWork.cursor = 1;
             } else {
                 if (!mcIsFormat(mcWork.port)) {
-                    mcWork.step = 30;
+                    mcWork.step = STEP_FORMAT;
                     break;
                 }
                 mcWork.status = MC_CREATE;
@@ -1036,10 +1052,10 @@ static void execSave(void)
         } else {
             mcWork.status = MC_NO_CARD;
             clearSelect();
-            mcWork.step = 100;
+            mcWork.step = STEP_ERROR;
             break;
         }
-    case 22:
+    case STEP_SELECT + 2:
         if (watchCardStatus(mcWork.port) == RESULT_BUSY) {
             break;
         }
@@ -1050,30 +1066,30 @@ static void execSave(void)
             }
             if (mcWork.select == SELECT_YES) {
                 if (!mcIsFormat(mcWork.port)) {
-                    mcWork.step = 30;
+                    mcWork.step = STEP_FORMAT;
                 } else if (!mcIsExistSaveFile(mcWork.port)) {
-                    mcWork.step = 40;
+                    mcWork.step = STEP_CREATE;
                 } else {
-                    mcWork.step = 50;
+                    mcWork.step = STEP_SAVE;
                 }
             } else {
-                mcWork.step = 999;
+                mcWork.step = STEP_QUIT_2;
             }
         } else {
             mcWork.status = MC_NO_CARD;
             clearSelect();
-            mcWork.step = 100;
+            mcWork.step = STEP_ERROR;
             break;
         }
         break;
-    case 30:
+    case STEP_FORMAT:
         mcWork.status = MC_FORMAT_ASK;
         menu_cursor[0] = 1;
         appWork.cursor = 1;
         clearSelect();
         startOp();
         mcWork.step++;
-    case 31:
+    case STEP_FORMAT + 1:
         if (watchCardStatus(mcWork.port) == RESULT_BUSY) {
             break;
         }
@@ -1091,31 +1107,31 @@ static void execSave(void)
         } else {
             mcWork.status = MC_NO_CARD;
             clearSelect();
-            mcWork.step = 100;
+            mcWork.step = STEP_ERROR;
             break;
         }
-    case 32:
+    case STEP_FORMAT + 2:
         startOp();
         mcWork.status = MC_FORMAT;
         mcWork.step++;
-    case 33:
+    case STEP_FORMAT + 3:
         if (opFormat(mcWork.port) == RESULT_BUSY) {
             break;
         }
         if (mcWork.result == RESULT_OK) {
-            mcWork.step = 20;
+            mcWork.step = STEP_SELECT;
         } else {
             mcWork.status = MC_FORMAT_ERROR;
             clearSelect();
-            mcWork.step = 100;
+            mcWork.step = STEP_ERROR;
             break;
         }
         break;
-    case 40:
+    case STEP_CREATE:
         mcWork.status = MC_CREATE;
         startOp();
         mcWork.step++;
-    case 41:
+    case STEP_CREATE + 1:
         if (opMakeFolder(mcWork.port) == RESULT_BUSY) {
             break;
         }
@@ -1125,10 +1141,10 @@ static void execSave(void)
         } else {
             mcWork.status = MC_CREATE_ERROR;
             clearSelect();
-            mcWork.step = 100;
+            mcWork.step = STEP_ERROR;
             break;
         }
-    case 42:
+    case STEP_CREATE_FILE:
         file = &mcWork.file[mcWork.file_no];
         if (file->type != MC_FILE_SAVE) {
             if (file->create_data == NULL) {
@@ -1165,7 +1181,7 @@ static void execSave(void)
         mcWork.status = MC_CREATE;
         startOp();
         mcWork.step++;
-    case 43:
+    case STEP_CREATE_FILE + 1:
         file = &mcWork.file[mcWork.file_no];
         if (file->type != MC_FILE_SAVE) {
             opCreateFile(mcWork.port, mcWork.file_no);
@@ -1180,21 +1196,21 @@ static void execSave(void)
             mcWork.file_no++;
             if (mcWork.file_no < MC_FILE_NUM) {
                 startOp();
-                mcWork.step = 42;
+                mcWork.step = STEP_CREATE_FILE;
             } else {
                 mcWork.card[mcWork.port] |= CARD_SAVE_FILE;
                 mcWork.status = MC_SAVE_END;
                 clearSelect();
-                mcWork.step = 200;
+                mcWork.step = STEP_END;
             }
         } else {
             mcWork.status = MC_CREATE_ERROR;
             clearSelect();
-            mcWork.step = 100;
+            mcWork.step = STEP_ERROR;
             break;
         }
         break;
-    case 50:
+    case STEP_SAVE:
         mcWork.file_no = mcWork.req.file;
         file = &mcWork.file[mcWork.file_no];
         mcWork.req.sys_trailer->state = TRAILER_USED;
@@ -1205,7 +1221,7 @@ static void execSave(void)
         mcWork.status = MC_SAVE;
         startOp();
         mcWork.step++;
-    case 51:
+    case STEP_SAVE + 1:
         if (opWrite(mcWork.port, mcWork.file_no, mcWork.buf, mcWork.offset, mcWork.size) == RESULT_BUSY) {
             break;
         }
@@ -1222,18 +1238,18 @@ static void execSave(void)
         } else {
             mcWork.status = MC_SAVE_ERROR;
             clearSelect();
-            mcWork.step = 100;
+            mcWork.step = STEP_ERROR;
             mcWork.select = SELECT_CHECK;
             break;
         }
-    case 52:
+    case STEP_SAVE + 2:
         if (opWrite(mcWork.port, mcWork.file_no, mcWork.buf, mcWork.offset, mcWork.size) == RESULT_BUSY) {
             break;
         }
         if (mcWork.result != RESULT_OK) {
             mcWork.status = MC_SAVE_ERROR;
             clearSelect();
-            mcWork.step = 100;
+            mcWork.step = STEP_ERROR;
             mcWork.select = SELECT_CHECK;
             break;
         }
@@ -1246,24 +1262,24 @@ static void execSave(void)
         mcWork.buf = data->header;
         startOp();
         mcWork.step++;
-    case 53:
+    case STEP_SAVE + 3:
         if (opWrite(mcWork.port, mcWork.file_no, mcWork.buf, mcWork.offset, mcWork.size) == RESULT_BUSY) {
             break;
         }
         if (mcWork.result == RESULT_OK) {
             mcWork.status = MC_SAVE_END;
             clearSelect();
-            mcWork.step = 200;
+            mcWork.step = STEP_END;
         } else {
             mcWork.status = MC_SAVE_ERROR;
             clearSelect();
-            mcWork.step = 100;
+            mcWork.step = STEP_ERROR;
             mcWork.select = SELECT_CHECK;
             break;
         }
         break;
-    case 100:
-    case 200:
+    case STEP_ERROR:
+    case STEP_END:
         if (mcWork.select == SELECT_CHECK) {
             endExec();
         }
@@ -1290,7 +1306,7 @@ static void execLoad(void)
             break;
         }
         if (mcWork.select == SELECT_CANCEL) {
-            mcWork.step = -1;
+            mcWork.step = STEP_QUIT;
             break;
         }
         mcWork.port = mcWork.select;
@@ -1305,12 +1321,12 @@ static void execLoad(void)
         if (!mcIsExistCard(mcWork.port)) {
             mcWork.status = MC_NO_CARD;
             clearSelect();
-            mcWork.step = 100;
+            mcWork.step = STEP_ERROR;
             mcWork.op_step = 0;
         } else if (!mcIsFormat(mcWork.port)) {
             mcWork.status = MC_NO_SAVE_FILE;
             clearSelect();
-            mcWork.step = 100;
+            mcWork.step = STEP_ERROR;
             mcWork.op_step = 0;
         } else if (!mcIsExistSaveFile(mcWork.port)) {
             if (MC_access_type == MC_ACCESS_AUTO_LOAD) {
@@ -1319,31 +1335,31 @@ static void execLoad(void)
                     clearSelect();
                     startOp();
                     mcWork.op_step = 0;
-                    mcWork.step = 300;
+                    mcWork.step = STEP_NO_SPACE_ASK;
                     menu_cursor[0] = 1;
                     appWork.cursor = 1;
                 } else {
                     mcWork.status = MC_NO_SAVE_FILE;
                     clearSelect();
-                    mcWork.step = 100;
+                    mcWork.step = STEP_ERROR;
                     mcWork.op_step = 0;
                 }
             } else {
                 mcWork.status = MC_NO_SAVE_FILE;
                 clearSelect();
-                mcWork.step = 100;
+                mcWork.step = STEP_ERROR;
                 mcWork.op_step = 0;
             }
         } else if (mcIsInvalidSaveData(mcWork.port)) {
             mcWork.status = MC_INVALID_FILE;
             clearSelect();
-            mcWork.step = 100;
+            mcWork.step = STEP_ERROR;
             mcWork.op_step = 0;
         } else {
-            mcWork.step = 10;
+            mcWork.step = STEP_LOAD_HEADER;
         }
         break;
-    case 10:
+    case STEP_LOAD_HEADER:
         mcWork.status = MC_LOAD_HEADER;
         mcWork.file_no = mcWork.req.file;
         file = &mcWork.file[mcWork.file_no];
@@ -1352,7 +1368,7 @@ static void execLoad(void)
         mcWork.buf = mcWork.req.data->header;
         startOp();
         mcWork.step++;
-    case 11:
+    case STEP_LOAD_HEADER + 1:
         if (opRead(mcWork.port, mcWork.file_no, mcWork.buf, mcWork.offset, mcWork.size) == RESULT_BUSY) {
             break;
         }
@@ -1372,23 +1388,23 @@ static void execLoad(void)
                 data++;
             }
             if (MC_access_type == MC_ACCESS_AUTO_LOAD) {
-                mcWork.step = 30;
+                mcWork.step = STEP_LOAD;
             } else {
-                mcWork.step = 20;
+                mcWork.step = STEP_SELECT;
             }
         } else {
             mcWork.status = MC_LOAD_HEADER_ERROR;
             clearSelect();
-            mcWork.step = 100;
+            mcWork.step = STEP_ERROR;
             mcWork.op_step = 0;
             mcWork.select = SELECT_CHECK;
         }
         break;
-    case 20:
+    case STEP_SELECT:
         mcWork.file_no = mcWork.req.file;
         startOp();
         mcWork.step++;
-    case 21:
+    case STEP_SELECT + 1:
         if (watchCardStatus(mcWork.port) == RESULT_BUSY) {
             break;
         }
@@ -1414,23 +1430,23 @@ static void execLoad(void)
         } else {
             mcWork.status = MC_NO_CARD;
             clearSelect();
-            mcWork.step = 100;
+            mcWork.step = STEP_ERROR;
             break;
         }
-    case 22:
+    case STEP_SELECT + 2:
         if (watchCardStatus(mcWork.port) == RESULT_BUSY) {
             break;
         }
         mcWork.select = 0;
         if (mcWork.result == RESULT_OK) {
-            mcWork.step = 30;
+            mcWork.step = STEP_LOAD;
         } else {
             mcWork.status = MC_NO_CARD;
             clearSelect();
-            mcWork.step = 100;
+            mcWork.step = STEP_ERROR;
             break;
         }
-    case 30:
+    case STEP_LOAD:
         mcWork.file_no = mcWork.req.file;
         file = &mcWork.file[mcWork.file_no];
         mcWork.offset = FULL_SIZE(file->sys_size) + FULL_SIZE(file->header_size) * file->data_num
@@ -1440,7 +1456,7 @@ static void execLoad(void)
         mcWork.status = MC_LOAD;
         startOp();
         mcWork.step++;
-    case 31:
+    case STEP_LOAD + 1:
         if (opRead(mcWork.port, mcWork.file_no, mcWork.buf, mcWork.offset, mcWork.size) == RESULT_BUSY) {
             break;
         }
@@ -1448,23 +1464,23 @@ static void execLoad(void)
             file = &mcWork.file[mcWork.file_no];
             data = &mcWork.req.data[mcWork.data_no];
             if (checkSum(mcWork.buf, file->body_size)) {
-                mcWork.step = 200;
+                mcWork.step = STEP_END;
                 mcWork.status = MC_LOAD_END;
             } else {
                 data->flag |= DATA_INVALID;
                 mcWork.status = MC_INVALID_DATA;
                 mcWork.op_step = 0;
-                mcWork.step = 100;
+                mcWork.step = STEP_ERROR;
             }
         } else {
             mcWork.status = MC_LOAD_ERROR;
-            mcWork.step = 100;
+            mcWork.step = STEP_ERROR;
             mcWork.op_step = 0;
             mcWork.select = SELECT_CHECK;
         }
         clearSelect();
         break;
-    case 100:
+    case STEP_ERROR:
         if (watchCardStatus(mcWork.port) != RESULT_BUSY && mcWork.result != RESULT_OK) {
             mcWork.status = MC_NO_CARD;
             endExec();
@@ -1474,16 +1490,16 @@ static void execLoad(void)
             endExec();
         }
         break;
-    case 200:
+    case STEP_END:
         if (mcWork.select == SELECT_CHECK) {
             endExec();
         }
         break;
-    case 300:
+    case STEP_NO_SPACE_ASK:
         if (watchCardStatus(mcWork.port) != RESULT_BUSY && mcWork.result != RESULT_OK) {
             mcWork.status = MC_NO_CARD;
             clearSelect();
-            mcWork.step = 100;
+            mcWork.step = STEP_ERROR;
             break;
         }
         if (mcWork.select == SELECT_YES) {

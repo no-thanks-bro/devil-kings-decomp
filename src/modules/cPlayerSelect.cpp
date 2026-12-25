@@ -259,7 +259,7 @@ void cPlayerSelect::init()
             PlCtrl.set_wepBaseData_ID(j, Game.weaponData[j]);
         }
         for (i = 0; i < PLAYER_MAX; i++) {
-            Game.warNum[i] = Game.data.player[i].warNum[Game.mode];
+            Game.battleCounter[i] = Game.data.player[i].battleCounter[Game.mode];
             Game.extraStage[i] = Game.data.player[i].extraStage;
             Game.countryNum[i] = Game.data.player[i].countryNum;
         }
@@ -495,13 +495,13 @@ void cPlayerSelect::SetupCPURanking()
         for (i = 0; i < GENERAL_MAX; i++) {
             no = SELECT_PLAYER.general[i].rank = CPU_power_rank_data[Game.selectPlayerNo][i];
             if (no < GENERAL_MAX)
-                Game.generalState[no] = i;
+                Game.lordOfRank[no] = i;
         }
     } else if (SELECT_PLAYER.battleNum[Game.mode] != 0) {
         for (i = 0; i < GENERAL_MAX; i++) {
             no = SELECT_PLAYER.general[i].rank;
             if (no < GENERAL_MAX)
-                Game.generalState[no] = i;
+                Game.lordOfRank[no] = i;
         }
     } else {
         u8 rankNo = Rnd() & 0x1F;
@@ -514,11 +514,11 @@ void cPlayerSelect::SetupCPURanking()
         for (i = 0; i < GENERAL_MAX; i++) {
             no = SELECT_PLAYER.general[i].rank = generalRank[i];
             if (no < GENERAL_MAX)
-                Game.generalState[no] = i;
+                Game.lordOfRank[no] = i;
         }
     }
     SELECT_PLAYER.general[Game.selectPlayerNo].isAlive = 1;
-    SELECT_PLAYER.general[Game.selectPlayerNo].field_0x01 = 1;
+    SELECT_PLAYER.general[Game.selectPlayerNo].isPlayer = 1;
 }
 
 /* Finds a lord for the place that is left open, from a random one on. */
@@ -896,7 +896,7 @@ void cPlayerSelect::select_DIFFICULTY_F()
         SELECT_PLAYER.difficulty[Game.mode] = difficulty;
         SetupOmikujiType();
         SELECT_PLAYER.lastLord[Game.mode] = convert_stage_to_EMID_data[stageNo];
-        SELECT_PLAYER.warNum[Game.mode] = Setup_BattleCounter(SELECT_PLAYER.difficulty[Game.mode]);
+        SELECT_PLAYER.battleCounter[Game.mode] = Setup_BattleCounter(SELECT_PLAYER.difficulty[Game.mode]);
     } else if (pad.trg & SCE_PADRup) {
         for (s16 i = 0; i < PART_DIFF_F_NUM; i++) {
             ssWk[PART_DIFF_F_BACK + i].request = 1;
@@ -2474,7 +2474,7 @@ void cPlayerSelect::SetupEffect(SSWk *wk, u32 no, s8 priority, u8)
 void cPlayerSelect::RenewalPLDataPS()
 {
     SELECT_PLAYER.battleNum[Game.mode] = 0;
-    SELECT_PLAYER.warNum[Game.mode] = 0;
+    SELECT_PLAYER.battleCounter[Game.mode] = 0;
     SELECT_PLAYER.extraStage = STAGE_NONE;
     SELECT_PLAYER.countryNum = FirstCountryNum[Game.selectPlayerNo];
     Game.init_country_status(Game.selectPlayerNo);

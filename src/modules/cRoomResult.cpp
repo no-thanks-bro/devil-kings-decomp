@@ -919,7 +919,7 @@ void cRoomResult::release()
         blackOut.step = SSBlackOut::STEP_INIT;
         blackOut.kind = SSBlackOut::KIND_DARK;
         blackOut.state = SSBlackOut::STATE_WAIT;
-        SELECT_PLAYER.warNum[Game.mode]++;
+        SELECT_PLAYER.battleCounter[Game.mode]++;
         /* fall through */
     case 1:
         if (blackOut.state == SSBlackOut::STATE_END) {
@@ -2757,22 +2757,22 @@ void cRoomResult::SetupTresure()
     u8 row;
     s16 i;
     u8 difficulty;
-    u8 war = SELECT_PLAYER.warNum[Game.mode];
+    u8 battles = SELECT_PLAYER.battleCounter[Game.mode];
 
-    if (war > 5)
-        war = 5;
+    if (battles > 5)
+        battles = 5;
     difficulty = SELECT_PLAYER.difficulty[Game.mode];
     if (difficulty == DIFFICULTY_EXTRA)
-        row = TresureType02Data[0][Game.omikujiType][war];
+        row = TresureType02Data[0][Game.omikujiType][battles];
     else
-        row = TresureType01Data[0][difficulty][war];
+        row = TresureType01Data[0][difficulty][battles];
     for (i = 0; i < boxNum; i++)
         SetupTresureDetail(0, i, row);
     difficulty = SELECT_PLAYER.difficulty[Game.mode];
     if (difficulty == DIFFICULTY_EXTRA)
-        row = TresureType02Data[1][Game.omikujiType][war];
+        row = TresureType02Data[1][Game.omikujiType][battles];
     else
-        row = TresureType01Data[1][difficulty][war];
+        row = TresureType01Data[1][difficulty][battles];
     for (; i < boxNum + rareBoxNum; i++)
         SetupTresureDetail(1, i, row);
 }

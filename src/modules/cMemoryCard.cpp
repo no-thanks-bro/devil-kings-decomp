@@ -3268,8 +3268,8 @@ void cMemoryCard::Setup1stPLData()
         Game.data.player[i].exp = 0;
         Game.data.player[i].battleNum[0] = 0;
         Game.data.player[i].battleNum[1] = 0;
-        Game.data.player[i].warNum[0] = 0;
-        Game.data.player[i].warNum[1] = 0;
+        Game.data.player[i].battleCounter[0] = 0;
+        Game.data.player[i].battleCounter[1] = 0;
         for (j = 1; j < PL_WEAPON_MAX; j++)
             Game.data.player[i].weaponLevel[j] = 0;
         Game.data.player[i].extraStage = STAGE_NONE;
@@ -3306,8 +3306,8 @@ static void resetPlayerData(u16)
 {
     SELECT_PLAYER.battleNum[0] = 0;
     SELECT_PLAYER.battleNum[1] = 0;
-    SELECT_PLAYER.warNum[0] = 0;
-    SELECT_PLAYER.warNum[1] = 0;
+    SELECT_PLAYER.battleCounter[0] = 0;
+    SELECT_PLAYER.battleCounter[1] = 0;
     SELECT_PLAYER.countryNum = FirstCountryNum[Game.selectPlayerNo];
     SELECT_PLAYER.difficulty[Game.mode] = 0xFF;
     Game.difficulty[Game.selectPlayerNo] = 0xFF;

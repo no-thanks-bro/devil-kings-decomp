@@ -1,4 +1,5 @@
 #include "libgs.h"
+#include "cVram.h"
 #include "eekernel.h"
 #include "eeregs.h"
 #include "global.h"
@@ -8,8 +9,16 @@
 #include "otw.h"
 #include "tim2.h"
 
-/* The first half of a GIF tag: loops, format, registers in one loop; with it the packet ends. */
+/* The first half of a GIF tag: loops, format, registers in one loop; with it the packet ends.
+   The second half names the registers, SCE_GIF_REG_..., one digit for each, the first one is the lowest. */
 #define GIF_TAG(loops, format, registers) ((u64)(registers) << 60 | (u64)(format) << 58 | 1 << 15 | (loops))
+
+/* The register TRXDIR: from where to where a picture is sent. */
+enum
+{
+    TRXDIR_HOST_TO_LOCAL = 0,
+    TRXDIR_LOCAL_TO_LOCAL = 2
+};
 
 enum
 {
@@ -17,6 +26,27 @@ enum
     GIF_REGLIST = 1,
     GIF_IMAGE = 2
 };
+
+/* The parts of the GS register TEX0. */
+#define TEX0_TBP0 0x3FFF
+#define TEX0_PSM(tex0) ((tex0) >> 20 & 0x3F)
+#define TEX0_TW(tex0) ((tex0) >> 26 & 0xF)
+#define TEX0_TH(tex0) ((tex0) >> 30 & 0xF)
+#define TEX0_TCC ((u64)1 << 34) /* the texture has its own alpha */
+#define TEX0_CBP(tex0) ((u16)((tex0) >> 37) & 0x3FFF)
+#define TEX0_SET_CBP(tex0, cbp) (((tex0) & ~((u64)0x3FFF << 37)) | ((cbp) & 0x3FFF) << 37)
+#define TEX0_SET_CLD(tex0, cld) (((tex0) & ~((u64)7 << 61)) | (u64)(cld) << 61)
+
+/* Its part CLD: when the palette is loaded. */
+enum
+{
+    CLD_LOAD = 1, /* always */
+    CLD_CBP0 = 4, /* when its address is not the one in the register CBP0 */
+    CLD_CBP1 = 5
+};
+
+/* The address in a DMA tag. */
+#define DMATAG_ADDR(address) ((u64)((u32)(address) & 0x0FFFFFFF) << 32)
 
 /* The parts of the second word of a packet. */
 #define PACKET_PRIM(code) ((code) & 0x7FF)
@@ -163,7 +193,7 @@ QWORD *CreatPacketReg(u32 *packet, QWORD *gif)
     PACKET_REG *p = (PACKET_REG *)packet;
 
     gif->d[0] = GIF_TAG(1, GIF_PACKED, 1);
-    gif->d[1] = 0xE;
+    gif->d[1] = SCE_GIF_REG_AD;
     gif++;
     gif->d[0] = p->data;
     gif->d[1] = (u8)p->code;
@@ -236,8 +266,8 @@ QWORD *CreatPacketLineFn(u32 *packet, QWORD *gif)
     gif->w[3] = p->a;
     gif++;
     u32 num = PACKET_SIZE(p->code) - 3;
-    gif->d[0] = (u64)1 << 60 | (num | 0x8000);
-    gif->d[1] = 5;
+    gif->d[0] = (u64)1 << 60 | (num | 1 << 15);
+    gif->d[1] = SCE_GS_XYZ2;
     gif++;
     u32 *pos = p->pos;
     while (num--) {
@@ -821,19 +851,19 @@ void Tim2LoadTexture(int psm, u32 addr, int bw, int w, int h, u32 image)
         gif->d[0] = DMATAG_CNT | 6;
         gif->d[1] = 0;
         gif = SPR + 1;
-        gif->d[0] = (u64)1 << 60 | 4;
-        gif->d[1] = 0xE;
+        gif->d[0] = SCE_GIF_SET_TAG(4, 0, 0, 0, GIF_PACKED, 1);
+        gif->d[1] = SCE_GIF_REG_AD;
         gif = SPR + 2;
-        gif->d[0] = (u64)addr << 32 | (u64)bw << 48 | (u64)psm << 56;
+        gif->d[0] = SCE_GS_SET_BITBLTBUF(0, 0, 0, addr, bw, psm);
         gif->d[1] = SCE_GS_BITBLTBUF;
         gif = SPR + 3;
-        gif->d[0] = (u64)y << 48;
+        gif->d[0] = SCE_GS_SET_TRXPOS(0, 0, 0, y, 0);
         gif->d[1] = SCE_GS_TRXPOS;
         gif = SPR + 4;
-        gif->d[0] = (u64)w | (u64)lines << 32;
+        gif->d[0] = SCE_GS_SET_TRXREG(w, lines);
         gif->d[1] = SCE_GS_TRXREG;
         gif = SPR + 5;
-        gif->d[0] = 0;
+        gif->d[0] = TRXDIR_HOST_TO_LOCAL;
         gif->d[1] = SCE_GS_TRXDIR;
         gif = SPR + 6;
         gif->d[0] = (u64)GIF_IMAGE << 58 | (u64)(1 << 15 | (size + 15) / 16);
@@ -918,7 +948,7 @@ void FlushTextureCache()
     gif->d[1] = 0;
     gif++;
     gif->d[0] = GIF_TAG(1, GIF_PACKED, 1);
-    gif->d[1] = 0xE;
+    gif->d[1] = SCE_GIF_REG_AD;
     gif++;
     gif->d[0] = 0;
     gif->d[1] = SCE_GS_TEXFLUSH;
@@ -945,23 +975,23 @@ void StoreImage(void *to, u32 bp, u32 bw, u32 psm, u32 x, u32 y, u32 w, u32 h)
 void MoveImage(u32 dbp, u32 sbp, u32 bw, u32 psm, u32 x, u32 y, u32 w, u32 h)
 {
     register QWORD *gif = SPR + 2;
-    gif->d[0] = (u64)sbp | (u64)bw << 16 | (u64)psm << 24 | (u64)dbp << 32 | (u64)bw << 48 | (u64)psm << 56;
+    gif->d[0] = SCE_GS_SET_BITBLTBUF(sbp, bw, psm, dbp, bw, psm);
     gif->d[1] = SCE_GS_BITBLTBUF;
     gif = SPR + 3;
-    gif->d[0] = (u64)x | (u64)y << 16 | (u64)x << 32 | (u64)y << 48;
+    gif->d[0] = SCE_GS_SET_TRXPOS(x, y, x, y, 0);
     gif->d[1] = SCE_GS_TRXPOS;
     gif = SPR + 4;
-    gif->d[0] = (u64)w | (u64)h << 32;
+    gif->d[0] = SCE_GS_SET_TRXREG(w, h);
     gif->d[1] = SCE_GS_TRXREG;
     gif = SPR + 5;
-    gif->d[0] = 2;
+    gif->d[0] = TRXDIR_LOCAL_TO_LOCAL;
     gif->d[1] = SCE_GS_TRXDIR;
     gif = SPR;
     gif->d[0] = DMATAG_END | 5;
     gif->d[1] = 0;
     gif = SPR + 1;
     gif->d[0] = GIF_TAG(4, GIF_PACKED, 1);
-    gif->d[1] = 0xE;
+    gif->d[1] = SCE_GIF_REG_AD;
     sceDmaSync((sceDmaChan *)D2_CHCR, 0, 0);
     sceDmaSend((sceDmaChan *)D2_CHCR, (void *)(SCRATCHPAD | SCRATCHPAD_DMA));
 }
@@ -969,23 +999,23 @@ void MoveImage(u32 dbp, u32 sbp, u32 bw, u32 psm, u32 x, u32 y, u32 w, u32 h)
 void MoveImage2(u32 dbp, u32 dbw, u32 dpsm, u32 dx, u32 dy, u32 sbp, u32 sbw, u32 spsm, u32 sx, u32 sy, u32 w, u32 h)
 {
     register QWORD *gif = SPR + 2;
-    gif->d[0] = (u64)sbp | (u64)sbw << 16 | (u64)spsm << 24 | (u64)dbp << 32 | (u64)dbw << 48 | (u64)dpsm << 56;
+    gif->d[0] = SCE_GS_SET_BITBLTBUF(sbp, sbw, spsm, dbp, dbw, dpsm);
     gif->d[1] = SCE_GS_BITBLTBUF;
     gif = SPR + 3;
-    gif->d[0] = (u64)sx | (u64)sy << 16 | (u64)dx << 32 | (u64)dy << 48;
+    gif->d[0] = SCE_GS_SET_TRXPOS(sx, sy, dx, dy, 0);
     gif->d[1] = SCE_GS_TRXPOS;
     gif = SPR + 4;
-    gif->d[0] = (u64)w | (u64)h << 32;
+    gif->d[0] = SCE_GS_SET_TRXREG(w, h);
     gif->d[1] = SCE_GS_TRXREG;
     gif = SPR + 5;
-    gif->d[0] = 2;
+    gif->d[0] = TRXDIR_LOCAL_TO_LOCAL;
     gif->d[1] = SCE_GS_TRXDIR;
     gif = SPR;
     gif->d[0] = DMATAG_END | 5;
     gif->d[1] = 0;
     gif = SPR + 1;
     gif->d[0] = GIF_TAG(4, GIF_PACKED, 1);
-    gif->d[1] = 0xE;
+    gif->d[1] = SCE_GIF_REG_AD;
     sceDmaSync((sceDmaChan *)D2_CHCR, 0, 0);
     sceDmaSend((sceDmaChan *)D2_CHCR, (void *)(SCRATCHPAD | SCRATCHPAD_DMA));
 }
@@ -998,7 +1028,7 @@ void ChangeTbpT32(u32 no, u32 bp)
     VRAM_INFO *last = NULL;
     for (int i = 0; i < info->num; i++) {
         last = &info[i];
-        last->tex0 = (last->tex0 & ~(u64)0x3FFF) | ((bp + last->offset) & 0x3FFF);
+        last->tex0 = (last->tex0 & ~(u64)TEX0_TBP0) | ((bp + last->offset) & TEX0_TBP0);
     }
     SetEndTagVramInfo(last);
     for (u32 i = 0; i < info->imageNum; i++) {
@@ -1011,23 +1041,23 @@ void ChangeTbpT32(u32 no, u32 bp)
 void ResetTex(QWORD *file)
 {
     QWORD *gif = (QWORD *)((u8 *)file + file->w[1]);
-    gif[2].d[0] = (u64)32 << 32;
+    gif[2].d[0] = SCE_GS_SET_TRXPOS(0, 0, 32, 0, 0);
     gif[2].d[1] = SCE_GS_TRXPOS;
 }
 
 /* Lets image and clut end with a jump to the tag that returns to the drawing chain. */
 void SetEndTagVramInfo(VRAM_INFO *info)
 {
-    info->imageEnd->d[0] = (u64)((u32)&info->callImage[1] & 0x0FFFFFFF) << 32 | DMATAG_NEXT;
+    info->imageEnd->d[0] = DMATAG_ADDR(&info->callImage[1]) | DMATAG_NEXT;
     info->imageEnd->w[2] = 0;
     info->imageEnd->w[3] = 0;
-    info->clutEnd->d[0] = (u64)((u32)&info->callClut[1] & 0x0FFFFFFF) << 32 | DMATAG_NEXT;
+    info->clutEnd->d[0] = DMATAG_ADDR(&info->callClut[1]) | DMATAG_NEXT;
     info->clutEnd->w[2] = 0;
     info->clutEnd->w[3] = 0;
 }
 
 /* Registers the textures of a file from Vinfo[no] on and makes a chain of its packets that the drawing chain can call.
-   mode: 1 = a texture loads its palette when it is used; flag 1 = make the chain again. */
+   kind: VRAM_...; mode: T32_CLUT_...; flag: classVRAM::SEND_AGAIN makes the chain again. */
 void MappingT32(int fileNo, u32 kind, u32 no, u32 *file, u32 addr, u32 clutNo, u32 mode, int flag)
 {
     u32 i;
@@ -1049,7 +1079,7 @@ void MappingT32(int fileNo, u32 kind, u32 no, u32 *file, u32 addr, u32 clutNo, u
         info->isT32 = 1;
         tex0 = texture->tex0;
         if (texture->clutNum) {
-            switch (tex0 >> 20 & 0x3f) {
+            switch (TEX0_PSM(tex0)) {
             case SCE_GS_PSMT8:
                 for (u32 j = 0; j < texture->clutNum; j++)
                     clutTotal += 4;
@@ -1076,7 +1106,7 @@ void MappingT32(int fileNo, u32 kind, u32 no, u32 *file, u32 addr, u32 clutNo, u
         u64 rest;
         info->clutTotal = clutTotal;
         if (texture->clutNum) {
-            switch (tex0 >> 20 & 0x3f) {
+            switch (TEX0_PSM(tex0)) {
             case SCE_GS_PSMT8:
                 info->clutNum = texture->clutNum;
                 break;
@@ -1093,47 +1123,47 @@ void MappingT32(int fileNo, u32 kind, u32 no, u32 *file, u32 addr, u32 clutNo, u
         info->size = size;
         first->totalSize += size;
         tex0 = 0; /* put together anew: the address of the file comes on top of its own */
-        info->width = 1 << (int)(org >> 26 & 0xf);
-        info->height = 1 << (int)(org >> 30 & 0xf);
-        int offset = org & 0x3fff;
-        rest = org & ~(u64)0x3fff;
-        tex0 |= rest | (((org & 0x3fff) + addr) & 0x3fff);
+        info->width = 1 << (int)TEX0_TW(org);
+        info->height = 1 << (int)TEX0_TH(org);
+        int offset = org & TEX0_TBP0;
+        rest = org & ~(u64)TEX0_TBP0;
+        tex0 |= rest | (((org & TEX0_TBP0) + addr) & TEX0_TBP0);
         info->num = num;
         info->image = image;
         info->clut = clut;
         info->imageNum = t32->imageNum;
         info->offset = offset;
-        info->clutAddr = clutNo + ((u16)(tex0 >> 37) & 0x3fff);
+        info->clutAddr = clutNo + TEX0_CBP(tex0);
         rest = tex0;
         for (u32 j = 0; j < texture->clutNum; j++) {
             if (kind == VRAM_EFF)
                 RegistClutInfo(VRAM_EFF, clutNow + j, SCE_GS_PSMT8, 1);
             else
-                RegistClutInfo(kind, clutNow + j, tex0 >> 20 & 0x3f, 1);
+                RegistClutInfo(kind, clutNow + j, TEX0_PSM(tex0), 1);
         }
         clutNow += texture->clutNum;
         info->file = file;
         info->fileNo = fileNo;
         tex0 = Get_clut_addr(kind, info->clutAddr);
-        tex0 = (rest & ~((u64)0x3fff << 37)) | (tex0 & 0x3fff) << 37;
-        switch ((mode ^ 1) == 0) {
+        tex0 = TEX0_SET_CBP(rest, tex0);
+        switch ((mode ^ T32_CLUT_AUTO) == 0) {
         case 1:
-            tex0 = (tex0 & ~((u64)7 << 61)) | (u64)4 << 61;
+            tex0 = TEX0_SET_CLD(tex0, CLD_CBP0);
             break;
         case 2: /* never */
-            tex0 = (tex0 & ~((u64)7 << 61)) | (u64)5 << 61;
+            tex0 = TEX0_SET_CLD(tex0, CLD_CBP1);
             break;
         }
         if (kind == VRAM_RTRANS0)
-            tex0 = (tex0 & ~((u64)7 << 61)) | (u64)1 << 61;
-        tex0 |= (u64)1 << 34;
+            tex0 = TEX0_SET_CLD(tex0, CLD_LOAD);
+        tex0 |= TEX0_TCC;
         info->tex0 = tex0;
         info->tex1 = texture->tex1;
     }
 
-    if (!(t32->num & T32_IS_MAPPED) || (flag & 1)) {
+    if (!(t32->num & T32_IS_MAPPED) || (flag & classVRAM::SEND_AGAIN)) {
         u32 base;
-        first->callImage[0].d[0] = (u64)((u32)image & 0x0FFFFFFF) << 32 | DMATAG_NEXT;
+        first->callImage[0].d[0] = DMATAG_ADDR(image) | DMATAG_NEXT;
         first->callImage[0].w[2] = 0;
         first->callImage[0].w[3] = 0;
         base = (u32)image;
@@ -1146,7 +1176,7 @@ void MappingT32(int fileNo, u32 kind, u32 no, u32 *file, u32 addr, u32 clutNo, u
             gif->w[1] += addr;
             image++;
         }
-        image->d[0] = (u64)((u32)&first->callImage[1] & 0x0FFFFFFF) << 32 | DMATAG_NEXT;
+        image->d[0] = DMATAG_ADDR(&first->callImage[1]) | DMATAG_NEXT;
         image->w[2] = 0;
         image->w[3] = 0;
         first->imageEnd = image;
@@ -1154,11 +1184,11 @@ void MappingT32(int fileNo, u32 kind, u32 no, u32 *file, u32 addr, u32 clutNo, u
         first->callImage[1].w[2] = 0;
         first->callImage[1].w[3] = VIF_DIRECT | 2;
         first->callImage[2].d[0] = GIF_TAG(1, GIF_PACKED, 1);
-        first->callImage[2].d[1] = 0xE;
+        first->callImage[2].d[1] = SCE_GIF_REG_AD;
         first->callImage[3].d[0] = 0xFF;
         first->callImage[3].d[1] = SCE_GS_TEXFLUSH;
 
-        first->callClut[0].d[0] = (u64)((u32)clut & 0x0FFFFFFF) << 32 | DMATAG_NEXT;
+        first->callClut[0].d[0] = DMATAG_ADDR(clut) | DMATAG_NEXT;
         first->callClut[0].w[2] = 0;
         first->callClut[0].w[3] = 0;
         base = (u32)clut;
@@ -1170,14 +1200,14 @@ void MappingT32(int fileNo, u32 kind, u32 no, u32 *file, u32 addr, u32 clutNo, u
             *(u16 *)&gif->w[1] = Get_clut_addr(kind, clutNo + i);
             clut++;
         }
-        clut->d[0] = (u64)((u32)&first->callClut[1] & 0x0FFFFFFF) << 32 | DMATAG_NEXT;
+        clut->d[0] = DMATAG_ADDR(&first->callClut[1]) | DMATAG_NEXT;
         clut->w[2] = 0;
         clut->w[3] = 0;
         first->clutEnd = clut;
         first->callClut[1].d[0] = DMATAG_END | 2;
         first->callClut[1].w[3] = VIF_DIRECT | 2;
         first->callClut[2].d[0] = GIF_TAG(1, GIF_PACKED, 1);
-        first->callClut[2].d[1] = 0xE;
+        first->callClut[2].d[1] = SCE_GIF_REG_AD;
         first->callClut[3].d[0] = 0xFF;
         first->callClut[3].d[1] = SCE_GS_TEXFLUSH;
         first->callClut[1].w[2] = 0;
@@ -1201,11 +1231,11 @@ void LoadImageT32s(u32 no)
 void OtSetImageT32s(VRAM_OT_SET_TAG *ot, u32 no)
 {
     VRAM_INFO *info = &Vinfo[no];
-    ot->tag[0].d[0] = (u64)((u32)&info->callImage[0] & 0x0FFFFFFF) << 32 | DMATAG_CALL;
+    ot->tag[0].d[0] = DMATAG_ADDR(&info->callImage[0]) | DMATAG_CALL;
     ot->tag[0].d[1] = 0;
     ot->tag[1].d[0] = DMATAG_END;
     ot->tag[1].d[1] = 0;
-    ot->tag[2].d[0] = (u64)((u32)&info->callClut[0] & 0x0FFFFFFF) << 32 | DMATAG_CALL;
+    ot->tag[2].d[0] = DMATAG_ADDR(&info->callClut[0]) | DMATAG_CALL;
     ot->tag[2].d[1] = 0;
     ot->tag[3].d[0] = DMATAG_END;
     ot->tag[3].d[1] = 0;
@@ -1262,19 +1292,21 @@ int Get_clut_addr16(int kind, u32 no, u32 page)
     return Get_clut_addr(kind, no) + page;
 }
 
+/* A free place in the main memory for a black picture. */
+#define CLEAR_BUFFER ((u128 *)0x1000000)
+
+/* Makes the whole memory of the GS black, in 16 pieces. */
 void Vram_clr()
 {
     sceGsLoadImage image;
-    u128 *p = (u128 *)0x1000000;
+    u128 *p = CLEAR_BUFFER;
     u32 i;
-    VRAM_INFO *info;
-    u64 tex0;
-    for (i = 0x4000; i != 0; i--)
+    for (i = 256 * 256 * 4 / sizeof(u128); i != 0; i--)
         *p++ = 0;
     for (i = 0; i < 16; i++) {
         sceGsSetDefLoadImage(&image, i * 0x400, 4, SCE_GS_PSMCT32, 0, 0, 256, 256);
         FlushCache(0);
-        sceGsExecLoadImage(&image, (void *)0x1000000);
+        sceGsExecLoadImage(&image, CLEAR_BUFFER);
         sceGsSyncPath(0, 0);
     }
     FlushCache(0);

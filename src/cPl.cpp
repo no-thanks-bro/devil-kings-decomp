@@ -135,7 +135,7 @@ void cPl::set_Pl_init()
 
 void cPl::set_EmPl_init()
 {
-    u32 level = Game.data.player[Game.selectPlayerNo].warNum[Game.mode];
+    u32 level = Game.data.player[Game.selectPlayerNo].battleCounter[Game.mode];
     if (level >= EM_DIFFICULTY_RATE::LEVEL_NUM + 1)
         level = EM_DIFFICULTY_RATE::LEVEL_NUM - 1;
     hp = initHp = (int)(initHp * EmCtrl.difficultyRate[Game.GetRealDifficulty()].emplHp[level]);

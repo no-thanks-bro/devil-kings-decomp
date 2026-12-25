@@ -159,7 +159,7 @@ void cPlCtrl::plaeyr_param_load(cPl *pl)
 
     if (pl->check_EmPl()) {
         u32 level = _PLAYER_PARAM::LEVEL_MAX - 1;
-        u8 step = Game.data.player[Game.selectPlayerNo].warNum[Game.mode];
+        u8 step = Game.data.player[Game.selectPlayerNo].battleCounter[Game.mode];
 
         if (step > 5)
             step = 5;

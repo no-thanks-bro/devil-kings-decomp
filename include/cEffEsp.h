@@ -22,7 +22,16 @@ public:
         MOVE_BLOCK = 4,       /* is there while the player is in the same block */
         MOVE_BOUND = 5,       /* jumps up from the ground */
         MOVE_HOMING = 6,      /* flies to obj */
-        MOVE_SHADOW_HIT = 7   /* GUESS: lies under the place obj was hit from */
+        MOVE_SHADOW_HIT = 7   /* the same, at the height of the one who hit obj */
+    };
+
+    /* turnAxis, EMI_DATA::sizeRandAxis */
+    enum
+    {
+        AXIS_X = 1,
+        AXIS_Y = 2,
+        AXIS_Z = 3,
+        AXIS_ALL = 4
     };
 
     cEFF_ESP *espSet(EMI_DATA *, f32 *, f32 *, MTX *, cObj *, u16, u16, u8);
@@ -62,8 +71,8 @@ public:
     u8 patTime;            /* 0x166 */
     VEC basePos;           /* 0x170: where its emitter is */
     MTX lastMat;           /* 0x180: the directions of parentMat when followTime was over */
-    cEFF_ESP *prev; /* 0x1C0 */
-    cEFF_ESP *next; /* 0x1C4 */
+    cEFF_ESP *prev;        /* 0x1C0 */
+    cEFF_ESP *next;        /* 0x1C4 */
     int flag;              /* 0x1C8: EFF_ON_SCREEN, EFF_FADED_IN */
     f32 sizeSpd;           /* 0x1CC: width and height grow by it in each frame */
     f32 widthSpd;          /* 0x1D0: the width alone */
@@ -75,7 +84,7 @@ public:
     u8 followTime;         /* 0x1E5: so many frames it goes with parentMat, FOLLOW_ALWAYS */
     u16 boundNum;          /* 0x1E6: how often it has touched the ground */
     f32 scale;             /* 0x1E8 */
-    EFF_ESP_3D_TAG *tagPtr; /* 0x1EC */
+    EFF_ESP_3D_TAG *tagPtr; /* 0x1EC: its packets */
     /* size 0x1F0 or more */
 };
 

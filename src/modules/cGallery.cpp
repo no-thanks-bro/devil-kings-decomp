@@ -2601,7 +2601,7 @@ int cGallery::get_CharaId(u32 row)
 
 int cGallery::Gallery_CheckClearStage(u32 no)
 {
-    if (Game.data.clearStageEver & (1 << no))
+    if (Game.data.clearStageGallery & (1 << no))
         return 1;
     return 0;
 }

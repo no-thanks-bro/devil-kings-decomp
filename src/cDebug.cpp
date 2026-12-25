@@ -294,7 +294,7 @@ void cDebug::cockpitTest_init()
         pPoly4FT->SetRect(rect[0], rect[1], rect[2], rect[3]);
         pPoly4FT->SetRgba(color0);
         u32 *file = (u32 *)FileReadAlloc(FILE_COCKPIT_TEST, cMemory::HEAP_DEFAULT, NULL);
-        u32 texNo = cVram_work.Mem2vram_addr_id(FILE_COCKPIT_TEST, file, classVRAM::VRAM_SEND_1, VinfoSub[VRAM_EM].texAddr,
+        u32 texNo = cVram_work.Mem2vram_addr_id(FILE_COCKPIT_TEST, file, classVRAM::VRAM_SEND_T32, VinfoSub[VRAM_EM].texAddr,
                                                 VinfoSub[VRAM_EM].loadClutNo, VRAM_EM, 0);
         Memory.freeHeap(file, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 759);
         pPoly4FT->SetVramInfo(&Vinfo[texNo]);

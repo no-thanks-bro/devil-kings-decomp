@@ -1837,7 +1837,7 @@ int cStageSelect::setup_CPU_battle()
                 cpuOrder = 0;
                 n = 0;
             }
-            cpuNo = Game.generalState[n];
+            cpuNo = Game.lordOfRank[n];
             if (check_worthy_CPU(cpuNo, i)) {
                 next = research_next_country(cpuNo, isCpuAnywhere);
                 if (next) {

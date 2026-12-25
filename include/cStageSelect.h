@@ -519,7 +519,7 @@ public:
     s8 panelMoveNum;                         /* 0xF681: so many panels move at the moment */
     u8 titleNo;                              /* 0xF682: how many parts of the title have begun */
     u8 isTitleEnd;                           /* 0xF683: the last one is there */
-    u8 cpuOrder;                             /* 0xF684: the place in cGame::generalState where the search for an attacker goes on */
+    u8 cpuOrder;                             /* 0xF684: the place in cGame::lordOfRank where the search for an attacker goes on */
     u8 field_0xf685[0x3];                    /* 0xF685 */
     int nextR1;                              /* 0xF688: cGame::GAME_R1 */
     JOY_WORK pad;                            /* 0xF68C: the first controller */

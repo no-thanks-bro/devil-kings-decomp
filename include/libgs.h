@@ -75,6 +75,13 @@ enum
     T32_NUM = 0x7FFFFFFF
 };
 
+/* mode of MappingT32(): when the GS loads the palette of a texture */
+enum
+{
+    T32_CLUT_AUTO = 1,   /* whenever its address is another one than the last time */
+    T32_CLUT_AS_FILE = 2 /* as the file says */
+};
+
 /* Who the textures and palettes belong to. */
 enum
 {

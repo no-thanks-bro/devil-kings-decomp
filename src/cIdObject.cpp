@@ -892,7 +892,7 @@ int cTexManager::registTexure(const char *name, u32 texNo, int vramKind)
     if (!file) {
         return 0;
     }
-    vinfoNo[texNo] = cVram_work.Mem2vram_addr_id(-1, (u32 *)file, classVRAM::VRAM_SEND_1, VinfoSub[vramKind].texAddr,
+    vinfoNo[texNo] = cVram_work.Mem2vram_addr_id(-1, (u32 *)file, classVRAM::VRAM_SEND_T32, VinfoSub[vramKind].texAddr,
                                                  VinfoSub[vramKind].loadClutNo, vramKind, classVRAM::SEND_AGAIN);
     Memory.freeHeap(file, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 1459);
     realTimeNo = -1;
@@ -911,7 +911,7 @@ int cTexManager::registTexureTM2(const char *name, u32 texNo, int vramKind)
     if (!file) {
         return 0;
     }
-    vinfoNo[texNo] = cVram_work.Mem2vram_addr_id(-1, (u32 *)file, classVRAM::VRAM_SEND_0, VinfoSub[vramKind].texAddr, VinfoSub[vramKind].loadClutNo, vramKind, 0);
+    vinfoNo[texNo] = cVram_work.Mem2vram_addr_id(-1, (u32 *)file, classVRAM::VRAM_SEND_TIM2, VinfoSub[vramKind].texAddr, VinfoSub[vramKind].loadClutNo, vramKind, 0);
     Memory.freeHeap(file, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 1515);
     realTimeNo = -1;
     return 1;
@@ -929,7 +929,7 @@ int cTexManager::registTexureT32(const char *name, u32 texNo, int vramKind, bool
     if (!file) {
         return 0;
     }
-    vinfoNo[texNo] = cVram_work.Mem2vram_addr_id(-1, (u32 *)file, classVRAM::VRAM_SEND_1, VinfoSub[vramKind].texAddr,
+    vinfoNo[texNo] = cVram_work.Mem2vram_addr_id(-1, (u32 *)file, classVRAM::VRAM_SEND_T32, VinfoSub[vramKind].texAddr,
                                                  VinfoSub[vramKind].loadClutNo, vramKind, sendAgain == true ? classVRAM::SEND_AGAIN : 0);
     Memory.freeHeap(file, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 1576);
     realTimeNo = -1;
@@ -948,7 +948,7 @@ int cTexManager::registTexure(int fileNo, u32 texNo, int vramKind)
     if (!file) {
         return 0;
     }
-    vinfoNo[texNo] = cVram_work.Mem2vram_addr_id(fileNo, (u32 *)file, classVRAM::VRAM_SEND_1, VinfoSub[vramKind].texAddr,
+    vinfoNo[texNo] = cVram_work.Mem2vram_addr_id(fileNo, (u32 *)file, classVRAM::VRAM_SEND_T32, VinfoSub[vramKind].texAddr,
                                                  VinfoSub[vramKind].loadClutNo, vramKind, classVRAM::SEND_AGAIN);
     Memory.freeHeap(file, cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 1634);
     realTimeNo = fileNo;
@@ -963,7 +963,7 @@ int cTexManager::registTexure(void *file, u32 texNo, int vramKind)
         }
         registNum++;
     }
-    vinfoNo[texNo] = cVram_work.Mem2vram_addr_id(-1, (u32 *)file, classVRAM::VRAM_SEND_1, VinfoSub[vramKind].texAddr,
+    vinfoNo[texNo] = cVram_work.Mem2vram_addr_id(-1, (u32 *)file, classVRAM::VRAM_SEND_T32, VinfoSub[vramKind].texAddr,
                                                  VinfoSub[vramKind].loadClutNo, vramKind, classVRAM::SEND_AGAIN);
     realTimeNo = -1;
     return 1;
@@ -974,7 +974,7 @@ int cTexManager::registTexureRealTimeSend(const char *name, int vramKind)
     if (!realTimeTex.loadTex(name)) {
         return 0;
     }
-    realTimeTex.vinfoNo = cVram_work.Mem2vram_addr_id(-1, (u32 *)realTimeTex.file, classVRAM::VRAM_SEND_2, VinfoSub[vramKind].texAddr,
+    realTimeTex.vinfoNo = cVram_work.Mem2vram_addr_id(-1, (u32 *)realTimeTex.file, classVRAM::VRAM_SEND_T32_OT, VinfoSub[vramKind].texAddr,
                                                       VinfoSub[vramKind].loadClutNo, vramKind, classVRAM::SEND_AGAIN);
     realTimeNo = -1;
     return 1;
@@ -985,7 +985,7 @@ int cTexManager::registTexureRealTimeSend(int fileNo, int vramKind)
     if (!realTimeTex.loadTex(fileNo)) {
         return 0;
     }
-    realTimeTex.vinfoNo = cVram_work.Mem2vram_addr_id(fileNo, (u32 *)realTimeTex.file, classVRAM::VRAM_SEND_2, VinfoSub[vramKind].texAddr,
+    realTimeTex.vinfoNo = cVram_work.Mem2vram_addr_id(fileNo, (u32 *)realTimeTex.file, classVRAM::VRAM_SEND_T32_OT, VinfoSub[vramKind].texAddr,
                                                       VinfoSub[vramKind].loadClutNo, vramKind, classVRAM::SEND_AGAIN);
     realTimeNo = fileNo;
     return 1;
@@ -996,7 +996,7 @@ int cTexManager::registTexureRealTimeSend(void *file, u32 texNo, int vramKind)
     if (!realTimeTex.loadTex(file)) {
         return 0;
     }
-    realTimeTex.vinfoNo = cVram_work.Mem2vram_addr_id(texNo, (u32 *)realTimeTex.file, classVRAM::VRAM_SEND_2, VinfoSub[vramKind].texAddr,
+    realTimeTex.vinfoNo = cVram_work.Mem2vram_addr_id(texNo, (u32 *)realTimeTex.file, classVRAM::VRAM_SEND_T32_OT, VinfoSub[vramKind].texAddr,
                                                       VinfoSub[vramKind].loadClutNo, vramKind, classVRAM::SEND_AGAIN);
     realTimeNo = texNo;
     return 1;

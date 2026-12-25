@@ -138,14 +138,14 @@ int cObjLoad::mdbLoad(u32 fileNo)
 void cObjLoad::t32AllLoad()
 {
     Game.get_pRoom()->scrTex[0] = (u32 *)FileReadAlloc(Game.get_pRoom()->get_scr_no() + FILE_SCR_GROUND_TOP, cMemory::HEAP_DEFAULT, NULL);
-    cVram_work.Mem2vram_addr_id(Game.get_pRoom()->get_scr_no() + FILE_SCR_GROUND_TOP, Game.get_pRoom()->scrTex[0], classVRAM::VRAM_SEND_1,
+    cVram_work.Mem2vram_addr_id(Game.get_pRoom()->get_scr_no() + FILE_SCR_GROUND_TOP, Game.get_pRoom()->scrTex[0], classVRAM::VRAM_SEND_T32,
                                 VinfoSub[VRAM_SCR].texAddr, VinfoSub[VRAM_SCR].loadClutNo, VRAM_SCR, 0);
     Memory.freeHeap(Game.get_pRoom()->scrTex[0], cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 290);
     if (Game.get_pRoom()->get_scr_no() < STAGE_TEST)
         Game.get_pRoom()->scrTex[1] = (u32 *)FileReadAlloc(Game.get_pRoom()->get_scr_no() + FILE_SCR_TOP, cMemory::HEAP_DEFAULT, NULL);
     else
         Game.get_pRoom()->scrTex[1] = (u32 *)FileReadAlloc(Game.get_pRoom()->get_scr_no() + FILE_SCR_TOP_20, cMemory::HEAP_DEFAULT, NULL);
-    cVram_work.Mem2vram_addr_id(Game.get_pRoom()->get_scr_no() + FILE_SCR_TOP, Game.get_pRoom()->scrTex[1], classVRAM::VRAM_SEND_1,
+    cVram_work.Mem2vram_addr_id(Game.get_pRoom()->get_scr_no() + FILE_SCR_TOP, Game.get_pRoom()->scrTex[1], classVRAM::VRAM_SEND_T32,
                                 VinfoSub[VRAM_SCR].texAddr, VinfoSub[VRAM_SCR].loadClutNo, VRAM_SCR, 0);
     Memory.freeHeap(Game.get_pRoom()->scrTex[1], cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 311);
 
@@ -157,7 +157,7 @@ void cObjLoad::t32AllLoad()
     for (u32 i = 0; i < pack->plNum; i++, entry++) {
         t32[entry->fileNo - FILE_T32_TOP] = (void *)(entry->offset + (u32)pack);
         Flg_on(ObjLoad.t32Flag, entry->fileNo - FILE_T32_TOP);
-        cVram_work.Mem2vram_addr_id(entry->fileNo, (u32 *)t32[entry->fileNo - FILE_T32_TOP], classVRAM::VRAM_SEND_1,
+        cVram_work.Mem2vram_addr_id(entry->fileNo, (u32 *)t32[entry->fileNo - FILE_T32_TOP], classVRAM::VRAM_SEND_T32,
                                     VinfoSub[VRAM_PL].texAddr, VinfoSub[VRAM_PL].loadClutNo, VRAM_PL, 0);
         cVram_work.SetTexFreeEnd(entry->fileNo);
     }
@@ -165,7 +165,7 @@ void cObjLoad::t32AllLoad()
     for (u32 i = 0; i < pack->emNum; i++, entry++) {
         t32[entry->fileNo - FILE_T32_TOP] = (void *)(entry->offset + (u32)pack);
         Flg_on(ObjLoad.t32Flag, entry->fileNo - FILE_T32_TOP);
-        cVram_work.Mem2vram_addr_id(entry->fileNo, (u32 *)t32[entry->fileNo - FILE_T32_TOP], classVRAM::VRAM_SEND_1,
+        cVram_work.Mem2vram_addr_id(entry->fileNo, (u32 *)t32[entry->fileNo - FILE_T32_TOP], classVRAM::VRAM_SEND_T32,
                                     VinfoSub[VRAM_EM].texAddr, VinfoSub[VRAM_EM].loadClutNo, VRAM_EM, 0);
         cVram_work.SetTexFreeEnd(entry->fileNo);
     }
@@ -173,7 +173,7 @@ void cObjLoad::t32AllLoad()
     for (u32 i = 0; i < pack->effNum; i++, entry++) {
         t32[entry->fileNo - FILE_T32_TOP] = (void *)(entry->offset + (u32)pack);
         Flg_on(ObjLoad.t32Flag, entry->fileNo - FILE_T32_TOP);
-        cVram_work.Mem2vram_addr_id(entry->fileNo, (u32 *)t32[entry->fileNo - FILE_T32_TOP], classVRAM::VRAM_SEND_1,
+        cVram_work.Mem2vram_addr_id(entry->fileNo, (u32 *)t32[entry->fileNo - FILE_T32_TOP], classVRAM::VRAM_SEND_T32,
                                     VinfoSub[VRAM_EFF].texAddr, VinfoSub[VRAM_EFF].loadClutNo, VRAM_EFF, 0);
         cVram_work.SetTexFreeEnd(entry->fileNo);
     }
@@ -193,7 +193,7 @@ void cObjLoad::t32AllLoad()
         for (int no = 0; no < cPartsManager::PARTS_FILE_MAX; no++) {
             if (pPartsTexTbl[kind][no]) {
                 pPartsTexTbl[kind][no] = (u32 *)((u32)pPartsTexTbl[kind][no] + (u32)pack);
-                cVram_work.Mem2vram_addr_id(file.fileNo[kind][no], pPartsTexTbl[kind][no], classVRAM::VRAM_SEND_1,
+                cVram_work.Mem2vram_addr_id(file.fileNo[kind][no], pPartsTexTbl[kind][no], classVRAM::VRAM_SEND_T32,
                                             VinfoSub[VRAM_EM].texAddr, VinfoSub[VRAM_EM].loadClutNo, VRAM_EM, 0);
                 cVram_work.SetTexFreeEnd(file.fileNo[kind][no]);
             }

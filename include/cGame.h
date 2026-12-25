@@ -21,7 +21,7 @@ struct OPTION_SAVE_DATA
     int vibration;         /* 0x00 */
     int soundOutput;       /* 0x04: cSoundManager::OUTPUT_TYPE */
     int showLifeBar;       /* 0x08 */
-    int cameraReverse;     /* 0x0C: GUESS: the camera turns the other way */
+    int cameraReverse;     /* 0x0C: 1 = the right stick moves the camera the other way */
     int volumeBgm;         /* 0x10: in percent */
     int volumeSe;          /* 0x14 */
     int volumeVoice;       /* 0x18 */
@@ -73,12 +73,12 @@ enum
     ENDING_KIND_MAX = 4,
     ENDING_ANY = 0xFF,    /* for CheckEndingData() */
     PLUS_ITEM_MAX = 3,
-    ITEM_MAX = 0x50,      /* GUESS: not all of them are used */
+    ITEM_MAX = 80,        /* the list of the menu shows as many */
     BATTLE_MAX = 8,       /* battles of a story */
     DIFFICULTY_EASY = 0,  /* GUESS: the names of the first three; their order is sure */
     DIFFICULTY_NORMAL = 1,
     DIFFICULTY_HARD = 2,
-    DIFFICULTY_EXTRA = 3, /* GUESS: the real one stands in difficultyExtra */
+    DIFFICULTY_EXTRA = 3, /* a lot decides about the real one, PLAYER_STATUS::difficultyExtra */
     GALLERY_NONE = 0xFF
 };
 
@@ -112,10 +112,10 @@ enum LORD
 /* A lord in the war of the story mode. */
 struct GENERAL_STATUS
 {
-    u8 isAlive;     /* 0x00: GUESS */
-    u8 field_0x01;  /* only set to 0 */
-    u8 master;      /* 0x02: GUESS: the lord he serves, LORD_NONE = none */
-    u8 rank;        /* 0x03: his strength; a lord of the CPU attacks only stronger ones */
+    u8 isAlive;     /* 0x00: 0 = beaten, somebody else has his countries */
+    u8 isPlayer;    /* 0x01: 1 = the lord whom the player has; nothing reads it */
+    u8 master;      /* 0x02: LORD: the lord he serves, who holds his countries for him; LORD_NONE = none */
+    u8 rank;        /* 0x03: his place in the order of strength, 0 = the strongest; a lord of the CPU attacks only weaker ones */
     u8 battleRate;  /* 0x04: of 16: how often he attacks in the battles of the CPU */
     u8 no;          /* 0x05 */
     u8 field_0x06[2]; /* never used */
@@ -153,7 +153,7 @@ struct BATTLE_RECORD
 {
     u32 frame; /* 0x0: how long it took */
     int KONum; /* 0x4: beaten enemies */
-    u8 no;     /* 0x8: GUESS: cGame::0x713A at its end */
+    u8 no;     /* 0x8: STAGE: where it was */
 };
 
 /* What is kept for each character. The pairs are for the two modes, cGame::mode. */
@@ -162,18 +162,18 @@ struct PLAYER_STATUS
     u32 exp;                             /* 0x000 */
     int countryFlag;                     /* 0x004: a bit for each country that he holds */
     int beatenLordFlag;                  /* 0x008: a bit for each lord that he has beaten */
-    u8 lastLord[2];                      /* 0x00C: GUESS: who had the countries, for the two modes */
+    u8 lastLord[2];                      /* 0x00C: LORD: whom he fights, or has fought last, for the two modes */
     u8 resultLord[2];                    /* 0x00E: lastLord of the last result screen, for the messages after it; LORD_NONE = none */
     u8 level;                            /* 0x010 */
     u8 battleNum[2];                     /* 0x011: rows of battle[] in use, for the two modes */
-    u8 warNum[2];                        /* 0x013: GUESS: how often the war was won; the enemies get stronger */
+    u8 battleCounter[2];                 /* 0x013: battles that are over in this war (free mode: BattleCounterData); the enemies get stronger with it */
     u8 hasRyuha[6];                      /* 0x015: 1 = the character has this skill */
     u8 weaponLevel[PL_WEAPON_MAX];       /* 0x01B: goes to cGame::weaponData */
-    u8 countryNum;                       /* 0x021: GUESS: how many countries he holds */
-    u8 stageRest;                        /* 0x022: GUESS: stages left to win; 1 = the last battle */
+    u8 countryNum;                       /* 0x021: how many countries he holds */
+    u8 stageRest;                        /* 0x022: GUESS: 1 = the last battle; nothing sets it, so it is not known what it counts */
     u8 difficulty[2];                    /* 0x023 */
     u8 difficultyExtra[2];               /* 0x025 */
-    u8 endingNum;                        /* 0x027: GUESS: how often he won the whole war */
+    u8 endingNum;                        /* 0x027: GUESS: 0 = the order of strength of the lords is the fixed one of the first war; nothing sets it */
     u8 extraStage;                       /* 0x028: the battle that comes on top at the end of the war: STAGE_HONNOUJI_A, STAGE_HONNOUJI_B, STAGE_NONE */
     u8 progressNo;                       /* 0x029: a place in CPU_battle_defence_data */
     u8 rankNo;                           /* 0x02A: a row of CPU_power_rank_data2 */
@@ -199,7 +199,7 @@ struct GAME_SAVE_DATA
     u8 ending[ENDING_KIND_MAX][PLAYER_MAX];   /* 0x211C: seen */
     u8 difficultyNum;                         /* 0x215C: how many can be chosen */
     u8 field_0x215d[0x1B];                    /* never used */
-    u32 clearStageEver;                       /* 0x2178: GUESS: the same, set together with clearStage */
+    u32 clearStageGallery;                    /* 0x2178: the same, set together with clearStage; the gallery reads this one */
     u32 musicGallery[2];                      /* 0x217C: a bit for each piece that was heard */
     u32 movieGallery[2];                      /* 0x2184 */
     OPTION_SAVE_DATA option;                  /* 0x218C */
@@ -235,7 +235,7 @@ public:
     {
         GAME_FLAG_DRAW = 1 << 0 /* the battle is drawn */
     };
-    /* What was chosen in the title. GUESS: the names */
+    /* What was chosen in the title. */
     enum GAME_MODE
     {
         GAME_MODE_NONE = 0,
@@ -364,7 +364,7 @@ public:
 
     int gameMode;                     /* 0x0000: GAME_MODE */
     int mode;                         /* 0x0004: which one of the pairs in PLAYER_STATUS, 0 or 1 */
-    u8 generalState[GENERAL_MAX];     /* 0x0008: GUESS: 0xFF at the start of a war */
+    u8 lordOfRank[GENERAL_MAX];       /* 0x0008: the lord at each place of GENERAL_STATUS::rank, LORD_NONE = not known yet */
     u8 field_0x001d[3];               /* never used */
     int plAttr[PLAYER_MAX];           /* 0x0020 */
     GAME_SAVE_DATA save;              /* 0x0060: as it goes to the memory card */
@@ -375,7 +375,7 @@ public:
     u8 weaponNew[PL_WEAPON_MAX];      /* 0x7118 */
     u8 isWarResetUnsaved[PLAYER_MAX]; /* 0x711E: 1 = the war was won and begins anew, but that was not saved: no "continue" */
     u8 field_0x712e[2];               /* only [0], set to 0 */
-    u32 musicGalleryNew[2];           /* 0x7130: GUESS: heard now, not yet in the save data */
+    u32 musicGalleryNew[2];           /* 0x7130: heard in this battle; goes into GAME_SAVE_DATA::musicGallery with its result */
     u8 field_0x7138;                  /* never used */
     u8 selectStage;                   /* 0x7139: the place of the stage in the free mode */
     u8 selectRoom;                    /* 0x713A: the stage itself, STAGE */
@@ -385,20 +385,20 @@ public:
     u8 difficulty[PLAYER_MAX];        /* 0x7144 */
     u8 difficultyExtra[PLAYER_MAX];   /* 0x7154 */
     f32 expBarW;                      /* 0x7164: how long the bar of the experience is in the menus */
-    u8 warNum[PLAYER_MAX];            /* 0x7168: the one of PLAYER_STATUS for the mode; never read */
+    u8 battleCounter[PLAYER_MAX];     /* 0x7168: the one of PLAYER_STATUS for the mode; never read */
     u8 extraStage[PLAYER_MAX];        /* 0x7178: the one of PLAYER_STATUS; never read */
-    u8 countryNum[PLAYER_MAX];        /* 0x7188: GUESS: the same as there */
+    u8 countryNum[PLAYER_MAX];        /* 0x7188: the one of PLAYER_STATUS; never read */
     int stageSelectStart;             /* 0x7198: STAGE_SELECT_START */
-    u8 countryStays;                  /* 0x719C: GUESS: the winner does not get the countries */
+    u8 countryStays;                  /* 0x719C: 1 = the own country was defended: the winner does not get the countries of the other lord */
     u8 lordDies;                      /* 0x719D: a beaten lord dies, he does not escape */
     u8 battleStartNum[2];             /* 0x719E: battles begun, for the two modes, at most 0xFF; never read */
     u8 freeLevel[PLAYER_MAX];         /* 0x71A0: the level for the free mode, 0xFF = the one of the story mode */
     int freeExp[PLAYER_MAX];          /* 0x71B0 */
     u16 playerId[2];                  /* 0x71F0: ConvertPLID() of the first character */
-    u8 omikujiType;                   /* 0x71F4: GUESS: the lot that was drawn for the extra difficulty */
+    u8 omikujiType;                   /* 0x71F4: the lot that was drawn for DIFFICULTY_EXTRA, 6 = none */
     u8 field_0x71f5;                  /* never used */
     u16 selectPlayerNo;               /* 0x71F6: its place in GAME_SAVE_DATA::player */
-    u16 storyCursor;                  /* 0x71F8: GUESS: as freeCursor, for the story mode; only set to 0 */
+    u16 storyCursor;                  /* 0x71F8: as freeCursor, for the story mode; only set to 0 */
     u16 freeCursor;                   /* 0x71FA: where the cursor stood in the choice of a character */
     int battleFrame;                  /* 0x71FC: how long the last battle took */
     int isSoftReset;                  /* 0x7200 */

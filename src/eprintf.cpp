@@ -232,7 +232,7 @@ void Moji_init()
     Moji_prim_init();
     Moji_sys_init();
     u32 *file = (u32 *)FileReadAlloc(FILE_MOJI, cMemory::HEAP_DEFAULT, 0);
-    moji_tex = cVram_work.Mem2vram_addr_id(FILE_MOJI, file, classVRAM::VRAM_SEND_1, VinfoSub[VRAM_SYSTEM].texAddr,
+    moji_tex = cVram_work.Mem2vram_addr_id(FILE_MOJI, file, classVRAM::VRAM_SEND_T32, VinfoSub[VRAM_SYSTEM].texAddr,
                                            VinfoSub[VRAM_SYSTEM].loadClutNo, VRAM_SYSTEM, 0);
     Memory.freeHeap(file, cMemory::HEAP_DEFAULT, 0, "D:/muhon/prog/eprintf.cpp", 316);
 }

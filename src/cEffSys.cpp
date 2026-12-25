@@ -448,7 +448,7 @@ void cEFF_SYSTEM::clear_data_id()
 void cEFF_SYSTEM::vram_set(int fileNo, u8 *file, u32 flag)
 {
     if (flag == 0) {
-        cVram_work.Mem2vram_addr_id(fileNo, (u32 *)file, classVRAM::VRAM_SEND_1, texAddr, clutNo, VRAM_EFF, 0);
+        cVram_work.Mem2vram_addr_id(fileNo, (u32 *)file, classVRAM::VRAM_SEND_T32, texAddr, clutNo, VRAM_EFF, 0);
         texAddr += Vinfo[texNo].size;
     }
 }

@@ -222,9 +222,9 @@ void cObj::setupModel_T32T(int texFileNo, u32 data, u32 texFile, u32 addr, u32 c
                     else
                         fileNo = partsTexOfs[itemNo] + texNo;
                 }
-                vramNo = cVram_work.Mem2vram_addr_id(fileNo, pPartsTexTbl[partsKind][partsNo], classVRAM::VRAM_SEND_1, addr, clutNo, kind, 0);
+                vramNo = cVram_work.Mem2vram_addr_id(fileNo, pPartsTexTbl[partsKind][partsNo], classVRAM::VRAM_SEND_T32, addr, clutNo, kind, 0);
             } else {
-                vramNo = cVram_work.Mem2vram_addr_id(-1, pPartsTexTbl[partsKind][partsNo], classVRAM::VRAM_SEND_1, addr, clutNo, kind, 0);
+                vramNo = cVram_work.Mem2vram_addr_id(-1, pPartsTexTbl[partsKind][partsNo], classVRAM::VRAM_SEND_T32, addr, clutNo, kind, 0);
             }
             if (objId != OBJ_ID_EFM)
                 parts->drawPriorityOffset = 0;
@@ -236,7 +236,7 @@ void cObj::setupModel_T32T(int texFileNo, u32 data, u32 texFile, u32 addr, u32 c
             parts->texFile = pPartsTexTbl[partsKind][partsNo];
         }
     } else {
-        vramNo = cVram_work.Mem2vram_addr_id(texFileNo, (u32 *)texFile, classVRAM::VRAM_SEND_1, addr, clutNo, kind, 0);
+        vramNo = cVram_work.Mem2vram_addr_id(texFileNo, (u32 *)texFile, classVRAM::VRAM_SEND_T32, addr, clutNo, kind, 0);
         for (int i = 0; i < num; i++) {
             parts = GetOriginPartsPointer(i);
             parts->vramNo = vramNo;
@@ -255,7 +255,7 @@ void cObj::setupModel_T32TScroll(int texFileNo, u32 data, u32 texFile, u32 addr,
 {
     cMdb model(data);
     cOriginParts *parts = NULL;
-    u32 vramNo = cVram_work.Mem2vram_addr_id(texFileNo, (u32 *)texFile, classVRAM::VRAM_SEND_1, addr, clutNo, kind, 0);
+    u32 vramNo = cVram_work.Mem2vram_addr_id(texFileNo, (u32 *)texFile, classVRAM::VRAM_SEND_T32, addr, clutNo, kind, 0);
     parts = GetOriginPartsPointer(0);
     parts->texFileNo = texFileNo;
     parts->texFile = (u32 *)texFile;
@@ -274,14 +274,14 @@ void cObj::setupModel_T32T_NoLoad(int texFileNo, u32 data, u32 texFile, u32 addr
             parts = GetOriginPartsPointer(i);
             int partsKind = parts->partsKind;
             int partsNo = model.getPartsNo(partsKind);
-            parts->vramNo = cVram_work.Mem2vram_addr_id(texFileNo, pPartsTexTbl[partsKind][partsNo], classVRAM::VRAM_SEND_2, addr,
+            parts->vramNo = cVram_work.Mem2vram_addr_id(texFileNo, pPartsTexTbl[partsKind][partsNo], classVRAM::VRAM_SEND_T32_OT, addr,
                                                         clutNo, kind, classVRAM::SEND_AGAIN);
             parts->texEachPicture = 1;
         }
     } else {
         parts = GetOriginPartsPointer(0);
         if (parts->vramNo == 0) {
-            u32 vramNo = cVram_work.Mem2vram_addr_id(texFileNo, (u32 *)texFile, classVRAM::VRAM_SEND_2, addr, clutNo, kind,
+            u32 vramNo = cVram_work.Mem2vram_addr_id(texFileNo, (u32 *)texFile, classVRAM::VRAM_SEND_T32_OT, addr, clutNo, kind,
                                                      classVRAM::SEND_AGAIN);
             for (int i = 0; i < num; i++) {
                 parts = GetOriginPartsPointer(i);

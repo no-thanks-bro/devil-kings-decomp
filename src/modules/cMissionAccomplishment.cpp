@@ -2559,7 +2559,7 @@ void cMissionAccomplishment::UpdateEndingData()
 {
     if (Game.data.ending[SELECT_PLAYER.difficulty[Game.mode]][Game.selectPlayerNo] < 0xFF)
         Game.data.ending[SELECT_PLAYER.difficulty[Game.mode]][Game.selectPlayerNo]++;
-    Game.data.clearStageEver |= Game.data.clearStage;
+    Game.data.clearStageGallery |= Game.data.clearStage;
 }
 
 void cMissionAccomplishment::CheckDifficultyMax()
