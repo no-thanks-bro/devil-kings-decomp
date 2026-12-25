@@ -1,4 +1,4 @@
-/* Nouhime: fights with two guns and kicks; two of her special attacks use a larger gun. */
+/* Nouhime ("Lady Butterfly" in the English texts): fights with two guns and kicks; two of her special attacks use a larger gun. */
 #include "cObj.h"
 #include "cPl04.h"
 #include "cScrSet.h"

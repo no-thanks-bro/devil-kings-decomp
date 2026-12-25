@@ -1,4 +1,4 @@
-/* Sasuke, a ninja: throws two bladed stars on chains, glides through the air, vanishes and fights beside doubles of himself. */
+/* Sasuke ("Talon" in the English texts), a ninja: throws two bladed stars on chains, glides through the air, vanishes and fights beside doubles of himself. */
 #include "cObj.h"
 #include "cPl09.h"
 #include "cScrSet.h"
