@@ -233,7 +233,7 @@ public:
     int stageCursor;                  /* 0xEE94: the same as a place on the screen, four side by side */
     s8 difficulty;                    /* 0xEE98 */
     s8 yesNo;                         /* 0xEE99: which answer the cursor stands on */
-    u8 field_0xee9a;                  /* 0xEE9A: only set to 3 */
+    u8 difficultyNum;                 /* 0xEE9A: GUESS: only set to 3, like GAME_SAVE_DATA::difficultyNum, which is the one that is used */
     u8 isAllStage;                    /* 0xEE9B: the free mode has no locked stages for a character */
     u8 field_0xee9c[2];               /* 0xEE9C: not used */
     u8 generalRank[22];               /* 0xEE9E */

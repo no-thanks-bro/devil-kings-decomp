@@ -265,7 +265,7 @@ void cPlayerSelect::init()
         commonInit();
         Sys.work = Sys.workNow;
         difficulty = 1;
-        field_0xee9a = 3;
+        difficultyNum = 3;
         Set_bg_mode(1, 0, 0, 0);
         if (Game.gameMode == cGame::GAME_MODE_STORY) {
             ss_w_setup_init_data(player_select_poly_data);
