@@ -40,7 +40,7 @@ typedef struct TSB_DATA
             u16 pitch_random; /* 0x18: how much the pitch may differ, */
             u16 vol_random;   /* 0x1A: and the volume */
             u16 att_no;       /* 0x1C: how the volume falls with the distance */
-            u16 effect;       /* 0x1E: not 0 = with the effect of the room GUESS */
+            u16 effect;       /* 0x1E: GUESS: not 0 = with the effect of the room */
         } se;
     } param;
 } TSB_DATA;

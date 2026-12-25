@@ -4,10 +4,8 @@
 #include "cIdDrawManager.h"
 #include "sub_mori.h"
 
-/*
- * Draws the names and texts that are pictures, and the letters. Each texture is sent to the GS anew for every picture; what uses it
- * is asked for again in each picture and drawn directly behind it.
- */
+/* Draws the names and texts that are pictures, and the letters. Each texture is sent to the GS anew for every picture; what uses it
+   is asked for again in each picture and drawn directly behind it. */
 class cIdStrManager
 {
 public:

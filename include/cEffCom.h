@@ -188,7 +188,7 @@ enum
     EFF_CORE_PRIORITY = 0x8, /* when all places are taken, an effect without it ends */
     EFF_CORE_10 = 0x10,      /* always in the group 2 */
     EFF_CORE_FAR = 0x20,     /* the far end of a band goes with a matrix of its own */
-    EFF_CORE_40 = 0x40,
+    EFF_CORE_40 = 0x40,      /* goes with a model of a scene: cEFF_SYSTEM::EMI_SET_EVENT_MDL */
     EFF_CORE_ID = 0x80       /* belongs to the menus and displays */
 };
 
@@ -201,7 +201,7 @@ enum
     EFF_DRAW_LINE = 3,             /* long, from pos to size, always turned to the camera */
     EFF_DRAW_BAND = 4,
     EFF_DRAW_LINE_BAND = 5,         /* a band along one line, always turned to the camera */
-    EFF_DRAW_6 = 6,
+    EFF_DRAW_6 = 6,                 /* handled like EFF_DRAW_BAND */
     EFF_DRAW_MODEL = 10,           /* cEFF_EFM */
     EFF_DRAW_THIN_LINE = 11,       /* cEFF_LINE */
     EFF_DRAW_POLY3D_DIV = 12,      /* GUESS: in many parts; draws nothing */
@@ -283,10 +283,10 @@ public:
     u16 kind;              /* 0x136: cEFF_SYSTEM::EFF_KIND */
     int beFlg;             /* 0x138: EFF_BE_DISP and others */
     u16 coreFlg;           /* 0x13C */
-    u8 rno0;              /* 0x13E */
-    u8 rno1;              /* 0x13F ? */
-    u8 rno2;              /* 0x140 ? */
-    u8 rno3;              /* 0x141 ? */
+    u8 rno0;               /* 0x13E: the state: 0 = it begins, 1 = it runs */
+    u8 rno1;               /* 0x13F */
+    u8 rno2;               /* 0x140 */
+    u8 rno3;               /* 0x141 */
     u8 field_0x142[0x1];   /* 0x142: not used by any function */
     u8 group;              /* 0x143: the list of cEFF_SYSTEM it is in */
     u8 fadeInTime;         /* 0x144 */
@@ -300,7 +300,7 @@ public:
     cObj *obj;             /* 0x150 */
     MTX *parentMat;        /* 0x154: the effect goes with it */
     u8 tagReady;           /* 0x158: one bit for each picture: its packet is prepared */
-    u8 subGroup;           /* 0x159, GUESS: always 0 */
+    u8 subGroup;           /* 0x159: GUESS: always 0 */
     s16 life;              /* 0x15A: in frames, 0 to 999; 0 = without an end */
     /* 0x15C: virtual table */
     /* size 0x160 */

@@ -15,10 +15,8 @@ enum
     COCKPIT_VOICE_END = 4
 };
 
-/*
- * A part of the display during a battle. Its pictures hang on base; it holds the looks of them (PolyData) and its work data, both
- * read from a file by cCockpit::loadCockpit().
- */
+/* A part of the display during a battle. Its pictures hang on base; it holds the looks of them (PolyData) and its work data, both
+   read from a file by cCockpit::loadCockpit(). */
 class cCockpitParts : public cActionCtrl
 {
 public:

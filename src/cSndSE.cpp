@@ -162,12 +162,12 @@ void cSndSE::loadBankData(u32 bankNo, u32 bdFileNo, u8 **bd, u32 phdFileNo, u8 *
     u8 *tsbFile;
     u8 *bdFile;
 
-    phdFile = (u8 *)FileReadAlloc(phdFileNo, cMemory::HEAP_9, 0);
+    phdFile = (u8 *)FileReadAlloc(phdFileNo, cMemory::HEAP_SOUND, 0);
     CseDmc.RegistPhd(bankNo, phdFile);
     if (phd != 0)
         *phd = phdFile;
 
-    tsbFile = (u8 *)FileReadAlloc(tsbFileNo, cMemory::HEAP_9, 0);
+    tsbFile = (u8 *)FileReadAlloc(tsbFileNo, cMemory::HEAP_SOUND, 0);
     CseDmc.RegistTsb(bankNo, tsbFile);
     if (tsb != 0)
         *tsb = tsbFile;

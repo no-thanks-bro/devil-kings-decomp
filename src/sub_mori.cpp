@@ -972,7 +972,8 @@ f32 GetMapPosY(f32 *pos)
     return -100000000.0f;
 }
 
-u32 SetAction_Reverse(cActionCtrl *ctrl, ActionPeace *out, f32 startTime, ActionPeace *start, f32 waitTime, ActionPeace *wait, f32 endTime, ActionPeace *end, bool loop, bool stop)
+u32 SetAction_Reverse(cActionCtrl *ctrl, ActionPeace *out, f32 startTime, ActionPeace *start, f32 waitTime, ActionPeace *wait, f32 endTime,
+                      ActionPeace *end, bool loop, bool stop)
 {
     f32 time;
     f32 rate;

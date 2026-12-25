@@ -415,7 +415,8 @@ f32 *ColorBlend(f32 *out, f32 *a, f32 *b);
 void *GetPtrAddOffset(void *ptr, u32 offset);
 /* The height of the ground. */
 f32 GetMapPosY(f32 *pos);
-u32 SetAction_Reverse(cActionCtrl *ctrl, ActionPeace *out, f32 startTime, ActionPeace *start, f32 waitTime, ActionPeace *wait, f32 endTime, ActionPeace *end, bool loop, bool stop);
+u32 SetAction_Reverse(cActionCtrl *ctrl, ActionPeace *out, f32 startTime, ActionPeace *start, f32 waitTime, ActionPeace *wait, f32 endTime,
+                      ActionPeace *end, bool loop, bool stop);
 u32 SetAction_Reverse(cActionCtrl *ctrl, ActionPeace *out, Action3 *action, bool loop, bool stop);
 u32 SetAction_Loop(cActionCtrl *ctrl, ActionPeace *out, f32 time, ActionPeace *a, ActionPeace *b);
 

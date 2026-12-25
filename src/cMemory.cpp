@@ -82,11 +82,11 @@ void *cMemory::allocHeap(u32 size, HEAP_KIND kind, u32 no, int align, const char
     switch (kind) {
     case HEAP_ROOM:
     case HEAP_TEXTURE:
-    case HEAP_2:
+    case HEAP_MOTION:
     case HEAP_6:
     case HEAP_7:
     case HEAP_EFFECT:
-    case HEAP_9:
+    case HEAP_SOUND:
     case HEAP_MOVIE:
     case HEAP_11:
     case HEAP_12:
@@ -152,11 +152,11 @@ void cMemory::freeHeap(void *ptr, HEAP_KIND kind, u32 no, const char *file, int 
         switch (kind) {
         case HEAP_ROOM:
         case HEAP_TEXTURE:
-        case HEAP_2:
+        case HEAP_MOTION:
         case HEAP_6:
         case HEAP_7:
         case HEAP_EFFECT:
-        case HEAP_9:
+        case HEAP_SOUND:
         case HEAP_MOVIE:
         case HEAP_11:
         case HEAP_12:
@@ -226,11 +226,11 @@ u32 cMemory::getHeapRest(HEAP_KIND kind)
     switch (kind) {
     case HEAP_ROOM:
     case HEAP_TEXTURE:
-    case HEAP_2:
+    case HEAP_MOTION:
     case HEAP_6:
     case HEAP_7:
     case HEAP_EFFECT:
-    case HEAP_9:
+    case HEAP_SOUND:
     case HEAP_MOVIE:
     case HEAP_11:
     case HEAP_12:
@@ -263,14 +263,14 @@ void cMemory::setupRoomHeap(int room)
 {
     heap_size[HEAP_ROOM] = 0x700000;
     heap_size[HEAP_TEXTURE] = 0x2FA800;
-    heap_size[HEAP_2] = 0x4E2000;
+    heap_size[HEAP_MOTION] = 0x4E2000;
     heap_size[HEAP_PARTS] = 0x196510;
     heap_size[HEAP_ENEMY] = 0x32340;
     heap_size[HEAP_ENEMY_WEAPON] = 0x3E7C0;
     heap_size[HEAP_6] = 0xC800;
     heap_size[HEAP_7] = 0x25800;
     heap_size[HEAP_EFFECT] = effect_sys.getWorkSize() + 0x25800;
-    heap_size[HEAP_9] = 0x25800;
+    heap_size[HEAP_SOUND] = 0x25800;
     heap_size[HEAP_MOVIE] = 0;
     heap_size[HEAP_11] = 0;
     heap_size[HEAP_12] = 0x32000;
@@ -285,14 +285,14 @@ void cMemory::setupIdHeap()
         heap_size[i] = 0;
     heap_size[HEAP_ROOM] = 0x500000;
     heap_size[HEAP_TEXTURE] = 0;
-    heap_size[HEAP_2] = 0;
+    heap_size[HEAP_MOTION] = 0;
     heap_size[HEAP_PARTS] = 0x196510;
     heap_size[HEAP_ENEMY] = 0;
     heap_size[HEAP_ENEMY_WEAPON] = 0;
     heap_size[HEAP_6] = 0;
     heap_size[HEAP_7] = 0;
     heap_size[HEAP_EFFECT] = effect_sys.getWorkSize();
-    heap_size[HEAP_9] = 0x25800;
+    heap_size[HEAP_SOUND] = 0x25800;
     heap_size[HEAP_MOVIE] = 0x800000;
     heap_size[HEAP_11] = 0;
     heap_size[HEAP_12] = 0x200000;

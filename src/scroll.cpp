@@ -10,7 +10,6 @@
 #include "cWorldLight.h"
 #include "caplib.h"
 #include "global.h"
-#include "include_asm.h"
 #include "libc.h"
 #include "libgs.h"
 #include "objScroll.h"

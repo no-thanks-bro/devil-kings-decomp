@@ -13,16 +13,16 @@ public:
     {
         HEAP_ROOM = 0, /* what a room or a menu loads; it is emptied as a whole */
         HEAP_TEXTURE = 1,
-        HEAP_2 = 2,
+        HEAP_MOTION = 2, /* motions and sequences (cObjLoad) */
         HEAP_PARTS = 3, /* cParts, in places of the same size */
         HEAP_ENEMY = 4, /* the same for enemies */
         HEAP_ENEMY_WEAPON = 5, /* and for what they carry */
-        HEAP_6 = 6, /* 6 and 7: other characters (cEmCtrl::CreateEm) */
-        HEAP_7 = 7,
+        HEAP_6 = 6, /* the players, with their weapons and cloth */
+        HEAP_7 = 7, /* the same for the characters that are there as an enemy or a friend */
         HEAP_EFFECT = 8,
-        HEAP_9 = 9,
+        HEAP_SOUND = 9, /* the headers and tables of the sound banks (cSndSE) */
         HEAP_MOVIE = 10,
-        HEAP_11 = 11,
+        HEAP_11 = 11, /* this one and the next: nothing uses them */
         HEAP_12 = 12,
         HEAP_USER_NUM = 13, /* the ones up to here follow each other */
         HEAP_FIXED = 13, /* always at the same place, below the default heap */

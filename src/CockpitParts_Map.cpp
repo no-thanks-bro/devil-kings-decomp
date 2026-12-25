@@ -1389,7 +1389,7 @@ cCockpit_Stop::cCockpit_Stop()
     markPoly = NULL;
     backPoly = NULL;
     memset(poly, 0, sizeof(poly));
-    memset(&markTex12, 0, getWorkSize());
+    memset(&umaTex, 0, getWorkSize());
 }
 
 cCockpit_Stop::~cCockpit_Stop()
@@ -1412,8 +1412,8 @@ void cCockpit_Stop::init()
     update();
     setUpdateFlag();
     hide();
-    kind12 = STOP_NONE;
-    kind34 = STOP_NONE;
+    umaKind = STOP_NONE;
+    wayKind = STOP_NONE;
 }
 
 void cCockpit_Stop::setPolyDefault()
@@ -1448,7 +1448,7 @@ void cCockpit_Stop::move()
     if (isStart == 1) {
         if (getResouce(nextKind, &nowMarkTex, &nowBackTex, &nowMarkAction, &nowBackAction) == 1) {
             markCtrl.setAction(ACTION_START);
-            if (nextKind == STOP_2 || nextKind == STOP_4)
+            if (nextKind == STOP_NO_UMA || nextKind == STOP_NO_WAY)
                 backCtrl.setAction(ACTION_START);
             isKeep = 0;
             nowKind = nextKind;
@@ -1465,8 +1465,8 @@ void cCockpit_Stop::move()
     isKeep = 0;
     isStart = 0;
     nextKind = STOP_NONE;
-    kind12 = STOP_NONE;
-    kind34 = STOP_NONE;
+    umaKind = STOP_NONE;
+    wayKind = STOP_NONE;
 }
 
 void cCockpit_Stop::act_PopMark()
@@ -1515,7 +1515,7 @@ void cCockpit_Stop::act_PopMark()
             backPoly->DrawOff();
         }
     }
-    if (nowKind == STOP_1 || nowKind == STOP_3)
+    if (nowKind == STOP_UMA || nowKind == STOP_WAY)
         backPoly->DrawOff();
     if (!isKeep && ctrl->getAction() == ACTION_END && ctrl2->getAction() == ACTION_END) {
         markPoly->DrawOff();
@@ -1533,13 +1533,13 @@ void cCockpit_Stop::setPop(u32 kind)
     switch (kind) {
     case STOP_NONE:
         break;
-    case STOP_1:
-    case STOP_2:
-        kind12 = kind;
+    case STOP_UMA:
+    case STOP_NO_UMA:
+        umaKind = kind;
         break;
-    case STOP_3:
-    case STOP_4:
-        kind34 = kind;
+    case STOP_WAY:
+    case STOP_NO_WAY:
+        wayKind = kind;
         break;
     }
 }
@@ -1550,18 +1550,18 @@ int cCockpit_Stop::updateStop(u32 *next, const u32 *now)
     u32 same;
     u32 other;
 
-    if (kind == kind12) {
+    if (kind == umaKind) {
         same = kind;
-        other = kind34;
-    } else if (kind == kind34) {
+        other = wayKind;
+    } else if (kind == wayKind) {
         same = kind;
-        other = kind12;
+        other = umaKind;
     } else {
         same = STOP_NONE;
-        if (kind34 != STOP_NONE)
-            other = kind34;
-        else if (kind12 != STOP_NONE)
-            other = kind12;
+        if (wayKind != STOP_NONE)
+            other = wayKind;
+        else if (umaKind != STOP_NONE)
+            other = umaKind;
         else
             other = STOP_NONE;
     }
@@ -1574,12 +1574,12 @@ int cCockpit_Stop::updateStop(u32 *next, const u32 *now)
         *next = other;
         return 1;
     }
-    if (same == STOP_4) {
-        *next = STOP_4;
+    if (same == STOP_NO_WAY) {
+        *next = STOP_NO_WAY;
         return 0;
     }
-    if (other == STOP_4) {
-        *next = STOP_4;
+    if (other == STOP_NO_WAY) {
+        *next = STOP_NO_WAY;
         return 1;
     }
     if (other != STOP_NONE) {
@@ -1593,28 +1593,28 @@ int cCockpit_Stop::updateStop(u32 *next, const u32 *now)
 int cCockpit_Stop::getResouce(u32 kind, TEX **markTex, TEX **backTex_, Action3 **markAction, Action3 **backAction_)
 {
     switch (kind) {
-    case STOP_1:
-        *markTex = &markTex12;
+    case STOP_UMA:
+        *markTex = &umaTex;
         *backTex_ = &backTex;
-        *markAction = &markAction1;
+        *markAction = &umaAction;
         *backAction_ = &backAction;
         break;
-    case STOP_2:
-        *markTex = &markTex12;
+    case STOP_NO_UMA:
+        *markTex = &umaTex;
         *backTex_ = &backTex;
-        *markAction = &markAction2;
+        *markAction = &noUmaAction;
         *backAction_ = &backAction;
         break;
-    case STOP_3:
-        *markTex = &markTex34;
+    case STOP_WAY:
+        *markTex = &wayTex;
         *backTex_ = &backTex;
-        *markAction = &markAction3;
+        *markAction = &wayAction;
         *backAction_ = &backAction;
         break;
-    case STOP_4:
-        *markTex = &markTex34;
+    case STOP_NO_WAY:
+        *markTex = &wayTex;
         *backTex_ = &backTex;
-        *markAction = &markAction4;
+        *markAction = &noWayAction;
         *backAction_ = &backAction;
         break;
     default:
@@ -1646,7 +1646,7 @@ void *cCockpit_Stop::getPolyDataPtr()
 
 void *cCockpit_Stop::getWorkDataPtr()
 {
-    return &markTex12;
+    return &umaTex;
 }
 
 void cCockpit_Stop::update()

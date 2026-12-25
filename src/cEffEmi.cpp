@@ -70,7 +70,7 @@ cEFF_EMI *cEFF_EMI::emiSet(u32 no, f32 *effPos, f32 *effAng, MTX *mat, cObj *obj
                 this->coreFlg |= EFF_CORE_PARENT;
             }
         }
-        if (this->flag & cEFF_SYSTEM::EMI_SET_20) {
+        if (this->flag & cEFF_SYSTEM::EMI_SET_EVENT_MDL) {
             cObj *model = Event.getEvtMdlPtrEff(head->mdlNo, head->mdlSubNo);
             if (model)
                 this->obj = model;
@@ -201,9 +201,11 @@ void cEFF_EMI::emitter_ck_set()
                 cEFF_EMI *p;
                 if (flag & cEFF_SYSTEM::EMI_SET_TND) {
                     if (coreFlg & EFF_CORE_ANG)
-                        p = effect_sys.emi_set_tnd((u32)cur, pos, ang, parentMat, farPos, farMat, obj, coreFlg, (cEFF_SYSTEM::EFF_KIND)kind, cEFF_SYSTEM::EMI_SET_CTRL | cEFF_SYSTEM::EMI_SET_TND, group);
+                        p = effect_sys.emi_set_tnd((u32)cur, pos, ang, parentMat, farPos, farMat, obj, coreFlg, (cEFF_SYSTEM::EFF_KIND)kind,
+                                                   cEFF_SYSTEM::EMI_SET_CTRL | cEFF_SYSTEM::EMI_SET_TND, group);
                     else
-                        p = effect_sys.emi_set_tnd((u32)cur, pos, NULL, parentMat, farPos, farMat, obj, coreFlg, (cEFF_SYSTEM::EFF_KIND)kind, cEFF_SYSTEM::EMI_SET_CTRL | cEFF_SYSTEM::EMI_SET_TND, group);
+                        p = effect_sys.emi_set_tnd((u32)cur, pos, NULL, parentMat, farPos, farMat, obj, coreFlg, (cEFF_SYSTEM::EFF_KIND)kind,
+                                                   cEFF_SYSTEM::EMI_SET_CTRL | cEFF_SYSTEM::EMI_SET_TND, group);
                 } else {
                     if (coreFlg & EFF_CORE_ANG)
                         p = effect_sys.emi_set((u32)cur, pos, ang, parentMat, obj, coreFlg, (cEFF_SYSTEM::EFF_KIND)kind, cEFF_SYSTEM::EMI_SET_CTRL, group);

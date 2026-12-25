@@ -114,7 +114,7 @@ public:
         POLY_SKILL_FLASH_R = 28,
         POLY_SKILL_FLASH_C = 29,
         POLY_SKILL_SLIDER = 30,
-        POLY_31 = 31,
+        POLY_31 = 31,         /* of poly178 */
         POLY_LIFE_IMPACT_L = 32,
         POLY_LIFE_IMPACT_C = 33,
         POLY_LIFE_IMPACT_R = 34,

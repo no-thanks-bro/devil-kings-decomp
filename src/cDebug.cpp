@@ -25,7 +25,6 @@
 #include "sub_debug.h"
 #include "vec.h"
 #include "eectrl.h"
-#include "include_asm.h"
 
 #define SOURCE_FILE "D:/muhon/prog/cDebug.cpp"
 

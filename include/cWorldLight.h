@@ -28,7 +28,7 @@ struct LIGHT_CUT
     int field_0x08;
     u8 bgColor[4];  /* 0x0C */
     VEC ambient;    /* 0x10 */
-    u8 fogMax;      /* 0x20 GUESS */
+    u8 fogMax;      /* 0x20: GUESS */
     u8 field_0x21[3]; /* 0 in every file */
     u8 fogColor[4]; /* 0x24 */
     f32 fogNear;    /* 0x28 */

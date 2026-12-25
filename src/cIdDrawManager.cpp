@@ -409,7 +409,7 @@ cIdPoly4FTM *cIdDrawManager::ReqIdPoly4FTM()
     return poly;
 }
 
-/* It looks for a free one in the wrong list. */
+/* A mistake of the game: it looks for a free one in the wrong list, poly4FTM. */
 cIdPoly4FTi *cIdDrawManager::ReqIdPoly4FTI()
 {
     cIdPoly4FTi *poly = NULL;

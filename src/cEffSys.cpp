@@ -875,7 +875,7 @@ cEFF_EMI *cEFF_SYSTEM::emi_set(u32 no, f32 *pos, f32 *ang, MTX *mat, cObj *obj, 
 {
     if (coreFlg & EFF_CORE_10)
         group = 2;
-    if (flag & EMI_SET_20)
+    if (flag & EMI_SET_EVENT_MDL)
         coreFlg |= EFF_CORE_40;
     if (Flg_ck(Sys.stopFlag, group + STOP_EFF00))
         return NULL;
@@ -929,7 +929,7 @@ cEFF_EMI *cEFF_SYSTEM::emi_set(u32 no, f32 *pos, f32 *ang, MTX *mat, cObj *obj, 
 
 cEFF_EMI *cEFF_SYSTEM::emi_set_tnd(u32 no, f32 *pos, f32 *ang, MTX *mat, f32 *pos2, MTX *mat2, cObj *obj, u16 coreFlg, EFF_KIND kind, u16 flag, u8 group)
 {
-    if (flag & EMI_SET_20)
+    if (flag & EMI_SET_EVENT_MDL)
         coreFlg |= EFF_CORE_40;
     if ((flag & EMI_SET_CTRL) == 0) {
         if (!emiTbl[no].use)

@@ -746,7 +746,8 @@ void MIPMAP_disp(VRAMVIEW2 *view)
             WORD(disp->barX[i].rgba) = 0xFF404040;
             WORD(disp->barX[i].pos[0].xy) = SCREEN_XY(scrlbar_ofs[i][2] + (u32)(ctrl->scrollX / scale * (256.0 / ctrl->width)), scrlbar_ofs[i][3]);
             WORD(disp->barX[i].pos[0].z) = 0xFFF8;
-            WORD(disp->barX[i].pos[1].xy) = SCREEN_XY(scrlbar_ofs[i][2] + (u32)((ctrl->scrollX + ctrl->zoomX * 32) / scale * (256.0 / ctrl->width)), scrlbar_ofs[i][3] + 20 / scale);
+            WORD(disp->barX[i].pos[1].xy) = SCREEN_XY(scrlbar_ofs[i][2] + (u32)((ctrl->scrollX + ctrl->zoomX * 32) / scale * (256.0 / ctrl->width)),
+                                                      scrlbar_ofs[i][3] + 20 / scale);
             WORD(disp->barX[i].pos[1].z) = 0xFFF8;
             AddPrim(Sys.ot, &disp->barX[i].tag);
             AddPrim(Sys.ot, &disp->barFrameX[i].tag);
@@ -757,7 +758,8 @@ void MIPMAP_disp(VRAMVIEW2 *view)
             WORD(disp->barY[i].rgba) = 0xFF404040;
             WORD(disp->barY[i].pos[0].xy) = SCREEN_XY(scrlbar_ofs[i][0], scrlbar_ofs[i][1] + (u32)(ctrl->scrollY / scale * (256.0 / ctrl->height)));
             WORD(disp->barY[i].pos[0].z) = 0xFFF8;
-            WORD(disp->barY[i].pos[1].xy) = SCREEN_XY(scrlbar_ofs[i][0] + 20 / scale, scrlbar_ofs[i][1] + (u32)((ctrl->scrollY + ctrl->zoomY * 32) / scale * (256.0 / ctrl->height)));
+            WORD(disp->barY[i].pos[1].xy) = SCREEN_XY(scrlbar_ofs[i][0] + 20 / scale,
+                                                      scrlbar_ofs[i][1] + (u32)((ctrl->scrollY + ctrl->zoomY * 32) / scale * (256.0 / ctrl->height)));
             WORD(disp->barY[i].pos[1].z) = 0xFFF8;
             AddPrim(Sys.ot, &disp->barY[i].tag);
             AddPrim(Sys.ot, &disp->barFrameY[i].tag);
@@ -912,7 +914,8 @@ void Color_edit_disp(VRAMVIEW2 *view)
         x = ctrl->clutNo % 2 * 8;
         y = ctrl->clutNo / 2 * 2;
     }
-    sceGsSetDefStoreImage(&ctrl->storeImage, ctrl->clutTex[VRAMVIEW_CONTROL::CLUT_SELECT].tex0Field.TBP0, 1, ctrl->clutTex[VRAMVIEW_CONTROL::CLUT_SELECT].tex0Field.PSM, x, y, ctrl->clutWidth, CLUT_LINES);
+    sceGsSetDefStoreImage(&ctrl->storeImage, ctrl->clutTex[VRAMVIEW_CONTROL::CLUT_SELECT].tex0Field.TBP0, 1,
+                          ctrl->clutTex[VRAMVIEW_CONTROL::CLUT_SELECT].tex0Field.PSM, x, y, ctrl->clutWidth, CLUT_LINES);
     FlushCache(0);
     sceGsExecStoreImage(&ctrl->storeImage, clutBuffer);
     sceGsSyncPath(0, 0);
@@ -920,7 +923,8 @@ void Color_edit_disp(VRAMVIEW2 *view)
         Color_edit_win_disp((u8 *)((u16 *)clutBuffer + ctrl->colorNo), 1, view);
     else
         Color_edit_win_disp((u8 *)(clutBuffer + ctrl->colorNo), 0, view);
-    sceGsSetDefLoadImage(&ctrl->loadImage, ctrl->clutTex[VRAMVIEW_CONTROL::CLUT_SELECT].tex0Field.TBP0, 1, ctrl->clutTex[VRAMVIEW_CONTROL::CLUT_SELECT].tex0Field.PSM, x, y, ctrl->clutWidth, ctrl->clutHeight);
+    sceGsSetDefLoadImage(&ctrl->loadImage, ctrl->clutTex[VRAMVIEW_CONTROL::CLUT_SELECT].tex0Field.TBP0, 1,
+                         ctrl->clutTex[VRAMVIEW_CONTROL::CLUT_SELECT].tex0Field.PSM, x, y, ctrl->clutWidth, ctrl->clutHeight);
     FlushCache(0);
     sceGsExecLoadImage(&ctrl->loadImage, clutBuffer);
     sceGsSyncPath(0, 0);

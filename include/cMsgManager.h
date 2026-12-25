@@ -17,10 +17,8 @@ enum LanguageFlag
     LANGUAGE_SPANISH = 5
 };
 
-/*
- * A text is a list of s16: a letter as its number in the font, or below 0 a code with its parameters behind it. From MSG_REPLACE_TOP
- * downwards it is the number of another text that stands in its place.
- */
+/* A text is a list of s16: a letter as its number in the font, or below 0 a code with its parameters behind it. From MSG_REPLACE_TOP
+   downwards it is the number of another text that stands in its place. */
 enum MSG_CODE
 {
     MSG_END = -1,

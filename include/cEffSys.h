@@ -251,7 +251,7 @@ public:
         EMI_SET_KEEP = 0x2, /* EFF_KEEP */
         EMI_SET_PARTS = 0x4, /* goes with the joint EMI_HEAD::partsNo of obj */
         EMI_SET_TND = 0x8,
-        EMI_SET_20 = 0x20
+        EMI_SET_EVENT_MDL = 0x20 /* goes with the model EMI_HEAD::mdlNo of a scene (cEvent) */
     };
 
     u32 plLefEffCall(u32 part, u32 floorFlag);

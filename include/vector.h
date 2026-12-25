@@ -350,7 +350,7 @@ template <class T, class Alloc> void vector<T, Alloc>::_M_fill_insert(iterator p
     }
 }
 
-} // namespace _STL
+} /* namespace _STL */
 
 using _STL::vector;
 

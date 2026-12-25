@@ -231,7 +231,7 @@ void cObjLoad::pkmAllLoad()
 {
     if (Flg_ck(Sys.debugFlag, DBG_EM_PACK_OFF))
         return;
-    MOTION_PACK *pack = (MOTION_PACK *)FileReadAlloc(Pack_data_top[Game.get_playerNo()] + Game.get_roomNo() * 3 + 1, cMemory::HEAP_2, NULL);
+    MOTION_PACK *pack = (MOTION_PACK *)FileReadAlloc(Pack_data_top[Game.get_playerNo()] + Game.get_roomNo() * 3 + 1, cMemory::HEAP_MOTION, NULL);
     PACK_ENTRY *entry = (PACK_ENTRY *)((u32)pack + pack->pkmOffset);
     for (u32 i = 0; i < pack->pkmNum; i++, entry++) {
         pkm[entry->fileNo - FILE_PKM_TOP] = (void *)(entry->offset + (u32)pack);
@@ -252,13 +252,13 @@ void cObjLoad::noPackDataLoad()
 {
     for (int i = 0; i < PKM_NUM; i++) {
         if (Flg_ck(ObjLoad.pkmFlag, i) && !pkm[i]) {
-            pkm[i] = FileReadAlloc(i + FILE_PKM_TOP, cMemory::HEAP_2, NULL);
+            pkm[i] = FileReadAlloc(i + FILE_PKM_TOP, cMemory::HEAP_MOTION, NULL);
             pkMtnALLOffsetToPhysicalAddress(pkm[i]);
         }
     }
     for (int i = 0; i < PKS_NUM; i++) {
         if (Flg_ck(ObjLoad.pksFlag, i) && !pks[i]) {
-            pks[i] = FileReadAlloc(i + FILE_PKS_TOP, cMemory::HEAP_2, NULL);
+            pks[i] = FileReadAlloc(i + FILE_PKS_TOP, cMemory::HEAP_MOTION, NULL);
             pkSeqOffsetToPhysicalAddress(pks[i]);
         }
     }

@@ -5,7 +5,7 @@
 
 class cEnemy;
 
-/* A ball at a joint that a cloth can not go through. */
+/* A ball at a joint that a cloth cannot go through. */
 struct CLOTH_ATARI
 {
     f32 radius;           /* 0x00 */
@@ -46,7 +46,7 @@ struct CLOTH_INFO
     u8 field_0x20[0x8];  /* 0x20: not used by any function */
     f32 *limitAng;       /* 0x28: how far each may turn, NULL = no limit */
     u8 field_0x2c[0x8];  /* 0x2C: not used by any function */
-    CLOTH_ATARI *atari;  /* 0x34: what it can not go through */
+    CLOTH_ATARI *atari;  /* 0x34: what it cannot go through */
     u32 numAtari;        /* 0x38 */
     f32 gravity;         /* 0x3C */
     f32 resist;          /* 0x40: how much of the speed is kept */

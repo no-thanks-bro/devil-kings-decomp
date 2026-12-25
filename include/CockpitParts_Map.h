@@ -361,18 +361,18 @@ public:
     /* size 0x9B0 */
 };
 
-/* The sign above the player that there is something to do for him, for example a horse on which he can get. */
+/* The sign above the player: whether he can get on the horse next to him, and that he cannot go on here. */
 class cCockpit_Stop : public cCockpitParts
 {
 public:
-    /* The kinds. The first two: he can get on a horse (cPlCtrl::umaRideCk()). */
+    /* The kinds. A sign that says no has a second picture behind it (backPoly). */
     enum
     {
         STOP_NONE = 0,
-        STOP_1 = 1,
-        STOP_2 = 2, /* with a second picture, like STOP_4 */
-        STOP_3 = 3,
-        STOP_4 = 4  /* goes before all others */
+        STOP_UMA = 1,    /* he can get on the horse next to him: cPlCtrl::umaRideCk() */
+        STOP_NO_UMA = 2, /* the horse is there, but he cannot get on it now */
+        STOP_WAY = 3,    /* GUESS: the way goes on; nothing sets it */
+        STOP_NO_WAY = 4  /* GUESS: a wall at the end of the battlefield; goes before all others */
     };
 
     cCockpit_Stop();
@@ -408,13 +408,13 @@ public:
     cActionCtrl markCtrl;    /* 0x120 */
     cActionCtrl backCtrl;    /* 0x134 */
     PolyData poly[POLY_MAX]; /* 0x150 */
-    TEX markTex12;           /* 0x390: from here on the work data, getWorkSize() bytes */
-    TEX markTex34;           /* 0x3B0 */
+    TEX umaTex;              /* 0x390: from here on the work data, getWorkSize() bytes */
+    TEX wayTex;              /* 0x3B0 */
     TEX backTex;             /* 0x3D0 */
-    Action3 markAction1;     /* 0x3F0 */
-    Action3 markAction2;     /* 0x460 */
-    Action3 markAction3;     /* 0x4D0 */
-    Action3 markAction4;     /* 0x540 */
+    Action3 umaAction;       /* 0x3F0 */
+    Action3 noUmaAction;     /* 0x460 */
+    Action3 wayAction;       /* 0x4D0 */
+    Action3 noWayAction;     /* 0x540 */
     Action3 backAction;      /* 0x5B0 */
     u8 field_0x620[0x10];    /* 0x620: not used by any function */
     cIdPoly4FT *markPoly;    /* 0x630 */
@@ -427,8 +427,8 @@ public:
     u32 nextKind;            /* 0x64C */
     int isKeep;              /* 0x650: the same goes on */
     int isStart;             /* 0x654 */
-    u32 kind12;              /* 0x658: set in this frame: STOP_1 or STOP_2 */
-    u32 kind34;              /* 0x65C */
+    u32 umaKind;             /* 0x658: set in this frame: STOP_UMA or STOP_NO_UMA */
+    u32 wayKind;             /* 0x65C: STOP_WAY or STOP_NO_WAY */
     /* size 0x660 */
 };
 
