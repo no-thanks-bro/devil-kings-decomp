@@ -10,15 +10,15 @@
 /* The models of the room (cScrSet::mdl). Those with .._OPEN appear when it has opened. */
 enum R001_MDL
 {
-    MDL_GATE1 = 0,
-    MDL_GATE1_EVT = 1, /* the gate while the event shows it; the same for 2 and 3 */
-    MDL_GATE1_OPEN = 2,
-    MDL_GATE2 = 3,
-    MDL_GATE2_EVT = 4,
-    MDL_GATE2_OPEN = 5,
-    MDL_GATE3 = 6,
-    MDL_GATE3_EVT = 7,
-    MDL_GATE3_OPEN = 8
+    MDL_GATE_1 = 0,
+    MDL_GATE_1_EVT = 1, /* the gate while the event shows it; the same for 2 and 3 */
+    MDL_GATE_1_OPEN = 2,
+    MDL_GATE_2 = 3,
+    MDL_GATE_2_EVT = 4,
+    MDL_GATE_2_OPEN = 5,
+    MDL_GATE_3 = 6,
+    MDL_GATE_3_EVT = 7,
+    MDL_GATE_3_OPEN = 8
 };
 
 /* The flags of this room (SYSTEM_WORK::roomFlag). 0 to 5 are its events. */
@@ -149,11 +149,11 @@ public:
         cScrSetMdl *mdl;
 
         Scenario->call_GateOpMsg(3);
-        mdl = pScrSetWork->mdl[MDL_GATE3];
+        mdl = pScrSetWork->mdl[MDL_GATE_3];
         mdl->Forced_Hide_On();
-        mdl = pScrSetWork->mdl[MDL_GATE3_EVT];
+        mdl = pScrSetWork->mdl[MDL_GATE_3_EVT];
         mdl->Forced_Hide_On();
-        mdl = pScrSetWork->mdl[MDL_GATE3_OPEN];
+        mdl = pScrSetWork->mdl[MDL_GATE_3_OPEN];
         mdl->Forced_Hide_Off();
         Scenario->call_Msg(211, 0);
         Scenario->call_Msg(212, 0);
@@ -169,7 +169,7 @@ public:
     }
     virtual void Event_FinalEnd()
     {
-        pEmGroupInfo->Set_MaviWall(MDL_GATE3_EVT, 0, true);
+        pEmGroupInfo->Set_MaviWall(MDL_GATE_3_EVT, 0, true);
     }
 };
 

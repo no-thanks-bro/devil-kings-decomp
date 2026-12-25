@@ -17,8 +17,8 @@ public:
     virtual void Release();
     virtual void plCk();
     virtual void seqFreeChk(u32);
-    void AttrWepEffSet(u32 bit);
-    void AttrWepEffDel(u32 bit);
+    void AttrWepEffSet(u32 flag);
+    void AttrWepEffDel(u32 flag);
     virtual void r0_init();
     virtual void r1_lAttack();
     virtual void r1_lAttackBack();

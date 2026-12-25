@@ -15,10 +15,6 @@
 /* The motions of this player (the common ones: PL_MOT) */
 enum
 {
-    MOT_L_ATTACK_3 = 39,
-    MOT_L_ATTACK_8 = 49,
-    MOT_L_ATTACK_JUMP = 73,
-    MOT_SP_COMBO = 110,
     MOT_RYUHA0 = 130,
     MOT_RYUHA1 = 140,
     MOT_RYUHA2 = 150,
@@ -200,13 +196,13 @@ void cPl00::r1_lAttack()
             if (seqIsMotCancelableByAtk(seq) || seqIsMotCancelableByAtk(seq))
                 plStatus |= PL_STATUS_ATTACK_END;
             set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
-            if (motion.motion[MOTION_HALF_0].motionNo == MOT_L_ATTACK_3 && motFramePassCheck(25.0f) == 1) {
+            if (motion.motion[MOTION_HALF_0].motionNo == PL_MOT_L_ATTACK_3 && motFramePassCheck(25.0f) == 1) {
                 if (floorFlag & FLOOR_WATER)
                     effect_sys.emi_set(EFF_GROUND_HIT_WATER, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 else
                     effect_sys.emi_set(EFF_GROUND_HIT, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             }
-            if (motion.motion[MOTION_HALF_0].motionNo == MOT_L_ATTACK_8 && motFramePassCheck(45.0f) == 1)
+            if (motion.motion[MOTION_HALF_0].motionNo == PL_MOT_L_ATTACK_8 && motFramePassCheck(45.0f) == 1)
                 effect_sys.emi_set(EFF_L_ATTACK_8, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         }
         break;
@@ -237,7 +233,7 @@ void cPl00::r1_lAttackJump()
 {
     switch (rno2) {
     case 0:
-        motion.setMotion(motionPtr, MOT_L_ATTACK_JUMP, NULL, 0, sequencePtr, MOT_L_ATTACK_JUMP, 0.0f, 0.0f, 0);
+        motion.setMotion(motionPtr, PL_MOT_L_ATTACK_JUMP, NULL, 0, sequencePtr, PL_MOT_L_ATTACK_JUMP, 0.0f, 0.0f, 0);
         resetWepMove();
         plPadInputClear();
         setAttackType(CPL_ATK_TYPE_JUMP_L);
@@ -248,7 +244,7 @@ void cPl00::r1_lAttackJump()
             speedY = jumpSpeed * 0.5f;
             plStatus |= PL_STATUS_JUMP_U;
         }
-        plSeReq3D(PL_SE_BANK_PL, 44, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_L_ATTACK_JUMP, pos);
     case 1:
         plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
@@ -302,8 +298,8 @@ void cPl00::r1_hAttackJump()
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LOOP, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP);
-        plSeReq3D(PL_SE_BANK_PL, 45, pos);
-        plSeReq3D(PL_SE_BANK_PL, 2, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_JUMP_2, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_JUMP, pos);
     case 3:
         plStatus |= PL_STATUS_ATTACK;
         if (plStatusOld & PL_STATUS_JUMP_D)
@@ -325,7 +321,7 @@ void cPl00::r1_hAttackJump()
             effect_sys.emi_set(EFF_GROUND_HIT_WATER, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         else
             effect_sys.emi_set(EFF_GROUND_HIT, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        plSeReq3D(PL_SE_BANK_PL, 4, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_LAND, pos);
         copyVec(airMove, unitVec);
     case 5: {
         plStatus |= PL_STATUS_H_ATK_LAND | PL_STATUS_ATTACK;
@@ -377,15 +373,15 @@ void cPl00::r1_Attack_ryuha0()
         if (motFramePassCheck(47.0f) == 1) {
             TOBI_ATTACK_DATA data;
             MTX mat;
-            VEC move;
+            VEC ofs;
             VEC target;
 
-            move[0] = 0.0f;
-            move[1] = 0.0f;
-            move[2] = 20.0f;
-            move[3] = 1.0f;
+            ofs[0] = 0.0f;
+            ofs[1] = 0.0f;
+            ofs[2] = 20.0f;
+            ofs[3] = 1.0f;
             sceVu0RotMatrixY(mat, unitMat, ang[1]);
-            sceVu0ApplyMatrix(target, mat[0], move);
+            sceVu0ApplyMatrix(target, mat[0], ofs);
             target[0] = pos[0] + target[0];
             target[1] = pos[1] + target[1];
             target[2] = pos[2] + target[2];
@@ -540,12 +536,12 @@ void cPl00::r1_Attack_ryuha4()
             if (shotTime % 5 == 0) {
                 TOBI_ATTACK_DATA data;
                 MTX mat;
-                VEC move = {0.0f, 0.0f, 20.0f, 1.0f};
+                VEC ofs = {0.0f, 0.0f, 20.0f, 1.0f};
                 VEC target;
                 f32 dir = ang[1];
                 dir = Adjust_theta(dir + ((int)(GameRnd() % 60) - 30) * (PI / 180.0f));
                 sceVu0RotMatrixY(mat, unitMat, dir);
-                sceVu0ApplyMatrix(target, mat[0], move);
+                sceVu0ApplyMatrix(target, mat[0], ofs);
                 target[0] = pos[0] + target[0];
                 target[1] = pos[1] + target[1];
                 target[2] = pos[2] + target[2];
@@ -575,7 +571,7 @@ void cPl00::r1_spCombo()
     plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;
     switch (rno2) {
     case 0:
-        motion.setMotion(motionPtr, MOT_SP_COMBO, NULL, 0, sequencePtr, MOT_SP_COMBO, 0.0f, 10.0f,
+        motion.setMotion(motionPtr, PL_MOT_SP_COMBO, NULL, 0, sequencePtr, PL_MOT_SP_COMBO, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
         attackStep = 1;

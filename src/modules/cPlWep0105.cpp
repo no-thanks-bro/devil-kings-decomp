@@ -16,7 +16,7 @@ cPlWep0105::~cPlWep0105()
 void cPlWep0105::Initialize()
 {
     /* The parts of the player that the sheaths hang on */
-    int partsNo[2] = {25, 26};
+    int partsNo[2] = {cPl01::PARTS_SAYA, cPl01::PARTS_SAYA_2};
 
     commonInitialize();
     cParts::scale[0] = 1.0f;

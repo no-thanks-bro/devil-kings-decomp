@@ -18,7 +18,6 @@ public:
     enum
     {
         MOT_L_ATTACK_JUMP = 50, /* three of them */
-        MOT_SP_COMBO = 110,
         MOT_RYUHA0 = 130,
         MOT_RYUHA4 = 140,
         MOT_RYUHA4_TAME = 141,
@@ -49,7 +48,16 @@ public:
         MOT_L2_ATTACK_7 = 212,
         MOT_L2_ATTACK_8 = 214
     };
-    enum /* ckPlFlagBits */
+    enum /* the parts of the body that only he has: one for each sword and sheath that is not in a hand */
+    {
+        PARTS_ROKU_R = 21, /* the swords 2 and 4 */
+        PARTS_ROKU_R_2 = 22,
+        PARTS_ROKU_L = 23, /* the swords 3 and 5 */
+        PARTS_ROKU_L_2 = 24,
+        PARTS_SAYA = 25,
+        PARTS_SAYA_2 = 26
+    };
+    enum /* cPl::ckPlFlagBits */
     {
         CK_PLFLG_BEAM = 0x2,         /* it gathers strength for its beam, or shoots it */
         CK_PLFLG_ROKU = 0x4,         /* it has all six swords in its hands */
@@ -72,8 +80,8 @@ public:
     virtual void Release();
     virtual void r0_init();
     virtual void plCk();
-    void AttrWepEffSet(u32 bit);
-    void AttrWepEffDel(u32 bit);
+    void AttrWepEffSet(u32 flag);
+    void AttrWepEffDel(u32 flag);
     void roku_check();
     void sp_eff_del();
     virtual void seqFreeChk(u32 seq);
@@ -112,13 +120,13 @@ public:
     }
     virtual int plJumpMotCk()
     {
-        int motNo = motion.motion[MOTION_HALF_0].motionNo;
+        int motionNo = motion.motion[MOTION_HALF_0].motionNo;
         if (ck_PlFlag(CK_PLFLG_ROKU) == 1) {
-            if (motNo != MOT_ROKU_JUMP_U && motNo != MOT_ROKU_JUMP_D)
+            if (motionNo != MOT_ROKU_JUMP_U && motionNo != MOT_ROKU_JUMP_D)
                 return 1;
             return 0;
         } else {
-            if (motNo != PL_MOT_JUMP_U && motNo != PL_MOT_JUMP_D)
+            if (motionNo != PL_MOT_JUMP_U && motionNo != PL_MOT_JUMP_D)
                 return 1;
             return 0;
         }

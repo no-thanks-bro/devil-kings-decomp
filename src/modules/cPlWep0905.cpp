@@ -47,8 +47,8 @@ enum
 
 enum
 {
-    SEQ_ATTACK = 0x1010010, /* the bits of a sequence at which it strikes */
-    SEQ_ATTACK_SP = 0x10010
+    SEQ_ATTACK = PL_SEQ_EFF | PL_SEQ_ATK_L | PL_SEQ_ATK_R, /* the bits of a sequence at which it strikes */
+    SEQ_ATTACK_SP = PL_SEQ_ATK_L | PL_SEQ_ATK_R
 };
 
 cPlWep0905::cPlWep0905()
@@ -341,7 +341,7 @@ void cPlWep0905::r1_sp()
     }
 }
 
-/* The whirlwind of the fourth style; ownMotion counts how long it still lasts, ownMotionTime the frames */
+/* The whirlwind of the style 4; ownMotion counts how long it still lasts, ownMotionTime the frames */
 void cPlWep0905::r1_typhoon()
 {
     f32 speed;
@@ -483,14 +483,14 @@ void cPlWep0905::attackPosScale(u32 no, VEC &, ATK_CK_WORK &work)
 /* Keeps the motion that the player has begun, in the first free place or the one that is played next. */
 void cPlWep0905::set_motion()
 {
-    int motNo = parentPl->motion.motion[MOTION_HALF_0].motionNo;
+    int motionNo = parentPl->motion.motion[MOTION_HALF_0].motionNo;
 
-    if (preMotNo != motNo) {
+    if (preMotNo != motionNo) {
         u16 min = 0xFFFF;
         u16 i;
         for (i = 0; i < MOT_DATA_MAX; i++) {
             if (motData[i].timer <= 0) {
-                motData[i].motNo = motNo;
+                motData[i].motionNo = motionNo;
                 motData[i].flag = parentPl->motion.motion[MOTION_HALF_0].flag;
                 motData[i].timer = delay;
                 motData[i].field_0x09 = 0;
@@ -504,13 +504,13 @@ void cPlWep0905::set_motion()
             }
         }
         if (i != 0) {
-            motData[min].motNo = motNo;
+            motData[min].motionNo = motionNo;
             motData[min].flag = parentPl->motion.motion[MOTION_HALF_0].flag;
             motData[min].timer = delay;
             motData[min].field_0x09 = 0;
         }
     }
-    preMotNo = motNo;
+    preMotNo = motionNo;
 }
 
 /* Begins a motion that was kept when its time has come. */
@@ -520,7 +520,7 @@ void cPlWep0905::get_motion()
         if (motData[i].timer > 0) {
             motData[i].timer--;
             if (motData[i].timer <= 0)
-                motion.setMotion(motionPtr, motData[i].motNo, NULL, 0, sequencePtr, motData[i].motNo, 0.0f, 0.0f,
+                motion.setMotion(motionPtr, motData[i].motionNo, NULL, 0, sequencePtr, motData[i].motionNo, 0.0f, 0.0f,
                                  motData[i].flag);
         }
     }

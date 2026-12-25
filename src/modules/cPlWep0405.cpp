@@ -87,7 +87,7 @@ void cPlWep0405::r0_move()
    for at once; somewhere in front of the player the others hit the ground. */
 void cPlWep0405::plWepCk()
 {
-    VEC offset = {0.0f, 0.0f, 100.0f, 1.0f};
+    VEC ofs = {0.0f, 0.0f, 100.0f, 1.0f};
     VEC effPos;
     VEC targetPos;
     VEC start;
@@ -144,11 +144,11 @@ void cPlWep0405::plWepCk()
     if (seqCallfreeChk(seq, SEQ_SHOT)) {
         f32 value = (int)(GameRnd() % 9 + 8) * 10; /* first the distance, then the direction */
 
-        offset[2] = value;
+        ofs[2] = value;
         value = parentPl->ang[1];
         value += ((int)(GameRnd() % 11) - 5) * (PI / 180.0f);
         sceVu0RotMatrixY(mat, unitMat, value);
-        sceVu0ApplyMatrix(effPos, mat[0], offset);
+        sceVu0ApplyMatrix(effPos, mat[0], ofs);
         effPos[0] = parentPl->pos[0] + effPos[0];
         effPos[2] = parentPl->pos[2] + effPos[2];
         effPos[1] = GetPosY(effPos, ATARI_GROUND);

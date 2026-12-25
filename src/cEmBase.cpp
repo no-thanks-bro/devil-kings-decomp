@@ -2961,7 +2961,7 @@ void cEmBase::em_r1_move_nige()
             rate = 2;
         if (GameRnd() % rate == 0)
             SndSE.seReq3D(voiceBank(), GameRnd() % 5 + VOICE_NIGE, pos, 0, 0, 0, 0);
-        /* the other sign, not the opposite direction */
+        /* perhaps a slip: only the sign is turned round; away from the target would be + PI, as further down */
         nigeAng = -Muki_plus_y(pos, targetPos, ang[1], PI);
         rno2++;
     }

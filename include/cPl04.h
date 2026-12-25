@@ -46,8 +46,6 @@ public:
         MOT_L_ATTACK_TURN_L = 56,
         MOT_L_ATTACK_TURN_R = 57,
         MOT_L_ATTACK_STAND = 58,
-        MOT_L_ATTACK_JUMP = 73,
-        MOT_SP_COMBO = 110,
         MOT_RYUHA0 = 130,
         MOT_RYUHA1 = 140,
         MOT_RYUHA1_LONG_SHOT = 141,

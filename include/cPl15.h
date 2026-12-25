@@ -38,7 +38,7 @@ public:
     virtual int cPl15_Keyck_ryuha3_0();
     virtual int plRyuhaOkCk(u8 no);
 
-    enum /* ckPlFlagBits */
+    enum /* cPl::ckPlFlagBits */
     {
         CK_RYUHA4 = 0x1, /* the whirlwind of the style 4 is there */
         CK_RYUHA0 = 0x2, /* the style 0 runs: its effects are there */

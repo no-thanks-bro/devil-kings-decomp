@@ -130,13 +130,13 @@ public:
     virtual void Clear_End();
     void door_init();
 
-    /* The gates of the room (cScrSet::mdl). MDL_GATE_.. is there while the gate opens, MDL_GATE_OPEN_.. from then on. */
+    /* The gates of the room (cScrSet::mdl). MDL_GATE_.. is there while the gate opens, MDL_GATE_.._OPEN from then on. */
     enum MDL
     {
-        MDL_GATE_OPEN_3 = 6,
-        MDL_GATE_OPEN_2 = 7,
-        MDL_GATE_OPEN_0 = 8,
-        MDL_GATE_OPEN_4 = 9,
+        MDL_GATE_3_OPEN = 6,
+        MDL_GATE_2_OPEN = 7,
+        MDL_GATE_0_OPEN = 8,
+        MDL_GATE_4_OPEN = 9,
         MDL_GATE_3 = 11,
         MDL_GATE_2 = 12,
         MDL_GATE_0 = 13,

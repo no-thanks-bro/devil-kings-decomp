@@ -34,7 +34,6 @@ enum
     EFF_RYUHA1_HIT_2 = 0xD2,
     EFF_RYUHA1 = 0xD5,
     EFF_SHOT_HAND = 0x1AC,
-    EFF_SP_COMBO_SCREEN = 0x1F7,
     EFF_GROUND_HIT_WATER = 0x212,
     EFF_RYUHA4 = 0x248,
     EFF_RYUHA5 = 0x263,
@@ -47,7 +46,7 @@ enum
     EFF_RYUHA5_WEP = 0x439
 };
 
-/* The bits of a sequence that only this player has */
+/* The bits of the sequences that only this player has (the common ones: PL_SEQ) */
 enum
 {
     SEQ_SHOT = 0x4000,
@@ -590,7 +589,7 @@ void cPl04::r1_lAttackJump()
 {
     switch (rno2) {
     case 0:
-        motion.setMotion(motionPtr, MOT_L_ATTACK_JUMP, NULL, 0, sequencePtr, MOT_L_ATTACK_JUMP, 0.0f, 0.0f, 0);
+        motion.setMotion(motionPtr, PL_MOT_L_ATTACK_JUMP, NULL, 0, sequencePtr, PL_MOT_L_ATTACK_JUMP, 0.0f, 0.0f, 0);
         resetWepMove();
         plPadInputClear();
         setAttackType(CPL_ATK_TYPE_JUMP_L);
@@ -671,8 +670,8 @@ void cPl04::r1_hAttackJump()
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LOOP, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP);
-        plSeReq3D(PL_SE_BANK_PL, 45, pos);
-        plSeReq3D(PL_SE_BANK_PL, 2, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_JUMP_2, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_JUMP, pos);
     case 3:
         plStatus |= PL_STATUS_ATTACK;
         if (plStatusOld & PL_STATUS_JUMP_D)
@@ -696,7 +695,7 @@ void cPl04::r1_hAttackJump()
         else
             effect_sys.emi_set(EFF_GROUND_HIT, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.eff_del(EFF_H_ATTACK_JUMP, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, getPartsPtr(PL_PARTS_SHIN_R)->worldMat, this, 0);
-        plSeReq3D(PL_SE_BANK_PL, 4, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_LAND, pos);
         copyVec(airMove, unitVec);
     case 5: {
         plStatus |= PL_STATUS_H_ATK_LAND | PL_STATUS_ATTACK;
@@ -1276,7 +1275,7 @@ void cPl04::r1_spCombo()
     case 0: {
         f32 y = 0.0f;
         setAttackType(CPL_ATK_TYPE_SP);
-        motion.setMotion(motionPtr, MOT_SP_COMBO, NULL, 0, sequencePtr, MOT_SP_COMBO, 0.0f, 10.0f,
+        motion.setMotion(motionPtr, PL_MOT_SP_COMBO, NULL, 0, sequencePtr, PL_MOT_SP_COMBO, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
         attackStep = 1;
@@ -1301,7 +1300,7 @@ void cPl04::r1_spCombo()
     case 1:
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                effect_sys.eff_del(EFF_SP_COMBO_SCREEN, cEFF_SYSTEM::EFF_KIND_0, NULL, NULL, 0);
+                effect_sys.eff_del(EFF_COM_SP_COMBO, cEFF_SYSTEM::EFF_KIND_0, NULL, NULL, 0);
                 retSpComboLight(30);
                 resetEvtCam();
                 plSpComboEndProc();
@@ -1320,7 +1319,7 @@ void cPl04::r1_spCombo()
     if (motFramePassCheck(300.0f) == 1)
         Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO_2, cVoice::FLAG_WAIT, 100);
     if (motFramePassCheck(201.0f) == 1) {
-        effect_sys.emi_set(EFF_SP_COMBO_SCREEN, NULL, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        effect_sys.emi_set(EFF_COM_SP_COMBO, NULL, NULL, NULL, this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         Flg_off(Sys.stopFlag, STOP_ENEMY);
         padVibReq(PL_VIB_1, 87, 0, 0x80, 0, 0, NULL);
         plSeReq3D(PL_SE_BANK_PL, 11, pos);

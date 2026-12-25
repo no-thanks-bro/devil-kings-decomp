@@ -14,7 +14,6 @@
 enum
 {
     MOT_WAIT = 0,
-    MOT_SP_COMBO = 110,
     MOT_WIND = 130,
     MOT_WIND_LOOP = 131,
     MOT_WIND_END = 132,
@@ -231,10 +230,10 @@ void cPlWep1300::move1_normal()
         }
         break;
     case 2: {
-        u32 motNo[] = {MOT_WAIT, MOT_WIND_END, MOT_WAIT, MOT_FIRE_END, MOT_MOUNTAIN_END};
+        u32 motionNo[] = {MOT_WAIT, MOT_WIND_END, MOT_WAIT, MOT_FIRE_END, MOT_MOUNTAIN_END};
 
         rno2 = 3;
-        motion.setMotion(motionPtr, motNo[modeOld], NULL, 0, sequencePtr, motNo[modeOld], 0.0f, 0.0f,
+        motion.setMotion(motionPtr, motionNo[modeOld], NULL, 0, sequencePtr, motionNo[modeOld], 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE);
         if (modeOld == MODE_WIND)
             effect_sys.emi_set(EFF_WIND_END, NULL, NULL, getPartsPtr(5)->worldMat, this, 0,
@@ -260,10 +259,10 @@ void cPlWep1300::move1_mode()
         rno2 = 0;
     switch (rno2) {
     case 0: {
-        u32 motNo[] = {MOT_WAIT, MOT_WIND, MOT_FOREST, MOT_FIRE, MOT_MOUNTAIN};
+        u32 motionNo[] = {MOT_WAIT, MOT_WIND, MOT_FOREST, MOT_FIRE, MOT_MOUNTAIN};
 
         rno2++;
-        motion.setMotion(motionPtr, motNo[mode], NULL, 0, sequencePtr, motNo[mode], 0.0f, 0.0f,
+        motion.setMotion(motionPtr, motionNo[mode], NULL, 0, sequencePtr, motionNo[mode], 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE);
     }
     case 1:
@@ -271,7 +270,7 @@ void cPlWep1300::move1_mode()
             rno2++;
         break;
     case 2: {
-        u32 motNo[] = {MOT_WAIT, MOT_WIND_LOOP, MOT_FOREST_LOOP, MOT_FIRE_LOOP, MOT_MOUNTAIN_LOOP};
+        u32 motionNo[] = {MOT_WAIT, MOT_WIND_LOOP, MOT_FOREST_LOOP, MOT_FIRE_LOOP, MOT_MOUNTAIN_LOOP};
 
         rno2++;
         if (mode == MODE_FIRE) {
@@ -280,7 +279,7 @@ void cPlWep1300::move1_mode()
             if (offence)
                 no = MOT_FIRE_OFFENCE_LOOP;
         } else {
-            no = motNo[mode];
+            no = motionNo[mode];
         }
         motion.setMotion(motionPtr, no, NULL, 0, sequencePtr, no, 0.0f, 20.0f,
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
@@ -334,12 +333,12 @@ int cPlWep1300::move1_mode_normal_ck()
 /* Returns whether offence has changed. */
 int cPlWep1300::ck_offence_motion()
 {
-    u32 motNo = parentPl->motion.motion[MOTION_HALF_0].motionNo;
+    u32 motionNo = parentPl->motion.motion[MOTION_HALF_0].motionNo;
     int now;
 
     if (mode != MODE_FIRE)
         return 0;
-    switch (motNo) {
+    switch (motionNo) {
     case PL_MOT_RUN:
     case PL_MOT_KAIHI_B:
     case PL_MOT_KAIHI_M:
@@ -361,7 +360,7 @@ void cPlWep1300::move1_sp()
     switch (rno2) {
     case 0:
         rno2++;
-        motion.setMotion(motionPtr, MOT_SP_COMBO, NULL, 0, sequencePtr, MOT_SP_COMBO, 0.0f, 0.0f,
+        motion.setMotion(motionPtr, PL_MOT_SP_COMBO, NULL, 0, sequencePtr, PL_MOT_SP_COMBO, 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE);
     case 1:
         if (motion.moveMotion() == _Motion::STATE_END) {
@@ -470,7 +469,7 @@ void cPlWep1300::r0_move3()
         {5, {-80.0f * (PI / 180.0f), -PI, 0.0f, 1.0f}, {0.72f, 3.568f, -0.872f, 1.0f}}
     };
 
-    int motNo;
+    int motionNo;
 
     switch (rno1) {
     case 0: {
@@ -526,8 +525,8 @@ void cPlWep1300::r0_move3()
         if (parentPl->motion.motion[MOTION_HALF_0].frame < 27.0f)
             break;
         rno1++;
-        motNo = MOT_SHIELD_END + shieldNo;
-        motion.setMotion(motionPtr, motNo, NULL, 0, sequencePtr, motNo, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
+        motionNo = MOT_SHIELD_END + shieldNo;
+        motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
     case 5:
         if (motion.moveMotion() == _Motion::STATE_END) {
             rno1 = 0;

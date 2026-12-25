@@ -14,7 +14,6 @@
 enum
 {
     MOT_WAIT = 0,
-    MOT_SP_COMBO = 110,
     MOT_SP_COMBO_LOOP = 111,
     MOT_SP_COMBO_END = 112,
     MOT_RYUHA4 = 170
@@ -38,7 +37,7 @@ enum
 
 enum
 {
-    SEQ_ATTACK_SP = 0x10010 /* the bits of a sequence at which it strikes */
+    SEQ_ATTACK_SP = PL_SEQ_ATK_L | PL_SEQ_ATK_R /* the bits of a sequence at which it strikes */
 };
 
 cPlWep1505::cPlWep1505()
@@ -129,7 +128,7 @@ void cPlWep1505::r1_sp()
         if (parentPl->motion.motion[MOTION_HALF_0].frame < 45.0f)
             break;
         rno2++;
-        motion.setMotion(motionPtr, MOT_SP_COMBO, NULL, 0, sequencePtr, MOT_SP_COMBO, 0.0f, 0.0f,
+        motion.setMotion(motionPtr, PL_MOT_SP_COMBO, NULL, 0, sequencePtr, PL_MOT_SP_COMBO, 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
         ang[1] = parentPl->ang[1];
         spDist = 0.0f;

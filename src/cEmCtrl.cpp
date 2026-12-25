@@ -1028,7 +1028,7 @@ int cEmCtrl::convEmType(u32 id, u32 conv)
     return id;
 }
 
-/* Which soldier the member no of a group is, for getEmId(). */
+/* Which soldier the member no of a group is, for getEmId(). The names 24 and 25 are friends of the player in this room. */
 int cEmCtrl::getEmSetEmId(s16 nameId, u32 groupId, u32 side, u32 no)
 {
     int id;
@@ -1082,9 +1082,9 @@ void cEmCtrl::EmSetDataLoad(u8, u8 setNo)
         Game.get_pRoom()->set_startPlAng(v);
     }
     EmCtrl.EmDataLoad(Game.get_playerNo());
-    if (Game.get_plWepSet()->id[0] != 0xFFFF)
+    if (Game.get_plWepSet()->id[0] != cPl::WEP_NONE)
         EmCtrl.EmDataLoad(Game.get_plWepSet()->id[0]);
-    if (Game.get_plWepSet()->id[1] != 0xFFFF)
+    if (Game.get_plWepSet()->id[1] != cPl::WEP_NONE)
         EmCtrl.EmDataLoad(Game.get_plWepSet()->id[1]);
     PlCtrl.loadExtWep((eEmId)Game.get_playerNo(), Game.get_ryuhaNo(0), Game.get_ryuhaNo(1), Game.get_plWepNo());
     EmDefaultEmWepLoad();
@@ -1173,9 +1173,9 @@ void cEmCtrl::EmSetDataLoad(u8, u8 setNo)
                         u8 wepKind = EmWepTbl[Game.GetRealDifficulty()].wepKind;
                         actGroup[actGroupNum] = group;
                         actGroupNum++;
-                        if (PlSelWepTbl[plKind][wepKind][0] != 0xFFFF)
+                        if (PlSelWepTbl[plKind][wepKind][0] != cPl::WEP_NONE)
                             EmCtrl.EmDataLoad(PlSelWepTbl[plKind][wepKind][0]);
-                        if (PlSelWepTbl[plKind][wepKind][1] != 0xFFFF)
+                        if (PlSelWepTbl[plKind][wepKind][1] != cPl::WEP_NONE)
                             EmCtrl.EmDataLoad(PlSelWepTbl[plKind][wepKind][1]);
                         PlCtrl.loadExtWep(plId, EmPlRyuhaSelTbl[plKind][0], EmPlRyuhaSelTbl[plKind][1], EmWepTbl[Game.GetRealDifficulty()].wepKind);
                     } else {

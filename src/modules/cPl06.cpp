@@ -16,9 +16,6 @@
 /* The motions of this player (the common ones: PL_MOT) */
 enum
 {
-    MOT_L_ATTACK_8 = 49,
-    MOT_L_ATTACK_JUMP = 73,
-    MOT_SP_COMBO = 110,
     MOT_SP_COMBO_AIM = 112,
     MOT_SP_COMBO_SHOT = 113,
     MOT_RYUHA0 = 130,
@@ -54,10 +51,8 @@ enum
     EFF_RYUHA3_END_LOOP = 0x48,
     EFF_L_ATTACK_8 = 0x49,
     EFF_L_ATTACK_8_HAND = 0x4A,
-    EFF_SP_COMBO_SHOT_2 = 0x190,
     EFF_RYUHA3_SHOT = 0x1EC,
     EFF_SP_COMBO_HAND = 0x1ED,
-    EFF_SP_COMBO_2 = 0x1F7,
     EFF_SP_COMBO = 0x20C,
     EFF_GROUND_HIT_WATER = 0x213,
     EFF_WEP3 = 0x214, /* the weapons 2 to 5 */
@@ -67,7 +62,7 @@ enum
     EFF_WEP5 = 0x485
 };
 
-/* The bits of the sequences of this player */
+/* The bits of the sequences that only this player has (the common ones: PL_SEQ) */
 enum
 {
     SEQ_WEP_CHANGE = 0x40000000, /* plWep[0] and [1] are to be seen, not [2]. GUESS: the sword is drawn */
@@ -84,7 +79,7 @@ enum
 {
     WEP_EFF_OFF,
     WEP_EFF_ON,
-    WEP_EFF_EVENT /* the one for an event */
+    WEP_EFF_EVENT /* the one for a scene */
 };
 
 /* The weapon that it does not take from its equipment */
@@ -286,7 +281,7 @@ void cPl06::r1_lAttack()
             if (seqIsMotCancelableByAtk(seq) || seqIsMotCancelableByAtk(seq))
                 plStatus |= PL_STATUS_ATTACK_END;
             set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
-            if (motion.motion[MOTION_HALF_0].motionNo == MOT_L_ATTACK_8) {
+            if (motion.motion[MOTION_HALF_0].motionNo == PL_MOT_L_ATTACK_8) {
                 if (motFramePassCheck(18.0f) == 1)
                     effect_sys.emi_set(EFF_L_ATTACK_8, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 if (motFramePassCheck(20.0f) == 1)
@@ -406,7 +401,7 @@ void cPl06::r1_lAttackJump()
 {
     switch (rno2) {
     case 0:
-        motion.setMotion(motionPtr, MOT_L_ATTACK_JUMP, NULL, 0, sequencePtr, MOT_L_ATTACK_JUMP, 0.0f, 0.0f, 0);
+        motion.setMotion(motionPtr, PL_MOT_L_ATTACK_JUMP, NULL, 0, sequencePtr, PL_MOT_L_ATTACK_JUMP, 0.0f, 0.0f, 0);
         resetWepMove();
         plPadInputClear();
         setAttackType(CPL_ATK_TYPE_JUMP_L);
@@ -417,7 +412,7 @@ void cPl06::r1_lAttackJump()
             speedY = jumpSpeed * 0.5f;
             plStatus |= PL_STATUS_JUMP_U;
         }
-        plSeReq3D(PL_SE_BANK_PL, 44, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_L_ATTACK_JUMP, pos);
     case 1:
         plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
@@ -473,8 +468,8 @@ void cPl06::r1_hAttackJump()
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LOOP, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP);
-        plSeReq3D(PL_SE_BANK_PL, 45, pos);
-        plSeReq3D(PL_SE_BANK_PL, 2, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_JUMP_2, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_JUMP, pos);
     case 3:
         plStatus |= PL_STATUS_ATTACK;
         if (plStatusOld & PL_STATUS_JUMP_D)
@@ -497,7 +492,7 @@ void cPl06::r1_hAttackJump()
             effect_sys.emi_set(EFF_GROUND_HIT_WATER, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         else
             effect_sys.emi_set(EFF_GROUND_HIT, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        plSeReq3D(PL_SE_BANK_PL, 4, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_LAND, pos);
         copyVec(airMove, unitVec);
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_JUMP_H);
     case 5: {
@@ -891,7 +886,7 @@ void cPl06::r1_spCombo()
     attackFlag[CPL_ATK_TYPE_SP][3] |= ATK_CK_WORK::ATK_FLAG_NO_PIYO;
     switch (rno2) {
     case 0:
-        motion.setMotion(motionPtr, MOT_SP_COMBO, NULL, 0, sequencePtr, MOT_SP_COMBO, 0.0f, 10.0f,
+        motion.setMotion(motionPtr, PL_MOT_SP_COMBO, NULL, 0, sequencePtr, PL_MOT_SP_COMBO, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
         attackStep = 1;
@@ -906,7 +901,7 @@ void cPl06::r1_spCombo()
             plWep[2]->alpha = ALPHA_OPAQUE;
         }
         effect_sys.emi_set(EFF_SP_COMBO, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        effect_sys.emi_set(EFF_SP_COMBO_2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+        effect_sys.emi_set(EFF_COM_SP_COMBO, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         plSeReq3D(PL_SE_BANK_PL, 10, pos);
         Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO, cVoice::FLAG_WAIT, 100);
         rno2++;
@@ -953,15 +948,15 @@ void cPl06::r1_spCombo()
     case 6:
         motion.setMotion(motionPtr, MOT_SP_COMBO_SHOT, NULL, 0, sequencePtr, MOT_SP_COMBO_SHOT, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
-        effect_sys.eff_del(EFF_SP_COMBO_2, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, worldMat, this, 0);
-        effect_sys.emi_set(EFF_SP_COMBO_SHOT_2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+        effect_sys.eff_del(EFF_COM_SP_COMBO, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, worldMat, this, 0);
+        effect_sys.emi_set(EFF_COM_SP_COMBO_LOOP, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         effect_sys.emi_set(EFF_SP_COMBO_SHOT, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         plSeReq3D(PL_SE_BANK_PL, 13, pos);
         rno2++;
     case 7: {
         if (!motStopTimer) {
             if (motion.moveMotion() == _Motion::STATE_END) {
-                effect_sys.eff_del(EFF_SP_COMBO_SHOT_2, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, worldMat, this, 0);
+                effect_sys.eff_del(EFF_COM_SP_COMBO_LOOP, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, worldMat, this, 0);
                 resetEvtCam();
                 plSpComboEndProc();
                 pl_to_normal();

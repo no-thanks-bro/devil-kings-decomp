@@ -12,7 +12,6 @@ public:
     /* His motions (the common ones: PL_MOT) */
     enum
     {
-        MOT_SP_COMBO = 110,
         MOT_L2_ATTACK = 120, /* like the light attack two for each step */
         MOT_L2_ATTACK_BACK = 121,
         MOT_L2_ATTACK_8 = 134,

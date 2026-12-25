@@ -88,7 +88,7 @@ enum PL_FLAG
     PLFLG_CRITICAL = 0x40, /* this blow is a critical one */
     PLFLG_UMA = 0x80,      /* it sits on a horse */
     PLFLG_ATK_UP = 0x100,  /* its blows are stronger, by atkUpLevel (cPl03) */
-    PLFLG_ARMOR = 0x200,   /* the pieces of armour of cPl10 and cPl11 protect it (armorNum) */
+    PLFLG_ARMOR = 0x200,   /* the pieces of armor of cPl10 and cPl11 protect it (armorNum) */
     PLFLG_AIR = 0x400,     /* it is in the air */
     PLFLG_PIYO = 0x800,    /* it is dazed */
     PLFLG_UMA_RYUHA = 0x1000, /* its horse runs everything down for a while */
@@ -288,11 +288,19 @@ enum PL_MOT
     PL_MOT_UTU_DOWN = 34,
     PL_MOT_L_ATTACK = 35,
     PL_MOT_L_ATTACK_BACK = 36,
+    PL_MOT_L_ATTACK_2 = 37, /* the blows of the steps 2 to 8 */
+    PL_MOT_L_ATTACK_3 = 39,
+    PL_MOT_L_ATTACK_4 = 41,
+    PL_MOT_L_ATTACK_5 = 43,
+    PL_MOT_L_ATTACK_6 = 45,
+    PL_MOT_L_ATTACK_7 = 47,
+    PL_MOT_L_ATTACK_8 = 49,
     PL_MOT_KAKKU_U = 50,
     PL_MOT_KAKKU = 51,
     PL_MOT_KAKKU_LAND = 52,
     PL_MOT_H_ATTACK_JUMP = 71,
     PL_MOT_H_ATTACK_JUMP_LOOP = 72,
+    PL_MOT_L_ATTACK_JUMP = 73, /* cPl01, 02, 03, 09 and 15 have three others in its place */
     PL_MOT_H_ATTACK_JUMP_LAND = 74,
     PL_MOT_UMA_RIDE = 75,
     PL_MOT_UMA_GETDOWN = 76,
@@ -306,18 +314,22 @@ enum PL_MOT
     PL_MOT_DIE = 95,
     PL_MOT_TAME = 97,
     PL_MOT_FLY = 103,
-    PL_MOT_FLY_BOUND = 104
+    PL_MOT_FLY_BOUND = 104,
+    PL_MOT_SP_COMBO = 110 /* the first one of the super combo */
 };
 
 /* The sounds that every player asks for by number (cPl::plSeReq2D, plSeReq3D), named by when they are heard. */
 enum PL_SE
 {
     /* PL_SE_BANK_PL */
-    PL_SE_H_ATTACK_JUMP = 2,
+    PL_SE_H_ATTACK_JUMP = 2, /* the heavy attack in the air begins to fall: this and 45 at once */
+    PL_SE_H_ATTACK_LAND = 4,
     PL_SE_GAUGE_FULL = 30,
     PL_SE_JUMP = 31,
     PL_SE_UMA_RIDE = 32,
     PL_SE_UMA_BUTTOBI = 33, /* thrown off the horse */
+    PL_SE_L_ATTACK_JUMP = 44,
+    PL_SE_H_ATTACK_JUMP_2 = 45,
     PL_SE_GUARD = 48,
     PL_SE_GUARDING = 49,    /* a blow meets the guard */
     PL_SE_ATK_HAJIKARE = 50,
@@ -557,7 +569,8 @@ struct PL_CAMERA_FILE
    Words in the names: ryuha = a style, one of the special attacks; kaihi = to get out of the way; hajiki = to throw a
    blow back; kakku = to glide; tame = to gather strength; uma = a horse; piyo = dazed; huttobi = thrown far away;
    hikiyose = pulled near; utu, ao = on its face, on its back; oki = to get up; gaman = to bear a blow without reeling;
-   zanzou = the trail of a weapon; tokusyu = a special movement; tobi = something thrown; kabe = a wall. */
+   zanzou = the trail of a weapon; tokusyu = a special movement; tobi = something thrown; kabe = a wall.
+   Numbers in brackets in the comment on an attack, "it falls down (2, 3)", are the values of rno2 for that part of it. */
 class cPl : public cEnemyHuman
 {
 public:

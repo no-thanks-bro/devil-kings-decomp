@@ -116,7 +116,7 @@ VEC r004::m_gateIconPosTbl[4] = {
     { 2035.0f, -2.6f, 1737.0f }
 };
 
-f32 r004::m_gateIconAngleTbl[4] = { 0.0f, 0.0f, -0.7853982f, -0.7853982f };
+f32 r004::m_gateIconAngleTbl[4] = { 0.0f, 0.0f, -PI / 4.0f, -PI / 4.0f };
 
 /* 1 = the wheels get faster, -1 = slower */
 static f32 bigGearDir = 1.0f;

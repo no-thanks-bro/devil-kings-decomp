@@ -21,7 +21,6 @@
 /* The motions of this player (the common ones: PL_MOT) */
 enum
 {
-    MOT_L_ATTACK_JUMP = 73,
     MOT_SP_PREPARE = 110,
     MOT_RYUHA0 = 130,
     MOT_RYUHA0_TAME = 131,
@@ -53,15 +52,11 @@ enum
     EFF_RYUHA3_2 = 0x98,
     EFF_RYUHA3_5 = 0x99,
     EFF_SP_BODY = 0xBD,
-    EFF_LAND = 0xBE,
     EFF_SP_PREPARE = 0xBF,
     EFF_SP_FIRE = 0xC0, /* a ball of fire that falls from above (cEFF_EFM) */
     EFF_RYUHA3_TAME = 0xC3,
     EFF_SP_END = 0xC4,
     EFF_RYUHA2 = 0x18F,
-    EFF_SP_LOOP = 0x190, /* GUESS */
-    EFF_LAND_WATER = 0x1AB,
-    EFF_SP_FLASH = 0x1F7,
     EFF_L2_ATTACK_2 = 0x1F9,
     EFF_L_ATTACK = 0x2E3,
     EFF_L_ATTACK_WATER = 0x2E4,
@@ -331,7 +326,7 @@ void cPl05::r1_lAttackJump()
 {
     switch (rno2) {
     case 0:
-        motion.setMotion(motionPtr, MOT_L_ATTACK_JUMP, NULL, 0, sequencePtr, MOT_L_ATTACK_JUMP, 0.0f, 0.0f, 0);
+        motion.setMotion(motionPtr, PL_MOT_L_ATTACK_JUMP, NULL, 0, sequencePtr, PL_MOT_L_ATTACK_JUMP, 0.0f, 0.0f, 0);
         resetWepMove();
         plPadInputClear();
         setAttackType(CPL_ATK_TYPE_JUMP_L);
@@ -342,7 +337,7 @@ void cPl05::r1_lAttackJump()
             speedY = jumpSpeed * 0.5f;
             plStatus |= PL_STATUS_JUMP_U;
         }
-        plSeReq3D(PL_SE_BANK_PL, 44, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_L_ATTACK_JUMP, pos);
     case 1:
         plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
@@ -396,8 +391,8 @@ void cPl05::r1_hAttackJump()
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LOOP, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP);
-        plSeReq3D(PL_SE_BANK_PL, 45, pos);
-        plSeReq3D(PL_SE_BANK_PL, 2, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_JUMP_2, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_JUMP, pos);
     case 3:
         plStatus |= PL_STATUS_ATTACK;
         if (plStatusOld & PL_STATUS_JUMP_D)
@@ -416,7 +411,7 @@ void cPl05::r1_hAttackJump()
                          _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
         timer = 0;
-        plSeReq3D(PL_SE_BANK_PL, 4, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_LAND, pos);
         copyVec(airMove, unitVec);
     case 5: {
         plStatus |= PL_STATUS_H_ATK_LAND | PL_STATUS_ATTACK;
@@ -438,9 +433,9 @@ void cPl05::r1_hAttackJump()
             start[1] += 20.0f;
             end[1] -= 20.0f;
             if (GetPosYStEdAttr(start, end, ATARI_GROUND_PL, attr) == POS_Y_NONE || !(attr & FLOOR_WATER))
-                effect_sys.emi_set(EFF_LAND, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                effect_sys.emi_set(EFF_COM_LAND, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             else
-                effect_sys.emi_set(EFF_LAND_WATER, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
+                effect_sys.emi_set(EFF_COM_LAND_WATER, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         }
         if (seq & (PL_SEQ_CANCEL_NORM | PL_SEQ_CANCEL_ATK))
             resetAttackStep();
@@ -987,7 +982,7 @@ void cPl05::r1_spPrepare()
         plStatus |= PL_STATUS_NO_TURN;
         plFlag |= PLFLG_SP_COMBO;
         if (timer == 112)
-            effect_sys.emi_set(EFF_SP_FLASH, NULL, NULL, NULL, this, 0,
+            effect_sys.emi_set(EFF_COM_SP_COMBO, NULL, NULL, NULL, this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         if (motion.moveMotion() == _Motion::STATE_END) {
             Flg_off(Sys.stopFlag, STOP_ENEMY);
@@ -999,8 +994,8 @@ void cPl05::r1_spPrepare()
             spTime = SP_TIME;
             plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;
             spLightPower = 1.0f;
-            effect_sys.eff_del(EFF_SP_FLASH, cEFF_SYSTEM::EFF_KIND_0, NULL, NULL, 0);
-            effect_sys.emi_set(EFF_SP_LOOP, NULL, NULL, NULL, this, 0,
+            effect_sys.eff_del(EFF_COM_SP_COMBO, cEFF_SYSTEM::EFF_KIND_0, NULL, NULL, 0);
+            effect_sys.emi_set(EFF_COM_SP_COMBO_LOOP, NULL, NULL, NULL, this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             plSpComboEndProc();
         }
@@ -1057,7 +1052,7 @@ void cPl05::plCk()
             if (spTime == 0) {
                 effect_sys.eff_del(EFF_SP_BODY, cEFF_SYSTEM::EFF_KIND_0, getPartsPtr(PL_PARTS_ROOT)->worldMat, NULL, 0);
                 if (!(plFlag & PLFLG_UMA_RYUHA) && !(plFlag & PLFLG_UMA_SP))
-                    effect_sys.eff_del(EFF_SP_LOOP, cEFF_SYSTEM::EFF_KIND_0, NULL, NULL, 0);
+                    effect_sys.eff_del(EFF_COM_SP_COMBO_LOOP, cEFF_SYSTEM::EFF_KIND_0, NULL, NULL, 0);
                 effect_sys.emi_set(EFF_SP_END, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
                                    cEFF_SYSTEM::EFF_KIND_0, 0, 0);
                 Voice.playVoice(get_PlId(), PL_VOICE_SP_COMBO_2, cVoice::FLAG_WAIT, 100);

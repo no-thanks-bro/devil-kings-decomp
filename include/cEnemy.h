@@ -44,9 +44,9 @@ enum eEmId
     EM_ID_WEP_PL09_BUNSHIN = 0x2F0, /* cPlWep0905: a double of cPl09 */
     EM_ID_WEP_PL09_07 = 0x2F2,      /* cPlWep0907 */
     EM_ID_WEP_PL10 = 0x2F5,
-    EM_ID_WEP_PL10_ARMOR = 0x2FA, /* cPlWep1005: the five pieces of armour */
+    EM_ID_WEP_PL10_ARMOR = 0x2FA, /* cPlWep1005: the five pieces of armor */
     EM_ID_WEP_PL11 = 0x300,
-    EM_ID_WEP_PL11_ARMOR = 0x307, /* the five pieces of armour */
+    EM_ID_WEP_PL11_ARMOR = 0x307, /* the five pieces of armor */
     EM_ID_WEP_PL11_RYUHA1 = 0x308,
     EM_ID_WEP_PL11_SP = 0x309,
     EM_ID_WEP_PL12 = 0x30B,

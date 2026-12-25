@@ -864,7 +864,7 @@ void cEnemyHuman::hit_mark_eff_call()
         if (dieTime == 0) {
             effect_sys.emi_set(EFF_LAST_HIT, NULL, NULL, partsMat(getPartsPtr(1)), this, 0, cEFF_SYSTEM::EFF_KIND_HIT, 0, 0);
             if (dm.atk.flag & ATK_CK_WORK::ATK_FLAG_WEAK) {
-                lastAng[0] = -0.7853982f;
+                lastAng[0] = -PI / 4.0f;
                 lastAng[1] = 0.0f;
                 lastAng[2] = 0.0f;
                 lastAng[3] = 1.0f;

@@ -19,8 +19,6 @@
 /* The motions of this player (the common ones: PL_MOT) */
 enum
 {
-    MOT_L_ATTACK_JUMP = 73,
-    MOT_SP_COMBO = 110,
     MOT_SHOT = 130,
     MOT_SHOT_LOOP = 131,
     MOT_SHOT_END = 132,
@@ -79,23 +77,23 @@ enum
 {
     WEP_SP = 2,     /* for the super combo; the enemy has none */
     WEP_RYUHA1 = 3, /* only with the style 1 */
-    WEP_ARMOR = 4   /* only with the style 4: the pieces of armour */
+    WEP_ARMOR = 4   /* only with the style 4: the pieces of armor */
 };
 
-/* cPl11::ckPlFlagBits: what is on just now */
+/* cPl::ckPlFlagBits: what is on just now */
 enum
 {
     CK_MECHA_EFF = 0x1,
     CK_MECHA_DIE = 0x2,
     CK_WEP_EFF = 0x4,
-    CK_WEP_EFF_EVENT = 0x8, /* the same in an event */
+    CK_WEP_EFF_EVENT = 0x8, /* the same in a scene */
     CK_MECHA_DIE_SE = 0x10  /* every second spark has a sound */
 };
 
 enum
 {
-    SEQ_NO_WEP_EFF = 0x40000000, /* in an event: the weapons without their effect */
-    ARMOR_MAX = 5,               /* the pieces of armour of style 4 */
+    SEQ_NO_WEP_EFF = 0x40000000, /* in a scene: the weapons without their effect */
+    ARMOR_MAX = 5,               /* the pieces of armor of style 4 */
     PARTS_WHEEL = 29, /* the machine: this one and the next turn */
     SHOT_NUM = 3                 /* how often it shoots while the button is hit */
 };
@@ -603,7 +601,7 @@ void cPl11::r1_lAttackJump()
 {
     switch (rno2) {
     case 0:
-        motion.setMotion(motionPtr, MOT_L_ATTACK_JUMP, NULL, 0, sequencePtr, MOT_L_ATTACK_JUMP, 0.0f, 0.0f, 0);
+        motion.setMotion(motionPtr, PL_MOT_L_ATTACK_JUMP, NULL, 0, sequencePtr, PL_MOT_L_ATTACK_JUMP, 0.0f, 0.0f, 0);
         resetWepMove();
         plPadInputClear();
         setAttackType(CPL_ATK_TYPE_JUMP_L);
@@ -614,7 +612,7 @@ void cPl11::r1_lAttackJump()
             speedY = jumpSpeed * 0.5f;
             plStatus |= PL_STATUS_JUMP_U;
         }
-        plSeReq3D(PL_SE_BANK_PL, 44, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_L_ATTACK_JUMP, pos);
         dmMove[0] = 0.0f;
         dmMove[1] = 0.0f;
         dmMove[2] = -1.0f;
@@ -697,8 +695,8 @@ void cPl11::r1_hAttackJump()
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LOOP, 0.0f, 10.0f,
                          _Motion::FLAG_LOOP);
-        plSeReq3D(PL_SE_BANK_PL, 45, pos);
-        plSeReq3D(PL_SE_BANK_PL, 2, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_JUMP_2, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_JUMP, pos);
         speedY = -(gravityDef * 10.0f);
         gravity = gravityDef * 3.0f;
     case 3:
@@ -724,7 +722,7 @@ void cPl11::r1_hAttackJump()
         else
             effect_sys.emi_set(EFF_LAND, NULL, NULL, worldMat, this, 0,
                                cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        plSeReq3D(PL_SE_BANK_PL, 4, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_LAND, pos);
         copyVec(airMove, unitVec);
     case 5: {
         plStatus |= PL_STATUS_H_ATK_LAND | PL_STATUS_ATTACK;
@@ -1045,7 +1043,7 @@ void cPl11::rush_hit_set()
     pl_AttackCk(&work, 12.0f, hitPos, oldHitPos, CPL_ATK_TYPE_RYUHA3, 1, 9);
 }
 
-/* Five pieces of armour protect it until blows have broken them (cPlWep1107). */
+/* Five pieces of armor protect it until blows have broken them (cPlWep1107). */
 void cPl11::r1_Attack_ryuha4()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -1117,7 +1115,7 @@ void cPl11::r1_Attack_ryuha5()
     checkPadChangeAction(&seq);
 }
 
-/* A blow all around (24 to 28), nine shots that come down in three groups, each nearer than the last (120, 156, 190), and
+/* A blow all around (frames 24 to 28), nine shots that come down in three groups, each nearer than the last (120, 156, 190), and
    two more blows (272 to 282, 398 to 408). */
 void cPl11::r1_spCombo()
 {
@@ -1131,7 +1129,7 @@ void cPl11::r1_spCombo()
         plPadInputClear();
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
         plWep[WEP_SP]->wepFlag |= cPlWep::WEP_FLAG_RESET_MOVE;
-        motion.setMotion(motionPtr, MOT_SP_COMBO, NULL, 0, sequencePtr, MOT_SP_COMBO, 0.0f, 10.0f,
+        motion.setMotion(motionPtr, PL_MOT_SP_COMBO, NULL, 0, sequencePtr, PL_MOT_SP_COMBO, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         effect_sys.emi_set(EFF_SP_COMBO, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this, 0,
                            cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
@@ -1312,7 +1310,7 @@ void cPl11::parts_rot_proc()
     }
 }
 
-/* No new armour as long as a piece of the old one is left. */
+/* No new armor as long as a piece of the old one is left. */
 int cPl11::plRyuhaOkCk(u8 no)
 {
     if (no == 4 && armorNum)

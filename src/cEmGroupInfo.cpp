@@ -366,7 +366,7 @@ int cEmGroupInfo::setGroup(SET_GENE_DATA *data, u32 emId)
     p->pos[1] = GetPosY(p->pos, ATARI_GROUND);
     p->leaderNo = 0;
     copyVec(camPos, CamWork.get_pos());
-    p->angle = Muki_plus_y(p->pos, camPos, 0, 3.1415927f);
+    p->angle = Muki_plus_y(p->pos, camPos, 0, PI);
     DelEmGroupInfo_die(p);
     AddEmGroupInfo_act_wait(p);
     int no;
@@ -1498,7 +1498,7 @@ void cEmGroupInfo::enemyRndSet(u32 emId)
 
         pos[0] = bx * STAGE_BLOCK_SIZE + STAGE_BLOCK_SIZE / 2;
         pos[2] = bz * STAGE_BLOCK_SIZE + STAGE_BLOCK_SIZE / 2;
-        if (Dest_ck(camPos, camAng[1], pos, 0.5235988f) && clipBlock[i].dist > 250.0f) {
+        if (Dest_ck(camPos, camAng[1], pos, PI / 6.0f) && clipBlock[i].dist > 250.0f) {
             SET_GENE_BLOCK *gene = cSetG.Get_SetGeneData(no);
 
             if (gene && gene->num) {
@@ -1528,7 +1528,7 @@ int cEmGroupInfo::enemyGeneWarp(EM_GROUP_INFO *p)
 
         pos[0] = bx * STAGE_BLOCK_SIZE + STAGE_BLOCK_SIZE / 2;
         pos[2] = bz * STAGE_BLOCK_SIZE + STAGE_BLOCK_SIZE / 2;
-        if (Dest_ck(camPos, camAng[1], pos, 0.5235988f) && clipBlock[i].dist > 250.0f) {
+        if (Dest_ck(camPos, camAng[1], pos, PI / 6.0f) && clipBlock[i].dist > 250.0f) {
             SET_GENE_BLOCK *gene = cSetG.Get_SetGeneData(no);
 
             if (gene && gene->num) {
@@ -1539,7 +1539,7 @@ int cEmGroupInfo::enemyGeneWarp(EM_GROUP_INFO *p)
                 p->pos[3] = 1.0f;
                 p->pos[1] = GetPosY(p->pos, ATARI_GROUND) + 300.0f;
                 copyVec(target, CamWork.get_pos());
-                p->angle = Muki_plus_y(p->pos, target, 0, 3.1415927f);
+                p->angle = Muki_plus_y(p->pos, target, 0, PI);
                 copyVec(p->info[0].em->pos, p->pos);
                 copyVec(p->info[0].em->oldPos, p->pos);
                 p->info[0].em->ang[1] = p->angle;

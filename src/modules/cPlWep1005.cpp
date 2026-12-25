@@ -90,8 +90,8 @@ void cPlWep1005::r0_move()
         Hide();
         if ((parentPl->plFlag & PLFLG_ARMOR) && subKind < parentPl->armorNum) {
             rno1++;
-            u32 motNo = MOT_ARMOR_START + subKind * 2;
-            motion.setMotion(motionPtr, motNo, NULL, 0, sequencePtr, motNo, 0.0f, 0.0f, 0);
+            u32 motionNo = MOT_ARMOR_START + subKind * 2;
+            motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 0.0f, 0);
             effect_sys.emi_set(EFF_ARMOR_START, NULL, NULL, getPartsPtr(0)->worldMat, this, 0,
                                cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             seReq = parentPl->get_useryuhaIdx();
@@ -114,8 +114,8 @@ void cPlWep1005::r0_move()
     case R1_ARMOR_LOOP_INIT: {
         rno1++;
         Show();
-        u32 motNo = MOT_ARMOR_LOOP + subKind * 2;
-        motion.setMotion(motionPtr, motNo, NULL, 0, sequencePtr, motNo, 0.0f, 0.0f, _Motion::FLAG_LOOP);
+        u32 motionNo = MOT_ARMOR_LOOP + subKind * 2;
+        motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 0.0f, _Motion::FLAG_LOOP);
         ownMotion = 0;
     }
     case R1_ARMOR_LOOP:

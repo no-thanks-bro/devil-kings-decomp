@@ -608,7 +608,7 @@ void r008::door_init()
     pScrSetWork->mdl[MDL_GATE_0_OPEN]->Forced_Hide_On();
     pEmGroupInfo->Set_MaviWall(MDL_GATE_0, 1, false);
     pScrSetWork->mdl[MDL_GATE_1]->Forced_Hide_On();
-    pEmGroupInfo->Set_MaviWall_Pos(MDL_GATE_1, 1, pScrSetWork->mdl[MDL_GATE_1]->pos, 1.5707964f, false);
+    pEmGroupInfo->Set_MaviWall_Pos(MDL_GATE_1, 1, pScrSetWork->mdl[MDL_GATE_1]->pos, PI / 2.0f, false);
     pScrSetWork->mdl[MDL_GATE_2]->Forced_Hide_On();
     pScrSetWork->mdl[MDL_GATE_2_OPEN]->Forced_Hide_On();
     pEmGroupInfo->Set_MaviWall(MDL_GATE_2, 1, false);

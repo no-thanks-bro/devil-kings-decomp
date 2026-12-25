@@ -81,10 +81,10 @@ public:
         MTX rot;
 
         sceVu0UnitMatrix(rot);
-        while (angle >= 3.1415927f)
-            angle -= 3.1415927f;
-        while (angle <= -3.1415927f)
-            angle += 3.1415927f;
+        while (angle >= PI)
+            angle -= PI;
+        while (angle <= -PI)
+            angle += PI;
         sceVu0RotMatrixY(rot, rot, angle);
         sceVu0ApplyMatrix(out, rot[0], v);
     }
@@ -93,15 +93,15 @@ public:
      * hidden: the places of the walls on the map. There is no gate 3. */
     enum MDL
     {
-        MDL_GATE1 = 1,
-        MDL_GATE2 = 2,
-        MDL_GATE4 = 3,
-        MDL_GATE1_OPEN = 4,
-        MDL_GATE2_OPEN = 5,
-        MDL_GATE4_OPEN = 6,
-        MDL_GATE1_WALL = 7,
-        MDL_GATE2_WALL = 8,
-        MDL_GATE4_WALL = 9
+        MDL_GATE_1 = 1,
+        MDL_GATE_2 = 2,
+        MDL_GATE_4 = 3,
+        MDL_GATE_1_OPEN = 4,
+        MDL_GATE_2_OPEN = 5,
+        MDL_GATE_4_OPEN = 6,
+        MDL_GATE_1_WALL = 7,
+        MDL_GATE_2_WALL = 8,
+        MDL_GATE_4_WALL = 9
     };
     /* The events and states of the room (SYSTEM_WORK::roomFlag). */
     enum FLAG

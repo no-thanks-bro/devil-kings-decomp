@@ -46,7 +46,8 @@ cPlWep0100::~cPlWep0100()
 void cPlWep0100::Initialize()
 {
     /* The part of the player that each of the six hangs on */
-    int partsNo[ROKU_WEP_NUM] = {8, 13, 21, 23, 22, 24};
+    int partsNo[ROKU_WEP_NUM] = {PL_PARTS_HAND_R,       PL_PARTS_HAND_L,         cPl01::PARTS_ROKU_R,
+                                 cPl01::PARTS_ROKU_L,   cPl01::PARTS_ROKU_R_2,   cPl01::PARTS_ROKU_L_2};
     int no = 0;
 
     commonInitialize();
@@ -294,7 +295,7 @@ void cPlWep0100::wep1EffSet()
 
 void cPlWep0100::ck_Wep1EffDisp()
 {
-    int motNo = parentPl->motion.motion[MOTION_HALF_0].motionNo;
+    int motionNo = parentPl->motion.motion[MOTION_HALF_0].motionNo;
     f32 frame = parentPl->motion.motion[MOTION_HALF_0].frame;
     /* From which frame to which one the effect of each of the six swords is there; -1 = not at all, 0 = to the end */
     s16 frameTbl[14][ROKU_WEP_NUM * 2] = {
@@ -303,7 +304,7 @@ void cPlWep0100::ck_Wep1EffDisp()
         {0, 0, 0, 44, -1, -1, 0, 44, -1, -1, 0, 44},           /* MOT_RYUHA1_UP */
         {0, 0, 0, 20, -1, -1, 0, 20, -1, -1, 0, 20},           /* MOT_RYUHA1_END */
         {0, 0, -1, -1, 5, 74, -1, -1, 5, 74, -1, -1},          /* MOT_RYUHA2 */
-        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},                  /* MOT_SP_COMBO */
+        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},                  /* PL_MOT_SP_COMBO */
         {0, 0, -1, -1, 5, 19, -1, -1, 5, 19, -1, -1},          /* PL_MOT_H_ATTACK_JUMP */
         {0, 0, -1, -1, 0, 1, -1, -1, 0, 1, -1, -1},            /* PL_MOT_H_ATTACK_JUMP_LOOP */
         {0, 0, -1, -1, 0, 17, -1, -1, 0, 17, -1, -1},          /* PL_MOT_H_ATTACK_JUMP_LAND */
@@ -325,17 +326,17 @@ void cPlWep0100::ck_Wep1EffDisp()
     if (parentPl->rno1 == PL_RNO1_EVENT && (u32)parentPl->plEventFileCode != EVENT_FILE_ALL) {
         switch ((u32)parentPl->plEventFileCode) {
         case EVENT_FILE_L_ATTACK:
-            if (motNo != 0)
+            if (motionNo != 0)
                 return;
             no = 11;
             break;
         case EVENT_FILE_RYUHA:
-            if (motNo != 0)
+            if (motionNo != 0)
                 return;
             no = 12;
             break;
         case EVENT_FILE_SP_COMBO:
-            if (motNo != 0)
+            if (motionNo != 0)
                 return;
             no = 13;
             break;
@@ -343,7 +344,7 @@ void cPlWep0100::ck_Wep1EffDisp()
             return;
         }
     } else {
-        switch (motNo) {
+        switch (motionNo) {
         case cPl01::MOT_RYUHA0:
             no = 0;
             break;
@@ -359,7 +360,7 @@ void cPlWep0100::ck_Wep1EffDisp()
         case cPl01::MOT_RYUHA2:
             no = 4;
             break;
-        case cPl01::MOT_SP_COMBO:
+        case PL_MOT_SP_COMBO:
             no = 5;
             break;
         case PL_MOT_H_ATTACK_JUMP:

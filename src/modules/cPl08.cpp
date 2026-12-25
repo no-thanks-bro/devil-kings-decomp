@@ -16,10 +16,6 @@
 /* The motions of this player (the common ones: PL_MOT); BARE: without the weapon */
 enum
 {
-    MOT_L_ATTACK_4 = 41,
-    MOT_L_ATTACK_8 = 49,
-    MOT_L_ATTACK_JUMP = 73,
-    MOT_SP_COMBO = 110,
     MOT_RYUHA0 = 130,
     MOT_RYUHA0_END = 131,
     MOT_RYUHA1 = 140,
@@ -96,7 +92,7 @@ enum
     EFF_WEP3_L = 0x4CC
 };
 
-/* What its motions start (_Motion::seqFlag) */
+/* The bits of the sequences that only this player has (the common ones: PL_SEQ) */
 enum
 {
     SEQ_NO_WEP_EFF = 0x1000000, /* no effect on the weapon in this frame */
@@ -290,16 +286,16 @@ void cPl08::r1_lAttack()
     setAttackType(CPL_ATK_TYPE_L);
     switch (rno2) {
     case 0: {
-        int no;
+        int motionNo;
         setlAtkStep();
         if (bareHand) {
-            no = MOT_BARE_L_ATTACK + attackStep * 2;
+            motionNo = MOT_BARE_L_ATTACK + attackStep * 2;
             if (get_attackStep() == 4 || get_attackStep() == 5 || get_attackStep() == 6)
-                no = MOT_BARE_L_ATTACK_5;
+                motionNo = MOT_BARE_L_ATTACK_5;
         } else {
-            no = PL_MOT_L_ATTACK + attackStep * 2;
+            motionNo = PL_MOT_L_ATTACK + attackStep * 2;
         }
-        motion.setMotion(motionPtr, no, NULL, 0, sequencePtr, no, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
+        motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
         resetWepMove();
         attackStep++;
         rno2 = 1;
@@ -321,14 +317,14 @@ void cPl08::r1_lAttack()
             if (seqIsMotCancelableByAtk(seq) || seqIsMotCancelableByAtk(seq))
                 plStatus |= PL_STATUS_ATTACK_END;
             set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
-            if (motion.motion[MOTION_HALF_0].motionNo == MOT_L_ATTACK_4 && motFramePassCheck(26.0f) == 1) {
+            if (motion.motion[MOTION_HALF_0].motionNo == PL_MOT_L_ATTACK_4 && motFramePassCheck(26.0f) == 1) {
                 if (floorFlag & FLOOR_WATER)
                     effect_sys.emi_set(EFF_L_ATTACK_4_WATER, NULL, NULL, worldMat, this,
                                        0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 else
                     effect_sys.emi_set(EFF_L_ATTACK_4, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             }
-            if (motion.motion[MOTION_HALF_0].motionNo == MOT_L_ATTACK_8 && motFramePassCheck(36.0f) == 1) {
+            if (motion.motion[MOTION_HALF_0].motionNo == PL_MOT_L_ATTACK_8 && motFramePassCheck(36.0f) == 1) {
                 if (floorFlag & FLOOR_WATER)
                     effect_sys.emi_set(EFF_L_ATTACK_8_WATER, NULL, NULL, worldMat, this,
                                        0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
@@ -394,16 +390,16 @@ void cPl08::r1_lAttackBack()
 {
     switch (rno2) {
     case 0: {
-        int no;
+        int motionNo;
         resetWepMove();
         if (bareHand) {
-            no = MOT_BARE_L_ATTACK + 1 + (attackStep - 1) * 2;
+            motionNo = MOT_BARE_L_ATTACK + 1 + (attackStep - 1) * 2;
             if (get_attackStep() == 5 || get_attackStep() == 6 || get_attackStep() == 7)
-                no = MOT_BARE_L_ATTACK_5_BACK;
+                motionNo = MOT_BARE_L_ATTACK_5_BACK;
         } else {
-            no = PL_MOT_L_ATTACK_BACK + (attackStep - 1) * 2;
+            motionNo = PL_MOT_L_ATTACK_BACK + (attackStep - 1) * 2;
         }
-        motion.setMotion(motionPtr, no, NULL, 0, sequencePtr, no, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
+        motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
         resetAttackStep();
         rno2 = 1;
     }
@@ -436,7 +432,7 @@ void cPl08::r1_l2Attack()
             if (motion.moveMotion() == _Motion::STATE_END)
                 pl_to_normal();
             u32 seq = motion.getSeqFlag(MOTION_HALF_0);
-            int motNo = motion.getMotionNo(MOTION_HALF_0); /* FAKE: not used; probably some value was read here for nothing, which one is not known */
+            int motionNo = motion.getMotionNo(MOTION_HALF_0); /* FAKE: not used; probably some value was read here for nothing, which one is not known */
             checkPadChangeAction(&seq);
         }
         if (motFramePassCheck(29.0f) == 1) {
@@ -482,7 +478,7 @@ void cPl08::r1_lAttackJump()
                 speedY = jumpSpeed * 0.25f;
                 plStatus |= PL_STATUS_JUMP_U;
             }
-            plSeReq3D(PL_SE_BANK_PL, 44, pos);
+            plSeReq3D(PL_SE_BANK_PL, PL_SE_L_ATTACK_JUMP, pos);
         case 1:
             plStatus |= PL_STATUS_ATTACK;
             if (!motStopTimer) {
@@ -499,11 +495,11 @@ void cPl08::r1_lAttackJump()
                 }
                 TOBI_ATTACK_DATA data;
                 MTX mat;
-                VEC move = {0.0f, 0.0f, 8.0f, 1.0f};
+                VEC ofs = {0.0f, 0.0f, 8.0f, 1.0f};
                 VEC target;
                 if (motFramePassCheck(10.0f) == 1) {
                     sceVu0RotMatrixY(mat, unitMat, ang[1]);
-                    sceVu0ApplyMatrix(target, mat[0], move);
+                    sceVu0ApplyMatrix(target, mat[0], ofs);
                     target[0] = pos[0] + target[0];
                     target[1] = pos[1] + target[1] - 20.0f;
                     target[2] = pos[2] + target[2];
@@ -517,7 +513,7 @@ void cPl08::r1_lAttackJump()
                 }
                 if (motFramePassCheck(23.0f) == 1) {
                     sceVu0RotMatrixY(mat, unitMat, ang[1]);
-                    sceVu0ApplyMatrix(target, mat[0], move);
+                    sceVu0ApplyMatrix(target, mat[0], ofs);
                     target[0] = pos[0] + target[0];
                     target[1] = pos[1] + target[1] - 20.0f;
                     target[2] = pos[2] + target[2];
@@ -540,7 +536,7 @@ void cPl08::r1_lAttackJump()
     } else {
         switch (rno2) {
         case 0:
-            motion.setMotion(motionPtr, MOT_L_ATTACK_JUMP, NULL, 0, sequencePtr, MOT_L_ATTACK_JUMP, 0.0f, 0.0f, 0);
+            motion.setMotion(motionPtr, PL_MOT_L_ATTACK_JUMP, NULL, 0, sequencePtr, PL_MOT_L_ATTACK_JUMP, 0.0f, 0.0f, 0);
             resetWepMove();
             plPadInputClear();
             setAttackType(CPL_ATK_TYPE_JUMP_L);
@@ -551,7 +547,7 @@ void cPl08::r1_lAttackJump()
                 speedY = jumpSpeed * 0.5f;
                 plStatus |= PL_STATUS_JUMP_U;
             }
-            plSeReq3D(PL_SE_BANK_PL, 44, pos);
+            plSeReq3D(PL_SE_BANK_PL, PL_SE_L_ATTACK_JUMP, pos);
         case 1:
             plStatus |= PL_STATUS_ATTACK;
             if (!motStopTimer) {
@@ -581,18 +577,18 @@ void cPl08::r1_lAttackJump()
 void cPl08::r1_hAttackJump()
 {
     ATK_CK_WORK work;
-    int no;
+    int motionNo;
 
     switch (rno2) {
     case 0:
         if (bareHand) {
-            no = MOT_BARE_H_ATTACK_JUMP;
+            motionNo = MOT_BARE_H_ATTACK_JUMP;
             effect_sys.emi_set(EFF_BARE_H_ATTACK_JUMP, NULL, NULL, getPartsPtr(PL_PARTS_ROOT)->worldMat, this,
                                0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         } else {
-            no = PL_MOT_H_ATTACK_JUMP;
+            motionNo = PL_MOT_H_ATTACK_JUMP;
         }
-        motion.setMotion(motionPtr, no, NULL, 0, sequencePtr, no, 0.0f, 0.0f, 0);
+        motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 0.0f, 0);
         resetWepMove();
         setAttackType(CPL_ATK_TYPE_JUMP_H);
         attackStep++;
@@ -616,14 +612,14 @@ void cPl08::r1_hAttackJump()
     case 2:
         rno2++;
         if (bareHand) {
-            no = MOT_BARE_H_ATTACK_JUMP_LOOP;
+            motionNo = MOT_BARE_H_ATTACK_JUMP_LOOP;
             wep1On = 1;
         } else {
-            no = PL_MOT_H_ATTACK_JUMP_LOOP;
+            motionNo = PL_MOT_H_ATTACK_JUMP_LOOP;
         }
-        motion.setMotion(motionPtr, no, NULL, 0, sequencePtr, no, 0.0f, 0.0f, _Motion::FLAG_LOOP);
-        plSeReq3D(PL_SE_BANK_PL, 45, pos);
-        plSeReq3D(PL_SE_BANK_PL, 2, pos);
+        motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 0.0f, _Motion::FLAG_LOOP);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_JUMP_2, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_JUMP, pos);
     case 3:
         plStatus |= PL_STATUS_ATTACK;
         if (plStatusOld & PL_STATUS_JUMP_D)
@@ -639,10 +635,10 @@ void cPl08::r1_hAttackJump()
     case 4:
         rno2++;
         if (bareHand)
-            no = MOT_BARE_H_ATTACK_JUMP_LAND;
+            motionNo = MOT_BARE_H_ATTACK_JUMP_LAND;
         else
-            no = PL_MOT_H_ATTACK_JUMP_LAND;
-        motion.setMotion(motionPtr, no, NULL, 0, sequencePtr, no, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
+            motionNo = PL_MOT_H_ATTACK_JUMP_LAND;
+        motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
         timer = 0;
         if (!bareHand) {
@@ -657,7 +653,7 @@ void cPl08::r1_hAttackJump()
             else
                 effect_sys.emi_set(EFF_BARE_GROUND_HIT, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         }
-        plSeReq3D(PL_SE_BANK_PL, 4, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_LAND, pos);
         copyVec(airMove, unitVec);
     case 5: {
         plStatus |= PL_STATUS_H_ATK_LAND | PL_STATUS_ATTACK;
@@ -1019,14 +1015,14 @@ void cPl08::r1_Attack_ryuha5()
         if (frameCnt % 6 == 0) {
             TOBI_ATTACK_DATA data;
             MTX mat;
-            VEC move = {0.0f, 0.0f, 0.0f, 1.0f};
+            VEC ofs = {0.0f, 0.0f, 0.0f, 1.0f};
             VEC target;
 
-            move[2] = (int)GameRnd() % 300 + 20;
+            ofs[2] = (int)GameRnd() % 300 + 20;
             f32 dir = ang[1];
             dir = Adjust_theta(dir + ((int)(GameRnd() % 60) - 30) * (PI / 180.0f));
             sceVu0RotMatrixY(mat, unitMat, dir);
-            sceVu0ApplyMatrix(target, mat[0], move);
+            sceVu0ApplyMatrix(target, mat[0], ofs);
             target[0] = pos[0] + target[0];
             target[1] = pos[1] + target[1];
             target[2] = pos[2] + target[2];
@@ -1098,7 +1094,7 @@ void cPl08::r1_spCombo()
         plWep[0]->subKind = 0;
         switch (rno2) {
         case 0:
-            motion.setMotion(motionPtr, MOT_SP_COMBO, NULL, 0, sequencePtr, MOT_SP_COMBO, 0.0f, 10.0f,
+            motion.setMotion(motionPtr, PL_MOT_SP_COMBO, NULL, 0, sequencePtr, PL_MOT_SP_COMBO, 0.0f, 10.0f,
                              _Motion::FLAG_ROOT_MOVE);
             plPadInputClear();
             attackStep = 1;

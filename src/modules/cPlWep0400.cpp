@@ -127,7 +127,7 @@ void cPlWep0400::plWepCk()
         setAttackTbl(this, 0, 0, 20.0f * 0.01f, 0.0f, 0.0f, 0.0f);
     if (parentPl->motion.motion[MOTION_HALF_0].motionNo == PL_MOT_UMA_L_ATTACK)
         setAttackTbl(this, 0, 0, 10.0f, 0.0f, 0.0f, 15.0f);
-    if (parentPl->motion.motion[MOTION_HALF_0].motionNo == cPl04::MOT_L_ATTACK_JUMP)
+    if (parentPl->motion.motion[MOTION_HALF_0].motionNo == PL_MOT_L_ATTACK_JUMP)
         setAttackTbl(this, 0, 0, 20.0f * 0.01f, 0.0f, 0.0f, 0.0f);
     if (parentPl->motion.motion[MOTION_HALF_0].motionNo == PL_MOT_H_ATTACK_JUMP_LOOP) {
         attackPlPartsNo[0] = PL_PARTS_FOOT_R;

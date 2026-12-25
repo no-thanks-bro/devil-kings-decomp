@@ -22,9 +22,9 @@ enum
 /* The officers with an event of their own */
 enum
 {
-    EM_GATE1 = 82,
-    EM_GATE2 = 201,
-    EM_GATE4 = 217,
+    EM_GATE_1 = 82,
+    EM_GATE_2 = 201,
+    EM_GATE_4 = 217,
     EM_IMAGAWA = 254
 };
 
@@ -68,32 +68,32 @@ u32 r00c::m_buzzVoiceTbl[] = { 161, 162, 163, 0xffffffff };
 
 void cEv00C_OPEN_GATE1::Event_End()
 {
-    pScrSetWork->mdl[r00c::MDL_GATE1_OPEN]->Forced_Hide_Off();
-    pScrSetWork->mdl[r00c::MDL_GATE1]->Forced_Hide_On();
+    pScrSetWork->mdl[r00c::MDL_GATE_1_OPEN]->Forced_Hide_Off();
+    pScrSetWork->mdl[r00c::MDL_GATE_1]->Forced_Hide_On();
     Scenario->call_GateOpMsg(0);
 }
 
 void cEv00C_OPEN_GATE1::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(r00c::MDL_GATE1_WALL, 0, true);
+    pEmGroupInfo->Set_MaviWall(r00c::MDL_GATE_1_WALL, 0, true);
 }
 
 void cEv00C_OPEN_GATE2::Event_End()
 {
-    pScrSetWork->mdl[r00c::MDL_GATE2_OPEN]->Forced_Hide_Off();
-    pScrSetWork->mdl[r00c::MDL_GATE2]->Forced_Hide_On();
+    pScrSetWork->mdl[r00c::MDL_GATE_2_OPEN]->Forced_Hide_Off();
+    pScrSetWork->mdl[r00c::MDL_GATE_2]->Forced_Hide_On();
     Scenario->call_GateOpMsg(1);
 }
 
 void cEv00C_OPEN_GATE2::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(r00c::MDL_GATE2_WALL, 0, true);
+    pEmGroupInfo->Set_MaviWall(r00c::MDL_GATE_2_WALL, 0, true);
 }
 
 void cEv00C_OPEN_GATE4::Event_End()
 {
-    pScrSetWork->mdl[r00c::MDL_GATE4_OPEN]->Forced_Hide_Off();
-    pScrSetWork->mdl[r00c::MDL_GATE4]->Forced_Hide_On();
+    pScrSetWork->mdl[r00c::MDL_GATE_4_OPEN]->Forced_Hide_Off();
+    pScrSetWork->mdl[r00c::MDL_GATE_4]->Forced_Hide_On();
     Scenario->call_GateOpMsg(3);
     Flg_on(Sys.roomFlag, r00c::FLAG_GATE4);
     Scenario->Cancel_TimeEvent(r00c::FLAG_PANIC_START);
@@ -102,7 +102,7 @@ void cEv00C_OPEN_GATE4::Event_End()
 
 void cEv00C_OPEN_GATE4::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(r00c::MDL_GATE4_WALL, 0, true);
+    pEmGroupInfo->Set_MaviWall(r00c::MDL_GATE_4_WALL, 0, true);
 }
 
 void cEv00C_IMAGAWA_APPEAR::Event_Init()
@@ -155,23 +155,23 @@ void r00c::r_Initialize()
     set_Evt_Spflag(FLAG_IMAGAWA_DIE, cREvt::SPFLAG_LAST_EVENT, 1);
 
     CHRCHCKSETONLY deadOrAlive[4] = {
-        { EM_GATE1, FLAG_OPEN_GATE1, CHR_CHECK_ON | CHR_CHECK_KEY },
-        { EM_GATE2, FLAG_OPEN_GATE2, CHR_CHECK_ON | CHR_CHECK_KEY },
-        { EM_GATE4, FLAG_OPEN_GATE4, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_GATE_1, FLAG_OPEN_GATE1, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_GATE_2, FLAG_OPEN_GATE2, CHR_CHECK_ON | CHR_CHECK_KEY },
+        { EM_GATE_4, FLAG_OPEN_GATE4, CHR_CHECK_ON | CHR_CHECK_KEY },
         { EM_IMAGAWA, FLAG_IMAGAWA_DIE, CHR_CHECK_ON }
     };
     set_Dead_or_Alive(4, deadOrAlive);
 
     u8 hideMdl[] = {
-        MDL_GATE1_OPEN, MDL_GATE1_WALL, MDL_GATE2_OPEN, MDL_GATE2_WALL, MDL_GATE4_OPEN, MDL_GATE4_WALL, 0xff
+        MDL_GATE_1_OPEN, MDL_GATE_1_WALL, MDL_GATE_2_OPEN, MDL_GATE_2_WALL, MDL_GATE_4_OPEN, MDL_GATE_4_WALL, 0xff
     };
     for (u8 i = 0; hideMdl[i] != 0xff; i++) {
         cScrSetMdl *mdl = pScrSetWork->mdl[hideMdl[i]];
         mdl->Forced_Hide_On();
     }
-    pEmGroupInfo->Set_MaviWall(MDL_GATE1_WALL, 1, false);
-    pEmGroupInfo->Set_MaviWall(MDL_GATE2_WALL, 1, false);
-    pEmGroupInfo->Set_MaviWall(MDL_GATE4_WALL, 1, false);
+    pEmGroupInfo->Set_MaviWall(MDL_GATE_1_WALL, 1, false);
+    pEmGroupInfo->Set_MaviWall(MDL_GATE_2_WALL, 1, false);
+    pEmGroupInfo->Set_MaviWall(MDL_GATE_4_WALL, 1, false);
 
     CHRCHCKSETONLY charaRange[1] = { { EM_IMAGAWA, FLAG_IMAGAWA_APPEAR, CHR_CHECK_ON } };
     set_Chara_range(1, charaRange);
@@ -397,7 +397,7 @@ void r00c::thunderMoveSE()
         u8 no = (u8)(GameRand_set_sp0_1() * 3.0f);
         VEC offset = { 0.0f, 0.0f, 0.0f, 0.0f };
         offset[2] = GameRand_set_sp0_1() * 20.0f + 20.0f;
-        rotVector(offset, offset, GameRand_set_sp1_1() * 3.1415927f);
+        rotVector(offset, offset, GameRand_set_sp1_1() * PI);
         sceVu0AddVector(thunderPos, pPl->getWMat2()[3], offset);
         /* the second sound: one of the other two */
         u8 no2 = (u8)(GameRand_set_sp0_1() * 2.0f);

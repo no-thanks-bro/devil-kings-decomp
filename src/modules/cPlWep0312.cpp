@@ -15,7 +15,6 @@ enum
 /* The motions of the player that it has too */
 enum
 {
-    MOT_SP_COMBO = 110,
     MOT_RYUHA1 = 150
 };
 
@@ -100,7 +99,7 @@ void cPlWep0312::attackPosScale(u32, VEC &, ATK_CK_WORK &)
    strike. */
 void cPlWep0312::plWepCk()
 {
-    u8 motNo = 0;
+    u8 motionNo = 0;
     u32 seq = parentPl->motion.motion[MOTION_HALF_0].seqFlag;
 
     if (parentPl->get_nowAttackType() == cPl::CPL_ATK_TYPE_RYUHA1
@@ -110,11 +109,11 @@ void cPlWep0312::plWepCk()
         attackNum = 1;
     u32 plMotNo = parentPl->motion.motion[MOTION_HALF_0].motionNo;
     if (plMotNo == MOT_RYUHA1)
-        motNo = MOT_RYUHA1;
-    if (plMotNo == MOT_SP_COMBO)
-        motNo = MOT_SP_COMBO;
+        motionNo = MOT_RYUHA1;
+    if (plMotNo == PL_MOT_SP_COMBO)
+        motionNo = PL_MOT_SP_COMBO;
     if (seqCallfreeChk(seq, PL_SEQ_EFF))
-        motion.setMotion(motionPtr, motNo, NULL, 0, NULL, 0, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
+        motion.setMotion(motionPtr, motionNo, NULL, 0, NULL, 0, 0.0f, 0.0f, _Motion::FLAG_ROOT_MOVE);
 }
 
 /* In the style 4 the first part strikes, else the parts from 2 on; attackPartsNo is not used. */

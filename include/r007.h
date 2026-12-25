@@ -197,16 +197,16 @@ public:
             return 1;
         return 0;
     }
-    /* Turns v around the upright axis. */
+    /* Turns v around the upright axis. An angle of half a turn or more loses half a turn, not a whole one. */
     void rotVector(f32 *out, f32 *v, f32 angle)
     {
         MTX rot;
 
         sceVu0UnitMatrix(rot);
-        while (angle >= 3.1415927f)
-            angle -= 3.1415927f;
-        while (angle <= -3.1415927f)
-            angle += 3.1415927f;
+        while (angle >= PI)
+            angle -= PI;
+        while (angle <= -PI)
+            angle += PI;
         sceVu0RotMatrixY(rot, rot, angle);
         sceVu0ApplyMatrix(out, rot[0], v);
     }

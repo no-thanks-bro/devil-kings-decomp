@@ -120,16 +120,16 @@ void cPlWep1500::r0_move0()
         Hide();
     switch (rno1) {
     case 0: {
-        int motNo;
+        int motionNo;
         if (parentPl->rno1 == PL_RNO1_EVENT && parentPl->plEventFileCode != EVENT_7D0)
-            motNo = wepNo != 0;
+            motionNo = wepNo != 0;
         else if (parentPl->get_nowAttackType() == cPl::CPL_ATK_TYPE_RYUHA3)
-            motNo = wepNo != 0;
+            motionNo = wepNo != 0;
         else if (wepNo != 0)
-            motNo = parentPl->motion.motion[MOTION_HALF_0].motionNo;
+            motionNo = parentPl->motion.motion[MOTION_HALF_0].motionNo;
         else
-            motNo = getSetMotNo();
-        motion.setMotion(motionPtr, motNo, NULL, 0, sequencePtr, motNo, 0.0f, 0.0f,
+            motionNo = getSetMotNo();
+        motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 0.0f,
                          parentPl->motion.motion[MOTION_HALF_0].flag);
         rno1 = 1;
     }
@@ -144,7 +144,7 @@ void cPlWep1500::r0_move0()
 /* A piece of armor: it hurts who touches it. */
 void cPlWep1500::r0_move1()
 {
-    int motNo;
+    int motionNo;
 
     if (parentPl->rno1 == PL_RNO1_EVENT) {
         Hide();
@@ -163,8 +163,8 @@ void cPlWep1500::r0_move1()
     }
     case R1_ARMOR_START_INIT:
         rno1++;
-        motNo = MOT_ARMOR_START + armorNo * 2;
-        motion.setMotion(motionPtr, motNo, NULL, 0, sequencePtr, motNo,
+        motionNo = MOT_ARMOR_START + armorNo * 2;
+        motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo,
                          parentPl->motion.motion[MOTION_HALF_0].frame, 0.0f, _Motion::FLAG_ROOT_MOVE);
     case R1_ARMOR_START:
         Show();
@@ -179,8 +179,8 @@ void cPlWep1500::r0_move1()
         break;
     case R1_ARMOR_LOOP_INIT:
         rno1++;
-        motNo = MOT_ARMOR_LOOP + armorNo * 2;
-        motion.setMotion(motionPtr, motNo, NULL, 0, sequencePtr, motNo, 0.0f, 0.0f,
+        motionNo = MOT_ARMOR_LOOP + armorNo * 2;
+        motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
     case R1_ARMOR_LOOP: {
         Show();
@@ -202,15 +202,15 @@ void cPlWep1500::r0_move1()
 /* The first two motions of the right one have changed places. */
 int cPlWep1500::getSetMotNo()
 {
-    int motNo = parentPl->motion.motion[MOTION_HALF_0].motionNo;
+    int motionNo = parentPl->motion.motion[MOTION_HALF_0].motionNo;
 
-    switch (motNo) {
+    switch (motionNo) {
     case 0:
         return 1;
     case 1:
         return 0;
     }
-    return motNo;
+    return motionNo;
 }
 
 /* The time of the armor is over, or the player is beaten: this piece goes away. */

@@ -10,12 +10,6 @@ enum
     EFF_ZANZOU = 0x2F0
 };
 
-/* The motions of the player in which the weapon strikes in its own way */
-enum
-{
-    MOT_L_ATTACK_JUMP = 73
-};
-
 cPlWep1400::cPlWep1400()
 {
 }
@@ -122,7 +116,7 @@ void cPlWep1400::plWepCk()
     if (attackPosScaleType == cPl::ATTACK_POS_SCALE_TYPE_L) {
         setAttackTbl(this, 0, 0, 10.0f, 0.0f, 8.0f, 10.0f);
     }
-    if (parentPl->motion.motion[MOTION_HALF_0].motionNo == MOT_L_ATTACK_JUMP) {
+    if (parentPl->motion.motion[MOTION_HALF_0].motionNo == PL_MOT_L_ATTACK_JUMP) {
         setAttackTbl(this, 0, 0, 10.0f, 0.0f, 5.0f, 10.0f);
     }
     if (parentPl->motion.motion[MOTION_HALF_0].motionNo == PL_MOT_H_ATTACK_JUMP_LOOP) {

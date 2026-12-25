@@ -61,31 +61,31 @@ void cPlWep0311::attackPosScale(u32, VEC &, ATK_CK_WORK &)
 /* Its motion follows that of the player when the sequence asks for it. */
 void cPlWep0311::plWepCk()
 {
-    u8 motNo = 0;
+    u8 motionNo = 0;
     u32 seq = parentPl->motion.motion[MOTION_HALF_0].seqFlag;
 
     if (parentPl->rno1 != PL_RNO1_EVENT) {
         if (seqCallfreeChk(seq, PL_SEQ_EFF)) {
             u32 plMotNo = parentPl->motion.motion[MOTION_HALF_0].motionNo;
             if (plMotNo == PL_MOT_KAIHI_M)
-                motNo = PL_MOT_KAIHI_M;
+                motionNo = PL_MOT_KAIHI_M;
             if (plMotNo == PL_MOT_KAIHI_B)
-                motNo = PL_MOT_KAIHI_B;
+                motionNo = PL_MOT_KAIHI_B;
             if (plMotNo == PL_MOT_KAIHI_R)
-                motNo = PL_MOT_KAIHI_R;
+                motionNo = PL_MOT_KAIHI_R;
             if (plMotNo == PL_MOT_KAIHI_L)
-                motNo = PL_MOT_KAIHI_L;
+                motionNo = PL_MOT_KAIHI_L;
             if (plMotNo == PL_MOT_GUARDING)
-                motNo = PL_MOT_GUARDING;
+                motionNo = PL_MOT_GUARDING;
             if (plMotNo == 9)
-                motNo = 9;
+                motionNo = 9;
             if (plMotNo == PL_MOT_GUARD_HAJIKI)
-                motNo = PL_MOT_GUARD_HAJIKI;
-            motion.setMotion(motionPtr, motNo, NULL, 0, NULL, 0, 0.0f, 20.0f, _Motion::FLAG_ROOT_MOVE);
+                motionNo = PL_MOT_GUARD_HAJIKI;
+            motion.setMotion(motionPtr, motionNo, NULL, 0, NULL, 0, 0.0f, 20.0f, _Motion::FLAG_ROOT_MOVE);
         }
         if (subKind == 0) {
             subKind = 1;
-            motion.setMotion(motionPtr, motNo, NULL, 0, NULL, 0, 0.0f, 20.0f, _Motion::FLAG_ROOT_MOVE);
+            motion.setMotion(motionPtr, motionNo, NULL, 0, NULL, 0, 0.0f, 20.0f, _Motion::FLAG_ROOT_MOVE);
         }
         if (parentPl->motion.motion[MOTION_HALF_0].motionNo == PL_MOT_KAIHI_M)
             wepFlag |= WEP_FLAG_CLOTH_RESET;

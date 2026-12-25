@@ -45,7 +45,7 @@ public:
     /* What the player did a moment ago: a double does it now. */
     struct MOT_DATA
     {
-        int motNo; /* 0x0 */
+        int motionNo; /* 0x0 */
         int flag;  /* 0x4: _Motion::FLAG_... */
         s8 timer;  /* 0x8: frames until it begins, 0 = nothing here */
         u8 field_0x09; /* 0x09: only set to 0 */

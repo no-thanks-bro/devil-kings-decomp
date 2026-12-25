@@ -37,11 +37,11 @@ public:
     virtual int cPl09_Keyck_ryuha3_0();
     void setShadowDisp(u8 on);
     void eff_track_ck();
-    void chain_eff_set(u32 motNo, u8 side);
+    void chain_eff_set(u32 motionNo, u8 side);
     void chain_eff_del();
     virtual int plRyuhaOkCk(u8 no);
 
-    enum /* ckPlFlagBits */
+    enum /* cPl::ckPlFlagBits */
     {
         CK_RYUHA5 = 0x1, /* the style 5 lasts: its doubles are there */
         CK_RYUHA4 = 0x2, /* the whirlwind of the style 4 is there */

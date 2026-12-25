@@ -15,8 +15,6 @@
 /* The motions of this player (the common ones: PL_MOT) */
 enum
 {
-    MOT_L_ATTACK_JUMP = 73,
-    MOT_SP_COMBO = 110,
     MOT_SP_COMBO_LOOP = 111,
     MOT_SP_COMBO_END = 112,
     MOT_CHARGE = 130,
@@ -265,45 +263,45 @@ void cPl07::seqFreeChk(u32)
     }
 }
 
-/* The effect of the weapons 2 and 4. bit: CK_WEP_EFF, or CK_WEP_EFF_EVENT in a scene. */
-void cPl07::AttrWepEffSet(u32 bit)
+/* The effect of the weapons 2 and 4. flag: CK_WEP_EFF, or CK_WEP_EFF_EVENT in a scene. */
+void cPl07::AttrWepEffSet(u32 flag)
 {
     u8 group;
     cEFF_SYSTEM::EFF_KIND kind;
-    int isSet;
+    int on;
     u32 no;
 
-    if (bit & CK_WEP_EFF_EVENT) {
+    if (flag & CK_WEP_EFF_EVENT) {
         group = 1;
         kind = cEFF_SYSTEM::EFF_KIND_EVENT;
     } else {
         group = 0;
         kind = cEFF_SYSTEM::EFF_KIND_0;
     }
-    isSet = 0;
+    on = 0;
     switch (wepKind) {
     case 2:
         no = EFF_WEP2;
-        isSet = 1;
+        on = 1;
         break;
     case 4:
         no = EFF_WEP4;
-        isSet = 1;
+        on = 1;
         break;
     }
-    if (isSet) {
+    if (on) {
         effect_sys.emi_set(no, NULL, NULL, plWep[0]->getPartsPtr(0)->worldMat, plWep[0], EFF_CORE_PRIORITY, kind, 0, group);
-        ckPlFlagBits |= bit;
+        ckPlFlagBits |= flag;
     }
 }
 
-void cPl07::AttrWepEffDel(u32 bit)
+void cPl07::AttrWepEffDel(u32 flag)
 {
     u32 no;
     u32 kind;
 
-    ckPlFlagBits &= ~bit;
-    if (bit & CK_WEP_EFF_EVENT)
+    ckPlFlagBits &= ~flag;
+    if (flag & CK_WEP_EFF_EVENT)
         kind = cEFF_SYSTEM::EFF_KIND_EVENT;
     else
         kind = cEFF_SYSTEM::EFF_KIND_0;
@@ -598,12 +596,12 @@ void cPl07::r1_l2AttackBack()
     pl_to_normal();
 }
 
-/* A blow in the air; begun on the way down it lifts him a little. */
+/* A blow in the air; begun on the way down it lifts it a little. */
 void cPl07::r1_lAttackJump()
 {
     switch (rno2) {
     case 0:
-        motion.setMotion(motionPtr, MOT_L_ATTACK_JUMP, NULL, 0, sequencePtr, MOT_L_ATTACK_JUMP, 0.0f, 0.0f, 0);
+        motion.setMotion(motionPtr, PL_MOT_L_ATTACK_JUMP, NULL, 0, sequencePtr, PL_MOT_L_ATTACK_JUMP, 0.0f, 0.0f, 0);
         resetWepMove();
         plPadInputClear();
         setAttackType(CPL_ATK_TYPE_JUMP_L);
@@ -614,7 +612,7 @@ void cPl07::r1_lAttackJump()
             speedY = jumpSpeed * 0.5f;
             plStatus |= PL_STATUS_JUMP_U;
         }
-        plSeReq3D(PL_SE_BANK_PL, 44, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_L_ATTACK_JUMP, pos);
     case 1:
         plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
@@ -668,8 +666,8 @@ void cPl07::r1_hAttackJump()
         timer = 0;
         gravity = gravityDef * 3.0f;
         speedY = -(gravityDef * 10.0f);
-        plSeReq3D(PL_SE_BANK_PL, 45, pos);
-        plSeReq3D(PL_SE_BANK_PL, 2, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_JUMP_2, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_JUMP, pos);
     case 3:
         plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer)
@@ -693,7 +691,7 @@ void cPl07::r1_hAttackJump()
             effect_sys.emi_set(EFF_GROUND_HIT_WATER, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         else
             effect_sys.emi_set(EFF_GROUND_HIT, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        plSeReq3D(PL_SE_BANK_PL, 4, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_LAND, pos);
         copyVec(airMove, unitVec);
     case 5: {
         plStatus |= PL_STATUS_H_ATK_LAND | PL_STATUS_ATTACK;
@@ -1311,7 +1309,7 @@ void cPl07::r1_spCombo()
         attackStep = 1;
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
         resetWepMove();
-        motion.setMotion(motionPtr, MOT_SP_COMBO, NULL, 0, sequencePtr, MOT_SP_COMBO, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
+        motion.setMotion(motionPtr, PL_MOT_SP_COMBO, NULL, 0, sequencePtr, PL_MOT_SP_COMBO, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
         tobiNo = TobiCtrl.Tobi_Standby(EM_ID_TAMA_ARROWRAIN, this, PL_PARTS_HAND_R);
         if (tobiNo >= 0)
             TobiCtrl.Tobi_Control(tobiNo, getPartsPtr(PL_PARTS_HAND_R)->worldMat[0]);

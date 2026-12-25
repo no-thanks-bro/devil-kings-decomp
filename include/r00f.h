@@ -104,10 +104,10 @@ public:
         MTX rot;
 
         sceVu0UnitMatrix(rot);
-        while (angle >= 3.1415927f)
-            angle -= 3.1415927f;
-        while (angle <= -3.1415927f)
-            angle += 3.1415927f;
+        while (angle >= PI)
+            angle -= PI;
+        while (angle <= -PI)
+            angle += PI;
         sceVu0RotMatrixY(rot, rot, angle);
         sceVu0ApplyMatrix(out, rot[0], v);
     }

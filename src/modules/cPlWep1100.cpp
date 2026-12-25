@@ -33,7 +33,7 @@ cPlWep1100::~cPlWep1100()
 
 void cPlWep1100::Initialize()
 {
-    int partsNo[2] = {8, 13};
+    int partsNo[2] = {PL_PARTS_HAND_R, PL_PARTS_HAND_L};
 
     commonInitialize();
     cParts::scale[0] = 1.0f;

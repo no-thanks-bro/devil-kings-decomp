@@ -303,7 +303,7 @@ void r007::SEMove()
             VEC pos = { 0.0f, 0.0f, 0.0f, 0.0f };
 
             pos[2] = GameRand_set_sp0_1() * 50.0f + 50.0f;
-            rotVector(pos, pos, GameRand_set_sp1_1() * 3.1415927f);
+            rotVector(pos, pos, GameRand_set_sp1_1() * PI);
             sceVu0AddVector(pos, pPl->getWMat2()[3], pos);
             SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), seNo + SE_SHELL, pos, 0, 0, 0, 0);
             seNo ^= 1;
@@ -451,11 +451,11 @@ void r007::fire_mekura(FIRE_CTRL_W *w)
                     copyVec(dir, CamWork.get_dir());
                     if (dir[0] != 0.0f || dir[2] != 0.0f) {
                         f32 angle = atan2f(dir[0], dir[2]);
-                        angle += GameRand_set_sp1_1() * 1.5707964f;
-                        if (angle >= 3.1415927f)
-                            angle -= 3.1415927f;
-                        else if (angle <= -3.1415927f)
-                            angle += 3.1415927f;
+                        angle += GameRand_set_sp1_1() * (PI / 2.0f);
+                        if (angle >= PI)
+                            angle -= PI;
+                        else if (angle <= -PI)
+                            angle += PI;
                         rotVector(offset, offset, angle);
                     }
                     sceVu0AddVector(w->pos, offset, pPl->getWMat2()[3]);
@@ -498,7 +498,8 @@ void r007::set_Battery()
         battery[i].state = BATTERY_MDL_WAIT;
         battery[i].fire = 0;
         battery[i].field_0x02 = 0;
-        battery[i].mdl->motion.setMotion(battery[i].mdl->motionPtr, 0, NULL, 0, battery[i].mdl->sequencePtr, 0, 0.0f, 0.0f, 5);
+        battery[i].mdl->motion.setMotion(battery[i].mdl->motionPtr, 0, NULL, 0, battery[i].mdl->sequencePtr, 0, 0.0f, 0.0f, 
+                                       _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
     }
 }
 

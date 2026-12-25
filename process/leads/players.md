@@ -229,3 +229,10 @@ Forms that other players can use:
 - `keep_AttackTbl(n)` with less room than places used: 0312, 0400, 0600, 1400. The slips are noted there.
 - `cPlWep0310` to `0312` hang on the body (`PL_PARTS_BODY`), 0310 has a cloth, and in 0312 four parts one behind the other strike: that speaks for a cloak, not for the long weapon of `cPl03::WEP_NAGINATA` (a GUESS). A look at the model would prove it.
 - `cPlWep0607` is created nowhere. Without a name: motion 9 (0311), part 10 of cPl16, the kinds of `hitSe`.
+
+## One name for one thing in all players (`cPl.h`)
+
+- Motions `PL_MOT_L_ATTACK_2..8`, `PL_MOT_L_ATTACK_JUMP`, `PL_MOT_SP_COMBO`; effects `EFF_COM_LAND`, `_LAND_WATER`, `EFF_COM_SP_COMBO` (0x1F7), `EFF_COM_SP_COMBO_LOOP` (0x190); sounds `PL_SE_...` of the attacks in the air; `PL_CK_RYUHA0..4`.
+- Locals: `motionNo` for a motion that is chosen, `nowMotionNo` for the one that runs when both are there, `ofs` for a place seen from the player, `target` for where it lies; `flag` and `on` in `AttrWepEffSet`.
+- A slip in a comment: "a slip: ...". Numbers in brackets in a comment on an attack are values of `rno2` (said at `class cPl`); frames are called frames.
+- To do when cPl12, cPl13 and cEPl01 are free: the same names there; `CK_PLFLG_...` of cPl01 is `CK_...` in all others.

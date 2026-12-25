@@ -7,7 +7,7 @@
 class cPl10 : public cPl
 {
 public:
-    enum /* ckPlFlagBits */
+    enum /* cPl::ckPlFlagBits */
     {
         CK_RYUHA5 = 0x1,        /* the style 5 was used; only set */
         CK_WEP_EFF = 0x2,       /* the effect of the weapons */

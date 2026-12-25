@@ -194,17 +194,18 @@ private:
         f32 angle; /* 0x40 */
     };
 
-    void rotVector(f32 *out, f32 *in, f32 angle)
+    /* Turns v around the upright axis. An angle of half a turn or more loses half a turn, not a whole one. */
+    void rotVector(f32 *out, f32 *v, f32 angle)
     {
         MTX mat;
 
         sceVu0UnitMatrix(mat);
-        while (angle >= 3.1415927f)
-            angle -= 3.1415927f;
-        while (angle <= -3.1415927f)
-            angle += 3.1415927f;
+        while (angle >= PI)
+            angle -= PI;
+        while (angle <= -PI)
+            angle += PI;
         sceVu0RotMatrixY(mat, mat, angle);
-        sceVu0ApplyMatrix(out, mat[0], in);
+        sceVu0ApplyMatrix(out, mat[0], v);
     }
     int die_check(u32 no)
     {

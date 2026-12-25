@@ -14,13 +14,6 @@ enum
     EFF_WEP5 = 0x46B
 };
 
-/* The motions of the player in which the weapon strikes in its own way */
-enum
-{
-    MOT_L_ATTACK_JUMP = 73,
-    MOT_SP_COMBO = 110
-};
-
 enum
 {
     WEP_KIND_MOTION = 5 /* the one that has a motion of its own */
@@ -113,7 +106,7 @@ void cPlWep0000::plWepCk()
         setAttackTbl(this, 1, 0, 5.0f, 0.0f, 0.0f, 12.0f);
         setAttackTbl(this, 2, 0, 5.0f, 0.0f, 0.0f, 18.0f);
     }
-    if (parentPl->motion.motion[MOTION_HALF_0].motionNo == MOT_L_ATTACK_JUMP) {
+    if (parentPl->motion.motion[MOTION_HALF_0].motionNo == PL_MOT_L_ATTACK_JUMP) {
         setAttackTbl(this, 0, 0, 5.0f, 0.0f, 0.0f, 0.0f);
         setAttackTbl(this, 1, 0, 5.0f, 0.0f, 0.0f, 12.0f);
         setAttackTbl(this, 2, 0, 5.0f, 0.0f, 0.0f, 18.0f);
@@ -169,7 +162,7 @@ void cPlWep0000::attack()
     u32 i = 0;
     u32 j = 0;
 
-    if (parentPl->motion.motion[MOTION_HALF_0].motionNo != MOT_SP_COMBO) {
+    if (parentPl->motion.motion[MOTION_HALF_0].motionNo != PL_MOT_SP_COMBO) {
         if (!(wepFlag & WEP_FLAG_ATTACK))
             return;
         for (j = 0; j < attackNum; j++) {

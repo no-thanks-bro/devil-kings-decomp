@@ -82,7 +82,7 @@ void cEv006_TADAKATU_MOVE_0C::Event_End()
         group->pos[3] = 1.0f;
         group->pos[1] = GetPosY(group->pos, ATARI_GROUND) + 300.0f;
         copyVec(camera, CamWork.get_pos());
-        group->angle = Muki_plus_y(group->pos, camera, 0.0f, 3.1415927f);
+        group->angle = Muki_plus_y(group->pos, camera, 0.0f, PI);
         copyVec(group->info[0].em->pos, group->pos);
         group->info[0].em->ang[1] = group->angle;
         group->info[0].em->PartsInit();
@@ -111,7 +111,7 @@ void cEv006_TADAKATU_MOVE_0D::Event_End()
         group->pos[3] = 1.0f;
         group->pos[1] = GetPosY(group->pos, ATARI_GROUND) + 300.0f;
         copyVec(camera, CamWork.get_pos());
-        group->angle = Muki_plus_y(group->pos, camera, 0.0f, 3.1415927f);
+        group->angle = Muki_plus_y(group->pos, camera, 0.0f, PI);
         copyVec(group->info[0].em->pos, group->pos);
         group->info[0].em->ang[1] = group->angle;
         group->info[0].em->PartsInit();
@@ -172,7 +172,7 @@ cEv006_GT_OP_00::cEv006_GT_OP_00()
 void cEv006_GT_OP_00::Event_End()
 {
     pScrSetWork->mdl[r006::MDL_GATE_0]->Forced_Hide_On();
-    pScrSetWork->mdl[r006::MDL_GATE_OPEN_0]->Forced_Hide_Off();
+    pScrSetWork->mdl[r006::MDL_GATE_0_OPEN]->Forced_Hide_Off();
     pEmGroupInfo->unitDispSet(UNIT_VICTIM_0, 0);
     pEmGroupInfo->unitDispSet(UNIT_VICTIM_1, 0);
     VEC pos = { 5593.42f, 625.84f, 1269.73f, 1.0f };
@@ -216,7 +216,7 @@ cEv006_GT_OP_02::cEv006_GT_OP_02()
 void cEv006_GT_OP_02::Event_End()
 {
     pScrSetWork->mdl[r006::MDL_GATE_2]->Forced_Hide_On();
-    pScrSetWork->mdl[r006::MDL_GATE_OPEN_2]->Forced_Hide_Off();
+    pScrSetWork->mdl[r006::MDL_GATE_2_OPEN]->Forced_Hide_Off();
     pEmGroupInfo->unitDispSet(23, 1);
     pEmGroupInfo->unitDispSet(24, 1);
     pEmGroupInfo->unitDispSet(5, 1);
@@ -246,7 +246,7 @@ cEv006_GT_OP_03::cEv006_GT_OP_03()
 void cEv006_GT_OP_03::Event_End()
 {
     pScrSetWork->mdl[r006::MDL_GATE_3]->Forced_Hide_On();
-    pScrSetWork->mdl[r006::MDL_GATE_OPEN_3]->Forced_Hide_Off();
+    pScrSetWork->mdl[r006::MDL_GATE_3_OPEN]->Forced_Hide_Off();
     pEmGroupInfo->unitDispSet(23, 1);
     pEmGroupInfo->unitDispSet(24, 1);
     pEmGroupInfo->unitDispSet(5, 1);
@@ -276,7 +276,7 @@ cEv006_GT_OP_04::cEv006_GT_OP_04()
 void cEv006_GT_OP_04::Event_End()
 {
     pScrSetWork->mdl[r006::MDL_GATE_4]->Forced_Hide_On();
-    pScrSetWork->mdl[r006::MDL_GATE_OPEN_4]->Forced_Hide_Off();
+    pScrSetWork->mdl[r006::MDL_GATE_4_OPEN]->Forced_Hide_Off();
     Scenario->call_GateOpMsg(4);
     pEmGroupInfo->unitDispSet(UNIT_IEYASU, 1);
     pEmGroupInfo->Event_RootCancel_Unit(UNIT_TADAKATU);
@@ -421,7 +421,7 @@ void r006::r_Move()
             Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_RAGE + GameRnd() % 5, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
         if (talkWait > 0)
             talkWait--;
-        if (!Game.get_pRoom()->get_pCockpit()->isMsgStacked(0xffff) && talkWait == 0 && talkCount < 2) {
+        if (!Game.get_pRoom()->get_pCockpit()->isMsgStacked(cCockpit::MSG_NONE) && talkWait == 0 && talkCount < 2) {
             switch (talkNo) {
             case 0:
                 Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_TALK_0, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
@@ -529,16 +529,16 @@ void r006::r_Move()
 void r006::door_init()
 {
     pScrSetWork->mdl[MDL_GATE_0]->Forced_Hide_On();
-    pScrSetWork->mdl[MDL_GATE_OPEN_0]->Forced_Hide_On();
+    pScrSetWork->mdl[MDL_GATE_0_OPEN]->Forced_Hide_On();
     pEmGroupInfo->Set_MaviWall(WALL_GATE_0, 1, false);
     pScrSetWork->mdl[MDL_GATE_2]->Forced_Hide_On();
-    pScrSetWork->mdl[MDL_GATE_OPEN_2]->Forced_Hide_On();
+    pScrSetWork->mdl[MDL_GATE_2_OPEN]->Forced_Hide_On();
     pEmGroupInfo->Set_MaviWall(WALL_GATE_2, 1, false);
     pScrSetWork->mdl[MDL_GATE_3]->Forced_Hide_On();
-    pScrSetWork->mdl[MDL_GATE_OPEN_3]->Forced_Hide_On();
+    pScrSetWork->mdl[MDL_GATE_3_OPEN]->Forced_Hide_On();
     pEmGroupInfo->Set_MaviWall(WALL_GATE_3, 1, false);
     pScrSetWork->mdl[MDL_GATE_4]->Forced_Hide_On();
-    pScrSetWork->mdl[MDL_GATE_OPEN_4]->Forced_Hide_On();
+    pScrSetWork->mdl[MDL_GATE_4_OPEN]->Forced_Hide_On();
     pEmGroupInfo->Set_MaviWall(WALL_GATE_4, 1, false);
 }
 

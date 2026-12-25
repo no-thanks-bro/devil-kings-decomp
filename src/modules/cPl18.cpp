@@ -9,20 +9,6 @@
 #include "caplib.h"
 #include "global.h"
 
-/* The motions of this player (the common ones: PL_MOT) */
-enum
-{
-    MOT_L_ATTACK_1 = 35,
-    MOT_L_ATTACK_2 = 37,
-    MOT_L_ATTACK_3 = 39,
-    MOT_L_ATTACK_4 = 41,
-    MOT_L_ATTACK_5 = 43,
-    MOT_L_ATTACK_6 = 45,
-    MOT_L_ATTACK_7 = 47,
-    MOT_L_ATTACK_8 = 49,
-    MOT_L_ATTACK_JUMP = 73
-};
-
 /* The effects */
 enum
 {
@@ -159,7 +145,7 @@ void cPl18::r1_lAttack()
             }
             u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
             motionNo = motion.motion[MOTION_HALF_0].motionNo;
-            if (motionNo == MOT_L_ATTACK_3 && motFramePassCheck(25.0f))
+            if (motionNo == PL_MOT_L_ATTACK_3 && motFramePassCheck(25.0f))
                 effect_sys.emi_set(EFF_L_ATTACK_3, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
             checkPadChangeAction(&seq);
             if (seqIsMotCancelableByAtk(seq) || seqIsMotCancelableByAtk(seq))
@@ -199,7 +185,7 @@ void cPl18::r1_lAttackJump()
     plStatus |= PL_STATUS_ATTACK;
     switch (rno2) {
     case 0:
-        motion.setMotion(motionPtr, MOT_L_ATTACK_JUMP, NULL, 0, sequencePtr, MOT_L_ATTACK_JUMP, 0.0f, 0.0f, 0);
+        motion.setMotion(motionPtr, PL_MOT_L_ATTACK_JUMP, NULL, 0, sequencePtr, PL_MOT_L_ATTACK_JUMP, 0.0f, 0.0f, 0);
         resetWepMove();
         plPadInputClear();
         setAttackType(CPL_ATK_TYPE_JUMP_L);
@@ -210,7 +196,7 @@ void cPl18::r1_lAttackJump()
             speedY = jumpSpeed * 0.5f;
             plStatus |= PL_STATUS_JUMP_U;
         }
-        plSeReq3D(PL_SE_BANK_PL, 44, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_L_ATTACK_JUMP, pos);
     case 1:
         plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
@@ -267,8 +253,8 @@ void cPl18::r1_hAttackJump()
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LOOP, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP);
-        plSeReq3D(PL_SE_BANK_PL, 45, pos);
-        plSeReq3D(PL_SE_BANK_PL, 2, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_JUMP_2, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_JUMP, pos);
     case 3:
         plStatus |= PL_STATUS_ATTACK;
         if (plStatusOld & PL_STATUS_JUMP_D)
@@ -286,7 +272,7 @@ void cPl18::r1_hAttackJump()
                          _Motion::FLAG_ROOT_MOVE);
         plPadInputClear();
         timer = 0;
-        plSeReq3D(PL_SE_BANK_PL, 4, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_LAND, pos);
         if (floorFlag & FLOOR_WATER)
             effect_sys.emi_set(EFF_LAND_WATER, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         else
@@ -341,21 +327,21 @@ void cPl18::r1_Attack_ryuha0()
                     pl_to_normal();
             }
             motionNo = motion.motion[MOTION_HALF_0].motionNo;
-            if (motionNo == MOT_L_ATTACK_1 && motFramePassCheck(16.0f))
+            if (motionNo == PL_MOT_L_ATTACK && motFramePassCheck(16.0f))
                 effect_sys.emi_set(EFF_RYUHA0_HIT_1, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-            if (motionNo == MOT_L_ATTACK_2 && motFramePassCheck(16.0f))
+            if (motionNo == PL_MOT_L_ATTACK_2 && motFramePassCheck(16.0f))
                 effect_sys.emi_set(EFF_RYUHA0_HIT_2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-            if (motionNo == MOT_L_ATTACK_3 && motFramePassCheck(20.0f))
+            if (motionNo == PL_MOT_L_ATTACK_3 && motFramePassCheck(20.0f))
                 effect_sys.emi_set(EFF_RYUHA0_HIT_1, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-            if (motionNo == MOT_L_ATTACK_4 && motFramePassCheck(23.0f))
+            if (motionNo == PL_MOT_L_ATTACK_4 && motFramePassCheck(23.0f))
                 effect_sys.emi_set(EFF_RYUHA0_HIT_2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-            if (motionNo == MOT_L_ATTACK_5 && motFramePassCheck(12.0f))
+            if (motionNo == PL_MOT_L_ATTACK_5 && motFramePassCheck(12.0f))
                 effect_sys.emi_set(EFF_RYUHA0_HIT_5, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-            if (motionNo == MOT_L_ATTACK_6 && motFramePassCheck(18.0f))
+            if (motionNo == PL_MOT_L_ATTACK_6 && motFramePassCheck(18.0f))
                 effect_sys.emi_set(EFF_RYUHA0_HIT_2, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-            if (motionNo == MOT_L_ATTACK_7 && motFramePassCheck(22.0f))
+            if (motionNo == PL_MOT_L_ATTACK_7 && motFramePassCheck(22.0f))
                 effect_sys.emi_set(EFF_RYUHA0_HIT_7, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-            if (motionNo == MOT_L_ATTACK_8) {
+            if (motionNo == PL_MOT_L_ATTACK_8) {
                 if (motFramePassCheck(50.0f))
                     effect_sys.emi_set(EFF_RYUHA0_HIT_8, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
                 if (motFramePassCheck(200.0f))
@@ -371,7 +357,7 @@ void cPl18::r1_Attack_ryuha0()
             timer++;
             if (seFrame >= 0.0f && motFramePassCheck(seFrame))
                 plSeReq3D(PL_SE_BANK_PLCOM, 184, pos);
-            if (motionNo == MOT_L_ATTACK_2 && motFramePassCheck(2.0f))
+            if (motionNo == PL_MOT_L_ATTACK_2 && motFramePassCheck(2.0f))
                 plSeReq3D(PL_SE_BANK_PL, 66, pos);
         }
         break;

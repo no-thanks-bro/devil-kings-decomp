@@ -80,7 +80,7 @@ void cPlWep0310::attackPosScale(u32, VEC &, ATK_CK_WORK &)
 /* Its motion follows that of the player when the sequence asks for it. */
 void cPlWep0310::plWepCk()
 {
-    u8 motNo = 0;
+    u8 motionNo = 0;
     u32 seq = parentPl->motion.motion[MOTION_HALF_0].seqFlag;
 
     if (parentPl->rno1 != PL_RNO1_EVENT) {
@@ -89,21 +89,21 @@ void cPlWep0310::plWepCk()
             u32 plMotNo = parentPl->motion.motion[MOTION_HALF_0].motionNo;
             if (plMotNo != PL_MOT_WAIT) {
                 if (plMotNo == PL_MOT_RUN)
-                    motNo = MOT_RUN;
+                    motionNo = MOT_RUN;
             }
             if (plMotNo == PL_MOT_RUN)
-                motNo = MOT_RUN_2;
+                motionNo = MOT_RUN_2;
             if (plMotNo == MOT_H_ATTACK_JUMP)
-                motNo = MOT_H_ATTACK_JUMP;
+                motionNo = MOT_H_ATTACK_JUMP;
             if (plMotNo == MOT_H_ATTACK_JUMP_LOOP)
-                motNo = MOT_H_ATTACK_JUMP_LOOP;
+                motionNo = MOT_H_ATTACK_JUMP_LOOP;
             if (plMotNo == MOT_H_ATTACK_JUMP_LAND)
-                motNo = MOT_H_ATTACK_JUMP_LAND;
-            motion.setMotion(motionPtr, motNo, NULL, 0, NULL, 0, 0.0f, 20.0f, _Motion::FLAG_ROOT_MOVE);
+                motionNo = MOT_H_ATTACK_JUMP_LAND;
+            motion.setMotion(motionPtr, motionNo, NULL, 0, NULL, 0, 0.0f, 20.0f, _Motion::FLAG_ROOT_MOVE);
         }
         if (subKind == 0) {
             subKind = 1;
-            motion.setMotion(motionPtr, motNo, NULL, 0, NULL, 0, 0.0f, 20.0f, _Motion::FLAG_ROOT_MOVE);
+            motion.setMotion(motionPtr, motionNo, NULL, 0, NULL, 0, 0.0f, 20.0f, _Motion::FLAG_ROOT_MOVE);
         }
         if (parentPl->motion.motion[MOTION_HALF_0].motionNo == PL_MOT_WAIT)
             wepFlag |= WEP_FLAG_CLOTH_RESET;

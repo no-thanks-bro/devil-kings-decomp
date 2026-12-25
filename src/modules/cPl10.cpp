@@ -16,8 +16,6 @@
 /* The motions of this player (the common ones: PL_MOT) */
 enum
 {
-    MOT_L_ATTACK_JUMP = 73,
-    MOT_SP_COMBO = 110,
     MOT_RYUHA0 = 130,
     MOT_RYUHA1 = 140,
     MOT_RYUHA1_LOOP = 141,
@@ -64,8 +62,8 @@ enum
 
 enum
 {
-    WEP_ARMOR = 2,   /* plWep: the first piece of armour */
-    RYUHA_ARMOR = 4, /* the style with the pieces of armour */
+    WEP_ARMOR = 2,   /* plWep: the first piece of armor */
+    RYUHA_ARMOR = 4, /* the style with the pieces of armor */
     SEQ_NO_WEP_EFF = 0x40000000
 };
 
@@ -394,12 +392,12 @@ void cPl10::r1_lAttackBack()
     }
 }
 
-/* A blow in the air; begun on the way down it lifts him a little. */
+/* A blow in the air; begun on the way down it lifts it a little. */
 void cPl10::r1_lAttackJump()
 {
     switch (rno2) {
     case 0:
-        motion.setMotion(motionPtr, MOT_L_ATTACK_JUMP, NULL, 0, sequencePtr, MOT_L_ATTACK_JUMP, 0.0f, 0.0f, 0);
+        motion.setMotion(motionPtr, PL_MOT_L_ATTACK_JUMP, NULL, 0, sequencePtr, PL_MOT_L_ATTACK_JUMP, 0.0f, 0.0f, 0);
         resetWepMove();
         plPadInputClear();
         setAttackType(CPL_ATK_TYPE_JUMP_L);
@@ -410,7 +408,7 @@ void cPl10::r1_lAttackJump()
             speedY = jumpSpeed * 0.5f;
             plStatus |= PL_STATUS_JUMP_U;
         }
-        plSeReq3D(PL_SE_BANK_PL, 44, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_L_ATTACK_JUMP, pos);
     case 1:
         plStatus |= PL_STATUS_ATTACK;
         if (!motStopTimer) {
@@ -463,8 +461,8 @@ void cPl10::r1_hAttackJump()
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LOOP, 0.0f, 0.0f,
                          _Motion::FLAG_LOOP);
-        plSeReq3D(PL_SE_BANK_PL, 45, pos);
-        plSeReq3D(PL_SE_BANK_PL, 2, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_JUMP_2, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_JUMP, pos);
     case 3:
         plStatus |= PL_STATUS_ATTACK;
         if (plStatusOld & PL_STATUS_JUMP_D)
@@ -486,7 +484,7 @@ void cPl10::r1_hAttackJump()
             effect_sys.emi_set(EFF_GROUND_HIT_WATER, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         else
             effect_sys.emi_set(EFF_GROUND_HIT, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        plSeReq3D(PL_SE_BANK_PL, 4, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_LAND, pos);
         copyVec(airMove, unitVec);
     case 5: {
         plStatus |= PL_STATUS_H_ATK_LAND | PL_STATUS_ATTACK;
@@ -738,11 +736,11 @@ void cPl10::r1_Attack_ryuha3()
     case 1: {
         rno2++;
         timer2 = 0;
-        u32 motNo = MOT_RYUHA3 + timer3;
+        u32 motionNo = MOT_RYUHA3 + timer3;
         f32 blend = 10.0f;
         if (timer3)
             blend = 0.0f;
-        motion.setMotion(motionPtr, motNo, NULL, 0, sequencePtr, motNo, 0.0f, blend,
+        motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, blend,
                          _Motion::FLAG_ROOT_MOVE | _Motion::FLAG_LOOP);
     }
     case 2:
@@ -764,22 +762,22 @@ void cPl10::r1_Attack_ryuha3()
         }
         break;
     case 3: {
-        u32 motNo;
+        u32 motionNo;
 
         rno2++;
         switch (timer3) {
         case 0:
-            motNo = MOT_RYUHA3_END;
+            motionNo = MOT_RYUHA3_END;
             break;
         case 2:
-            motNo = MOT_RYUHA3_END_3;
+            motionNo = MOT_RYUHA3_END_3;
             break;
         case 1:
         case 3:
-            motNo = MOT_RYUHA3_END_2;
+            motionNo = MOT_RYUHA3_END_2;
             break;
         }
-        motion.setMotion(motionPtr, motNo, NULL, 0, sequencePtr, motNo, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
+        motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 10.0f, _Motion::FLAG_ROOT_MOVE);
     }
     case 4:
         if (!motStopTimer) {
@@ -806,7 +804,7 @@ void cPl10::hyaku_eff_set()
         int motionNo; /* -1 = the end */
         f32 frame;
         u32 effNo;
-        s16 partsNo;  /* -1 = the player himself */
+        s16 partsNo;  /* -1 = the player itself */
     };
     HYAKU_EFF tbl[] = {
         {MOT_RYUHA3, 62.0f, EFF_RYUHA3, PL_PARTS_HAND_L},
@@ -820,10 +818,10 @@ void cPl10::hyaku_eff_set()
         {MOT_RYUHA3_END_3, 42.0f, EFF_RYUHA3_END, PL_PARTS_HAND_R},
         {-1, 0.0f, 0, 0}
     };
-    int motNo = motion.motion[MOTION_HALF_0].motionNo;
+    int motionNo = motion.motion[MOTION_HALF_0].motionNo;
 
     for (u16 i = 0; tbl[i].motionNo >= 0; i++) {
-        if (motNo == tbl[i].motionNo && motFramePassCheck(tbl[i].frame)) {
+        if (motionNo == tbl[i].motionNo && motFramePassCheck(tbl[i].frame)) {
             u32 effNo = tbl[i].effNo;
             int partsNo = tbl[i].partsNo;
 
@@ -837,7 +835,7 @@ void cPl10::hyaku_eff_set()
     }
 }
 
-/* Five pieces of armour protect it until blows have broken them (cPlWep1005). */
+/* Five pieces of armor protect it until blows have broken them (cPlWep1005). */
 void cPl10::r1_Attack_ryuha4()
 {
     plStatus |= PL_STATUS_RYUHA;
@@ -930,7 +928,8 @@ void cPl10::r1_Attack_ryuha6()
     }
 }
 
-/* A blow all around (85 to 90), then blow after blow (step 2), and a last one that throws the enemies away (step 3). */
+/* A blow all around (frames 85 to 90), then blow after blow (attackStep 2), and a last one that throws the enemies away
+   (attackStep 3). */
 void cPl10::r1_spCombo()
 {
     plStatus |= PL_STATUS_SP_COMBO | PL_STATUS_ATTACK;
@@ -943,7 +942,7 @@ void cPl10::r1_spCombo()
         rno2 = step;
         attackStep = step;
         set_wepAtkAdj(ATTACK_POS_SCALE_TYPE_L);
-        motion.setMotion(motionPtr, MOT_SP_COMBO, NULL, 0, sequencePtr, MOT_SP_COMBO, 0.0f, 10.0f,
+        motion.setMotion(motionPtr, PL_MOT_SP_COMBO, NULL, 0, sequencePtr, PL_MOT_SP_COMBO, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         retSpComboLight(1);
         plFlag |= PLFLG_COMBO_TIMER_STOP;
@@ -1017,7 +1016,7 @@ void cPl10::r1_spCombo()
     }
 }
 
-/* No new armour as long as a piece of the old one is left. */
+/* No new armor as long as a piece of the old one is left. */
 int cPl10::plRyuhaOkCk(u8 no)
 {
     if (no == RYUHA_ARMOR) {

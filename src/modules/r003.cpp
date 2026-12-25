@@ -205,7 +205,7 @@ void cEv003_ApprKasuga_1::Event_FinalEnd()
 {
     VEC wallPos = { 1400.0f, 676.48f, 1379.42f, 1.0f };
 
-    pEmGroupInfo->Set_MaviWall_Pos(r003::MDL_GATE_5, 1, wallPos, 3.1415927f, true);
+    pEmGroupInfo->Set_MaviWall_Pos(r003::MDL_GATE_5, 1, wallPos, PI, true);
 }
 
 void cEv003_DisaKenshin::Event_End()

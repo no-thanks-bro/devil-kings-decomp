@@ -54,17 +54,17 @@ void cR001_Ev09_DOOR::Event_End()
         Scenario->call_EngunToutyaku();
     }
     Scenario->call_GateOpMsg(1);
-    mdl = pScrSetWork->mdl[MDL_GATE1];
+    mdl = pScrSetWork->mdl[MDL_GATE_1];
     mdl->Forced_Hide_On();
-    mdl = pScrSetWork->mdl[MDL_GATE1_EVT];
+    mdl = pScrSetWork->mdl[MDL_GATE_1_EVT];
     mdl->Forced_Hide_On();
-    mdl = pScrSetWork->mdl[MDL_GATE1_OPEN];
+    mdl = pScrSetWork->mdl[MDL_GATE_1_OPEN];
     mdl->Forced_Hide_Off();
 }
 
 void cR001_Ev09_DOOR::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(MDL_GATE1_EVT, 0, true);
+    pEmGroupInfo->Set_MaviWall(MDL_GATE_1_EVT, 0, true);
 }
 
 void cR001_Ev10_DOOR::Event_End()
@@ -76,17 +76,17 @@ void cR001_Ev10_DOOR::Event_End()
         Scenario->call_EngunToutyaku();
     }
     Scenario->call_GateOpMsg(2);
-    mdl = pScrSetWork->mdl[MDL_GATE2];
+    mdl = pScrSetWork->mdl[MDL_GATE_2];
     mdl->Forced_Hide_On();
-    mdl = pScrSetWork->mdl[MDL_GATE2_EVT];
+    mdl = pScrSetWork->mdl[MDL_GATE_2_EVT];
     mdl->Forced_Hide_On();
-    mdl = pScrSetWork->mdl[MDL_GATE2_OPEN];
+    mdl = pScrSetWork->mdl[MDL_GATE_2_OPEN];
     mdl->Forced_Hide_Off();
 }
 
 void cR001_Ev10_DOOR::Event_FinalEnd()
 {
-    pEmGroupInfo->Set_MaviWall(MDL_GATE2_EVT, 0, true);
+    pEmGroupInfo->Set_MaviWall(MDL_GATE_2_EVT, 0, true);
 }
 
 r001::r001()
@@ -147,21 +147,21 @@ void r001::r_Initialize()
     ROOTMOVEONLY rootMove[2] = { { UNIT_MARCH_0, 1, 0 }, { UNIT_MARCH_1, 2, 0 } };
     set_Root_Move(2, rootMove);
 
-    mdl = pScrSetWork->mdl[MDL_GATE1_EVT];
+    mdl = pScrSetWork->mdl[MDL_GATE_1_EVT];
     mdl->Forced_Hide_On();
-    mdl = pScrSetWork->mdl[MDL_GATE1_OPEN];
+    mdl = pScrSetWork->mdl[MDL_GATE_1_OPEN];
     mdl->Forced_Hide_On();
-    mdl = pScrSetWork->mdl[MDL_GATE2_EVT];
+    mdl = pScrSetWork->mdl[MDL_GATE_2_EVT];
     mdl->Forced_Hide_On();
-    mdl = pScrSetWork->mdl[MDL_GATE2_OPEN];
+    mdl = pScrSetWork->mdl[MDL_GATE_2_OPEN];
     mdl->Forced_Hide_On();
-    mdl = pScrSetWork->mdl[MDL_GATE3_EVT];
+    mdl = pScrSetWork->mdl[MDL_GATE_3_EVT];
     mdl->Forced_Hide_On();
-    mdl = pScrSetWork->mdl[MDL_GATE3_OPEN];
+    mdl = pScrSetWork->mdl[MDL_GATE_3_OPEN];
     mdl->Forced_Hide_On();
-    pEmGroupInfo->Set_MaviWall(MDL_GATE1_EVT, 1, false);
-    pEmGroupInfo->Set_MaviWall(MDL_GATE2_EVT, 1, false);
-    pEmGroupInfo->Set_MaviWall(MDL_GATE3_EVT, 1, false);
+    pEmGroupInfo->Set_MaviWall(MDL_GATE_1_EVT, 1, false);
+    pEmGroupInfo->Set_MaviWall(MDL_GATE_2_EVT, 1, false);
+    pEmGroupInfo->Set_MaviWall(MDL_GATE_3_EVT, 1, false);
     effect_sys.par_set(EFF_R001_SNOW_PAR, 0, 0);
     effect_sys.par_set(EFF_R001_SNOW_PAR_2, 0, 0);
     VEC pos = { 0.0f, 0.0f, 0.0f, 1.0f };

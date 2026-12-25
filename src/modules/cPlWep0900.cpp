@@ -91,17 +91,17 @@ void cPlWep0900::r0_move()
         Hide();
     switch (rno1) {
     case 0: {
-        int motNo;
+        int motionNo;
         int fileCode = parentPl->plEventFileCode;
         if (parentPl->rno1 == PL_RNO1_EVENT && (fileCode == EVENT_7A6 || fileCode == EVENT_7A2))
-            motNo = wepNo != 0;
+            motionNo = wepNo != 0;
         else if (parentPl->get_nowAttackType() == cPl::CPL_ATK_TYPE_RYUHA3)
-            motNo = wepNo != 0;
+            motionNo = wepNo != 0;
         else if (wepNo != 0)
-            motNo = parentPl->motion.motion[MOTION_HALF_0].motionNo;
+            motionNo = parentPl->motion.motion[MOTION_HALF_0].motionNo;
         else
-            motNo = getSetMotNo();
-        motion.setMotion(motionPtr, motNo, NULL, 0, sequencePtr, motNo, 0.0f, 0.0f,
+            motionNo = getSetMotNo();
+        motion.setMotion(motionPtr, motionNo, NULL, 0, sequencePtr, motionNo, 0.0f, 0.0f,
                          parentPl->motion.motion[MOTION_HALF_0].flag);
         rno1 = 1;
     }
@@ -116,15 +116,15 @@ void cPlWep0900::r0_move()
 /* The first two motions of the right one have changed places. */
 int cPlWep0900::getSetMotNo()
 {
-    int motNo = parentPl->motion.motion[MOTION_HALF_0].motionNo;
+    int motionNo = parentPl->motion.motion[MOTION_HALF_0].motionNo;
 
-    switch (motNo) {
+    switch (motionNo) {
     case 0:
         return 1;
     case 1:
         return 0;
     }
-    return motNo;
+    return motionNo;
 }
 
 void cPlWep0900::attackPosScale(u32 no, VEC &pos, ATK_CK_WORK &work)

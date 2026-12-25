@@ -20,7 +20,6 @@ enum
     MOT_L_ATTACK_KAKKU = 53, /* three of them */
     MOT_H_ATTACK_KAKKU = 56,
     MOT_L_ATTACK_JUMP = 60, /* three of them */
-    MOT_SP_COMBO = 110,
     MOT_SP_COMBO_LOOP = 111,
     MOT_SP_COMBO_END = 112,
     MOT_RYUHA0 = 130,
@@ -79,7 +78,7 @@ enum
     EFF_WEP5 = 0x4D1
 };
 
-/* Bits of _Motion::seqFlag */
+/* The bits of the sequences that only this player has (the common ones: PL_SEQ) */
 enum
 {
     SEQ_TRACK_R = 0x2000000,
@@ -272,13 +271,13 @@ void cPl09::plCk()
         ckPlFlagBits &= ~CK_COMBO_TIMER_STOP;
         plFlag &= ~PLFLG_COMBO_TIMER_STOP;
     }
-    int motNo = motion.motion[MOTION_HALF_0].motionNo;
-    if (motNo == PL_MOT_WAIT) {
+    int motionNo = motion.motion[MOTION_HALF_0].motionNo;
+    if (motionNo == PL_MOT_WAIT) {
         if (motFramePassCheck(144.0f))
             chain_eff_set(PL_MOT_WAIT, CHAIN_R);
         if (motFramePassCheck(205.0f))
             chain_eff_del();
-    } else if (motNo == PL_MOT_UMA_L_ATTACK) {
+    } else if (motionNo == PL_MOT_UMA_L_ATTACK) {
         if (motFramePassCheck(0.0f))
             chain_eff_set(PL_MOT_UMA_L_ATTACK, CHAIN_R);
         if (motFramePassCheck(19.0f))
@@ -288,7 +287,7 @@ void cPl09::plCk()
         if (motFramePassCheck(57.0f))
             chain_eff_del();
     }
-    if (ck_PlFlag(CK_CHAIN) == 1 && chainMotNo != motNo)
+    if (ck_PlFlag(CK_CHAIN) == 1 && chainMotNo != motionNo)
         chain_eff_del();
     if (ck_PlFlag(CK_RYUHA5) == 1) {
         if (nowDamage || (plStatusOld & PL_STATUS_SP_COMBO) ||
@@ -658,14 +657,14 @@ void cPl09::r1_l2AttackBack()
     pl_to_normal();
 }
 
-/* Three blows in the air; the third lifts him up, and so does each one that hits. */
+/* Three blows in the air; the third lifts it up, and so does each one that hits. */
 void cPl09::r1_lAttackJump()
 {
-    int motNo[] = {MOT_L_ATTACK_JUMP, MOT_L_ATTACK_JUMP + 1, MOT_L_ATTACK_JUMP + 2};
+    int motionNo[] = {MOT_L_ATTACK_JUMP, MOT_L_ATTACK_JUMP + 1, MOT_L_ATTACK_JUMP + 2};
 
     switch (rno2) {
     case 0: {
-        int no = motNo[attackStep];
+        int no = motionNo[attackStep];
         if (attackStep <= 0) /* both the same */
             motion.setMotion(motionPtr, no, NULL, 0, sequencePtr, no, 0.0f, 0.0f, 0);
         else
@@ -769,8 +768,8 @@ void cPl09::r1_hAttackJump()
         rno2++;
         motion.setMotion(motionPtr, PL_MOT_H_ATTACK_JUMP_LOOP, NULL, 0, sequencePtr, PL_MOT_H_ATTACK_JUMP_LOOP, 0.0f, 10.0f,
                          _Motion::FLAG_LOOP);
-        plSeReq3D(PL_SE_BANK_PL, 45, pos);
-        plSeReq3D(PL_SE_BANK_PL, 2, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_JUMP_2, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_JUMP, pos);
         speedY = -(gravityDef * 10.0f);
         gravity = gravityDef * 3.0f;
     case 3:
@@ -793,7 +792,7 @@ void cPl09::r1_hAttackJump()
             effect_sys.emi_set(EFF_GROUND_HIT_WATER, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
         else
             effect_sys.emi_set(EFF_GROUND_HIT, NULL, NULL, worldMat, this, 0, cEFF_SYSTEM::EFF_KIND_PL_ATTACK, 0, 0);
-        plSeReq3D(PL_SE_BANK_PL, 4, pos);
+        plSeReq3D(PL_SE_BANK_PL, PL_SE_H_ATTACK_LAND, pos);
         copyVec(airMove, unitVec);
     case 5: {
         plStatus |= PL_STATUS_H_ATK_LAND | PL_STATUS_ATTACK;
@@ -819,12 +818,12 @@ void cPl09::r1_hAttackJump()
 /* Three blows while it glides. */
 void cPl09::r1_lAttackKakku()
 {
-    int motNo[] = {MOT_L_ATTACK_KAKKU, MOT_L_ATTACK_KAKKU + 1, MOT_L_ATTACK_KAKKU + 2};
+    int motionNo[] = {MOT_L_ATTACK_KAKKU, MOT_L_ATTACK_KAKKU + 1, MOT_L_ATTACK_KAKKU + 2};
 
     plStatus |= PL_STATUS_KAKKU;
     switch (rno2) {
     case 0: {
-        motion.setMotion(motionPtr, motNo[attackStep], NULL, 0, sequencePtr, motNo[attackStep], 0.0f, 0.0f, 0);
+        motion.setMotion(motionPtr, motionNo[attackStep], NULL, 0, sequencePtr, motionNo[attackStep], 0.0f, 0.0f, 0);
         resetWepMove();
         plPadInputClear();
         setAttackType(CPL_ATK_TYPE_JUMP_L);
@@ -1327,7 +1326,7 @@ void cPl09::r1_spCombo()
         plWep[WEP_BUNSHIN + 1]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_SP);
         plWep[WEP_BUNSHIN + 2]->set_attackPosScaleType(ATTACK_POS_SCALE_TYPE_SP);
         resetWepMove();
-        motion.setMotion(motionPtr, MOT_SP_COMBO, NULL, 0, sequencePtr, MOT_SP_COMBO, 0.0f, 10.0f,
+        motion.setMotion(motionPtr, PL_MOT_SP_COMBO, NULL, 0, sequencePtr, PL_MOT_SP_COMBO, 0.0f, 10.0f,
                          _Motion::FLAG_ROOT_MOVE);
         plCameraReq(14, 0);
         Show();
@@ -1549,9 +1548,9 @@ void cPl09::eff_track_ck()
     }
 }
 
-void cPl09::chain_eff_set(u32 motNo, u8 side)
+void cPl09::chain_eff_set(u32 motionNo, u8 side)
 {
-    chainMotNo = motNo;
+    chainMotNo = motionNo;
     ckPlFlagBits |= CK_CHAIN;
     switch (side) {
     case CHAIN_R:
