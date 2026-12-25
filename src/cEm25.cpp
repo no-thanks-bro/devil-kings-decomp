@@ -1,3 +1,4 @@
+/* A wooden box that stands in the way: only the player can break it, with a single hit. */
 #include "cEm25.h"
 #include "cEffSys.h"
 #include "cEmCtrl.h"
@@ -12,7 +13,6 @@ enum
     SE_DIE = 20
 };
 
-/* A thing that stands in the way: only the blows of the player break it, and one is enough. */
 void cEm25::Initialize()
 {
     scale = 1.0f;

@@ -1,3 +1,5 @@
+/* The horseman: a soldier with a spear and his horse in one model. He charges at the player from a distance; near him he
+   circles around him and attacks with the spear. */
 #include "cEm26.h"
 #include "AtariCtrl.h"
 #include "caplib.h"
@@ -16,13 +18,13 @@
 
 enum
 {
-    /* The parts of the horse and its rider */
-    PARTS_UMA_HEAD = 3,     /* what hits when it charges */
+    /* The joints of the horse and its rider */
+    PARTS_UMA_HEAD = 3,     /* the point that hits during a charge */
     PARTS_FOOT_FRONT = 6,
     PARTS_FOOT_BACK = 13,
     PARTS_RIDER_HAND = 23,
-        EFF_DASH_STEP = 0x1C9,
     /* The effects */
+    EFF_DASH_STEP = 0x1C9,
     EFF_DASH_WEP = 0x1CA,
     EFF_UKAGAI_WEP = 0x1D4,
     EFF_DASH = 0x1D5,
@@ -38,14 +40,14 @@ enum
     SE_RUN_WATER = 0xE0,
     SE_FALL = 0xE1,
     SE_FALL_WATER = 0xE2,
-    /* and of the stage */
+    /* of cRoom::stageBankNo */
     SE_STAGE_DASH = 0x26,
-    SE_RATE = 32, /* it neighs when GameRnd() is below */
+    SE_RATE = 32, /* neighs if GameRnd() is below this */
     WAIT_SE_TIME = 300,
     MOVE_TIME_MAX = 180
 };
 
-/* What the motions start (_Motion::seqFlag) */
+/* The events in the sequence of a motion (_Motion::seqFlag) */
 enum
 {
     SEQ_STEP_FRONT = 0x1000000,
@@ -93,7 +95,7 @@ void cEm26::r0_init()
     em_base_wep_init();
 }
 
-/* One with VARIANT_FOLLOW copies the steps of its leader. */
+/* A horseman with VARIANT_FOLLOW copies the state of the head of its group. */
 void cEm26::r0_move()
 {
     cEnemyHuman *leader = NULL;
@@ -143,7 +145,7 @@ void cEm26::r0_move()
         copyVec(ang, leader->ang);
 }
 
-/* It stands, neighs now and then and looks how far away its target is. */
+/* Stands, sometimes neighs, and checks the distance to its target. */
 void cEm26::Em26_r1_move_wait()
 {
     VEC move;
@@ -185,7 +187,7 @@ void cEm26::Em26_r1_move_wait()
     }
 }
 
-/* Around its target. */
+/* Circles around the target. */
 void cEm26::Em26_r1_move_move()
 {
     switch (rno2) {
@@ -230,7 +232,7 @@ void cEm26::Em26_r1_move_move()
     }
 }
 
-/* It strikes two or three times where it stands. */
+/* Attacks for two or three rounds of the motion, with two hits in each. */
 void cEm26::Em26_r1_move_atk()
 {
     VEC move;
@@ -259,7 +261,7 @@ void cEm26::Em26_r1_move_atk()
     }
 }
 
-/* It turns to its target and gets ready for the charge. */
+/* Turns to the target and gets ready to charge. */
 void cEm26::Em26_r1_move_ukagai_l()
 {
     VEC move;
@@ -285,7 +287,7 @@ void cEm26::Em26_r1_move_ukagai_l()
         timer = 0;
         rno2++;
         /* fall through */
-    case 1: /* turns until the motion ends; a target that is near is not charged at, but walked around */
+    case 1: /* turns until the motion ends; if the target is near, it circles around it instead of charging */
         if (get_motStopTimer())
             break;
         if (timer >= 6)
@@ -307,14 +309,14 @@ void cEm26::Em26_r1_move_ukagai_l()
     }
 }
 
-/* It charges, until its target has been out of its sight for a while or a wall comes; then it slows down. */
+/* Charges until the target has been out of view for a while or rising ground is in front of it; then it slows down. */
 void cEm26::Em26_r1_move_atk_dash()
 {
     VEC move;
     VEC turn;
 
     switch (rno2) {
-    case 0: /* begins to charge */
+    case 0: /* starts to charge */
         motion.setMotion(motionPtr, mot_no_ret_b_atk_2(), NULL, 0, sequencePtr, mot_no_ret_b_atk_2(), 0.0f, 30.0f,
                          MOT_FLG_DEFAULT);
         timer = (GameRnd() & 0x1F) + 30;
@@ -335,7 +337,7 @@ void cEm26::Em26_r1_move_atk_dash()
         }
         rno2++;
         /* fall through */
-    case 1: /* charges; at the end of a round of the motion dashEnd ends it */
+    case 1: /* charges; dashEnd ends it at the end of a round of the motion */
         if (get_motStopTimer())
             return;
         if (follow != 1)
@@ -394,7 +396,7 @@ void cEm26::Em26_r1_move_atk_dash()
     }
 }
 
-/* Is something in front of it? It does not look for walls, but for the ground, where that rises. */
+/* Returns whether something is in front of it. It does not look for walls, but for rising ground. */
 int cEm26::check_Kabe()
 {
     MTX mat;
@@ -412,7 +414,7 @@ int cEm26::check_Kabe()
     return cAD.HitCheck(start, end, ATARI_GROUND, 0);
 }
 
-/* On which side of one that stands as mat says is to? */
+/* Returns on which side of the matrix mat the point is; 1 = right, 0 = left. */
 int cEm26::Side_ck(MTX mat, f32 *to)
 {
     VEC dir;
@@ -423,7 +425,7 @@ int cEm26::Side_ck(MTX mat, f32 *to)
     return 1;
 }
 
-/* It knows only two steps: reeling and dying. */
+/* It has only two reactions: flinching and dying. */
 void cEm26::R0_damage_base()
 {
     emBaseFlgDm = 0;
@@ -444,7 +446,7 @@ void cEm26::em26_r1_dm_damage()
                          defMotFlg | _Motion::FLAG_ROOT_MOVE);
         rno2++;
         /* fall through */
-    case 1: /* reels until the motion ends; then it stands or dies */
+    case 1: /* flinches until the motion ends; then it stands or dies */
         emBaseFlgDm |= DMFLG_LOW;
         if (get_motStopTimer())
             break;
@@ -466,7 +468,7 @@ void cEm26::em26_r1_dm_dead()
     VEC turn;
 
     switch (rno2) {
-    case 0: /* begins to fall over */
+    case 0: /* starts to fall over */
         motion.setMotion(motionPtr, MOT_DEAD, NULL, 0, sequencePtr, MOT_DEAD, 0.0f, 0.0f,
                          defMotFlg | _Motion::FLAG_ROOT_MOVE);
         SndSE.seReq3D(voiceBank(), SE_DEAD, pos, 0, 0, 0, 0);
@@ -479,7 +481,7 @@ void cEm26::em26_r1_dm_dead()
         timer = 0;
         rno2++;
         /* fall through */
-    case 1: /* is on the ground after 50 frames; at the end of the motion it is taken away */
+    case 1: /* hits the ground after 50 frames; at the end of the motion it is taken away */
         setDmCnt(1);
         emBaseFlgDm |= DMFLG_LIE;
         if (get_motStopTimer())
@@ -505,7 +507,7 @@ void cEm26::em26_r1_dm_dead()
     }
 }
 
-/* Its head hits those in its way. */
+/* The head of the horse hits everybody in its way. */
 void cEm26::dash_atk_set()
 {
     ATK_CK_WORK work;
@@ -524,14 +526,14 @@ void cEm26::dash_atk_set()
     Attack_ck(*this, p, p, work);
 }
 
-/* Along the way to its place, without a fight. */
+/* Runs along the route or back to its position, without fighting. */
 void cEm26::Em26_r1_move_move2()
 {
     VEC move;
     VEC turn;
 
     switch (rno2) {
-    case 0: /* begins to run */
+    case 0: /* starts to run */
         motion.setMotion(motionPtr, mot_no_ret_b_atk_2(), NULL, 0, sequencePtr, mot_no_ret_b_atk_2(), 0.0f, 30.0f,
                          MOT_FLG_DEFAULT);
         setMotionSpeed(this, 1.0f);
@@ -539,7 +541,7 @@ void cEm26::Em26_r1_move_move2()
         rno2++;
         timer2 = 0;
         /* fall through */
-    case 1: /* runs until it is there, has no way to go any more or the ground rises in front of it */
+    case 1: /* runs until it has arrived, has no route any more or the ground rises in front of it */
         if (get_motStopTimer())
             return;
         ang[1] = Muki_plus_y(pos, movePos, ang[1], 0.02f);
@@ -586,7 +588,7 @@ void cEm26::Em26_r1_move_move2()
     }
 }
 
-/* It only goes for the player. */
+/* It only attacks the player. */
 void cEm26::Search_Target()
 {
     if ((u32)Game.get_pRoom()->gameFrameCnt % ((uniqueId & 7) + 1) == 0) {

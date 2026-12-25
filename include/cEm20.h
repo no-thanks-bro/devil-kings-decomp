@@ -4,7 +4,7 @@
 #include "types.h"
 #include "cEm02.h"
 
-/* Four kinds of large soldiers, one function for each: EM_TYPE_IWA (em18), EM_TYPE_HAMMER (em19),
+/* Four kinds of large soldiers, with separate functions for each: EM_TYPE_IWA (em18), EM_TYPE_HAMMER (em19),
    EM_TYPE_TOSSHIN (em20) and EM_TYPE_FIRE (em21). */
 class cEm20 : public cEm02
 {
@@ -53,9 +53,9 @@ public:
     virtual ~cEm20() {}
 
     u8 field_0x8b0[0x4]; /* 0x8B0: not used */
-    int restTime;        /* 0x8B4: frames until it throws itself at its target again */
-    int dustOn;          /* 0x8B8: the rock in its hand has an effect */
-    s8 dustWait;         /* 0x8BC: frames until the next one */
+    int restTime;        /* 0x8B4: frames until it can charge at the target again */
+    int dustOn;          /* 0x8B8: 1 = dust falls from the rock that it picks up */
+    s8 dustWait;         /* 0x8BC: frames until the next dust effect */
     u8 field_0x8bd[0x3]; /* 0x8BD: padding */
     /* size 0x8C0 or more */
 };

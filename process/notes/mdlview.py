@@ -1,14 +1,28 @@
 # python process/notes/mdlview.py OUT.png MODEL,TEXTURE [MODEL,TEXTURE ...]   (on the host, needs Pillow and numpy; from the root of a lane)
 # Draws models of the disc from the front and from the side: the numbers mdbNo,t32No as in the tables Pl.._wep_data_tbl of cEmCtrl.cpp.
-# Prints the joints. The models of characters and soldiers are only in the packs from 0x1593 on (MDB_PACK in cObjLoad.cpp).
+# Prints the joints. The models of characters and soldiers are only in the packs from 0x1593 on (MDB_PACK in cObjLoad.cpp):
+# a file that is empty by itself, a weapon of an enemy for example, is looked for there.
 import sys,struct
 sys.path.insert(0,'process/notes')
 import idview
 from PIL import Image,ImageDraw
 import numpy as np
 U=struct.unpack_from
+def pack(no):
+    d=idview.g(no)
+    if d: return d
+    for r in range(20):
+        for k in (0,2):
+            d=idview.g(0x1593+3*r+k)
+            if not d: continue
+            for a in ([4] if k==0 else [4,12]):
+                off,num=U('<II',d,a)
+                for i in range(num):
+                    f,o,s=U('<3I',d,off+12*i)
+                    if f==no: return d[o:o+s]
+    raise SystemExit('no data for '+hex(no))
 def info(no,v=1):
-    d=idview.g(no); 
+    d=pack(no); 
     _,p,pn,sn,_,comb,fl,mt,me=U('<IIHHHHiII',d,0)
     print(hex(no),len(d),'parts',pn,'strips',sn,'comb',comb,'flag',hex(fl),'mesh',hex(me))
     P=[];W=[]
@@ -26,7 +40,7 @@ def info(no,v=1):
     return d,W,S
 def draw(no,t32,out,size=340,labels=True):
     d,W,S=info(no,0)
-    try: T=idview.tex(idview.g(t32)); T=np.array(T.convert('RGBA'))
+    try: T=idview.tex(pack(t32)); T=np.array(T.convert('RGBA'))
     except Exception as e: print('tex',repr(e)); T=None
     tris=[]
     allv=[]

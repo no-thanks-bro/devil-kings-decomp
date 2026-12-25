@@ -1,3 +1,5 @@
+/* The war machine: a tower on four legs that tramples everybody in its way. Near the player it swings the scythe under its body
+   and throws bombs; from farther away it shoots arrows. It explodes when it is defeated. */
 #include "cEm24.h"
 #include "caplib.h"
 #include "cCamera.h"
@@ -15,23 +17,23 @@
 #include "sub.h"
 #include "sub_draw.h"
 
-/* Its parts */
+/* Its joints */
 enum
 {
-    PARTS_ASHI_1 = 4, /* the feet: two in front, */
+    PARTS_ASHI_1 = 4, /* the feet: two at the front, */
     PARTS_ASHI_2 = 7,
-    PARTS_ASHI_3 = 10, /* and two behind */
+    PARTS_ASHI_3 = 10, /* and two at the back */
     PARTS_ASHI_4 = 13,
     PARTS_KAMA = 15
 };
 
 enum
 {
-    MOT_KAMA_DASHI = 1, /* it takes the scythe out */
-    MOT_DIE = 6         /* it begins with the scythe out */
+    MOT_KAMA_DASHI = 1, /* brings out the scythe */
+    MOT_DIE = 6         /* starts with the scythe out */
 };
 
-/* What the sequence of a motion starts */
+/* The events in the sequence of a motion */
 enum
 {
     SEQ_ASHI_STAND = 0x800000, /* all four feet are on the ground: it can stop here */
@@ -39,7 +41,7 @@ enum
     SEQ_ASHI_2 = 0x2000000,
     SEQ_ASHI_3 = 0x4000000,
     SEQ_ASHI_4 = 0x8000000,
-    SEQ_ASHI_EFF_1 = 0x10000000, /* the foot is about to meet the ground */
+    SEQ_ASHI_EFF_1 = 0x10000000, /* the foot is about to touch the ground */
     SEQ_ASHI_EFF_2 = 0x20000000,
     SEQ_ASHI_EFF_3 = 0x40000000,
     SEQ_ASHI_EFF_4 = 0x80000000
@@ -55,13 +57,13 @@ enum
     EFF_KAMA_ATK_1 = 0x33,
     EFF_ASHI_UP = 0x139,   /* a foot leaves the ground, */
     EFF_HIT = 0x195,
-    EFF_ASHI_DOWN = 0x2AC, /* and comes down */
+    EFF_ASHI_DOWN = 0x2AC, /* and touches it again */
     EFF_FALL = 0x2AD,
     EFF_FALL_ASHI = 0x2AE,
     EFF_EXPLOSION = 0x2AF
 };
 
-/* The sounds of the stage, cRoom::stageBankNo */
+/* The sounds of cRoom::stageBankNo */
 enum
 {
     SE_ASHI_UP = 0x28,
@@ -79,10 +81,10 @@ enum
     SE_PL_COM_EXPLOSION = 0xD2 /* of cRoom::plComBankNo */
 };
 
-/* How often cEm24 takes each of its three ways to throw bombs, 256 in all. */
+/* How often cEm24 uses each of its three patterns of throwing bombs, 256 in all. */
 u8 Em24_Bomb_type_tbl[cEm24::BOMB_TYPE_NUM] = {0x60, 0x60, 0x40};
 
-/* Where the bombs of the first way come down, seen from cEm24 */
+/* Where the bombs of the first pattern land, relative to cEm24 */
 VEC Em24_TargetPos_0[8] = {
     {-57.0f, 0.0f, 58.0f, 1.0f},
     {-80.0f, 0.0f, 34.0f, 1.0f},
@@ -94,7 +96,7 @@ VEC Em24_TargetPos_0[8] = {
     {57.0f, 0.0f, 58.0f, 1.0f}
 };
 
-/* The same for the second way */
+/* The same for the second pattern */
 VEC Em24_TargetPos_1[8] = {
     {-44.0f, 0.0f, 28.0f, 1.0f},
     {-44.0f, 0.0f, -28.0f, 1.0f},
@@ -106,7 +108,7 @@ VEC Em24_TargetPos_1[8] = {
     {65.0f, 0.0f, -45.0f, 1.0f}
 };
 
-/* The same for the third way */
+/* The same for the third pattern */
 VEC Em24_TargetPos_2[10] = {
     {-44.0f, 0.0f, 28.0f, 1.0f},
     {-44.0f, 0.0f, -28.0f, 1.0f},
@@ -120,7 +122,7 @@ VEC Em24_TargetPos_2[10] = {
     {56.0f, 0.0f, 55.0f, 1.0f}
 };
 
-/* cEm24::centerPos in each room that has one */
+/* cEm24::centerPos in each stage that has one */
 VEC Em24_CenterPos[3] = {
     {1615.6f, 34.2f, 664.1f, 1.0f},
     {2008.5f, 177.8f, 1313.6f, 1.0f},
@@ -251,7 +253,7 @@ void cEm24::sub_main()
     }
 }
 
-/* It walks to movePos; it stops to turn when that is no longer in front of it, or to strike when the player is near. */
+/* Walks to movePos; stops to turn when that is no longer in front of it, or to attack when the player is near. */
 void cEm24::Em24_r1_move_move()
 {
     VEC move;
@@ -259,7 +261,7 @@ void cEm24::Em24_r1_move_move()
     u32 seqFlag;
 
     switch (rno2) {
-    case 0: /* begins to walk, or goes on with the motion where it stood */
+    case 0: /* starts to walk, or continues the motion where it stopped */
         if (!(moveFlag & MOVE_FLAG_KEEP_MOTION)) {
             motion.setMotion(motionPtr, mot_no_ret_move(), NULL, 0, sequencePtr, mot_no_ret_move(), 0.0f, 30.0f,
                              MOT_FLG_DEFAULT);
@@ -272,7 +274,7 @@ void cEm24::Em24_r1_move_move()
         moveFlag &= ~MOVE_FLAG_KEEP_MOTION;
         rno2++;
         /* fall through */
-    case 1: /* walks; to turn = 4, to strike = 2 */
+    case 1: /* walks; to turn = 4, to attack = 2 */
         if (get_motStopTimer())
             break;
         ang[1] = Muki_plus_y(pos, movePos, ang[1], 0.001f);
@@ -303,7 +305,7 @@ void cEm24::Em24_r1_move_move()
         timer = 0;
         rno2++;
         /* fall through */
-    case 3: /* after 60 frames it takes the scythe out */
+    case 3: /* after 60 frames it brings out the scythe */
         if (get_motStopTimer())
             break;
         if (timer > 60)
@@ -329,13 +331,13 @@ void cEm24::Em24_r1_move_move()
     }
 }
 
-/* It walks on the spot until movePos is in front of it. */
+/* Walks on the spot until movePos is in front of it. */
 void cEm24::Em24_r1_move_houkou_tenkan()
 {
     u32 seqFlag;
 
     switch (rno2) {
-    case 0: /* begins to walk, or goes on with the motion where it stood */
+    case 0: /* starts to walk, or continues the motion where it stopped */
         if (!(moveFlag & MOVE_FLAG_KEEP_MOTION)) {
             motion.setMotion(motionPtr, mot_no_ret_move(), NULL, 0, sequencePtr, mot_no_ret_move(), 0.0f, 30.0f,
                              MOT_FLG_DEFAULT);
@@ -349,7 +351,7 @@ void cEm24::Em24_r1_move_houkou_tenkan()
         moveFlag &= ~MOVE_FLAG_KEEP_MOTION;
         rno2++;
         /* fall through */
-    case 1: /* turns; movePos in front of it = 4, to strike = 2 */
+    case 1: /* turns; movePos in front of it = 4, to attack = 2 */
         if (get_motStopTimer())
             break;
         if (emBaseFlg & EMBASEFLG_EVENT_ROOT)
@@ -378,7 +380,7 @@ void cEm24::Em24_r1_move_houkou_tenkan()
         timer = 0;
         rno2++;
         /* fall through */
-    case 3: /* after 120 frames it takes the scythe out */
+    case 3: /* after 120 frames it brings out the scythe */
         if (get_motStopTimer())
             break;
         if (timer > 120)
@@ -402,7 +404,7 @@ void cEm24::Em24_r1_move_houkou_tenkan()
     }
 }
 
-/* It takes the scythe out, which hits already, and strikes. */
+/* Brings out the scythe, which already hits, and attacks. */
 void cEm24::Em24_r1_move_kama_dashi()
 {
     VEC move;
@@ -439,7 +441,7 @@ void cEm24::Em24_r1_move_kama_dashi()
     }
 }
 
-/* It puts the scythe away and walks on. */
+/* Puts the scythe away and walks on. */
 void cEm24::Em24_r1_move_kama_shimai()
 {
     VEC move;
@@ -473,11 +475,11 @@ void cEm24::Em24_r1_move_kama_shimai()
     }
 }
 
-/* It strikes with the scythe: one blow, then the same one over and over while the bombs fly, then the last one. */
+/* Attacks with the scythe: a first swing, then the same swings over and over while it throws the bombs, then a last one. */
 void cEm24::Em24_r1_move_atk()
 {
     switch (rno2) {
-    case 0: /* the first blow */
+    case 0: /* the first attack */
         motion.setMotion(motionPtr, mot_no_ret_b_atk_1(), NULL, 0, sequencePtr, mot_no_ret_b_atk_1(), 0.0f, 30.0f,
                          MOT_FLG_DEFAULT);
         effect_sys.emi_set(EFF_KAMA_ATK_1, NULL, NULL, partsMat(getPartsPtr(PARTS_KAMA)), this, 0,
@@ -488,7 +490,7 @@ void cEm24::Em24_r1_move_atk()
         timer = 0;
         rno2++;
         /* fall through */
-    case 1: /* until the motion ends; a dying one goes straight on to 4 */
+    case 1: /* until the motion ends; if it is dying, straight on to 4 */
         if (get_motStopTimer())
             break;
         if (motion.moveMotion()) {
@@ -505,14 +507,14 @@ void cEm24::Em24_r1_move_atk()
             SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_KAMA_3, pos, 0, 0, 0, 0);
         timer++;
         break;
-    case 2: /* the next blows */
+    case 2: /* the next attacks */
         motion.setMotion(motionPtr, mot_no_ret_b_atk_2(), NULL, 0, sequencePtr, mot_no_ret_b_atk_2(), 0.0f, 30.0f,
                          MOT_FLG_DEFAULT);
         kamaEffOn = 1;
         timer = 0;
         rno2++;
         /* fall through */
-    case 3: /* again and again until all bombs have flown */
+    case 3: /* repeated until all bombs are thrown */
         if (get_motStopTimer())
             break;
         if (kamaEffOn) {
@@ -543,7 +545,7 @@ void cEm24::Em24_r1_move_atk()
         timer++;
         kama_atk_set();
         break;
-    case 4: /* the last blow */
+    case 4: /* the last attack */
         motion.setMotion(motionPtr, mot_no_ret_b_atk_3(), NULL, 0, sequencePtr, mot_no_ret_b_atk_3(), 0.0f, 30.0f,
                          MOT_FLG_DEFAULT);
         effect_sys.emi_set(EFF_KAMA_END, NULL, NULL, partsMat(getPartsPtr(PARTS_KAMA)), this, 0,
@@ -577,7 +579,7 @@ void cEm24::Em24_r1_move_atk()
     }
 }
 
-/* A foot at p: down = it comes down on the ground now, else it is in the air. */
+/* The attack of a foot at p: down = 1: it touches the ground in this frame, 0: it is in the air. */
 void cEm24::ashi_atk_set(f32 *p, u8 down)
 {
     if (dieSeOn == 1) {
@@ -611,7 +613,7 @@ void cEm24::ashi_atk_set(f32 *p, u8 down)
     }
 }
 
-/* The scythe hits at three places along its blade. */
+/* The scythe hits at three points along its blade. */
 void cEm24::kama_atk_set()
 {
     if (Game.get_pRoom()->gameFrameCnt & 1)
@@ -641,7 +643,7 @@ void cEm24::kama_atk_set()
     }
 }
 
-/* It is beaten: it takes the scythe out, if it is not out yet, falls over and blows up. */
+/* It is defeated: brings out the scythe, if it is not out yet, falls over and explodes. */
 void cEm24::em_r1_dm_down()
 {
     if (dieOn == 0) {
@@ -652,7 +654,7 @@ void cEm24::em_r1_dm_down()
         dieOn = 1;
     }
     switch (rno2) {
-    case 0: /* takes the scythe out */
+    case 0: /* brings out the scythe */
         motion.setMotion(motionPtr, MOT_KAMA_DASHI, NULL, 0, sequencePtr, MOT_KAMA_DASHI, 0.0f, 0.0f,
                          defMotFlg | _Motion::FLAG_ROOT_MOVE);
         SndSE.seReq3D(Game.get_pRoom()->get_stageBankNo(), SE_KAMA_DASHI, pos, 0, 0, 0, 0);
@@ -678,7 +680,7 @@ void cEm24::em_r1_dm_down()
         timer = 0;
         rno2++;
         /* fall through */
-    case 3: { /* falls and hits those near its body, until the motion ends */
+    case 3: { /* falls and hits everybody near its body, until the motion ends */
         VEC move;
         VEC turn;
         setDmCnt(1);
@@ -715,12 +717,12 @@ void cEm24::em_r1_dm_down()
         motion.addNullMove(move, turn);
         break;
     }
-    case 4: /* lies there */
+    case 4: /* has fallen */
         timer = 0;
         emBaseFlg |= EMBASEFLG_2000000;
         rno2++;
         /* fall through */
-    case 5: /* sinks slowly; small explosions, after 320 frames the large one, after 380 it is taken away */
+    case 5: /* sinks slowly, with small explosions; the large one after 320 frames, after 380 it is taken away */
         motion.moveMotion();
         emBaseFlgDm |= DMFLG_LIE;
         if (get_motStopTimer())
@@ -760,7 +762,7 @@ void cEm24::em_r1_dm_down()
     }
 }
 
-/* Somewhere around p */
+/* A small explosion at a random point around p */
 void cEm24::little_Explosion(f32 *p)
 {
     VEC effPos;
@@ -799,7 +801,7 @@ void cEm24::Explosion(u32 effNo, f32 *p, ATK_CK_WORK &work)
     Attack_ck(*this, p, p, work);
 }
 
-/* Its bombs, in one of three ways. Returns whether it has thrown them all. */
+/* Throws its bombs in one of three patterns. Returns whether all of them are thrown. */
 int cEm24::bomb_atk_set()
 {
     u8 sum = 0;
@@ -917,7 +919,8 @@ int cEm24::bomb_atk_set()
     return 0;
 }
 
-/* An arrow every ten frames while arrowTime runs. Returns whether its target is too near or too far for them; nobody asks. */
+/* Shoots an arrow every ten frames while arrowTime runs. Returns whether the target is too near or too far away for
+   them; the result is never used. */
 int cEm24::arrow_atk_set()
 {
     if (arrowTime != 0) {
@@ -954,7 +957,7 @@ int cEm24::arrow_atk_set()
     return 0;
 }
 
-/* It follows the way of its unit and leaves it only for a player who is near centerPos. */
+/* Follows the route of its unit and leaves it only for a player who is near centerPos. */
 void cEm24::Search_Target()
 {
     if ((u32)Game.get_pRoom()->gameFrameCnt % ((uniqueId & 7) + 1) == 0) {
@@ -1020,7 +1023,7 @@ void cEm24::Search_Target()
     }
 }
 
-/* The spark at the part that was hit; for a moment it takes other colours. */
+/* The spark at the joint that was hit; the machine changes its colours for a moment. */
 void cEm24::hit_mark_eff_call()
 {
     VEC effAng;

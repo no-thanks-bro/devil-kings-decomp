@@ -1,3 +1,6 @@
+/* Three kinds of soldiers with a task of their own: EM_TYPE_HORN calls reinforcements with a horn or is a messenger, EM_TYPE_BOMB
+   runs at the player with a bomb or stuns him with poison, EM_TYPE_NIGE runs away. Every soldier on foot is a cEm17; the other
+   types use the code of cEm20 and the classes behind it. */
 #include "cEm17.h"
 #include "AtariCtrl.h"
 #include "caplib.h"
@@ -20,7 +23,7 @@ enum
 
 enum /* rno2 of em22_r1_move_atk_2() */
 {
-    RNO2_VANISH = 2 /* it vanishes, without its poison when it begins here */
+    RNO2_VANISH = 2 /* vanishes; without spreading poison if it starts here */
 };
 
 #define TARGET_FAR 9999999.0f
@@ -41,7 +44,7 @@ enum
 {
     SE_FUSE = 0x15,
     SE_FUSE_START = 0x16,
-    SE_HORN = 0x3B, /* of the stage */
+    SE_HORN = 0x3B, /* of cRoom::stageBankNo */
     SE_BAKUHATU = 0xD2,
     SE_VANISH = 0xDE
 };
@@ -52,7 +55,7 @@ enum
     MOT_DOKU = 0x99
 };
 
-/* What starts at a frame of a motion */
+/* An event in the sequence of a motion */
 enum
 {
     SEQ_ATK_SE = 0x1800
@@ -232,8 +235,8 @@ void cEm17::em23_r0_move()
     }
 }
 
-/* It stands and turns to its target. The one with the horn blows it when the player is near, and runs away when he
-   comes nearer; the messenger goes on his way. */
+/* Stands and turns to the target. The soldier with the horn blows it when the player is near and runs away when he
+   comes closer; the messenger walks on. */
 void cEm17::em17_r1_move_wait()
 {
     VEC move;
@@ -274,7 +277,7 @@ void cEm17::em17_r1_move_wait()
     }
 }
 
-/* It runs away. */
+/* Runs away. */
 void cEm17::em17_r1_move_move()
 {
     switch (rno2) {
@@ -319,7 +322,7 @@ void cEm17::em17_r1_move_move()
     }
 }
 
-/* It blows its horn. */
+/* Blows the horn. */
 void cEm17::em17_r1_move_atk()
 {
     VEC move;
@@ -354,7 +357,7 @@ void cEm17::em17_r1_move_atk()
     }
 }
 
-/* It goes to the place that it guards. */
+/* Returns to the position that it guards. */
 void cEm17::em17_r1_move_go_home()
 {
     VEC move;
@@ -389,7 +392,7 @@ void cEm17::em17_sub_main()
     }
 }
 
-/* The messenger goes his way. */
+/* The messenger follows his route. */
 void cEm17::em17_r1_move_Denrei_move()
 {
     VEC move;
@@ -413,7 +416,7 @@ void cEm17::em17_r1_move_Denrei_move()
     }
 }
 
-/* It stands and turns to its target, until that has come near. */
+/* Stands and turns to the target until it comes near. */
 void cEm17::em23_r1_move_wait()
 {
     VEC move;
@@ -446,13 +449,13 @@ void cEm17::em23_r1_move_wait()
     }
 }
 
-/* It runs away and cries. */
+/* Runs away and screams. */
 void cEm17::em23_r1_move_move()
 {
     int rate;
 
     switch (rno2) {
-    case 0: /* begins to run; one in five cries out, of those with a name every second one */
+    case 0: /* begins to run; one in five screams, or one in two of those with a name */
         motion.setMotion(motionPtr, mot_no_ret_move(), NULL, 0, sequencePtr, mot_no_ret_move(), 0.0f, 30.0f, MOT_FLG_DEFAULT);
         timer = 0;
         if ((emBaseFlg & EMBASEFLG_GENE) && targetDist > searchDist)
@@ -497,7 +500,7 @@ void cEm17::em23_r1_move_move()
     }
 }
 
-/* It goes to the place that it guards. */
+/* Returns to the position that it guards. */
 void cEm17::em23_r1_move_go_home()
 {
     VEC move;
@@ -560,7 +563,7 @@ void cEm17::em22_r0_init()
     emflg |= EMFLG_ALWAYS_MOVE;
 }
 
-/* One that goes only for the player searches him alone; the others go for the nearest one. */
+/* A BOMB_DOKU_PL only looks for the player, the others for the nearest target. */
 void cEm17::em22_Search_Target()
 {
     f32 (*mat)[4];
@@ -618,7 +621,7 @@ void cEm17::em22_Search_Target()
                 emBaseFlg &= ~EMBASEFLG_EVENT_ROOT;
                 if (emBaseFlg & EMBASEFLG_TARGET_PL) {
                     mat = target->getPartsPtr(PARTS_ROOT)->getWMat2();
-                    u32 go = GO_TARGET; /* it goes for him in both cases */
+                    u32 go = GO_TARGET; /* it attacks him in both cases */
                     if (emSearchBlockCk(mat[3], moveArea) || (emBaseFlg & EMBASEFLG_GENE) || isRun == 1)
                         go = GO_TARGET;
                     switch (go) {
@@ -656,7 +659,7 @@ void cEm17::em22_Search_Target()
     }
 }
 
-/* The player, if em can reach him. */
+/* Returns the player if em can reach him, otherwise NULL. */
 cPl *cEm17::em22_getTarget_Pl(cEnemyHuman &em, f32 &dist)
 {
     f32 length = TARGET_FAR;
@@ -669,8 +672,8 @@ cPl *cEm17::em22_getTarget_Pl(cEnemyHuman &em, f32 &dist)
     return NULL;
 }
 
-/* Its bomb: when the player is near or its time is over, it stops to set it off. One with poison jumps back from the
-   player and spreads it, or vanishes when its time is over. */
+/* The bomb: when the player is near or its time is up, the soldier stops to set it off. One with poison jumps back
+   from the player and spreads it, or vanishes when its time is up. */
 void cEm17::em22_sub_main()
 {
     if (bombKind == BOMB_DOKU_STAND && rno0 == R0_MOVE && rno1 != R1_WAIT00)
@@ -786,7 +789,7 @@ void cEm17::em22_r0_move()
     }
 }
 
-/* It stands and turns to its target; when the player is near, it runs at him. */
+/* Stands and turns to the target; when the player is near, it runs at him. */
 void cEm17::em22_r1_move_wait()
 {
     VEC move;
@@ -833,7 +836,7 @@ void cEm17::em22_r1_move_wait()
     }
 }
 
-/* It walks to its target, one that goes only for the player slowly. */
+/* Walks to the target; a BOMB_DOKU_PL walks slowly. */
 void cEm17::em22_r1_move_move()
 {
     VEC move;
@@ -877,14 +880,14 @@ void cEm17::em22_r1_move_move()
     }
 }
 
-/* It runs at its target; its bomb burns. */
+/* Runs at the target with the fuse burning. */
 void cEm17::em22_r1_move_move2()
 {
     VEC move;
     VEC turn;
 
     switch (rno2) {
-    case 0: /* begins to run; from now on its bomb burns */
+    case 0: /* begins to run; the fuse starts to burn */
         motion.setMotion(motionPtr, mot_no_ret_move(), NULL, 0, sequencePtr, mot_no_ret_move(), 0.0f, 30.0f, MOT_FLG_DEFAULT);
         if (bombState == BOMB_OFF) {
             bombTime = BOMB_TIME;
@@ -908,7 +911,7 @@ void cEm17::em22_r1_move_move2()
         }
         rno2++;
         /* fall through */
-    case 1: /* runs, faster and faster the less time is left; at a wall it drops its bomb, or vanishes with its poison */
+    case 1: /* runs, faster the less time is left; at a wall it drops its bomb, or vanishes with its poison */
         if (get_motStopTimer())
             break;
         ang[1] = Muki_plus_y(pos, movePos, ang[1], turnRate * (PI / 180.0f));
@@ -937,7 +940,7 @@ void cEm17::em22_r1_move_move2()
     }
 }
 
-/* The bomb changes its colour, faster and faster. */
+/* The soldier and his bomb flash in another colour, faster and faster. */
 void cEm17::em22_set_Blink()
 {
     u32 cnt = Game.get_pRoom()->gameFrameCnt;
@@ -955,7 +958,7 @@ void cEm17::em22_set_Blink()
     }
 }
 
-/* Is the player near? */
+/* Returns whether the player is near. */
 int cEm17::em22_Check_Player()
 {
     f32 dist = capVu0LengthAB(pos, PlCtrl.pPl->pos);
@@ -970,7 +973,7 @@ int cEm17::em22_Check_Player()
     return 0;
 }
 
-/* Is there a wall in front of it? */
+/* Returns whether there is a wall in front of it. */
 int cEm17::em22_Check_Kabe()
 {
     if (bombTime % 5)
@@ -991,7 +994,7 @@ int cEm17::em22_Check_Kabe()
     return cAD.HitCheck(from, to, ATARI_WALL, 0);
 }
 
-/* It stops, vanishes and leaves its bomb behind. */
+/* Stops, vanishes and leaves its bomb behind. */
 void cEm17::em22_r1_move_atk()
 {
     VEC move;
@@ -1002,7 +1005,7 @@ void cEm17::em22_r1_move_atk()
         motion.setMotion(motionPtr, mot_no_ret_wait00(), NULL, 0, sequencePtr, mot_no_ret_wait00(), 0.0f, 30.0f, MOT_FLG_DEFAULT);
         rno2++;
         /* fall through */
-    case 1: /* vanishes after 20 frames and drops its bomb, which goes off 16 frames later */
+    case 1: /* vanishes after 20 frames and drops its bomb, which explodes 16 frames later */
         bombCnt++;
         if (get_motStopTimer())
             break;
@@ -1046,7 +1049,7 @@ void cEm17::em22_r1_move_atk()
     }
 }
 
-/* The bomb goes off, and it is gone. */
+/* The bomb explodes, and the soldier is gone. */
 void cEm17::em22_set_Explosion()
 {
     ATK_CK_WORK work;
@@ -1069,16 +1072,16 @@ void cEm17::em22_set_Explosion()
     emBaseFlg |= EMBASEFLG_DIE_SOON;
 }
 
-/* It spreads its poison, turns while it does so, and vanishes. */
+/* Spreads its poison, turning meanwhile, and vanishes. */
 void cEm17::em22_r1_move_atk_2()
 {
     switch (rno2) {
-    case 0: /* begins to spread it */
+    case 0: /* raises its hand */
         motion.setMotion(motionPtr, MOT_DOKU, NULL, 0, sequencePtr, MOT_DOKU, 0.0f, 30.0f, MOT_FLG_DEFAULT);
         timer = 0;
         rno2++;
         /* fall through */
-    case 1: /* spreads it until the motion ends */
+    case 1: /* spreads the poison from SEQ_ATK_SE on, until the motion ends */
         bombCnt++;
         if (get_motStopTimer())
             break;
@@ -1137,7 +1140,7 @@ void cEm17::em22_r1_move_atk_2()
         timer = 120;
         rno2++;
         /* fall through */
-    case 3: /* unseen; after 120 frames it is taken away */
+    case 3: /* invisible; after 120 frames it is taken away */
         if (timer == 0) {
             emflg |= EMFLG_DIE;
             emBaseFlg |= EMBASEFLG_DIE_SOON;
@@ -1148,7 +1151,7 @@ void cEm17::em22_r1_move_atk_2()
     }
 }
 
-/* The poison grows. */
+/* The cloud of poison grows; it stuns, but does no damage. */
 void cEm17::em22_set_Dokugiri()
 {
     if (dokuTime == 0)
@@ -1174,7 +1177,7 @@ void cEm17::em22_set_Dokugiri()
     }
 }
 
-/* It waits a moment and jumps back. */
+/* Waits a moment and jumps back. */
 void cEm17::em22_r1_move_atk_wait()
 {
     switch (rno2) {

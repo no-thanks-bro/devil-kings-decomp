@@ -1,3 +1,5 @@
+/* The large soldiers: EM_TYPE_IWA throws rocks, EM_TYPE_HAMMER slams a hammer on the ground and makes it shake, EM_TYPE_TOSSHIN
+   charges at his target while spinning, and EM_TYPE_FIRE sets fire to a gate. */
 #include "cEm20.h"
 #include "caplib.h"
 #include "cCamera.h"
@@ -24,7 +26,7 @@ enum
 /* The sounds */
 enum
 {
-    SE_FIRE = 0x28, /* of the stage */
+    SE_FIRE = 0x28, /* of cRoom::stageBankNo */
     SE_HAMMER_START = 0xD6,
     SE_HAMMER = 0xD7,
     SE_TOSSHIN = 0xD9
@@ -39,10 +41,10 @@ enum
     MOT_TOSSHIN_END = 0xC8
 };
 
-/* What starts at a frame of a motion, only for these enemies */
+/* The events in the sequence of a motion, only for these enemies */
 enum
 {
-    SEQ_HAMMER = 0x1000000, /* the hammer meets the ground */
+    SEQ_HAMMER = 0x1000000, /* the hammer hits the ground */
     SEQ_IWA = 0x1000000,
     SEQ_IWA_DUST_ON = 0x2000000,
     SEQ_IWA_DUST_OFF = 0x4000000
@@ -278,7 +280,7 @@ void cEm20::r0_init_em20()
     setRno01(R0_MOVE, R1_WAIT00);
 }
 
-/* It rests after each attack and then waits for its target, or for its leader to begin. */
+/* Rests after each attack, then waits for a target near enough, or for the head of its group to start. */
 void cEm20::em_r1_move_wait00_em20()
 {
     VEC move;
@@ -297,7 +299,7 @@ void cEm20::em_r1_move_wait00_em20()
             break;
         if (restTime == 0) {
             if (!(emBaseFlg & EMBASEFLG_STAY) && !(emBaseFlg & EMBASEFLG_EVENT_ROOT) && targetOn) {
-                if ((emBaseFlg & EMBASEFLG_GENE) || (emBaseFlg & EMBASEFLG_EVENT_ROOT)) { /* the second one is never set here */
+                if ((emBaseFlg & EMBASEFLG_GENE) || (emBaseFlg & EMBASEFLG_EVENT_ROOT)) { /* the second flag is never set here */
                     setRno01(R0_MOVE, R1_MOVE);
                 } else {
                     if (targetDist < searchDist && (!groupManager || ((cEmBase *)groupManager)->get_act_flag() == 1)) {
@@ -346,7 +348,7 @@ void cEm20::em_r1_move_move_em20()
         setRno01(R0_MOVE, R1_WAIT00);
 }
 
-/* It throws itself at its target, spinning, until the player lies on the ground or it is tired. */
+/* Charges at the target, spinning, until the player is on the ground or it is exhausted. */
 void cEm20::em_r1_move_s_atk01_em20()
 {
     VEC move;
@@ -374,7 +376,7 @@ void cEm20::em_r1_move_s_atk01_em20()
         motion.setMotion(motionPtr, MOT_TOSSHIN_LOOP, NULL, 0, sequencePtr, MOT_TOSSHIN_LOOP, 0.0f, 0.0f,
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
-        timer = GameRnd() % 5 + 20; /* so many turns */
+        timer = GameRnd() % 5 + 20; /* the number of rounds */
         dmMove[0] = 0.0f;
         dmMove[1] = 0.0f;
         dmMove[2] = 0.7f;
@@ -384,7 +386,7 @@ void cEm20::em_r1_move_s_atk01_em20()
         timer2 = 0;
         timer1 = 0;
         /* fall through */
-    case 3: /* spins on after its target */
+    case 3: /* keeps spinning towards the target */
         setMotionSpeed(this, 1.8f);
         if (get_motStopTimer())
             break;
@@ -409,7 +411,7 @@ void cEm20::em_r1_move_s_atk01_em20()
                          defMotFlg | MOT_FLG_DEFAULT);
         rno2++;
         /* fall through */
-    case 5: /* at the end of the motion it stands, and rests for 300 frames */
+    case 5: /* at the end of the motion it stands and rests for 300 frames */
         if (get_motStopTimer())
             break;
         if (motion.moveMotion()) {
@@ -436,7 +438,7 @@ void cEm20::sub_main_em20()
     if (--restTime < 0)
         restTime = 0;
     if (Game.get_pRoom()->scrNo == STAGE_HONNOUJI_A)
-        wallKind = 1; /* it keeps to the walls for the player */
+        wallKind = 1; /* uses the walls for the player */
 }
 
 void cEm20::em_r1_move_ukagai_l_em20()
@@ -475,7 +477,7 @@ void cEm20::r0_init_em21()
     oba.flag |= cOba::OBA_HEAVY;
 }
 
-/* It never waits. */
+/* Walks on at once. */
 void cEm20::em_r1_move_wait00_em21()
 {
     VEC move;
@@ -500,7 +502,7 @@ void cEm20::em_r1_move_wait00_em21()
     }
 }
 
-/* It goes to the nearer one of two places in front of the gate. */
+/* Goes to the nearer one of two positions in front of the gate. */
 void cEm20::em_r1_move_move_em21()
 {
     emBaseFlg2 |= EMBASEFLG2_MOVE;
@@ -553,7 +555,7 @@ void cEm20::em_r1_move_move_em21()
     }
 }
 
-/* It stands at one of the two places and burns down what is there. */
+/* Stands at one of the two positions and sets fire to what is there. */
 void cEm20::em_r1_move_s_atk01_em21()
 {
     VEC move;
@@ -643,7 +645,7 @@ void cEm20::r0_init_em19()
     setRno01(R0_MOVE, R1_WAIT00);
 }
 
-/* It lifts its hammer slowly and lets it fall. */
+/* Raises the hammer slowly and slams it down. */
 void cEm20::em_r1_move_s_atk01_em19()
 {
     VEC move;
@@ -662,7 +664,7 @@ void cEm20::em_r1_move_s_atk01_em19()
         effect_sys.emi_set(EFF_ATK_START, NULL, NULL, partsMat(this), this, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         rno2++;
         timer = 0;
-        ukagaiSpeed = 0.5f; /* here: how fast it strikes; faster and faster until timer says that the hammer is down */
+        ukagaiSpeed = 0.5f; /* here: speed of the attack; it increases until timer = 1, when the hammer has hit the ground */
         timer2 = 0;
         /* fall through */
     case 1:
@@ -695,7 +697,7 @@ void cEm20::em_r1_move_s_atk01_em19()
             ukagaiSpeed = 1.0f;
             timer2 = 1;
         }
-        if (timer2 == 1) { /* the ground shakes: its own side reels, the others fly away */
+        if (timer2 == 1) { /* the ground shakes: its own side flinches, the others are launched into the air */
             timer2 = 0;
             ATK_CK_WORK work;
             work.range = 25.0f;
@@ -744,7 +746,7 @@ void cEm20::em_r1_move_ukagai_l_em19()
         timer = (GameRnd() & 3) + 2;
         ukagaiSpeed = 0.2f;
         /* fall through */
-    case 1: /* looks at its target, faster and faster; then it goes the other way round, or after the target when that is too far away */
+    case 1: /* looks at the target, faster and faster; then it goes the other way round, or after the target when that is too far away */
         ukagaiSpeed *= 1.01f;
         if (ukagaiSpeed > 0.7f)
             ukagaiSpeed = 0.7f;
@@ -823,7 +825,7 @@ void cEm20::r0_init_em18()
     emBaseFlg |= EMBASEFLG_GAMAN;
 }
 
-/* It waits and throws its rock when its target is near enough; when that is not in front of it, it turns first. */
+/* Waits, and throws its rock when the target is near enough; if the target is not in front of it, it turns first. */
 void cEm20::Em18_r1_move_wait_em18()
 {
     VEC move;
@@ -836,7 +838,7 @@ void cEm20::Em18_r1_move_wait_em18()
         timer3 = 10;
         rno2++;
         /* fall through */
-    case 1: /* stands for ten frames, then it looks for its target */
+    case 1: /* stands for ten frames, then looks for the target */
         if (get_motStopTimer())
             break;
         motion.moveMotion();
@@ -860,7 +862,7 @@ void cEm20::Em18_r1_move_wait_em18()
         motion.getNullMove(move, turn, false);
         motion.addNullMove(move, turn);
         break;
-    case 2: /* there was no rock to be had: tries again in each frame */
+    case 2: /* no projectile was free: tries again every frame */
         if (get_motStopTimer())
             break;
         motion.moveMotion();
@@ -878,7 +880,7 @@ void cEm20::Em18_r1_move_wait_em18()
     }
 }
 
-/* It turns to its target. */
+/* Turns to the target. */
 void cEm20::Em18_r1_move_move_em18()
 {
     VEC move;
@@ -901,7 +903,7 @@ void cEm20::Em18_r1_move_move_em18()
     }
 }
 
-/* It throws its rock; em_Tobi_Shot_em18() is called from its motion. */
+/* Throws the rock: the motion triggers em_Tobi_Shot_em18(). */
 void cEm20::em_r1_move_b_atk01()
 {
     VEC move;
@@ -930,7 +932,7 @@ void cEm20::em_r1_move_b_atk01()
     }
 }
 
-/* It takes the next rock. */
+/* Picks up the next rock. */
 void cEm20::Em18_r1_move_atk_wait_em18()
 {
     VEC move;
@@ -976,7 +978,7 @@ void cEm20::check_Seq_Original_em18(u32 seqFlag, u32 group)
         dustOn = 0;
 }
 
-/* The rock leaves its hand. */
+/* Throws the rock that it holds. */
 void cEm20::em_Tobi_Shot_em18()
 {
     TOBI_ATTACK_DATA data;

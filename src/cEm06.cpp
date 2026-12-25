@@ -19,8 +19,8 @@
 
 enum
 {
-        EFF_NIGE = 0x26, /* flies away and leaves the battle */
     /* The effects */
+    EFF_NIGE = 0x26, /* flies away and leaves the battle */
     EFF_KAWARIMI = 0x1A4,
     EFF_SP_MOVE_LOOP = 0x480,
     EFF_SP_MOVE_START = 0x4B4,

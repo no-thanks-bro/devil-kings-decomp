@@ -7,32 +7,32 @@
 class cEnemyHuman;
 class cPl;
 
-/* EM_TYPE_HORN: a man with a horn who calls others, or a messenger;
-   EM_TYPE_BOMB: one who runs at his target with a bomb or with poison; EM_TYPE_NIGE: one who runs away. */
+/* EM_TYPE_HORN: a soldier who calls others with a horn, or a messenger; EM_TYPE_BOMB: runs at his target with a bomb
+   or with poison; EM_TYPE_NIGE: runs away. */
 class cEm17 : public cEm20
 {
 public:
     enum /* cObj::variant */
     {
-        VARIANT_HORN = 0,        /* EM_TYPE_HORN: with the horn, */
-        VARIANT_DENREI = 1,      /* and the messenger */
-        VARIANT_BOMB_DOKU = 1,   /* EM_TYPE_BOMB: BOMB_KIND; all others have a bomb */
+        VARIANT_HORN = 0,        /* EM_TYPE_HORN: the soldier with the horn */
+        VARIANT_DENREI = 1,      /* the messenger */
+        VARIANT_BOMB_DOKU = 1,   /* EM_TYPE_BOMB: the kind of poison (BOMB_KIND); all other values: a bomb */
         VARIANT_BOMB_DOKU_PL = 2,
         VARIANT_BOMB_DOKU_STAND = 3
     };
     enum BOMB_STATE
     {
         BOMB_OFF = 0,
-        BOMB_BURN = 1, /* its fuse burns */
-        BOMB_GO = 2    /* it goes off; the poison spreads */
+        BOMB_BURN = 1, /* the fuse burns */
+        BOMB_GO = 2    /* the bomb explodes, or the poison spreads */
     };
     enum BOMB_KIND
     {
         BOMB_FIRE = 0,
         BOMB_DOKU = 1,        /* poison */
-        BOMB_DOKU_FAST = 2,   /* the same, but it jumps back without waiting: only when the game is hard */
-        BOMB_DOKU_PL = 3,     /* it goes only for the player, slowly */
-        BOMB_DOKU_STAND = 4   /* it only stands there */
+        BOMB_DOKU_FAST = 2,   /* the same, but it jumps back without waiting; only at DIFFICULTY_HARD */
+        BOMB_DOKU_PL = 3,     /* only follows the player, slowly */
+        BOMB_DOKU_STAND = 4   /* only stands there */
     };
 
     virtual void Initialize();
@@ -72,27 +72,27 @@ public:
     cEm17() { setWorkType(WORK_TYPE_ZAKO); }
     virtual ~cEm17() {}
 
-    int blink;           /* 0x8C0: its bomb is drawn in the other colour */
-    int bombFall;        /* 0x8C4: the bomb falls down */
+    int blink;           /* 0x8C0: 1 = the soldier and his bomb are drawn in the other colour */
+    int bombFall;        /* 0x8C4: 1 = the bomb is falling */
     u8 bombState;        /* 0x8C8: BOMB_STATE */
     u8 field_0x8c9[0x1]; /* 0x8C9: padding */
-    s16 bombTime;        /* 0x8CA: frames until its bomb goes off, or until one with poison gives up */
-    u32 fuseCnt;         /* 0x8CC: frames in which the fuse has burned */
-    u16 hornTime;        /* 0x8D0: frames in which its horn still calls others */
-    s16 hornCnt;         /* 0x8D2: frames since it began to blow */
-    int isRun;           /* 0x8D4: it has begun to run at its target */
-    int kageOn;          /* 0x8D8: it has a shadow */
+    s16 bombTime;        /* 0x8CA: frames until the bomb explodes, or until one with poison gives up */
+    u32 fuseCnt;         /* 0x8CC: frames since the fuse started to burn */
+    u16 hornTime;        /* 0x8D0: frames in which the horn still calls others */
+    s16 hornCnt;         /* 0x8D2: frames since the horn started to sound */
+    int isRun;           /* 0x8D4: 1 = has started to run at the target */
+    int kageOn;          /* 0x8D8: 1 = has a shadow */
     u8 bombKind;         /* 0x8DC: BOMB_KIND */
     u8 field_0x8dd[0x1]; /* 0x8DD: padding */
-    u16 dmWait;          /* 0x8DE: frames after a blow in which it does not set off its bomb */
-    f32 turnRate;        /* 0x8E0: how fast it turns while it runs */
-    f32 dokuRange;       /* 0x8E4: how far the poison reaches */
-    f32 dokuAng;         /* 0x8E8: how far it has turned while it spreads the poison */
-    int dokuTime;        /* 0x8EC: frames in which there is still poison */
+    u16 dmWait;          /* 0x8DE: frames after a hit in which it does not set off its bomb */
+    f32 turnRate;        /* 0x8E0: how fast it turns while running */
+    f32 dokuRange;       /* 0x8E4: range of the poison */
+    f32 dokuAng;         /* 0x8E8: angle by which it has turned while spreading the poison */
+    int dokuTime;        /* 0x8EC: frames until the poison is gone */
     int bombCnt;         /* 0x8F0: frames since it stopped to set off its bomb */
     cPl *targetPl;       /* 0x8F4 */
     u8 field_0x8f8[0x8]; /* 0x8F8: padding */
-    VEC dokuPos;         /* 0x900: the middle of the poison */
+    VEC dokuPos;         /* 0x900: centre of the poison */
     /* size 0x910 */
 };
 

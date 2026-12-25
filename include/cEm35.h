@@ -7,25 +7,25 @@
 
 class cPl;
 
-/* The horse. */
+/* The horse that the player and other characters can ride. */
 class cEm35 : public cEmBase
 {
 public:
     enum /* rno1 of r0_move() */
     {
         R1_UMA_WAIT,
-        R1_UMA_NORI,       /* its rider gets on */
-        R1_UMA_ORI,        /* and off */
+        R1_UMA_NORI,       /* the rider gets on */
+        R1_UMA_ORI,        /* the rider gets off */
         R1_UMA_MOVE,
         R1_UMA_STOP,
-        R1_UMA_DM,         /* a blow has hit it */
-        R1_UMA_HUTTOBI,    /* it throws its rider off */
-        R1_UMA_LONG_TAIKI, /* now and then while it waits */
+        R1_UMA_DM,         /* was hit */
+        R1_UMA_HUTTOBI,    /* throws its rider off */
+        R1_UMA_LONG_TAIKI, /* sometimes, while it waits */
         R1_UMA_RUN_START
     };
-    enum /* umaState: what it does in this frame; its rider looks at it */
+    enum /* umaState: what it does in this frame; the rider reads it */
     {
-        UMA_STATE_WAIT_BEGIN = 0x1, /* these for one frame, when the motion begins */
+        UMA_STATE_WAIT_BEGIN = 0x1, /* these for one frame, when the motion starts */
         UMA_STATE_RUN_BEGIN = 0x2,
         UMA_STATE_NORI_BEGIN = 0x4,
         UMA_STATE_ORI_BEGIN = 0x8,
@@ -43,7 +43,7 @@ public:
         UMA_STATE_SP_ATTACK = 0x10000,
         UMA_STATE_HUTTOBI = 0x20000,
         UMA_STATE_RYUHA_ATTACK = 0x40000,
-        UMA_STATE_KEEP_RUN = 0x80000 /* it was running already and goes on */
+        UMA_STATE_KEEP_RUN = 0x80000 /* was running already and continues */
     };
 
     virtual void em_hit_ck();
@@ -57,13 +57,13 @@ public:
     void setUmaMove();
     void setUmaOriquick();
     void setUmaOri();
-    /* Whether nobody sits on it any more. */
+    /* Returns whether it has no rider. */
     int ckUmaOri();
     void setUmaSpAttack();
     void setUmaRyuhaAttackStart();
     void setUmaRyuhaAttack();
     u32 *getUmaState();
-    /* From the angle from to the angle to, the part rate of the way. */
+    /* Returns the angle between from and to at the fraction rate. */
     f32 ang_mult_late(f32 to, f32 from, f32 rate);
     virtual void Main();
     virtual void r0_move();
@@ -82,30 +82,30 @@ public:
     cEm35() : rider(NULL) {}
     virtual ~cEm35() {}
 
-    int dispOff;         /* 0x870: its rider was taken out of the picture; nothing reads it */
-    cPl *rider;          /* 0x874: who sits on it, NULL = nobody */
+    int dispOff;         /* 0x870: 1 = its rider was hidden; never read */
+    cPl *rider;          /* 0x874: its rider, NULL = none */
     u32 umaState;        /* 0x878: UMA_STATE_... */
-    int riding;          /* 0x87C: its rider has got on */
-    f32 spAttackRate;    /* 0x880: 1.5f while it does its special attack, else 1.0f; nothing reads it */
-    f32 ryuhaAttackRate; /* 0x884: the same for the other one */
-    u8 ryuhaAttackOn;    /* 0x888: its rider wants it, for one frame; the next one too */
+    int riding;          /* 0x87C: 1 = the rider has got on */
+    f32 spAttackRate;    /* 0x880: 1.5f during its special attack, otherwise 1.0f; never read */
+    f32 ryuhaAttackRate; /* 0x884: the same for the other attack */
+    u8 ryuhaAttackOn;    /* 0x888: the rider wants the attack, for one frame; the next one too */
     u8 spAttackOn;       /* 0x889 */
-    s8 ryuhaTimer;       /* 0x88A: frames since the last setUmaRyuhaAttackStart(), from 120 down */
-    u8 moveOn;           /* 0x88B: its rider wants it to run, for one frame */
-    f32 runSpeed;        /* 0x88C: 1.0f to 10.0f, falls back by itself */
-    u8 posMoved;         /* 0x890: a wall has pushed it back in this frame */
+    s8 ryuhaTimer;       /* 0x88A: starts at 120 with each setUmaRyuhaAttackStart() and counts down */
+    u8 moveOn;           /* 0x88B: the rider wants the horse to run, for one frame */
+    f32 runSpeed;        /* 0x88C: 1.0f to 10.0f, decreases by itself */
+    u8 posMoved;         /* 0x890: 1 = a wall has pushed it back in this frame */
     u8 field_0x891[0xF]; /* 0x891: padding */
     /* size 0x8A0 */
 };
 
-/* The parts of a horse; each foot is one of two */
+/* The joints of a horse; of each pair of feet only one is named */
 enum
 {
     UMA_PARTS_CHEST = 1,
     UMA_PARTS_NECK = 2,
     UMA_PARTS_FOOT_FRONT = 6,
     UMA_PARTS_FOOT_BACK = 13,
-    UMA_PARTS_SEAT = 18 /* its rider sits on it */
+    UMA_PARTS_SEAT = 18 /* the rider sits on it */
 };
 
 #endif

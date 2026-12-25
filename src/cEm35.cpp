@@ -1,3 +1,4 @@
+/* The horses. The player and other characters can get on, ride and charge with them; without a rider a horse only stands there. */
 #include "cEm35.h"
 #include "AtariCtrl.h"
 #include "Damage.h"
@@ -20,8 +21,8 @@ enum
 {
     DIE_ALPHA_STEP = 16,
     ALPHA_OPAQUE = 128,
-        EFF_SP_ATTACK_START = 0x22B,
     /* The effects */
+    EFF_SP_ATTACK_START = 0x22B,
     EFF_RUN_FAST = 0x22C,
     EFF_RYUHA_ATTACK_START = 0x22D,
     EFF_SP_ATTACK_END = 0x22E,
@@ -38,24 +39,24 @@ enum
     MOT_UMA_DIE = 9,
     /* The sounds of cEmCtrl::seBankNo */
     SE_UMA_STOP = 0x29,
-    SE_UMA_RUN = 0x2A, /* four, the faster the higher */
+    SE_UMA_RUN = 0x2A, /* four sounds, for higher and higher speeds */
     SE_UMA_DM = 0x2E,
     SE_UMA_HUTTOBI = 0x2F,
-    /* and of cEmCtrl::dmSeBankNo */
+    /* of cEmCtrl::dmSeBankNo */
     SE_UMA_RUN_WATER = 0xE0
 };
 
-/* What the motions start (_Motion::seqFlag) */
+/* The events in the sequence of a motion (_Motion::seqFlag) */
 enum
 {
-    SEQ_UMA_STEP_FRONT = 0x1000000, /* a front foot, */
+    SEQ_UMA_STEP_FRONT = 0x1000000, /* a front foot touches the ground, */
     SEQ_UMA_STEP_BACK = 0x2000000,  /* a back foot, */
-    SEQ_UMA_STEP_BOTH = 0x4000000,  /* or both come down */
-    SEQ_UMA_JUMP = 0x8000000, /* it begins to fall: EFF_COM_UMA_JUMP at its front foot */
-    SEQ_UMA_FALL = 0x10000000 /* it comes down on the ground or into water */
+    SEQ_UMA_STEP_BOTH = 0x4000000,  /* or both */
+    SEQ_UMA_JUMP = 0x8000000, /* starts to fall: EFF_COM_UMA_JUMP at the front foot */
+    SEQ_UMA_FALL = 0x10000000 /* hits the ground or the water */
 };
 
-/* It stops where a wall is less than 30 in front of it. The player sees a sign when there is no way on. */
+/* Stops the horse if a wall is less than 30 in front of it. The player sees a sign if the way ends there. */
 void cEm35::em_hit_ck()
 {
     VEC start;
@@ -71,7 +72,7 @@ void cEm35::em_hit_ck()
     if (!(emBaseFlg & EMBASEFLG_OBA_HIT) && (emBaseFlg2 & EMBASEFLG2_NO_POS_Y))
         return;
     copyVec(start, oldPos);
-    f32 back = -30.0f; /* move points backwards */
+    f32 back = -30.0f; /* negative because move points backwards */
     sceVu0SubVector(move, oldPos, pos);
     f32 up = 3.0f;
     move[1] = 0.0f;
@@ -168,7 +169,7 @@ void cEm35::r0_init()
     emflg |= EMFLG_NO_GAUGE;
 }
 
-/* As for any model, but its rider keeps his own size. */
+/* As for any model, but the rider keeps his own size. */
 void cEm35::PartsWorldCalcCore()
 {
     cParts *parts = child;
@@ -211,7 +212,7 @@ void cEm35::PartsWorldCalcCore()
     capVu0MulMatrix2(seat->getWMat2(), seat->getWMat2(), scaleMat);
 }
 
-/* It loses its rider and goes. */
+/* Separates the horse from its rider at once. */
 void cEm35::setUmaKirihanasi()
 {
     if (!(rider->plStatusOld & PL_STATUS_SP_COMBO))
@@ -241,7 +242,7 @@ void cEm35::setUmaKirihanasi()
     emflg |= EMFLG_NO_HIT;
 }
 
-/* Its rider starts to get on. */
+/* The rider starts to get on. */
 void cEm35::setUmaNori(cPl *pl)
 {
     rider = pl;
@@ -254,7 +255,7 @@ void cEm35::setUmaNori(cPl *pl)
     EmCtrl.emArrayMovePushBack(this);
 }
 
-/* Its rider sits on it at once. */
+/* The rider sits on the horse at once. */
 void cEm35::setUmaNoriquick(cPl *pl)
 {
     PartsInit();
@@ -276,14 +277,14 @@ void cEm35::setUmaNoriquick(cPl *pl)
     EmCtrl.emArrayMovePushBack(this);
 }
 
-/* Its rider wants it to run; to be called in each frame. */
+/* The rider wants the horse to run; must be called every frame. */
 void cEm35::setUmaMove()
 {
     if (!(umaState & UMA_STATE_NORI))
         moveOn = 1;
 }
 
-/* Its rider is off at once and stands where it stands. */
+/* The rider is off the horse at once and stands at its position. */
 void cEm35::setUmaOriquick()
 {
     if (rider) {
@@ -317,7 +318,7 @@ void cEm35::setUmaOriquick()
     }
 }
 
-/* Its rider starts to get off. */
+/* The rider starts to get off. */
 void cEm35::setUmaOri()
 {
     umaState |= UMA_STATE_ORI;
@@ -335,8 +336,8 @@ void cEm35::setUmaSpAttack()
     runSpeed = 1.4f;
 }
 
-/* A run with an attack. When it is asked for again meanwhile, the time decides how fast it gets: 50 to 70 frames
-   after the last time are the best. */
+/* Starts a run with an attack. If it is called again during the run, the time since the last call decides about the
+   speed: 50 to 70 frames are the best. */
 void cEm35::setUmaRyuhaAttackStart()
 {
     if (!(umaState & UMA_STATE_RYUHA_ATTACK)) {
@@ -565,7 +566,8 @@ void cEm35::r0_move()
     }
 }
 
-/* A strong blow kills it at once, any other one takes 1 of its life. During its attacks it does not mind them. */
+/* A hit that knocks away or launches kills the horse at once, any other one takes 1 of its health. Nothing hurts it
+   during setUmaSpAttack(); during setUmaRyuhaAttack() it does not flinch. */
 void cEm35::Dm_ck()
 {
     if (!isDamaged())
@@ -628,7 +630,7 @@ void cEm35::em35_r1_move_wait()
         motion.setMotion(motionPtr, MOT_UMA_WAIT, NULL, 0, sequencePtr, MOT_UMA_WAIT, 0.0f, 60.0f, MOT_FLG_DEFAULT);
         rno2++;
         /* fall through */
-    case 1: { /* stands; now and then R1_UMA_LONG_TAIKI comes in between */
+    case 1: { /* stands; sometimes R1_UMA_LONG_TAIKI follows */
         if (get_motStopTimer())
             break;
         if (motion.moveMotion()) {
@@ -648,7 +650,7 @@ void cEm35::em35_r1_move_nori()
 {
     umaState |= UMA_STATE_NORI;
     switch (rno2) {
-    case 0: /* takes its rider on its back */
+    case 0: /* takes the rider on its back */
         rider->pos[0] = 0.0f;
         rider->pos[1] = 1.5f;
         rider->pos[2] = 1.0f;
@@ -680,7 +682,7 @@ void cEm35::em35_r1_move_nori()
         rider->kageY = pos[1];
 }
 
-/* Up to frame 40 its rider is still on it; from then on it is an enemy without a rider again. */
+/* The rider stays on the horse up to frame 40; from then on it is a horse without a rider again. */
 void cEm35::em35_r1_move_ori()
 {
     switch (rno2) {
@@ -699,7 +701,7 @@ void cEm35::em35_r1_move_ori()
         }
         PartsWorldCalc();
         {
-            /* Its rider must not come down behind a wall. */
+            /* The rider must not get off behind a wall. */
             VEC to;
             VEC from;
             VEC dir;
@@ -767,7 +769,7 @@ void cEm35::em35_r1_move_ori()
     }
 }
 
-/* It runs; during its attacks it hits what is in front of it. */
+/* Runs; during its attacks it hits everybody in front of it. */
 void cEm35::em35_r1_move_move()
 {
     f32 speed = 0.0f;
@@ -906,7 +908,7 @@ void cEm35::em35_r1_move_huttobi()
 {
     umaState |= UMA_STATE_HUTTOBI;
     switch (rno2) {
-    case 0: /* falls over; a dying one has a motion of its own */
+    case 0: /* falls over, with a different motion if it dies */
         umaState |= UMA_STATE_HUTTOBI_BEGIN;
         if (emflg & EMFLG_DIE_EVENT)
             motion.setMotion(motionPtr, MOT_UMA_DIE, NULL, 0, sequencePtr, MOT_UMA_DIE, 0.0f, 0.0f,
@@ -916,7 +918,7 @@ void cEm35::em35_r1_move_huttobi()
                              _Motion::FLAG_ROOT_MOVE);
         rno2++;
         /* fall through */
-    case 1: { /* at the end of the motion it stands again, or it is taken away */
+    case 1: { /* at the end of the motion it stands up again, or is taken away */
         if (get_motStopTimer())
             break;
         setDmCnt(1);
@@ -934,7 +936,7 @@ void cEm35::em35_r1_move_huttobi()
         motion.addNullMove(move, turn);
         break;
     }
-    case 2: /* dead: only its motion goes on */
+    case 2: /* dead: only the motion continues */
         if (get_motStopTimer())
             break;
         motion.moveMotion();
@@ -966,7 +968,7 @@ void cEm35::em35_r1_move_long_taiki()
     }
 }
 
-/* Nothing starts this step: setUmaMove() lets it run at once. */
+/* Nothing starts this state: setUmaMove() makes the horse run at once. */
 void cEm35::em35_r1_move_run_start()
 {
     umaState |= UMA_STATE_RUN_START;
@@ -1070,7 +1072,7 @@ void cEm35::em_base_seq_move(u32 isEvent)
     }
 }
 
-/* The sound of the blow that has hit it: the attacker knows which one. */
+/* Plays the sound of the received hit; the attacker knows which one. */
 void cEm35::setHitSe()
 {
     u32 bank;
@@ -1160,7 +1162,7 @@ void cEm35::setHitSe()
     case ATK_CK_WORK::ATK_SE_PL_RYUHA9:
         pl->getRyuhaHitCode(dm.atk.se - ATK_CK_WORK::ATK_SE_PL_RYUHA0, dm.atk.no, &bank, &no);
         break;
-    default: /* ATK_SE_PL_L2 is missing here, cPl::setHitSe() has it */
+    default: /* ATK_SE_PL_L2 is missing here; cPl::setHitSe() has it */
         return;
     }
     SndSE.seReq3D(bank, no, pos, 0, 0, 0, 0);
