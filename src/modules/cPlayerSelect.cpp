@@ -51,7 +51,7 @@ enum
     WORK_STAGE_BOSS = 14, /* the lord of the stage under the cursor */
     WORK_STAGE_NAME = 15,
     WORK_PL_NAME = 15,    /* one for each character */
-    WORK_FREE_HEAD_LAND = 17, /* the bright "Land" while the stage is chosen */
+    WORK_FREE_HEAD_LAND = 17, /* a second "Land" over the one that is always visible, while the stage is chosen; both look the same */
     WORK_FREE_ARROW_UP = 18, /* the dark arrow above the characters; it is always visible, because its type does not hide it */
     WORK_FREE_UP = 20,    /* the bright arrows, visible for a moment after the button */
     WORK_FREE_DOWN = 21,
@@ -66,24 +66,24 @@ enum
     WORK_DIFF_CURSOR = 54,
     WORK_DIFF_BOARD_2 = 55, /* the board behind two answers */
     WORK_DIFF_BOARD_3 = 56, /* the board behind three and four answers */
-    WORK_DIFF_BOARD_4 = 57, /* the board behind four answers */
+    WORK_DIFF_BOARD_4 = 57, /* the lower part of the board, added for four answers */
     WORK_CONTINUE = 58,   /* "Continue" */
     WORK_NEW_GAME = 59,   /* "New Game" */
     WORK_DIFF_2 = 60,     /* two difficulties: the headline, then the names */
-    WORK_DIFF_3 = 63,     /* the same for three and four */
+    WORK_DIFF_3 = 63,     /* the same for three and four; there are always three, and the fourth has no image of its own */
     WORK_DIFF_NUM = 15,   /* the number of parts from WORK_DIFF_BACK on */
     WORK_STAGE_CURSOR = 58,
     WORK_DIFF_F_BACK = 62,
     WORK_DIFF_F_CURSOR = 63,
     WORK_DIFF_F_2 = 64,   /* two difficulties: the board, the names, the headline */
-    WORK_DIFF_F_3 = 68,   /* the same for three and four; the name of the fourth is the last part */
+    WORK_DIFF_F_3 = 68,   /* the same for three and four; the last part, for the fourth, is a second "Hard" */
     WORK_DIFF_F_NUM = 12, /* the number of parts from WORK_DIFF_F_BACK on */
     WORK_PLUS_GAUGE = 69, /* the bars with weapon and items */
     WORK_DIFF_NAME = 72,  /* the text with the difficulty */
     WORK_ARMY = 73,       /* the text with the army of the character */
     WORK_NUMBER = 74,     /* 7: the numbers of the character */
     WORK_STAGE_LIGHT = 74, /* the light that grows out of the cursor */
-    WORK_STAGE_HOMELAND = 75, /* a bar across each stage that is the homeland of the character */
+    WORK_STAGE_HOMELAND = 75, /* a white frame with a diagonal line over each stage that is the homeland of the character */
     WORK_STAGE_HOMELAND_NUM = 13,
     WORK_STAGE_BOSS_NONE = 95, /* shown instead of WORK_STAGE_BOSS while the character is chosen */
     WORK_FREE_LEVEL = 96
@@ -520,7 +520,8 @@ int cPlayerSelect::SetupMAXCPU(u16)
     return LORD_NONE;
 }
 
-/* The player chooses a character. Cross asks for the difficulty, triangle returns to the title. */
+/* The player chooses a character. Cross opens the questions (continue or new game if the
+   character has a war, else the difficulty), triangle returns to the title. */
 void cPlayerSelect::move()
 {
     static s8 no = 1;
@@ -684,7 +685,7 @@ f32 DiffPartsFPosData[5][2] = {
 };
 
 /* The positions of the cursor for two, three and four difficulties in the story mode. Never used:
-   select_DIFFICULTY_sub() and SetupDiffParts() take PS_YES_NO_CursorData. */
+   only the free mode calls SetupDiffCursor1stPos(), which reads it; the story mode takes PS_YES_NO_CursorData. */
 f32 PS_Dcursor_PosData[3][4][2] = {
     { { 256.0f, 208.0f }, { 256.0f, 238.0f }, { 0.0f, 0.0f }, { 0.0f, 0.0f } },
     { { 254.0f, 221.0f }, { 254.0f, 256.0f }, { 254.0f, 297.0f }, { 0.0f, 0.0f } },
@@ -1569,6 +1570,7 @@ void cPlayerSelect::ss_w_prog_type02(SSWk *wk)
     case SS_STEP_ON:
         if (wk->action != SS_CHANGE)
             break;
+        /* fall through */
     case SS_STEP_OFF:
         wk->step = SS_STEP_ON;
         wk->action = SS_ON;
@@ -1987,6 +1989,7 @@ void cPlayerSelect::ss_w_prog_type10(SSWk *wk)
         }
         if (wk->action != SS_CHANGE)
             break;
+        /* fall through */
     case SS_STEP_OFF:
         if (wk->action != SS_OFF) {
             wk->step = SS_STEP_ON;
@@ -2181,7 +2184,7 @@ void cPlayerSelect::ss_auto_repeat()
     }
 }
 
-/* Returns how many stages can be chosen; PLACE_DEFENCE is not counted. */
+/* Returns how many stages have been cleared; PLACE_DEFENCE is not counted. */
 int cPlayerSelect::Reserch_ClearStageNum()
 {
     s16 num = 0;

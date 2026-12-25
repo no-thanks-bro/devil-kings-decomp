@@ -95,9 +95,9 @@ enum
     FILE_WEAPON_SELECT_ID = 0x129,
     /* The next textures are named in the file of the screen; init() loads those of the character and the stage instead. */
     TEX_WEAPON = 0x1EA,      /* the weapons of LORD_MASAMUNE, the file before it those of LORD_TOSHIIE */
-    TEX_PL_NAME = 0x1FA,     /* the names of the characters, in the same order */
+    TEX_TECH_NAME = 0x1FA,   /* the names of the special attacks, in the same order */
     TEX_MAP = 0x209,         /* the map of the first stage */
-    TEX_MAP_DEFENCE = 0x21D,
+    TEX_MAP_KAWANAKAJIMA_B = 0x21D, /* the map of the first stage, entered from the other side */
     TEX_STAGE = 0x24D,       /* the name of the first stage */
     FILE_MSG = 0x4B5,
     FILE_MSG_TEX = 0x4B9
@@ -391,14 +391,14 @@ void cWeaponSelect::init()
         texManager.init(loadId.getTexHeader()->num);
         loadId.setNoLoadTexture(TEX_STAGE);
         loadId.setNoLoadTexture(TEX_MAP);
-        loadId.setNoLoadTexture(TEX_PL_NAME);
+        loadId.setNoLoadTexture(TEX_TECH_NAME);
         loadId.setNoLoadTexture(TEX_WEAPON);
         loadId.loadReplaceTexture(TEX_STAGE, Game.selectRoom + TEX_STAGE, &texManager);
         if (Game.selectRoom == STAGE_KAWANAKAJIMA_B)
-            loadId.loadReplaceTexture(TEX_MAP, TEX_MAP_DEFENCE, &texManager);
+            loadId.loadReplaceTexture(TEX_MAP, TEX_MAP_KAWANAKAJIMA_B, &texManager);
         else
             loadId.loadReplaceTexture(TEX_MAP, Game.selectRoom + TEX_MAP, &texManager);
-        loadId.loadReplaceTexture(TEX_PL_NAME, Game.selectPlayerNo + TEX_PL_NAME - 1, &texManager);
+        loadId.loadReplaceTexture(TEX_TECH_NAME, Game.selectPlayerNo + TEX_TECH_NAME - 1, &texManager);
         loadId.loadReplaceTexture(TEX_WEAPON, Game.selectPlayerNo + TEX_WEAPON - 1, &texManager);
     }
     loadId.setNoLoadTexture(TEX_STAGE);
@@ -1930,7 +1930,7 @@ void cWeaponSelect::release()
             blackOut.field_0x04 = 0;
         }
         return;
-    case RELEASE_MOVIE_2: /* the same for the second movie */
+    case RELEASE_MOVIE_2: /* the second movie; only start fades to black */
         switch (releaseStep) {
         case MOVIE_RUN:
             if ((pad.trg & SCE_PADstart) && blackOut.isBusy == 0) {
@@ -2930,7 +2930,7 @@ void cWeaponSelect::ss_w_prog_type08(SSWk *wk)
     }
 }
 
-/* The image of an item in the list, dark for an item that the player does not have. */
+/* The image of an item in the list, only a faint black shape for an item that the player does not have. */
 void cWeaponSelect::ss_w_prog_type09(SSWk *wk)
 {
     static u32 texNo;
@@ -3228,7 +3228,7 @@ void cWeaponSelect::ss_w_prog_type52(SSWk *wk)
             data = &ws_letter_pos_data[wk->dataNo];
             msgNo = Game.selectPlayerNo * PL_WEAPON_MAX + MSG_WEAPON_NAME + SELECT_PLAYER.wepNo;
             break;
-        case 1: /* how the battle is won; two stages have smaller letters, in case 2 too */
+        case 1: /* how the battle is won; two stages have smaller letters, and two in case 2, not the same ones */
             msgNo = Game.selectRoom + MSG_STAGE_WIN;
             if (msgNo == MSG_STAGE_WIN + STAGE_DEFENCE || msgNo == MSG_STAGE_WIN + STAGE_SHIKOKU)
                 data = &ws_letter_pos_data[wk->dataNo + 2];
@@ -3354,7 +3354,8 @@ int cWeaponSelect::move_XY(SSWk *wk)
     return rest;
 }
 
-/* Reads the buttons, and repeats held ones. While the menu is dark for a pause, only circle works. */
+/* Reads the buttons, and repeats held ones. While the menu stays dark for a pause, each of the four right buttons counts
+   as circle and nothing else works; during the fades nothing works. */
 void cWeaponSelect::ss_auto_repeat()
 {
     u32 on = 0;
@@ -3454,7 +3455,7 @@ int cWeaponSelect::PickupPadData()
         return SCE_PADLright;
 }
 
-/* Fades the texts out and in for a pause, and moves the layers. */
+/* Fades the screen out for a pause (it comes back without a fade), and moves the layers. */
 void cWeaponSelect::BG_Control()
 {
     s16 i;
@@ -3683,7 +3684,8 @@ void cWeaponSelect::MovieControl()
     }
 }
 
-/* Fades the whole screen to black or in from black, together with the music and, after toRelease(), the stream of the events. */
+/* Fades the whole screen in from black, or to black together with the music and, after toRelease(), the stream of the
+   events. */
 void cWeaponSelect::BlackOut()
 {
     f32 pos[4][4];

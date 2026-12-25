@@ -152,7 +152,7 @@ public:
         WORK_LORD_NAME = 43,    /* LORD_PICTURE_MAX */
         WORK_COUNTRY = 59,      /* 15: a point on the map in the colour of the ruler */
         WORK_GAUGE_LEVEL = 74,  /* 3: health, attack, defence of the character alone */
-        WORK_TITLE_BACK = 78,   /* a bar behind the title of the battle */
+        WORK_TITLE_BACK = 78,   /* black behind the title of the battle: grows from a line to the whole screen */
         WORK_TITLE = 79,        /* a separate file for each stage */
         WORK_STAGE_NAME = 80,   /* STAGE_NAME_MAX: the names of the stages, STAGE_PLACE */
         WORK_STAGE_NAME_DEFENCE = 97,

@@ -963,7 +963,7 @@ void cMissionAccomplishment::exit()
             blackOut.field_0x04 = 0;
         }
         return;
-    case 8: /* until the movie ends or start is pressed */
+    case 8: /* until the movie ends or start is pressed; only start fades to black */
         switch (exitSubStep) {
         case 0:
             if ((pad.trg & SCE_PADstart) && !blackOut.isBusy) {
@@ -1610,7 +1610,7 @@ void cMissionAccomplishment::ss_w_prog_type02(SSWk *wk)
             break;
         }
         break;
-    case MAP_STEP_ATTACK: /* flashes like MAP_SELECT until FLASH_ATTACK starts */
+    case MAP_STEP_ATTACK: /* flashes with FLASH_ATTACK; it starts without a wait, so the colour of FLASH_SELECT is never taken */
         switch (wk->subStep) {
         case 0:
             if (flashState[FLASH_ATTACK] == FLASH_WAIT)
@@ -2116,7 +2116,7 @@ void cMissionAccomplishment::ss_w_prog_type49(SSWk *wk)
     }
 }
 
-/* A text that can fade in and out. */
+/* A text; letterFade could change its alpha, but is never on. */
 void cMissionAccomplishment::ss_w_prog_type50(SSWk *wk)
 {
     VEC rgba;
@@ -2470,7 +2470,7 @@ int cMissionAccomplishment::PickupPadData()
     /* without an arrow button there is no return */
 }
 
-/* The fade for a pause, and the movement of the layers. */
+/* Moves the layers; the fade for a pause is never requested. */
 void cMissionAccomplishment::BG_Control()
 {
     s16 i;
@@ -2626,7 +2626,7 @@ void cMissionAccomplishment::SetupMoveBG(u8 kind)
     }
 }
 
-/* The fade of the whole screen: from black at the start, to black at the end together with the music. */
+/* The fade of the whole screen: from black, or to black together with the music. */
 void cMissionAccomplishment::BlackOut()
 {
     f32 pos[4][4];

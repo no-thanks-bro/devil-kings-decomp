@@ -104,14 +104,14 @@ public:
         WORK_EXP_BAR = 16,
         WORK_BATTLE_TEXT = 17,   /* 2 for each battle and 2 for the total: the signs between hour, minute and second, and "Kills" */
         WORK_TOTAL_TEXT = 33,
-        WORK_MAP = 35,           /* the background of the map */
+        WORK_MAP = 35,           /* the map */
         WORK_COUNTRY = 36,       /* 15: the points in the colour of the ruler */
         WORK_COUNTRY_RING = 51,  /* 15: the rings around them */
         WORK_FIGURE = 67,        /* the character */
         WORK_NAME = 68,          /* the name of the character, large */
         WORK_TOTAL_CONQUEST = 69, /* 2: the words "Total" and "Conquest", which move in and shake */
         WORK_LEVEL_BAR = 71,     /* 3: health, attack, defence of the level alone */
-        WORK_FIGURE_BACK = 76,   /* as large as the screen, behind the character */
+        WORK_FIGURE_BACK = 76,   /* black, as large as the screen, behind the character */
         WORK_GAUGE = 77,         /* 3: the same including the weapon and the items */
         WORK_STATUS = 80,        /* 5 numbers: NUMBER_LEVEL to NUMBER_DEFENCE */
         WORK_BATTLE_TIME = 85,   /* 4 for each battle and 4 for the total */

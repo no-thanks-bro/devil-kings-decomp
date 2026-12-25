@@ -32,9 +32,10 @@
 enum
 {
     FILE_STAGE_SELECT_ID = 0x123,
-    FILE_PL_PICTURE = 0x153, /* the image of LORD_MASAMUNE, which the file of the screen names; the files of the
-                                other characters follow the same order */
-    FILE_TITLE = 0x24D,      /* the title of the first stage: ControlAsyncLoad() loads the right one */
+    FILE_PL_PICTURE = 0x153, /* the image of LORD_MASAMUNE, which the file of the screen names, but no part
+                                shows; the files of the other characters follow the same order */
+    FILE_TITLE = 0x24D,      /* a smaller title of the first stage. The file of this screen names another one, so that
+                                setNoLoadTexture() finds nothing. */
     FILE_MSG_TOP = 0x4AB,
     FILE_MSG_FONT = 0x4AF,
     SE_MSG = 2,
@@ -380,7 +381,7 @@ void cStageSelect::SelectProcessing()
     }
 }
 
-/* The same effect once the lord is chosen */
+/* The same effect six times once the lord is chosen; nothing starts it */
 void cStageSelect::DecideProcessing()
 {
     SSWk *wk = &decideWk;
@@ -858,7 +859,7 @@ void cStageSelect::after_defence_main()
                     subStep++;
             }
             break;
-        case DEFENDED_NEXT: /* chooses what follows: a battle between AI lords, an attack on the player, or the player's choice */
+        case DEFENDED_NEXT: /* chooses what follows: a battle between AI lords, or the player's choice */
             for (i = 0; i < GENERAL_MAX; i++)
                 generalBackup[i] = SELECT_PLAYER.general[i];
             for (i = 0; i < COUNTRY_MAX; i++)
@@ -1494,7 +1495,7 @@ void cStageSelect::LetterAlphaTransaction()
     }
 }
 
-/* Frames until the parts of the title appear */
+/* Frames until the title appears; the second value is set when it is in place, and has no effect */
 u16 exit_title_time_data[8] = { 20, 15, 0, 0, 0, 0, 0, 0 };
 
 /* The territories flash, the title of the battle falls onto the screen, then the weapon select screen follows. */
@@ -2388,7 +2389,7 @@ void cStageSelect::ss_w_prog_type02(SSWk *wk)
             break;
         }
         break;
-    case MAP_STEP_ATTACK: /* flashes like MAP_SELECT until FLASH_ATTACK starts */
+    case MAP_STEP_ATTACK: /* flashes with FLASH_ATTACK; it starts without a wait, so the colour of FLASH_SELECT is never taken */
         if (wk->subStep == MAP_SELECT_WAIT) {
             if (flashState[FLASH_ATTACK] == FLASH_WAIT)
                 poly4FT[wk->polyNo]->SetRgba(flash[FLASH_SELECT].rgba);
@@ -2729,7 +2730,7 @@ f32 ss_type05_data[][8] = {
     { 512.0f, 1.0f, 512.0f, 512.0f, 0.0f, 20.0f, 0.0f, 10.0f },
 };
 
-/* A part that grows to its size: the bar behind the title. */
+/* A part that grows to its size: the black behind the title, from a line to the whole screen. */
 void cStageSelect::ss_w_prog_type05(SSWk *wk)
 {
     f32 *data;
@@ -3732,7 +3733,7 @@ void cStageSelect::ControlAsyncLoad()
     }
 }
 
-/* Fades the texts out for a pause, and moves the layers. */
+/* Moves the layers; the pause, which would fade the message out, is never requested. */
 void cStageSelect::BG_Control()
 {
     s16 i;
