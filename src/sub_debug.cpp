@@ -22,7 +22,7 @@ int Load_file(const char *name, u8 *data)
 
     sceSnprintf(path, NAME_SIZE, "host0:%s", name);
     convDVDName(path);
-    FlushCache(0);
+    FlushCache(WRITEBACK_DCACHE);
     int fd = sceOpen(path, SCE_RDONLY);
     if (fd >= 0) {
         size = sceLseek(fd, 0, SCE_SEEK_END);
@@ -42,7 +42,7 @@ int Check_file_size(const char *name)
 
     sceSnprintf(path, NAME_SIZE, "host0:%s", name);
     convDVDName(path);
-    FlushCache(0);
+    FlushCache(WRITEBACK_DCACHE);
     int fd = sceOpen(path, SCE_RDONLY);
     if (fd >= 0) {
         size = sceLseek(fd, 0, SCE_SEEK_END);
@@ -60,7 +60,7 @@ int Save_file(const char *name, u8 *data, u32 size)
     int written;
 
     sceSnprintf(path, NAME_SIZE, "host0:%s", name);
-    FlushCache(0);
+    FlushCache(WRITEBACK_DCACHE);
     int fd = sceOpen(path, SCE_WRONLY | SCE_CREAT | SCE_TRUNC);
     if (fd >= 0) {
         written = sceWrite(fd, data, size);
@@ -76,7 +76,7 @@ bool Delete_file(const char *name)
     char path[NAME_SIZE];
 
     sceSnprintf(path, NAME_SIZE, "host0:%s", name);
-    FlushCache(0);
+    FlushCache(WRITEBACK_DCACHE);
     return sceRemove(path) == 0;
 }
 
@@ -86,7 +86,7 @@ bool Check_file_exist(const char *name)
 
     sceSnprintf(path, NAME_SIZE, "host0:%s", name);
     convDVDName(path);
-    FlushCache(0);
+    FlushCache(WRITEBACK_DCACHE);
     int fd = sceOpen(path, SCE_RDONLY);
     if (fd >= 0) {
         sceClose(fd);

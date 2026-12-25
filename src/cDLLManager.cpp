@@ -26,6 +26,7 @@ void cDLLManager::init()
         dll[i].data = NULL;
 }
 
+/* A mistake of the game: with DLL_MAX modules there it writes behind the list. */
 void cDLLManager::loadDLL(u32 fileNo)
 {
     u32 i;
@@ -40,7 +41,7 @@ void cDLLManager::loadDLL(u32 fileNo)
     }
     dll[i].data = FileReadAlloc(fileNo, cMemory::HEAP_DEFAULT, NULL);
     snDllLoaded(dll[i].data, NULL);
-    FlushCache(0);
+    FlushCache(WRITEBACK_DCACHE);
     dll[i].fileNo = fileNo;
     num++;
 }

@@ -56,7 +56,7 @@ void convDVDName(char *name)
     memset(work, 0, NAME_SIZE);
     for (; *p != ':'; i++, p++)
         work[i] = *p;
-    memcmp(work, "host0", 5);
+    memcmp(work, "host0", 5); /* the result is not used: every name becomes one on the disc */
     p++;
     sceSnprintf(path, NAME_SIZE, "cdrom0:");
     if (strncasecmp(p, "d:", 2) == 0) {

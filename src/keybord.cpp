@@ -36,6 +36,7 @@ enum
 };
 
 enum { USBKEY_MOD_SHIFT = 0x22 }; /* the left and the right one */
+enum { REPEAT_WAIT = 10 };
 
 /* The character of each key, without and with shift. */
 static const u8 asciiTable[USBKEY_ASCII_MAX][2] = {
@@ -215,7 +216,7 @@ void cKeyBord::code_joy_ck(u8 *joy, bool *repeat, u8 *count)
             } else {
                 *joy &= ~KEYJOY_SLOWREP;
             }
-        } else if (*count % 10 == 0) {
+        } else if (*count % REPEAT_WAIT == 0) {
             *joy |= KEYJOY_REP | KEYJOY_SLOWREP;
             if (*count != 0) {
                 *repeat = true;

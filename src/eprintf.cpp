@@ -14,12 +14,15 @@ enum
     MOJI_WIDTH = 8,
     MOJI_HEIGHT = 8,
     MOJI_BEHIND = 8, /* bit of the colour */
-    PRIM_SPRT = 0x64002B16,
-    PRIM_SPRT_ALPHA = 0x64002B56,
     SCREEN_WIDTH = 512,
     SCREEN_HEIGHT = 464,
+    DISPLAY_X = 1792, /* the left upper corner of the picture, as the GS counts */
+    DISPLAY_Y = 1936,
     FILE_MOJI = 0x9CC
 };
+
+/* A picture from a texture whose places are given in pixels; alpha: it is mixed with what is behind it. */
+#define SPRT_CODE(alpha) PACKET_CODE(25, 5, (u32)SCE_GS_SET_PRIM(SCE_GS_PRIM_SPRITE, 0, 1, 0, alpha, 0, 1, 1, 0))
 
 /* The letters of a picture, and where the next one goes. */
 struct MOJI_WORK
@@ -76,10 +79,10 @@ void eprintf(int x, int y, int color, int page, int depth, const char *format, .
     int length = vsprintf(moji_buf, format, args);
     va_end(args);
     if (length + 1 >= (int)sizeof(moji_buf))
-        *(int *)0 = 0;
+        *(int *)0 = 0; /* stops the program: the text was too long */
     int rest = SCREEN_WIDTH - x;
     if (length * width > rest)
-        moji_buf[rest / width] = 0;
+        moji_buf[rest / width] = '\0';
     moji_print(moji_buf, x, y, color, depth);
 }
 
@@ -98,10 +101,10 @@ void eprintf(int x, int y, int color, int page, const char *format, ...)
     int length = vsprintf(moji_buf, format, args);
     va_end(args);
     if (length + 1 >= (int)sizeof(moji_buf))
-        *(int *)0 = 0;
+        *(int *)0 = 0; /* stops the program: the text was too long */
     int rest = SCREEN_WIDTH - x;
     if (length * width > rest)
-        moji_buf[rest / width] = 0;
+        moji_buf[rest / width] = '\0';
     moji_print(moji_buf, x, y, color, 0);
 }
 
@@ -122,31 +125,31 @@ static void moji_print(const char *text, int x, int y, u32 color, int depth)
     int colorNo = color & 7;
     int z = 0xFFFF - depth;
     PACKET_SPRT_UV *p = Moji.next;
-    for (; *text != 0; text++) {
+    for (; *text != '\0'; text++) {
         if (p >= &Moji.prim[MOJI_NUM])
             break;
         if (*text == '\n') {
             x = Moji.x = Moji.startX;
-            y = Moji.y += 8;
+            y = Moji.y += MOJI_HEIGHT;
         } else {
             if (*text != ' ') {
                 p->tag = OT_IS_PACKET;
-                p->code = PRIM_SPRT;
+                p->code = SPRT_CODE(0);
                 p->clut = 0;
                 if (alpha)
-                    p->code = PRIM_SPRT_ALPHA;
+                    p->code = SPRT_CODE(1);
                 p->rgba = moji_color[colorNo];
                 u32 code = moji_code(*text) - ' ';
-                u32 u = (code & 0x1F) * 8;
-                u32 v = (code & 0xE0) >> 2;
+                u32 u = (code & 0x1F) * MOJI_WIDTH;
+                u32 v = (code & 0xE0) >> 2; /* 32 letters in a row */
                 p->vtx[0].pos.z = z;
                 p->vtx[1].pos.z = z;
                 p->tex = tex;
                 p->clut = 0;
                 p->vtx[0].uv = u << 4 | v << 20;
-                int x0 = x + 0x700;
-                int y0 = y + 0x790;
-                p->vtx[1].uv = (u + 8) << 4 | (v + 8) << 20;
+                int x0 = x + DISPLAY_X;
+                int y0 = y + DISPLAY_Y;
+                p->vtx[1].uv = (u + MOJI_WIDTH) << 4 | (v + MOJI_HEIGHT) << 20;
                 p->vtx[0].pos.xy = (x0 << 4 & 0xFFFF) | y0 << 20;
                 p->vtx[1].pos.xy = ((x0 + width) << 4 & 0xFFFF) | (y0 + height) << 20;
                 AddPrim(ot, &p->tag);
@@ -175,8 +178,6 @@ static int moji_code(char c)
     return c;
 }
 
-#define PACKET_REG_CODE(reg) (1 << 26 | 2 << 11 | (reg))
-
 /* How the letters are drawn. */
 void Moji_env_set()
 {
@@ -197,12 +198,12 @@ void Moji_env_set()
     p = &Moji.test[0];
     p->tag = OT_IS_PACKET;
     p->code = PACKET_REG_CODE(SCE_GS_TEST_2);
-    p->data = 0x5080B;
+    p->data = SCE_GS_SET_TEST(1, 5, 128, 0, 0, 0, 1, 2);
     AddPrim(&Sys.mojiOt[0], &p->tag);
     p = &Moji.alpha[0];
     p->tag = OT_IS_PACKET;
     p->code = PACKET_REG_CODE(SCE_GS_ALPHA_2);
-    p->data = (u64)0x80 << 32 | 0x44;
+    p->data = SCE_GS_SET_ALPHA(0, 1, 0, 1, 128);
     AddPrim(&Sys.mojiOt[0], &p->tag);
 
     p = &Moji.tex1[0];
@@ -218,12 +219,12 @@ void Moji_env_set()
     p = &Moji.test[1];
     p->tag = OT_IS_PACKET;
     p->code = PACKET_REG_CODE(SCE_GS_TEST_2);
-    p->data = 0x5080A;
+    p->data = SCE_GS_SET_TEST(0, 5, 128, 0, 0, 0, 1, 2);
     AddPrim(&Sys.mojiOt[1], &p->tag);
     p = &Moji.alpha[1];
     p->tag = OT_IS_PACKET;
     p->code = PACKET_REG_CODE(SCE_GS_ALPHA_2);
-    p->data = (u64)0x80 << 32 | 0x44;
+    p->data = SCE_GS_SET_ALPHA(0, 1, 0, 1, 128);
     AddPrim(&Sys.mojiOt[1], &p->tag);
 }
 
@@ -231,7 +232,7 @@ void Moji_init()
 {
     Moji_prim_init();
     Moji_sys_init();
-    u32 *file = (u32 *)FileReadAlloc(FILE_MOJI, cMemory::HEAP_DEFAULT, 0);
+    u32 *file = (u32 *)FileReadAlloc(FILE_MOJI, cMemory::HEAP_DEFAULT, NULL);
     moji_tex = cVram_work.Mem2vram_addr_id(FILE_MOJI, file, classVRAM::VRAM_SEND_T32, VinfoSub[VRAM_SYSTEM].texAddr,
                                            VinfoSub[VRAM_SYSTEM].loadClutNo, VRAM_SYSTEM, 0);
     Memory.freeHeap(file, cMemory::HEAP_DEFAULT, 0, "D:/muhon/prog/eprintf.cpp", 316);
@@ -242,7 +243,7 @@ void Moji_prim_init()
     PACKET_SPRT_UV *p = Moji.prim;
     for (u32 i = MOJI_NUM; i != 0; i--) {
         p->tag = OT_IS_PACKET;
-        p->code = PRIM_SPRT;
+        p->code = SPRT_CODE(0);
         p->clut = 0;
         p++;
     }
