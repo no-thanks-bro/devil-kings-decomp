@@ -9,7 +9,21 @@
    and the address of the player, so they take $a0, &Game takes $a1 and the 1 takes $a0. this + 0x8000 is over by then: something without code holds $v1 there.
    A test with equal arms, `if (player.endingNum == 0) endingNum++; else endingNum++;`, leaves no trace at all (418 instructions, 96.2%, other registers): perhaps two texts for two countries.
    Excluded: do { } while (0) around blackOut, around the two members of Game, around all (an edge that the game has not); blackOut.state or field_0x04 set again at the end or behind a local
-   for selectPlayerNo (the second store stays: stores to Game lie between); a test of selectPlayerNo (its arms become different); permute.py --odd, 6 minutes. */
+   for selectPlayerNo (the second store stays: stores to Game lie between); a test of selectPlayerNo (its arms become different); permute.py --odd, 6 minutes.
+   25 December, second round (30 forms, 12 more for the getters), with the tables of the scheduler (-fsched-verbose-5) and of the allocator. With memoryCardMode in front of endingNum++ (A) every operation is there.
+   Why ours is wrong: in one block priority = floor(log2(refs)) * refs / (2 * instructions of its life in the FIRST scheduling). Ours: player number .5, address of the player .5, &Game 10/22 = .455, the 1 8/18 = .444,
+   this + 0x8000 10/24 = .417. So the number gets $v1 first and &Game goes before the 1. The game's registers need this + 0x8000 dealt out before the player number, and &Game behind the 1: &Game lives
+   one instruction longer (10/24), or the 1 has more uses; this + 0x8000 has 3 more uses, or lives on behind the load of selectPlayerNo with more uses. So: instructions that are there in the first
+   scheduling and gone at the end, with $v1 in them (repeated stores or loads of blackOut). A value taken twice into one variable (as in move of cRoomResult) is the best known source of such.
+   Done, all worse than A: status, i or a new int / u16 / u32 for the player number, the same variable in case 2 too; status for endingNum, for the 1 of field_0x04, for the mode;
+   equal arms on endingNum == 0, selectPlayerNo == 0, exitStep == 0 around endingNum++, mode, both, the members of Game or all (selectPlayerNo is then loaded twice, or the branch stays);
+   memoryCardMode or routine_1_next set again between the load and the store of endingNum (directly the player is worked out twice; through a pointer to the player, or to endingNum, the 1 stays in $a1 and
+   the offset moves into an addiu); += with the assignment inside; memoryCardMode = blackOut.field_0x04 (its load stays, for a store to Game lies between).
+   exitStep == 0 with equal arms around the four members of blackOut gives lhu $a0 and addu $a0 as in the game, because &Game sits in $v1 there.
+   Inline getters (12 forms): Game through a function that returns &Game (for the mode, the routine, the player, his number, all of them), or one that returns the number: exactly the code of A, the address leaves
+   nothing behind. The player through one (pointer, reference): his offset becomes an addiu. blackOut through one: 0xFAF0 is loaded in place of 0x8000.
+   permute.py --odd from five other starts (the best ends: 96.89%, 97.13%), 9 to 12 minutes each, about 4,000 versions per run (stores of Game or blackOut repeated, a test of endingNum around the mode, selectPlayerNo or blackOut.kind twice in one
+   variable): none better than this version. Next: a calculation that is there twice and uses $v1, not one that uses Game. */
 void cMissionAccomplishment::exit()
 {
     int status;
