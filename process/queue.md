@@ -16,20 +16,18 @@ Clear at once: 18 of 20, 13 of 15, 15 of 25 functions; the usual fault is a long
 
 | part | files | state |
 | --- | --- | --- |
-| N54 | headers cPl00 to cPl20: every comment; members with a number as name; purpose of db* | lane 1 |
+| N61 | the picture viewer and names that rest on it; full reading of the 25 engine files with the most comments | lane 1 |
 | F10 | the 21 places marked `FAKE`, second look | lane 2 |
 | N52a | headers of rooms, enemies, shared code: every comment | lane 3 |
-| N46c | independent test of the engine | lane 4 |
+| N58 | heads of long functions: CockpitParts_*, cOriginParts, cEff*, cScr*, cSet* | lane 4 |
 | N55 | headers and tables of the large menus: every comment | lane 5 |
 | N56 | names of effects and motions against the viewers | lane 6 |
-| N45 | one name for the same thing across files | lane 7 |
-| N52b | engine headers without those of lane 11: every comment | lane 8 |
-| F9 | rehearsal of the finish, README draft (only in `scratch/` of the lane) | lane 9 |
+| N59 | heads of long functions: src/modules/, cPl*, RoomBase | lane 7 |
+| N58b | heads of long functions: the rest of the engine | lane 8 |
+| N62 | tools, docs, README draft as a newcomer meets them (rehearsal of the finish passed) | lane 9 |
 | N53 | cGallery, cRoomResult, cTitle, cMemoryCard, cOption: every comment | lane 10 |
 | N52c | test of cEvent, cRoom, cCamera, mc; 63 headers of drawing and moving | lane 11 |
 | N57 | enemies: every comment, heads of their long functions | lane 12 |
-| N58 | heads of the long functions of the engine (CockpitParts_*, cOriginParts, sub_*, cEff*, cScrSet, ...) | open |
-| N59 | heads of the long functions of players, rooms, menus, cPl, cPlMain, RoomBase | open |
 | N60 | last test: 40 functions, 100 comments at random over everything, by a new reader; then `verify.sh --clean` | open, at the very end |
 
 ## 3. Notes
