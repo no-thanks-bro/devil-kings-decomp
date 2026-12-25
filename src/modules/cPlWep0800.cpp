@@ -259,6 +259,7 @@ void cPlWep0800::PartsWorldCalcCore()
     }
 }
 
+/* Like cPlWep::attack(), but the hammer and the bare hand have different hit sounds, and the range for the AI is not larger. */
 void cPlWep0800::attack()
 {
     if (!(wepFlag & WEP_FLAG_ATTACK))

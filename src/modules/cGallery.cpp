@@ -456,7 +456,7 @@ int music_tbl[MUSIC_MAX] = {
     26, 36, 42, 40, 48, 41, 45, 46, 47, 49, 51
 };
 
-/* The rows of the stages, in the order of their titles in the texture: from STAGE_KAWANAKAJIMA_A to STAGE_ODAWARA */
+/* The file with the image of each stage, in the order of the titles in the texture: from STAGE_KAWANAKAJIMA_A to STAGE_ODAWARA */
 int stage_tex_tbl[STAGE_MAX] = {
     0x300, 0x2FD, 0x306, 0x308, 0x302, 0x307, 0x304, 0x2FE, 0x301, 0x303, 0x305, 0x309, 0x2FF
 };

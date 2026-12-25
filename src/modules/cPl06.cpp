@@ -79,7 +79,7 @@ enum
     SEQ_WEP_CHANGE = 0x40000000, /* the sword is drawn: it (plWep[0]) and its sheath ([1]) are shown, not [2], the sword in the sheath; weapon 5: [0] and [2] */
     SEQ_HIDE = 0x1000000,    /* special attack 0: he and the sword are invisible; super combo: only the sword (special
                                 attack 1 asks too, but its motions never have it) */
-    SEQ_HIT = 0x1000000,     /* special attack 2: the attack on the ground */
+    SEQ_HIT = 0x1000000,     /* special attack 2 and the second attack: the attack on the ground */
     SEQ_ATTACK = 0x1000000,    /* special attack 3: the attack hits */
     SEQ_FOOT_R = 0x2000000,  /* special attack 3: a foot touches the ground */
     SEQ_FOOT_L = 0x4000000,

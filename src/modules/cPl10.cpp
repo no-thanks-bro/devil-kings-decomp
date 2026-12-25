@@ -653,13 +653,14 @@ void cPl10::drain_eff_set()
     timer2++;
 }
 
-/* He attacks and shoots with the right scythe, and if the second attack button is pressed again, with the left one too. */
+/* He attacks with the right scythe and sends five shots out of it, one per frame; if the second attack button is pressed
+   again, the same follows with the left one. */
 void cPl10::r1_Attack_ryuha2()
 {
     plStatus |= PL_STATUS_RYUHA;
     setAttackType(CPL_ATK_TYPE_RYUHA2);
     switch (rno2) {
-    case 0: /* the shot from the right weapon */
+    case 0: /* the attack with the right scythe; its shots in the frames 33 to 37 */
         rno2++;
         plPadInputClear();
         attackStep = 1;
@@ -696,7 +697,7 @@ void cPl10::r1_Attack_ryuha2()
             }
         }
         break;
-    case 2: /* the shot from the left weapon, and the way back */
+    case 2: /* the attack with the left scythe, its shots in the frames 27 to 31, and the way back */
         rno2++;
         motion.setMotion(motionPtr, MOT_RYUHA2_2, NULL, 0, sequencePtr, MOT_RYUHA2_2, 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE);
@@ -721,7 +722,7 @@ void cPl10::r1_Attack_ryuha2()
             }
         }
         break;
-    case 4: /* the way back after one shot */
+    case 4: /* the way back after the right scythe alone */
         rno2++;
         motion.setMotion(motionPtr, MOT_RYUHA2_END, NULL, 0, sequencePtr, MOT_RYUHA2_END, 0.0f, 0.0f,
                          _Motion::FLAG_ROOT_MOVE);
@@ -737,7 +738,7 @@ void cPl10::r1_Attack_ryuha2()
     checkPadChangeAction(&seq);
 }
 
-/* The second shot follows. It asks for the button of the second attack, not for that of the special attack. */
+/* The attack with the left scythe follows. It asks for the button of the second attack, not for that of the special attack. */
 int cPl10::cPl10_Keyck_ryuha2_0()
 {
     if (padBitTrg & PL_PAD_BIT_ATTACK_2)

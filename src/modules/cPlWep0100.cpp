@@ -422,8 +422,8 @@ void cPlWep0100::ck_Wep1EffDisp()
             return;
         }
     }
-    f32 start = frameTbl[no][rokuNo * 2];
-    f32 end = frameTbl[no][rokuNo * 2 + 1];
+    f32 start = frameTbl[no][rokuNo * 2 + FRAME_START];
+    f32 end = frameTbl[no][rokuNo * 2 + FRAME_END];
     if (start >= 0.0f && start <= frame && (end == 0.0f || frame <= end))
         parentPl->ckPlFlagBits |= cPl01::CK_WEP1_EFF << rokuNo;
 }
