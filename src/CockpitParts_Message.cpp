@@ -14,6 +14,10 @@
 
 /* In percent. */
 #define VOICE_VOLUME 100
+/* In frames. */
+#define TACTICS_TIME 180.0f
+
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
 
 /* The parts of the textures with the faces: [kind of the texture][face], 1 = 128 pixels. */
 static f32 FaceHeightTbl[4][5] = {
@@ -207,13 +211,13 @@ int cCockpit_CharactorMessage::playTalkVoice(const MsgPageInfo *page)
 
 int cCockpit_CharactorMessage::isPlayingTalkVoice(s16 charaNo, s16 no, bool isEffect)
 {
-    int state;
+    int channel;
 
     if (isEffect)
-        state = Voice.isPlayingVoiceVE(charaNo, no);
+        channel = Voice.isPlayingVoiceVE(charaNo, no);
     else
-        state = Voice.isPlayingVoice(charaNo, no);
-    return state;
+        channel = Voice.isPlayingVoice(charaNo, no);
+    return channel;
 }
 
 void cCockpit_CharactorMessage::act_PopMessage()
@@ -333,7 +337,7 @@ void cCockpit_CharactorMessage::act_PopMessage()
                                                      cIdObject::CENTER_Y);
         }
 
-        int isTimeEnd = pageTime > msgInfo->page[pageNo].time ? 1 : 0;
+        int isTimeEnd = pageTime > msgInfo->page[pageNo].time;
         int isVoiceEnd = 1;
         if (!msgInfo->page[pageNo].isTimeSet && voiceChara != -1) {
             if (isPlayingTalkVoice(voiceChara, voiceNo, voiceEffect) != cADX::CHANNEL_NONE) {
@@ -593,13 +597,13 @@ void cCockpit_TacticsMessage::act_PopMessage()
         if (inAction.getAction() == ACTION_END) {
             switch (msgInfo->type.type1) {
             case KIND_0:
-                pCockpit->playSE(1, 0);
+                pCockpit->playSE(cCockpit::SE_TACTICS_0, 0);
                 break;
             case KIND_1:
-                pCockpit->playSE(2, 0);
+                pCockpit->playSE(cCockpit::SE_TACTICS_1, 0);
                 break;
             case KIND_2:
-                pCockpit->playSE(0, 0);
+                pCockpit->playSE(cCockpit::SE_TACTICS_2, 0);
                 break;
             }
             popCtrl->setAction(ACTION_TEXT);
@@ -608,14 +612,14 @@ void cCockpit_TacticsMessage::act_PopMessage()
     }
     case ACTION_TEXT: {
         VEC rect;
-        f32 rate = 6.0f;
+        f32 fadeTime = 6.0f;
 
         backPoly->get_XYWH_global(rect, NULL, NULL, NULL, NULL, NULL);
         rect[0] = rect[0] - rect[2] * 0.5f + textWidth * -0.5f + textX;
         rect[1] = rect[1] + textY;
-        rate = popCtrl->getFrame() / rate < 1.0f ? popCtrl->getFrame() / rate : 1.0f;
+        f32 rate = MIN(popCtrl->getFrame() / fadeTime, 1.0f);
         pCockpit->getMsgManager()->drawMsg(msgNo, pageNo, rect[0], rect[1], 0, 1.0f, 1.0f, 128.0f, rate, cIdObject::CENTER_BOTTOM);
-        if (popCtrl->getFrame() > 180.0f) {
+        if (popCtrl->getFrame() > TACTICS_TIME) {
             outAction.setAction(ACTION_START);
             popCtrl->setAction(ACTION_STOP);
         }

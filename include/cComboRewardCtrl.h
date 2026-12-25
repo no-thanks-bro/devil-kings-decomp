@@ -111,7 +111,7 @@ public:
     u8 rouletteStep;                   /* 0x133: ROULETTE_STEP_... */
     cComboRewardItemBox *rouletteItem[ROULETTE_NUM]; /* 0x134 */
     s16 matuTime;                      /* 0x13C: -1 = there is none */
-    s16 matuStep;                      /* 0x13E */
+    s16 matuStep;                      /* 0x13E: MATU_STEP_... */
     cComboRewardItemBox *matuItem;     /* 0x140 */
     cEnemy *matuEnemy;                 /* 0x144: over whom it hangs */
     u8 difficulty;                     /* 0x148: the column of RARE_TABLE */

@@ -67,6 +67,8 @@ enum
     ROULETTE_STEP_STOP = 4,
     ROULETTE_STEP_SHOW = 5,   /* shows the result */
     ROULETTE_STEP_OPEN = 6,   /* the items or the explosions */
+    MATU_STEP_START = 0,      /* matuStep */
+    MATU_STEP_MOVE = 1,
     ROULETTE_ITEM_NUM = 4,    /* so many items jump out of it */
     ROULETTE_BOMB_NUM = 5     /* so many explosions come from the blank */
 };
@@ -431,7 +433,7 @@ int cComboRewardCtrl::create_Roulette(f32 *pos)
     if (rouletteTime != -1 || rouletteBox[ROULETTE_ITEM].isUse == 1 || rouletteBox[ROULETTE_BOMB].isUse == 1)
         return 1;
     rouletteNo = ROULETTE_ITEM;
-    rouletteStep = 0;
+    rouletteStep = ROULETTE_STEP_START;
     rouletteTime = ROULETTE_TIME;
     rouletteInterval = 10;
     rouletteItem[ROULETTE_ITEM] = CreateItem(&rouletteBox[ROULETTE_ITEM], ITEM_LIFE_BIG);
@@ -458,7 +460,7 @@ void cComboRewardCtrl::delete_Roulette()
     }
 }
 
-/* An item and a bomb take turns, slower and slower; the one that is there at the end opens. */
+/* An item and a bomb take turns, faster and faster; then one of them is drawn and opens. */
 void cComboRewardCtrl::move_Roulette()
 {
     if (rouletteTime == -1)
@@ -487,7 +489,7 @@ void cComboRewardCtrl::move_Roulette()
             }
             if (rouletteTime % 20 == 0)
                 effect_sys.emi_set(EFF_ROULETTE_TURN, NULL, NULL, partsMat(rouletteItem[ROULETTE_ITEM]->getPartsPtr(0)),
-                                   rouletteItem[ROULETTE_ITEM], 8, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+                                   rouletteItem[ROULETTE_ITEM], EFF_CORE_PRIORITY, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             if (rouletteTime == 0)
                 rouletteStep++;
             else
@@ -629,7 +631,7 @@ void cComboRewardCtrl::delete_Matu_Item()
         matuBox->isUse = 0;
     matuTime = -1;
     matuEnemy = NULL;
-    matuStep = 0;
+    matuStep = MATU_STEP_START;
 }
 
 /* It sinks into the enemy. */
@@ -639,12 +641,12 @@ void cComboRewardCtrl::move_Matu_Item()
         return;
     if (!Flg_ck(Sys.stopFlag, STOP_ENEMY)) {
         switch (matuStep) {
-        case 0:
+        case MATU_STEP_START:
             matuTime = 30;
             matuStep++;
             matuItem->pos[1] = matuEnemy->pos[1] + 25.0f;
             effect_sys.emi_set(EFF_ITEM_FLASH, NULL, NULL, partsMat(matuItem->getPartsPtr(0)), matuItem, 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
-        case 1:
+        case MATU_STEP_MOVE:
             matuItem->pos[1] -= 0.3f;
             matuItem->pos[0] = matuEnemy->pos[0];
             matuItem->pos[2] = matuEnemy->pos[2];

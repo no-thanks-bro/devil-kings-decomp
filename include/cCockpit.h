@@ -36,6 +36,9 @@ public:
     /* Some of the sounds for playSE(). */
     enum
     {
+        SE_TACTICS_2 = 0, /* these three when a message about the battle appears: cCockpit_TacticsMessage::KIND */
+        SE_TACTICS_0 = 1,
+        SE_TACTICS_1 = 2,
         SE_START = 6,      /* "START" appears on a mission panel */
         SE_PANEL_END = 8,  /* the mission panel goes */
         SE_STOCK = 10,     /* one more super combo is ready */

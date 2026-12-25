@@ -65,7 +65,8 @@ enum
 
 enum
 {
-    MSG_MENU_MAX = 9
+    MSG_MENU_MAX = 9,
+    BGM_FADE_TIME = 45 /* back to the title */
 };
 
 /* The places in f_OptionMsg and f_ConfirmMsg: the lines that are always there, then the answers. */
@@ -96,7 +97,7 @@ static PAUSE_VIB f_TestVib[2] = {
     { 20, 128, 0 },
 };
 static VEC f_MapPolyAdd = { 4.0f, 20.0f, 12.0f, 24.0f };
-static VEC f_PauseMapInfo[20] = {
+static VEC f_PauseMapInfo[STAGE_NUM + 1] = {
     { -70.0f, 138.0f, 1.3f, 0.0f },
     { -5.0f, 138.0f, 1.7f, 0.0f },
     { -20.0f, 138.0f, 1.5f, 0.0f },
@@ -727,9 +728,9 @@ void cCockpit_Pause::move_Confirm()
             cADX::ADXT_CHANNEL bgmChannel = Adx.getChannelByPurpose(cADX::PURPOSE_BGM);
             cADX::ADXT_CHANNEL eventChannel = Adx.getChannelByPurpose(cADX::PURPOSE_EVENT);
             if (bgmChannel != cADX::CHANNEL_NONE)
-                Adx.fadeSetStream(bgmChannel, cADX::FADE_OUT, 45, -1.0f);
+                Adx.fadeSetStream(bgmChannel, cADX::FADE_OUT, BGM_FADE_TIME, -1.0f);
             if (eventChannel != cADX::CHANNEL_NONE)
-                Adx.fadeSetStream(eventChannel, cADX::FADE_OUT, 45, -1.0f);
+                Adx.fadeSetStream(eventChannel, cADX::FADE_OUT, BGM_FADE_TIME, -1.0f);
         } else {
             setMsgMargin(pCockpit->getMsgManager(), -3.0f, -2.0f);
             setAction(ACTION_MENU_INIT);

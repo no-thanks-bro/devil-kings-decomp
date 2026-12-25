@@ -14,6 +14,11 @@ class cPl;
 class cCockpitParts : public cActionCtrl
 {
 public:
+    enum
+    {
+        BASE_PRIORITY = 31
+    };
+
     cCockpitParts();
     virtual ~cCockpitParts();
     void setNullInfo(PolyData *data);

@@ -1632,7 +1632,7 @@ void cCockpit_MultiGauge::move_LifeBar()
     switch (roomNo) {
     case STAGE_TAKAMATSU:
     case STAGE_SAINANTAN:
-        copyVec(bar->rgba, barColor4);
+        copyVec(bar->rgba, barColorTakamatsu);
         break;
     case STAGE_NAGASHINO:
     case STAGE_DEFENCE:
@@ -1644,7 +1644,7 @@ void cCockpit_MultiGauge::move_LifeBar()
     switch (roomNo) {
     case STAGE_NAGASHINO:
     case STAGE_DEFENCE:
-        isLow = gauge / gaugeMax < 0.2f ? 1 : 0;
+        isLow = gauge / gaugeMax < 0.2f;
         break;
     }
     if (isLow == 1) {

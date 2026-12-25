@@ -356,9 +356,9 @@ public:
     f32 barWidth;                /* 0x510: from here on the work data, getWorkSize() bytes */
     f32 frameAdd;                /* 0x514: the frame is longer than the bar */
     f32 mapOffsetY;              /* 0x518: how far the map moves away for the gauge */
-    TEX nameTexTakamatsu;                /* 0x520: for the rooms 4 and 5 */
-    TEX nameTexNagashino;               /* 0x540 */
-    TEX nameTexDefence;               /* 0x560 */
+    TEX nameTexTakamatsu;        /* 0x520: for STAGE_SAINANTAN too */
+    TEX nameTexNagashino;        /* 0x540 */
+    TEX nameTexDefence;          /* 0x560 */
     TEX numberTex;               /* 0x580 */
     VEC numberColor;             /* 0x5A0 */
     f32 numberScaleX;            /* 0x5B0 */
@@ -367,7 +367,7 @@ public:
     f32 numberY;                 /* 0x5BC */
     f32 numberSpace;             /* 0x5C0 */
     VEC barColor;                /* 0x5D0 */
-    VEC barColor4;               /* 0x5E0: for the rooms 4 and 5 */
+    VEC barColorTakamatsu;       /* 0x5E0: for STAGE_SAINANTAN too */
     Action3 lowColor;            /* 0x5F0: of the bar when little is left */
     cIdPoly4FT *frameLPoly;      /* 0x660 */
     cIdPoly4FT *frameRPoly;      /* 0x664 */

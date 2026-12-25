@@ -48,10 +48,10 @@ enum
     PARTS_CINEMA_SCOPE = 11,
     PARTS_MULTI_GAUGE = 12,
     PARTS_GET_ITEM = 13,
-    PARTS_EVENT_0 = 14,
-    PARTS_EVENT_1 = 15,
-    PARTS_EVENT_2 = 16,
-    PARTS_EVENT_3 = 17,
+    PARTS_EVENT = 14,
+    PARTS_EVENT_WIN = 15,
+    PARTS_EVENT_LOSE = 16,
+    PARTS_EVENT_ESC = 17,
     PARTS_ITEM_TIMER = 18,
     PARTS_EVENT_TIMER = 19,
     PARTS_MISSION_PANEL = 20,
@@ -419,7 +419,7 @@ void cCockpit::setMapWall(u32 no, f32 *pos, f32 angle, bool isGenerate)
 {
     if (isGenerate == true)
         setMapGenerate(pos, POINT_COLOR_WALL);
-    map.setEffect(no, pos, cCockpit_Map::EFFECT_WALL, POINT_COLOR_0, angle);
+    map.setEffect(no, pos, cCockpit_Map::EFFECT_WALL, POINT_COLOR_NONE, angle);
 }
 
 void cCockpit::endMapWall(u32 no, bool isDelete)
@@ -455,7 +455,7 @@ void cCockpit::endMapBlink2(u32 no)
 
 void cCockpit::setMapGoal(u32 no, f32 *pos)
 {
-    map.setEffect(no, pos, cCockpit_Map::EFFECT_GOAL, POINT_COLOR_0, 0.0f);
+    map.setEffect(no, pos, cCockpit_Map::EFFECT_GOAL, POINT_COLOR_NONE, 0.0f);
 }
 
 void cCockpit::endMapGoal(u32 no)
@@ -465,7 +465,7 @@ void cCockpit::endMapGoal(u32 no)
 
 void cCockpit::setMapCouple(u32 unitNo, f32 *pos)
 {
-    map.setEffect(unitNo, pos, cCockpit_Map::EFFECT_COUPLE, POINT_COLOR_0, 0.0f);
+    map.setEffect(unitNo, pos, cCockpit_Map::EFFECT_COUPLE, POINT_COLOR_NONE, 0.0f);
 }
 
 void cCockpit::endMapCouple(u32 unitNo)
@@ -543,7 +543,7 @@ void cCockpit::executeMsg()
             if (pEmGroupInfo->getUnitPos_NaviMap(item.param1, pos, side)) {
                 PointColor color = POINT_COLOR_FRIEND;
                 if (side != cEmGroupInfo::SIDE_FRIEND)
-                    color = side != cEmGroupInfo::SIDE_ENEMY ? POINT_COLOR_0 : POINT_COLOR_ENEMY;
+                    color = side != cEmGroupInfo::SIDE_ENEMY ? POINT_COLOR_NONE : POINT_COLOR_ENEMY;
                 map.setEffect(item.param1, pos, cCockpit_Map::EFFECT_BLINK2, color, 0.0f);
             }
         }
@@ -835,12 +835,12 @@ int cCockpit::loadCockpit()
     READ_PARTS(PARTS_CINEMA_SCOPE, cinemaScope);
     READ_PARTS(PARTS_MULTI_GAUGE, multiGauge);
     READ_PARTS(PARTS_GET_ITEM, getItem);
-    READ_PARTS(PARTS_EVENT_0, event);
-    IDSave_ReadIDPartsData(file, PARTS_EVENT_1, event.getPolyDataPtr_win(), event.getPolyNum_win(), event.getWorkDataPtr_win(),
+    READ_PARTS(PARTS_EVENT, event);
+    IDSave_ReadIDPartsData(file, PARTS_EVENT_WIN, event.getPolyDataPtr_win(), event.getPolyNum_win(), event.getWorkDataPtr_win(),
                            event.getWorkSize_win());
-    IDSave_ReadIDPartsData(file, PARTS_EVENT_2, event.getPolyDataPtr_lose(), event.getPolyNum_lose(), event.getWorkDataPtr_lose(),
+    IDSave_ReadIDPartsData(file, PARTS_EVENT_LOSE, event.getPolyDataPtr_lose(), event.getPolyNum_lose(), event.getWorkDataPtr_lose(),
                            event.getWorkSize_lose());
-    IDSave_ReadIDPartsData(file, PARTS_EVENT_3, event.getPolyDataPtr_esc(), event.getPolyNum_esc(), event.getWorkDataPtr_esc(),
+    IDSave_ReadIDPartsData(file, PARTS_EVENT_ESC, event.getPolyDataPtr_esc(), event.getPolyNum_esc(), event.getWorkDataPtr_esc(),
                            event.getWorkSize_esc());
     READ_PARTS(PARTS_ITEM_TIMER, itemTimer);
     READ_PARTS(PARTS_EVENT_TIMER, eventTimer);

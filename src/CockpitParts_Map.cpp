@@ -15,6 +15,9 @@
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
+#define DISPLAY_WIDTH 512.0f
+#define DISPLAY_HEIGHT 448.0f
+
 /* The part of a stage that is on its map. */
 struct MAP_AREA
 {
@@ -25,7 +28,8 @@ struct MAP_AREA
     f32 angle;
 };
 
-static MAP_AREA f_MapArea[20] = {
+/* The last one: for rooms that are no stage. */
+static MAP_AREA f_MapArea[STAGE_NUM + 1] = {
     { -1672.3f, 229.3f, 3595.5f, 5497.1f, 0.0f },
     { 1273.0f, 442.7f, 4500.1f, 3669.9f, PI },
     { 40.4f, 352.2f, 3948.3f, 4260.2f, 0.0f },
@@ -267,14 +271,14 @@ u8 cCockpit_Map::_setEffect(u32 no, f32 *pos, u8 kind, PointColor color, f32 ang
     f32 *rgba;
     switch (color) {
     case POINT_COLOR_FRIEND:
-        rgba = color1;
+        rgba = colorFriend;
         break;
     case POINT_COLOR_ENEMY:
-        rgba = color2;
+        rgba = colorEnemy;
         break;
-    case POINT_COLOR_0:
+    case POINT_COLOR_NONE:
     default:
-        rgba = color0;
+        rgba = colorNone;
         break;
     }
 
@@ -459,7 +463,7 @@ void cCockpit_Map::setUnitEffect(u32 unitNo)
         else if (side == cEmGroupInfo::SIDE_ENEMY)
             color = POINT_COLOR_ENEMY;
         else
-            color = POINT_COLOR_0;
+            color = POINT_COLOR_NONE;
 
         u8 none = EFFECT_NONE;
         u8 effect = pEmGroupInfo->getNaviMapEffect(no);
@@ -903,11 +907,11 @@ void cCockpit_EnemyGauge::setPolyDefault()
     initPolyF(&poly[POLY_FRAME]);
     initPolyF(&poly[POLY_BAR]);
     initPolyFT(&poly[POLY_NAME]);
-    initPolyFT(&poly[POLY_KEY_0]);
-    initPolyFT(&poly[POLY_KEY_1]);
-    initPolyFT(&poly[POLY_KEY_4]);
-    initPolyFT(&poly[POLY_KEY_3]);
-    initPolyFT(&poly[POLY_KEY_2]);
+    initPolyFT(&poly[POLY_KEY_BUSYOU]);
+    initPolyFT(&poly[POLY_KEY_BOMB]);
+    initPolyFT(&poly[POLY_KEY_ATAT]);
+    initPolyFT(&poly[POLY_KEY_KIBA]);
+    initPolyFT(&poly[POLY_KEY_GATE]);
 }
 
 void cCockpit_EnemyGauge::setUpdateFlag()
@@ -1032,7 +1036,7 @@ void cCockpit_EnemyGauge::SetEnemyGauge(cEnemyHuman *em)
     VEC frameRect;
     f32 *color;
     TEX *tex;
-    int size;
+    int barKind;
 
     if (barNum >= EM_BAR_MAX)
         return;
@@ -1047,51 +1051,51 @@ void cCockpit_EnemyGauge::SetEnemyGauge(cEnemyHuman *em)
     if (!EmBasePosToDisplay(em, 0, 0.0f, y + barOffsetY, pos))
         return;
 
-    size = 0;
+    barKind = 0;
     switch (em->getLifeBarType()) {
     case LIFE_BAR_ZAKO:
     case LIFE_BAR_FRIEND_ZAKO:
-        size = BAR_KIND_ZAKO;
+        barKind = BAR_KIND_ZAKO;
         break;
     case LIFE_BAR_BUSYOU:
     case LIFE_BAR_FRIEND_BUSYOU:
-        size = BAR_KIND_BUSYOU;
+        barKind = BAR_KIND_BUSYOU;
         break;
     case LIFE_BAR_EMPL:
     case LIFE_BAR_FRIEND_EMPL:
-        size = BAR_KIND_EMPL;
+        barKind = BAR_KIND_EMPL;
         break;
     }
     switch (em->getLifeBarType()) {
     case LIFE_BAR_ZAKO:
     case LIFE_BAR_BUSYOU:
     case LIFE_BAR_EMPL:
-        copyVec(barRect, barXYWH[size]);
-        color = barColor[size];
+        copyVec(barRect, barXYWH[barKind]);
+        color = barColor[barKind];
         if (em->getBasaraUpTime()) {
-            copyVec(frameRect, f_BasaraFrameXYWH[size]);
+            copyVec(frameRect, f_BasaraFrameXYWH[barKind]);
             if (Game.getShowLifeBar() == 1)
-                tex = &f_BasaraFrameTex[size];
+                tex = &f_BasaraFrameTex[barKind];
             else
                 tex = &f_BasaraMarkTex;
         } else {
-            copyVec(frameRect, frameXYWH[size]);
-            tex = &frameTex[size];
+            copyVec(frameRect, frameXYWH[barKind]);
+            tex = &frameTex[barKind];
         }
         break;
     case LIFE_BAR_FRIEND_ZAKO:
     case LIFE_BAR_FRIEND_BUSYOU:
     case LIFE_BAR_FRIEND_EMPL:
-        copyVec(barRect, barXYWH[size]);
-        color = barColor2[size];
-        copyVec(frameRect, frameXYWH[size]);
-        tex = &frameTex[size];
+        copyVec(barRect, barXYWH[barKind]);
+        color = barColorFriend[barKind];
+        copyVec(frameRect, frameXYWH[barKind]);
+        tex = &frameTex[barKind];
         break;
     default:
-        copyVec(barRect, barXYWH[0]);
-        color = barColor2[2];
-        copyVec(frameRect, frameXYWH[0]);
-        tex = &frameTex[2];
+        copyVec(barRect, barXYWH[BAR_KIND_ZAKO]);
+        color = barColorFriend[BAR_KIND_EMPL];
+        copyVec(frameRect, frameXYWH[BAR_KIND_ZAKO]);
+        tex = &frameTex[BAR_KIND_EMPL];
         break;
     }
 
@@ -1108,8 +1112,8 @@ void cCockpit_EnemyGauge::SetEnemyGauge(cEnemyHuman *em)
     VEC display;
     display[0] = 0.0f - frameRect[2];
     display[1] = 0.0f - poly[POLY_FRAME].xywh[3];
-    display[2] = frameRect[2] + 512.0f;
-    display[3] = poly[POLY_FRAME].xywh[3] + 448.0f;
+    display[2] = frameRect[2] + DISPLAY_WIDTH;
+    display[3] = poly[POLY_FRAME].xywh[3] + DISPLAY_HEIGHT;
     VEC rect;
 
     XYWHToRect(rect, poly[POLY_FRAME].xywh, poly[POLY_FRAME].center);
@@ -1184,8 +1188,8 @@ void cCockpit_EnemyGauge::SetEnemyName(cEnemyHuman *em)
         VEC display;
         display[0] = 0.0f - data->xywh[2];
         display[1] = 0.0f - data->xywh[3];
-        display[2] = data->xywh[2] + 512.0f;
-        display[3] = data->xywh[3] + 448.0f;
+        display[2] = data->xywh[2] + DISPLAY_WIDTH;
+        display[3] = data->xywh[3] + DISPLAY_HEIGHT;
         if (rect[0] < display[0] || rect[1] < display[1] || display[2] < rect[2] || display[3] < rect[3])
             return;
         data->ft = tex;
@@ -1196,25 +1200,25 @@ void cCockpit_EnemyGauge::SetEnemyName(cEnemyHuman *em)
         nameNum++;
     }
 
-    u8 flag = em->group->info[0].keyFlag;
-    if (!flag)
+    u8 keyFlag = em->group->info[0].keyFlag;
+    if (!keyFlag)
         return;
     if (keyNum >= EM_KEY_MAX)
         return;
 
     cEmKey *key = &emKey[keyNum];
     PolyData *data = NULL;
-    if (flag & cEmGroupInfo::KEY_BUSYOU) {
-        data = &poly[POLY_KEY_0];
-    } else if (flag & cEmGroupInfo::KEY_BOMB) {
-        data = &poly[POLY_KEY_1];
-    } else if (flag & cEmGroupInfo::KEY_ATAT) {
-        data = &poly[POLY_KEY_4];
-    } else if (flag & cEmGroupInfo::KEY_KIBA) {
-        data = &poly[POLY_KEY_3];
-    } else if (flag & cEmGroupInfo::KEY_GATE) {
-        data = &poly[POLY_KEY_2];
-        poly[POLY_KEY_2].rot[2] = PI / 2.0f;
+    if (keyFlag & cEmGroupInfo::KEY_BUSYOU) {
+        data = &poly[POLY_KEY_BUSYOU];
+    } else if (keyFlag & cEmGroupInfo::KEY_BOMB) {
+        data = &poly[POLY_KEY_BOMB];
+    } else if (keyFlag & cEmGroupInfo::KEY_ATAT) {
+        data = &poly[POLY_KEY_ATAT];
+    } else if (keyFlag & cEmGroupInfo::KEY_KIBA) {
+        data = &poly[POLY_KEY_KIBA];
+    } else if (keyFlag & cEmGroupInfo::KEY_GATE) {
+        data = &poly[POLY_KEY_GATE];
+        poly[POLY_KEY_GATE].rot[2] = PI / 2.0f;
     }
     data->xywh[2] = keyWidth * scale;
     data->xywh[3] = keyHeight * scale;
@@ -1226,8 +1230,8 @@ void cCockpit_EnemyGauge::SetEnemyName(cEnemyHuman *em)
     VEC display;
     display[0] = 0.0f - data->xywh[2];
     display[1] = 0.0f - data->xywh[3];
-    display[2] = data->xywh[2] + 512.0f;
-    display[3] = data->xywh[3] + 448.0f;
+    display[2] = data->xywh[2] + DISPLAY_WIDTH;
+    display[3] = data->xywh[3] + DISPLAY_HEIGHT;
     if (rect[0] < display[0] || rect[1] < display[1] || display[2] < rect[2] || display[3] < rect[3])
         return;
     key->poly->DrawZOn(pos[2]);
@@ -1484,23 +1488,23 @@ void cCockpit_Stop::act_PopMark()
 {
     ActionPeace mark;
     ActionPeace back;
-    cActionCtrl *ctrl = &markCtrl;
-    cActionCtrl *ctrl2 = &backCtrl;
+    cActionCtrl *mCtrl = &markCtrl;
+    cActionCtrl *bCtrl = &backCtrl;
 
-    if (ctrl->getAction() == ACTION_START) {
+    if (mCtrl->getAction() == ACTION_START) {
         markPoly->DrawOn();
         backPoly->DrawOn();
     }
     if (isKeep == 1) {
-        if (ctrl->getAction() == ACTION_STOP || ctrl->getAction() == ACTION_END)
-            ctrl->setAction(ACTION_START);
-        if (ctrl2->getAction() == ACTION_STOP || ctrl2->getAction() == ACTION_END)
-            ctrl2->setAction(ACTION_START);
+        if (mCtrl->getAction() == ACTION_STOP || mCtrl->getAction() == ACTION_END)
+            mCtrl->setAction(ACTION_START);
+        if (bCtrl->getAction() == ACTION_STOP || bCtrl->getAction() == ACTION_END)
+            bCtrl->setAction(ACTION_START);
     }
     if (nowMarkAction)
-        SetAction_Reverse(ctrl, &mark, nowMarkAction, true, false);
+        SetAction_Reverse(mCtrl, &mark, nowMarkAction, true, false);
     if (nowBackAction)
-        SetAction_Reverse(ctrl2, &back, nowBackAction, true, false);
+        SetAction_Reverse(bCtrl, &back, nowBackAction, true, false);
     if (nowKind != STOP_NONE) {
         VEC pos;
 
@@ -1509,13 +1513,13 @@ void cCockpit_Stop::act_PopMark()
             backPoly->DrawOn();
             poly[POLY_BASE].xywh[0] = pos[0];
             poly[POLY_BASE].xywh[1] = pos[1];
-            if (ctrl->getAction() != ACTION_END) {
+            if (mCtrl->getAction() != ACTION_END) {
                 copyVec(poly[POLY_MARK].xywh, mark.rect);
                 copyVec(poly[POLY_MARK].rgba, mark.rgba);
                 poly[POLY_MARK].ft.texNo = nowMarkTex->texNo;
                 copyVec(poly[POLY_MARK].ft.uv, nowMarkTex->uv);
             }
-            if (ctrl2->getAction() != ACTION_END) {
+            if (bCtrl->getAction() != ACTION_END) {
                 copyVec(poly[POLY_BACK].xywh, back.rect);
                 copyVec(poly[POLY_BACK].rgba, back.rgba);
                 poly[POLY_BACK].ft.texNo = nowBackTex->texNo;
@@ -1528,7 +1532,7 @@ void cCockpit_Stop::act_PopMark()
     }
     if (nowKind == STOP_UMA || nowKind == STOP_WAY)
         backPoly->DrawOff();
-    if (!isKeep && ctrl->getAction() == ACTION_END && ctrl2->getAction() == ACTION_END) {
+    if (!isKeep && mCtrl->getAction() == ACTION_END && bCtrl->getAction() == ACTION_END) {
         markPoly->DrawOff();
         backPoly->DrawOff();
         nowKind = STOP_NONE;

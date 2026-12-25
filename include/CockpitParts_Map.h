@@ -14,7 +14,7 @@ class cEnemyHuman;
 /* The colour of a sign on the map. */
 enum PointColor
 {
-    POINT_COLOR_0 = 0,
+    POINT_COLOR_NONE = 0,   /* of neither side */
     POINT_COLOR_FRIEND = 1, /* of the player's side */
     POINT_COLOR_ENEMY = 2,
     POINT_COLOR_WALL = 3
@@ -136,6 +136,7 @@ public:
     /* The sign appears when move() comes to it. */
     int setEffect(u32 no, f32 *pos, u8 kind, PointColor color, f32 angle);
     void endEffect(u32 no, u8 kind);
+    /* Ends the sign too. */
     void getEffectPos3D(u32 no, u8 kind, f32 *pos);
     void setEffect_FrameALL();
     void clearEffect_FrameALL();
@@ -191,11 +192,11 @@ public:
     Action3 action2;             /* 0x9B0 */
     Action3 goalAction;          /* 0xA20 */
     Action3 bossAction;          /* 0xA90 */
-    VEC color0;                  /* 0xB00 */
-    VEC color2;                  /* 0xB10 */
-    VEC colorUnused;             /* 0xB20 */
-    VEC color1;                  /* 0xB30 */
-    VEC colorUnused2;            /* 0xB40 */
+    VEC colorNone;              /* 0xB00 */
+    VEC colorEnemy;             /* 0xB10 */
+    VEC colorUnused;            /* 0xB20 */
+    VEC colorFriend;            /* 0xB30 */
+    VEC colorUnused2;           /* 0xB40 */
     Action3 coupleAction;        /* 0xB50 */
     u8 field_0xbc0[0x4];         /* 0xBC0: not used by any function */
     u32 frame;                   /* 0xBC4 */
@@ -248,7 +249,7 @@ public:
     cIdPoly4FT *poly; /* 0x0 */
 };
 
-/* The sign at his name: POLY_KEY_0 ... of cCockpit_EnemyGauge. */
+/* The sign at his name: POLY_KEY_BUSYOU ... of cCockpit_EnemyGauge. */
 class cEmKey
 {
 public:
@@ -316,11 +317,11 @@ public:
         POLY_FRAME = 1,
         POLY_BAR = 2,
         POLY_NAME = 3,
-        POLY_KEY_0 = 4, /* the signs: one for each bit of EM_INFO::keyFlag */
-        POLY_KEY_1 = 5,
-        POLY_KEY_4 = 6,
-        POLY_KEY_3 = 7,
-        POLY_KEY_2 = 8,
+        POLY_KEY_BUSYOU = 4, /* the signs: one for each bit of EM_INFO::keyFlag */
+        POLY_KEY_BOMB = 5,
+        POLY_KEY_ATAT = 6,
+        POLY_KEY_KIBA = 7,
+        POLY_KEY_GATE = 8,
         POLY_MAX = 9
     };
     enum
@@ -342,7 +343,7 @@ public:
     TEX bossNameTex[NAME_TEX_MAX];    /* 0x640 */
     TEX nameTex[NAME_TEX_MAX];        /* 0x6A0 */
     VEC barColor[BAR_KIND_MAX];       /* 0x700 */
-    VEC barColor2[BAR_KIND_MAX];      /* 0x730 */
+    VEC barColorFriend[BAR_KIND_MAX]; /* 0x730 */
     f32 nameWidth;                    /* 0x760 */
     f32 nameHeight;                   /* 0x764 */
     f32 distRateWork;                 /* 0x768: in 0.005 */

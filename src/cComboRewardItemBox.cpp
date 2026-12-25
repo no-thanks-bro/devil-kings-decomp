@@ -153,17 +153,17 @@ void cComboRewardItemBox::init(f32 *setPos, u32 setTime, u8 id)
     switch (itemId) {
     case ITEM_LIFE:
     case ITEM_LIFE_BIG:
-        effect_sys.emi_set(EFF_ITEM_LIFE, NULL, NULL, partsMat(getPartsPtr(0)), this, 8, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        effect_sys.emi_set(EFF_ITEM_LIFE, NULL, NULL, partsMat(getPartsPtr(0)), this, EFF_CORE_PRIORITY, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         break;
     case ITEM_GAUGE:
     case ITEM_GAUGE_BIG:
-        effect_sys.emi_set(EFF_ITEM_GAUGE, NULL, NULL, partsMat(getPartsPtr(0)), this, 8, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        effect_sys.emi_set(EFF_ITEM_GAUGE, NULL, NULL, partsMat(getPartsPtr(0)), this, EFF_CORE_PRIORITY, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         break;
     case ITEM_WEAPON:
     case ITEM_LIFE_GAUGE:
     case ITEM_RARE:
     case ITEM_BOMB:
-        effect_sys.emi_set(EFF_ITEM_WEAPON, NULL, NULL, partsMat(getPartsPtr(0)), this, 8, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
+        effect_sys.emi_set(EFF_ITEM_WEAPON, NULL, NULL, partsMat(getPartsPtr(0)), this, EFF_CORE_PRIORITY, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
         break;
     case ITEM_EXP_100:
     case ITEM_EXP_10:

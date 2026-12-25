@@ -16,7 +16,7 @@ cCockpitParts::~cCockpitParts()
 
 void cCockpitParts::setNullInfo(PolyData *data)
 {
-    base.set(data->xywh, data->rgba, data->rot, 31, 0, 0);
+    base.set(data->xywh, data->rgba, data->rot, BASE_PRIORITY, 0, 0);
 }
 
 void cCockpitParts::commonInit()
@@ -27,7 +27,7 @@ void cCockpitParts::commonInit()
     pPl = PlCtrl.pPl;
     initPolyF(&data);
     setNullInfo(&data);
-    base.SetPriority(31);
+    base.SetPriority(BASE_PRIORITY);
     base.setParent(NULL);
     setAction(ACTION_END);
     field_0x114 = 0;

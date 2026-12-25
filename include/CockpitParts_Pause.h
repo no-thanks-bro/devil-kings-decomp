@@ -66,7 +66,7 @@ public:
     cIdPoly4FT *poly12;  /* 0x5C */
     cIdPoly4FT *poly13;  /* 0x60 */
     cIdPoly4FT *poly40;  /* 0x64 */
-    cIdPoly4FT *mapPoly; /* 0x68: GUESS: belongs to the map, in room 16 it stands elsewhere */
+    cIdPoly4FT *mapPoly; /* 0x68: GUESS: belongs to the map, in STAGE_DEFENCE it stands elsewhere */
     cIdPoly4FT *poly41;  /* 0x6C */
     cIdPoly4FT *poly15;  /* 0x70 */
     cIdPoly4FT *poly16;  /* 0x74 */
