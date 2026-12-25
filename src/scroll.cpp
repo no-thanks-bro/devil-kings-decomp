@@ -39,10 +39,10 @@ PARTS_TAGS *pgScrPartsTags = gScrPartsTags;
 struct SCR_CLIP_DIST
 {
     f32 clipDist;    /* cScroll::clipDist */
-    f32 scrClipDist; /* cScrSet::clipDist */
+    f32 scrAlphaFogZ; /* cScrSet::alphaFogZ */
 };
 
-/* How far one sees in each room. */
+/* How far one sees in each room. The second one is a depth on the screen, not a distance. */
 SCR_CLIP_DIST g_scrObjClipDist[] = {
     { 450.0f, 400.0f },
     { 300.0f, 550.0f },
@@ -497,14 +497,14 @@ int cScroll::Initialize(u32 scrFile, u32 texFile, int texNo)
     cOriginParts::m_pstPrimEnd = cOriginParts::m_pstPrim;
     pScrSetWork->farMdlDisp = 1;
     clipGame = 1;
-    fogRate = 1.4f;
-    fogDist = 250.0f;
+    alphaFogRate = 1.4f;
+    alphaFogZ = 250.0f;
     field_0x08 = 0;
     field_0x0c = 0;
     field_0x14 = 0;
     field_0x18 = 0;
     field_0x10 = 0;
-    fogOfs = 0.0f;
+    alphaFogOfs = 0.0f;
     for (int i = 0; i < CLIP_TABLE_MAX; i++)
         clipTable[i] = NULL;
     clipNo = -1;
@@ -597,8 +597,8 @@ int cScroll::InitializeTest(u32 scrFile, u32 texFile, int texNo)
     cOriginParts::m_pstPrimEnd = cOriginParts::m_pstPrim;
     pScrSetWork->farMdlDisp = 1;
     clipGame = 1;
-    fogRate = 1.4f;
-    fogDist = 250.0f;
+    alphaFogRate = 1.4f;
+    alphaFogZ = 250.0f;
     field_0x08 = 0;
     field_0x0c = 0;
     field_0x14 = 0;
@@ -615,14 +615,14 @@ void cScroll::SetClipDistGame()
 {
     clipDist = g_scrObjClipDist[Game.roomNo].clipDist;
     clipDistST = clipDist + 200.0f;
-    pScrSetWork->clipDist = g_scrObjClipDist[Game.roomNo].scrClipDist;
+    pScrSetWork->alphaFogZ = g_scrObjClipDist[Game.roomNo].scrAlphaFogZ;
 }
 
 void cScroll::SetClipDistEvent()
 {
     clipDist = 600.0f;
     clipDistST = 800.0f;
-    pScrSetWork->clipDist = 350.0f;
+    pScrSetWork->alphaFogZ = 350.0f;
 }
 
 void cScroll::MoveOld()
@@ -734,12 +734,12 @@ void cScroll::MoveOld()
             int got = cOriginParts::GetSObjPrimMemory(parts, gPrimMemoryInfoSBlk, &cOriginParts::m_numUseSBlkPrimInfo,
                                                       SBLK_PRIM_SIZE, SBLK_PRIM_MAX);
             if (got == 1) {
-                parts->SetPartsTagScroll(tags, 23);
+                parts->SetPartsTagScroll(tags, G_MATS_SCROLL_QWC);
                 parts->CreateDmaDataScrollBlock(1, 1);
                 SetDMATagsScroll(tags, parts);
                 G_MATS_SCROLL *mats = (G_MATS_SCROLL *)(tags->matrix[bufferNo] + 1);
-                mats->fogRate = fogRate;
-                mats->clipDist = fogDist;
+                mats->alphaFogRate = alphaFogRate;
+                mats->alphaFogZ = alphaFogZ;
                 PrepareTrans(obj, parts, tags);
                 cOriginParts::SetDrawListScrBlk(parts, sys->bufferNo);
                 parts->drawSwitch = got;
@@ -869,12 +869,12 @@ void cScroll::MoveTest()
         int got = cOriginParts::GetSObjPrimMemory(parts, gPrimMemoryInfoSBlk, &cOriginParts::m_numUseSBlkPrimInfo,
                                                   SBLK_PRIM_SIZE, SBLK_PRIM_MAX);
         if (got == 1) {
-            parts->SetPartsTagScroll(tags, 23);
+            parts->SetPartsTagScroll(tags, G_MATS_SCROLL_QWC);
             parts->CreateDmaDataScrollBlockTest(1, 1);
             SetDMATagsScroll(tags, parts);
             G_MATS_SCROLL *mats = (G_MATS_SCROLL *)(tags->matrix[bufferNo] + 1);
-            mats->fogRate = fogRate;
-            mats->clipDist = fogDist + fogOfs;
+            mats->alphaFogRate = alphaFogRate;
+            mats->alphaFogZ = alphaFogZ + alphaFogOfs;
             PrepareTrans(obj, parts, tags);
             cOriginParts::SetDrawListScrBlk(parts, sys->bufferNo);
             parts->drawSwitch = got;

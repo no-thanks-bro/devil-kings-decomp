@@ -28,7 +28,7 @@ cIdObject::cIdObject()
     ZWriteOff();
     DmaMemoryOK();
     setParent(NULL);
-    SetZTest(2);
+    SetZTest(Z_TEST_GEQUAL);
 }
 
 cIdObject::cIdObject(f32 left, f32 top, f32 right, f32 bottom, f32 *rgba, f32 *uv, f32 *rot)
@@ -36,7 +36,7 @@ cIdObject::cIdObject(f32 left, f32 top, f32 right, f32 bottom, f32 *rgba, f32 *u
     ZWriteOff();
     setUpdateFlag(UPDATE_XYWH | UPDATE_RGBA | UPDATE_ROT);
     priority = 31;
-    SetZTest(2);
+    SetZTest(Z_TEST_GEQUAL);
     underUse = 0;
     draw = 0;
     drawKeep = 0;
@@ -99,7 +99,7 @@ void cIdObject::PrepareUse()
     draw = 1;
     drawKeep = 1;
     otType = OT_TYPE_ID;
-    SetZTest(2);
+    SetZTest(Z_TEST_GEQUAL);
     ZWriteOff();
     packet = NULL;
 }
@@ -130,7 +130,7 @@ void cIdObject::Init()
     DmaMemoryOK();
     ZWriteOff();
     setParent(NULL);
-    SetZTest(2);
+    SetZTest(Z_TEST_GEQUAL);
 }
 
 void cIdObject::SetSquareRect(f32 left, f32 top, f32 right, f32 bottom)

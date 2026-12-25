@@ -51,7 +51,7 @@ void cEfm::CalcWorldLight()
 
     f32 (*world)[4] = getWMat2();
 
-    WorldLight.LightMatSetPL(*lightDirMat, *lightColorMat, world, pos, color, 15);
+    WorldLight.LightMatSetPL(*lightDirMat, *lightColorMat, world, pos, color, cWorldLight::CHR_MODEL);
 }
 
 /* NULL if there is no free model. */

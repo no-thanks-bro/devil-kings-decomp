@@ -223,6 +223,9 @@ public:
     enum
     {
         EFF_NONE = 0xFFF, /* in place of a number; eff_del() takes it as all */
+        EFF_PL_KAGE_0 = 10,     /* the shadows of the players */
+        EFF_PL_KAGE_1 = 11,
+        EFF_PL_KAGE_2 = 12,
         ESP_MAX = 400,
         LINE_MAX = 340,
         SRP_MAX = 40,
@@ -247,7 +250,7 @@ public:
     /* flag of emi_set() */
     enum
     {
-        EMI_SET_CTRL = 0x1, /* GUESS: moves others, without a place in emiTbl */
+        EMI_SET_CTRL = 0x1, /* no is not a number of emiTbl, but the address of the EMI_DATA itself */
         EMI_SET_KEEP = 0x2, /* EFF_KEEP */
         EMI_SET_PARTS = 0x4, /* goes with the joint EMI_HEAD::partsNo of obj */
         EMI_SET_TND = 0x8,

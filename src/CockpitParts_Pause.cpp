@@ -423,7 +423,7 @@ void cCockpit_Pause::init_Pause()
     cursorAlphaAdd = -f_CursorBlink.add;
     pCockpit->hideEffect(cCockpit::EFFECT_ALL, cCockpit::EFFECT_KIND);
     setBgmVolume(BGM_VOLUME_PAUSE);
-    pCockpit->playSE(26, 0);
+    pCockpit->playSE(cCockpit::SE_OK, 0);
     isMultiGauge = pCockpit->get_MultiGauge()->isPrevShow();
     multiGauge = pCockpit->get_MultiGauge()->getMultiGauge();
 }
@@ -477,7 +477,7 @@ void cCockpit_Pause::move_Menu()
         pCockpit->get_Map()->hide();
         pCockpit->setMapHide(true);
         setAction(ACTION_STOP);
-        pCockpit->playSE(28, 0);
+        pCockpit->playSE(cCockpit::SE_CANCEL, 0);
         return;
     }
 
@@ -503,11 +503,11 @@ void cCockpit_Pause::move_Menu()
 
     if (PadCheck.checkPad(cPadCheck::BUTTON_DOWN, cPadCheck::TIMING_PUSH)) {
         if (nowList->nextItem() == 1)
-            pCockpit->playSE(24, 0);
+            pCockpit->playSE(cCockpit::SE_CURSOR, 0);
     }
     if (PadCheck.checkPad(cPadCheck::BUTTON_UP, cPadCheck::TIMING_PUSH)) {
         if (nowList->prevItem() == 1)
-            pCockpit->playSE(24, 0);
+            pCockpit->playSE(cCockpit::SE_CURSOR, 0);
     }
     if (PadCheck.checkPad(cPadCheck::BUTTON_RIGHT, cPadCheck::TIMING_PUSH))
         nowList->add(cSelectList::SELECT_NOW);
@@ -522,7 +522,7 @@ void cCockpit_Pause::move_Menu()
             setAction(ACTION_CONFIRM_INIT);
             break;
         }
-        pCockpit->playSE(26, 0);
+        pCockpit->playSE(cCockpit::SE_OK, 0);
     }
 
     VEC xywh;
@@ -583,32 +583,32 @@ void cCockpit_Pause::move_Option()
 
     if (PadCheck.checkPad(cPadCheck::BUTTON_DOWN, cPadCheck::TIMING_REPEAT_SLOW)) {
         if (nowList->nextItem() == 1)
-            pCockpit->playSE(24, 0);
+            pCockpit->playSE(cCockpit::SE_CURSOR, 0);
     }
     if (PadCheck.checkPad(cPadCheck::BUTTON_UP, cPadCheck::TIMING_REPEAT_SLOW)) {
         if (nowList->prevItem() == 1)
-            pCockpit->playSE(24, 0);
+            pCockpit->playSE(cCockpit::SE_CURSOR, 0);
     }
     if (PadCheck.checkPad(cPadCheck::BUTTON_MENU_LEFT, cPadCheck::TIMING_PUSH)) {
         Game.setDefaultOption(false);
         update_Option();
-        pCockpit->playSE(28, 0);
+        pCockpit->playSE(cCockpit::SE_CANCEL, 0);
     }
     if (PadCheck.checkPad(cPadCheck::BUTTON_CANCEL, cPadCheck::TIMING_PUSH)) {
         setAction(ACTION_MENU_INIT);
-        pCockpit->playSE(28, 0);
+        pCockpit->playSE(cCockpit::SE_CANCEL, 0);
     }
 
     int isChange = 0;
     if (PadCheck.checkPad(cPadCheck::BUTTON_LEFT, cPadCheck::TIMING_REPEAT_SLOW)) {
         if (nowList->sub(cSelectList::SELECT_NOW) == 1) {
-            pCockpit->playSE(32, 0);
+            pCockpit->playSE(cCockpit::SE_CHANGE, 0);
             isChange = 1;
         }
     }
     if (PadCheck.checkPad(cPadCheck::BUTTON_RIGHT, cPadCheck::TIMING_REPEAT_SLOW)) {
         if (nowList->add(cSelectList::SELECT_NOW) == 1) {
-            pCockpit->playSE(32, 0);
+            pCockpit->playSE(cCockpit::SE_CHANGE, 0);
             isChange = 1;
         }
     }
@@ -714,11 +714,11 @@ void cCockpit_Pause::move_Confirm()
 {
     if (PadCheck.checkPad(cPadCheck::BUTTON_RIGHT, cPadCheck::TIMING_PUSH)) {
         if (nowList->add(cSelectList::SELECT_NOW) == 1)
-            pCockpit->playSE(24, 0);
+            pCockpit->playSE(cCockpit::SE_CURSOR, 0);
     }
     if (PadCheck.checkPad(cPadCheck::BUTTON_LEFT, cPadCheck::TIMING_PUSH)) {
         if (nowList->sub(cSelectList::SELECT_NOW) == 1)
-            pCockpit->playSE(24, 0);
+            pCockpit->playSE(cCockpit::SE_CURSOR, 0);
     }
     if (PadCheck.checkPad(cPadCheck::BUTTON_OK, cPadCheck::TIMING_PUSH)) {
         if (nowList->getSwitch(cSelectList::SELECT_NOW) == 0) {
@@ -734,10 +734,10 @@ void cCockpit_Pause::move_Confirm()
             setMsgMargin(pCockpit->getMsgManager(), -3.0f, -2.0f);
             setAction(ACTION_MENU_INIT);
         }
-        pCockpit->playSE(26, 0);
+        pCockpit->playSE(cCockpit::SE_OK, 0);
     } else if (PadCheck.checkPad(cPadCheck::BUTTON_CANCEL, cPadCheck::TIMING_PUSH)) {
         setAction(ACTION_MENU_INIT);
-        pCockpit->playSE(28, 0);
+        pCockpit->playSE(cCockpit::SE_CANCEL, 0);
     }
     _draw_Confirm();
 }

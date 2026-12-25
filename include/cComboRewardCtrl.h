@@ -14,7 +14,7 @@ enum
     ITEM_LIFE_BIG,
     ITEM_GAUGE,
     ITEM_GAUGE_BIG,
-    ITEM_WEAPON, /* GUESS */
+    ITEM_WEAPON,
     ITEM_LIFE_GAUGE,
     ITEM_EXP_100,
     ITEM_EXP_10,
@@ -91,7 +91,7 @@ public:
     s16 rouletteChangeTime;            /* 0x12E: at this rouletteTime it shows the other one */
     s16 rouletteInterval;              /* 0x130: frames between two changes */
     u8 rouletteNo;                     /* 0x132: which one it shows: ROULETTE_ITEM, ROULETTE_BOMB */
-    u8 rouletteStep;                   /* 0x133 */
+    u8 rouletteStep;                   /* 0x133: ROULETTE_STEP_... */
     cComboRewardItemBox *rouletteItem[ROULETTE_NUM]; /* 0x134 */
     s16 matuTime;                      /* 0x13C: -1 = there is none */
     s16 matuStep;                      /* 0x13E */

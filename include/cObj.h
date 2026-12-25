@@ -30,7 +30,7 @@ class cObj : public cParts
 public:
     enum /* state */
     {
-        OBJ_ACTIVE = 1 << 0, /* GUESS: between Initialize() and Release() */
+        OBJ_ACTIVE = 1 << 0, /* taken away by Release(), and from an enemy that is too far away to be drawn */
         OBJ_SIGNAL = 1 << 1, /* it moves */
         OBJ_SHOW = 1 << 2
     };
@@ -181,8 +181,8 @@ public:
 
     int numParts;               /* 0x210 */
     u32 parentFlag;             /* 0x214 */
-    MTX *lightDirMat;           /* 0x218: GUESS: the order of cWorldLight::LightMatSet() */
-    MTX *lightColorMat;         /* 0x21C: GUESS */
+    MTX *lightDirMat;           /* 0x218: these two are filled by CalcWorldLight() */
+    MTX *lightColorMat;         /* 0x21C */
     MTX *worldScreenMat;        /* 0x220: from the model to the screen */
     MTX *worldClipMat;          /* 0x224: the same for T_Wc */
     cMdb mdb;                   /* 0x228 */

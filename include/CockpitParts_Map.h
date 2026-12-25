@@ -166,8 +166,8 @@ public:
         POLY_WALL = 6,
         POLY_BOSS = 7,
         POLY_GOAL = 8,
-        POLY_FRIEND_2 = 9, /* GUESS: a unit with something of its own on the map, like the next one */
-        POLY_ENEMY_2 = 10,
+        POLY_FRIEND_NAVI = 9, /* a unit that the room wants to stand out, like the next one: set_NaviDraw_Unit() */
+        POLY_ENEMY_NAVI = 10,
         POLY_BOSS_SIGN = 11,
         POLY_COUPLE = 12,
         POLY_MAX = 13
@@ -248,7 +248,7 @@ public:
     cIdPoly4FT *poly; /* 0x0 */
 };
 
-/* The sign at his name: GUESS: what kind of enemy he is. */
+/* The sign at his name: POLY_KEY_0 ... of cCockpit_EnemyGauge. */
 class cEmKey
 {
 public:
@@ -371,8 +371,8 @@ public:
         STOP_NONE = 0,
         STOP_UMA = 1,    /* he can get on the horse next to him: cPlCtrl::umaRideCk() */
         STOP_NO_UMA = 2, /* the horse is there, but he cannot get on it now */
-        STOP_WAY = 3,    /* GUESS: the way goes on; nothing sets it */
-        STOP_NO_WAY = 4  /* GUESS: a wall at the end of the battlefield; goes before all others */
+        STOP_WAY = 3,    /* GUESS: he can go on here; nothing asks for it */
+        STOP_NO_WAY = 4  /* he cannot go on here; goes before all others */
     };
 
     cCockpit_Stop();

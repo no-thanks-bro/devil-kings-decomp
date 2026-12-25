@@ -15,7 +15,7 @@ public:
     void RoomInit();
     void Move();
     void Release();
-    /* GUESS: main and the modules reach the room through the object itself. */
+    /* Main and the modules use this object as if it were the room. */
     RoomBase *operator->() { return room; }
     operator RoomBase *() { return room; }
 

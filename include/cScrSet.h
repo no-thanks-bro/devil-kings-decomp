@@ -116,7 +116,7 @@ struct SCR_WIND
     /* size 0x60 */
 };
 
-/* GUESS: nothing in this class fills it. */
+/* GUESS: what it is for; nothing uses it. */
 struct SCR_BLOCK_DATA
 {
     int field_0x00[0x130 / 4];
@@ -189,7 +189,7 @@ public:
     vector<cScrSetMdl *> waitMdl;            /* 0x790: the ones with joints */
     SCR_MODEL *modelTbl;                     /* 0x7A0 */
     u8 field_0x7a4[0x4];                     /* 0x7A4: not used by any function */
-    int texture;                             /* 0x7A8: GUESS: the textures of the stage */
+    int texture;                             /* 0x7A8: cRoom::scrTex[1] */
     u32 modelNum;                            /* 0x7AC: of modelTbl */
     SCR_MODEL_FILE *modelFile;               /* 0x7B0 */
     u32 uvMdlNum;                            /* 0x7B4: how many of uvMdl[] the room has */
@@ -202,8 +202,8 @@ public:
     int field_0xaec;                         /* 0xAEC: only set to 0 */
     int field_0xaf0;                         /* 0xAF0: only set to 0 */
     void *motionFile;                        /* 0xAF4: the motions that all rooms share */
-    f32 fogRate;                             /* 0xAF8: GUESS: like cScroll::fogRate, from the same file "AFG" */
-    f32 clipDist;                            /* 0xAFC */
+    f32 alphaFogRate;                        /* 0xAF8: these two as in cScroll, but for the models */
+    f32 alphaFogZ;                           /* 0xAFC */
     cScrSetMdl *farMdl[FAR_MDL_MAX];         /* 0xB00: FAR_MDL */
     cOriginParts *originParts[ORIGIN_PARTS_MAX]; /* 0xB28 */
     PARTS_TAGS *partsTags[PARTS_TAGS_MAX];   /* 0x2328 */

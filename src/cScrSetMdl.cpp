@@ -119,5 +119,5 @@ void cScrSetMdlWait::CalcWorldLight()
     VEC ambient = { 1.0f, 1.0f, 1.0f, 1.0f };
     f32 (*mat)[4] = getWMat2();
 
-    WorldLight.LightMatSetPL(*lightDirMat, *lightColorMat, mat, pos, ambient, 15);
+    WorldLight.LightMatSetPL(*lightDirMat, *lightColorMat, mat, pos, ambient, cWorldLight::CHR_MODEL);
 }

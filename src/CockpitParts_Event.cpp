@@ -508,7 +508,7 @@ void cCockpit_CinemaScope::BlackOutIN(f32 time)
 {
     blackOut = &blackOutIn;
     blackOutAction.setAction(ACTION_START);
-    pCockpit->playSE(30, 0);
+    pCockpit->playSE(cCockpit::SE_BLACK_OUT, 0);
     blackOutTime = time;
     isBlackOutEnd = 0;
     curtainPoly->DrawOn();
@@ -1338,7 +1338,7 @@ top:
         if (getFrame() > time && startAction.getAction() == ACTION_END) {
             startAction.setAction(ACTION_START);
             startPoly->DrawOn();
-            pCockpit->playSE(6, 0);
+            pCockpit->playSE(cCockpit::SE_START, 0);
         }
         move_Panel(&act);
         move_START();
@@ -1348,7 +1348,7 @@ top:
         backPoly->DrawOn();
         if (isEndRequest == 1) {
             setAction(ACTION_FINISH);
-            pCockpit->playSE(8, 0);
+            pCockpit->playSE(cCockpit::SE_PANEL_END, 0);
             goto top;
         }
         break;

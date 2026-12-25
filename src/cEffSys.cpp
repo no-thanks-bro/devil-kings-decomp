@@ -248,7 +248,7 @@ void cEFF_SYSTEM::efmTexFree()
         break;
     }
 
-    u16 effTex = 1; /* GUESS: a texture that goes to the effects and not to the enemies; no entry has it */
+    u16 effTex = 1; /* the texture that goes to those of the effects, not to those of the enemies; no entry has it */
     for (int i = 0; i < efmMdlNum; i++) {
         cEfm *obj = new (cMemory::HEAP_EFFECT, 0, SOURCE_FILE, 439) cEfm;
         ObjLoad.t32Load(effect_sys.efmMdlTbl[i].t32No, cMemory::HEAP_DEFAULT);
@@ -401,7 +401,7 @@ void cEFF_SYSTEM::allLoadEmiData()
 
 int cEFF_SYSTEM::getWorkSize()
 {
-    return 0xF1844; /* GUESS: this object and its effects in an older form; nothing asks for it */
+    return 0xF1844; /* GUESS: the size of this object and its effects at an earlier time; nothing asks for it */
 }
 
 void cEFF_SYSTEM::init_room_jump()
@@ -1512,9 +1512,9 @@ void cEFF_SYSTEM::eff_event_disp(u8 on)
 
 void cEFF_SYSTEM::pl_kage_disp(u8 on)
 {
-    eff_disp(on, 10, EFF_NONE, NULL, NULL);
-    eff_disp(on, 11, EFF_NONE, NULL, NULL);
-    eff_disp(on, 12, EFF_NONE, NULL, NULL);
+    eff_disp(on, EFF_PL_KAGE_0, EFF_NONE, NULL, NULL);
+    eff_disp(on, EFF_PL_KAGE_1, EFF_NONE, NULL, NULL);
+    eff_disp(on, EFF_PL_KAGE_2, EFF_NONE, NULL, NULL);
 }
 
 /* Ends the effects that were not asked for in this frame. */

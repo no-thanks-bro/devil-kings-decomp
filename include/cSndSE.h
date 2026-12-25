@@ -34,7 +34,7 @@ public:
     struct SPU_MAP
     {
         char magic[8];          /* 0x00: "SPUMAPDT" */
-        u32 pageNum;            /* 0x08: GUESS */
+        u32 pageNum;            /* 0x08: of the divisions of the memory, here always 1 */
         int field_0x0c;         /* 0x0C: only set to 0 */
         u32 bankSize[BANK_NUM]; /* 0x10: of the BD file, 0 = nothing there */
     };
@@ -83,7 +83,7 @@ public:
     int get_nowVolumeRateSE() { return nowVolumeRate; }
 
     SPU_MAP spuMap;               /* 0x000 */
-    int sndType[SND_TYPE_NUM];    /* 0x050: GUESS: 0 to 5, nothing reads them */
+    int sndType[SND_TYPE_NUM];    /* 0x050: SND_TYPE_OFF ... in their order; nothing reads them */
     int isInit;                   /* 0x068 */
     int masterVolumeRate;         /* 0x06C: in percent */
     int userVolumeRate;           /* 0x070: the player's choice, in percent */

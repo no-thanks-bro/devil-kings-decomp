@@ -11,8 +11,8 @@ enum
     FILE_PKS_TOP = 0xA1E, /* sequences */
     FILE_MDB_TOP = 0xA49, /* models */
     FILE_T32_TOP = 0xE39, /* textures */
-    FILE_SCR_COMMON_TOP = 0x14CE, /* GUESS: textures of the stage, one for each of its kinds */
-    FILE_SCR_TOP = 0x1505,
+    FILE_SCR_GROUND_TOP = 0x14CE, /* textures of the ground, one for each scenery */
+    FILE_SCR_TOP = 0x1505,        /* textures of the models that stand on it */
     FILE_SCR_TOP_20 = 0x14F8, /* the same, from number 0x20 on */
     FILE_NONE = 0x19A6
 };

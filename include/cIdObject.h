@@ -110,6 +110,13 @@ public:
         OT_TYPE_GAME = 1 /* the one of the fight; the program tests only for "not 0" */
     };
 
+    /* When a pixel is drawn. */
+    enum Z_TEST
+    {
+        Z_TEST_ALWAYS = 1,
+        Z_TEST_GEQUAL = 2 /* not behind what is there already */
+    };
+
     /* The corners in pos. */
     enum CORNER
     {
@@ -202,7 +209,7 @@ public:
     u64 alpha;        /* 0x78: the GS register ALPHA for it */
     int priority;     /* 0x80: 1 (behind) to 31 (in front) */
     f32 z;            /* 0x84: for the corners that are set next; 65535 is in front of everything */
-    int zTest;        /* 0x88: as the GS register TEST has it */
+    int zTest;        /* 0x88: Z_TEST_..., as the GS register TEST has it */
     int zMask;        /* 0x8C: 1 = leaves the Z buffer as it is */
     u32 *packet;      /* 0x90: 0 = nothing to draw */
     u32 center;       /* 0x94: CENTER */
@@ -321,7 +328,7 @@ public:
 
         ID_TEX_DATA data; /* 0x00 */
         u32 texNo;        /* 0x10 */
-        u32 vinfoNo;      /* 0x14: GUESS: only the constructor sets it */
+        u32 vinfoNo;      /* 0x14: stays VINFO_NO_NONE; nothing reads it */
         /* size 0x18 */
     };
 

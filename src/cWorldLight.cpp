@@ -69,8 +69,8 @@ cWorldLight::cWorldLight()
     cut->fog2Color[3] = 128;
     cut->fogFar = 3000.0f;
     cut->fogNear = 0.0f;
-    cut->field_0x3c = 7140.0f;
-    cut->field_0x38 = -20.0f;
+    cut->fog2Far = 7140.0f;
+    cut->fog2Near = -20.0f;
     light->range = 3000.0f;
     light->pos[0] = 300.0f;
     light->pos[1] = 300.0f;

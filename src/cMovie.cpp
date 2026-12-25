@@ -3,6 +3,7 @@
 #include "cObj.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
+#include "cADX.h"
 #include "cGame.h"
 #include "cIdDrawManager.h"
 #include "cMemory.h"
@@ -63,9 +64,9 @@ void cMovie::playFullScreenMovie()
     prm.work = Memory.allocHeap(prm.wksize, cMemory::HEAP_MOVIE, 0, 0x80, SOURCE_FILE, 199);
     player = mwPlyCreateSofdec(&prm);
     if (flag & FLAG_LOOP)
-        mwPlyStartAfsLp(player, 1, fileNo);
+        mwPlyStartAfsLp(player, cADX::AFS_LINK_DATA_01, fileNo);
     else
-        mwPlyStartAfs(player, 1, fileNo);
+        mwPlyStartAfs(player, cADX::AFS_LINK_DATA_01, fileNo);
     playerStatus = mwPlyGetStat(player);
     oldPlayerStatus = 0;
     mode = MODE_FULL_SCREEN;
@@ -92,9 +93,9 @@ void cMovie::playTextureMovie()
     prm.work = Memory.allocHeap(prm.wksize, cMemory::HEAP_MOVIE, 0, 0x80, SOURCE_FILE, 281);
     player = mwPlyCreateSofdec(&prm);
     if (flag & FLAG_LOOP)
-        mwPlyStartAfsLp(player, 1, fileNo);
+        mwPlyStartAfsLp(player, cADX::AFS_LINK_DATA_01, fileNo);
     else
-        mwPlyStartAfs(player, 1, fileNo);
+        mwPlyStartAfs(player, cADX::AFS_LINK_DATA_01, fileNo);
     playerStatus = mwPlyGetStat(player);
     oldPlayerStatus = 0;
     mode = MODE_TEXTURE;

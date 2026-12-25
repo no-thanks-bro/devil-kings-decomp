@@ -19,9 +19,9 @@ enum
     FLOOR_20 = 0x20,         /* only a few small places in the rooms 1 and 4 */
     FLOOR_40 = 0x40,         /* no dust, a sound of its own; most of it in the castles */
     FLOOR_80 = 0x80,         /* no dust and no sound */
-    FLOOR_GRASS = 0x100,     /* GUESS: a blow in it throws something up, in each room something else */
-    FLOOR_SHORE = 0x200,     /* GUESS: beside the water in room 4; sounds like water, but with dust */
-    FLOOR_DEEP_WATER = 0x800 /* GUESS: always makes waves around the player, also when he stands */
+    FLOOR_GRASS = 0x100,     /* GUESS: what grows there; a blow throws it up, in each room another effect */
+    FLOOR_SHORE = 0x200,     /* only in room 4, beside the water; sounds like water, but with dust */
+    FLOOR_WAVES = 0x800      /* all the water of room 7: there are always waves around the player, also when he stands */
 };
 
 /* The same: whom it stops, or who can stand on it. HitCheck() and GetPosY() look only for the kinds they are given. */

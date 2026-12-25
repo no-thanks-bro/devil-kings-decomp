@@ -1130,7 +1130,7 @@ void cCockpit_PlayerInfo::idle()
         stockPoly->get_XYWH_global(pos, NULL, NULL, NULL, NULL, NULL);
         if (!Flg_ck(Sys.stopFlag, STOP_PLAYER)) {
             pCockpit->playEffectID(EFFECT_STOCK, pos, poly[POLY_SKILL_SLIDER].priority, cCockpit::EFFECT_KIND);
-            pCockpit->playSE(10, 0);
+            pCockpit->playSE(cCockpit::SE_STOCK, 0);
         }
     } else if (pPl->get_superComboGaugeStock() < pPl->get_preSuperComboGaugeStock()) {
         stockPoly->get_XYWH_global(pos, NULL, NULL, NULL, NULL, NULL);

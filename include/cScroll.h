@@ -103,9 +103,11 @@ public:
     int field_0x14;
     int field_0x18;
     int clipGame;  /* 0x1C: 0 while an event has its own distance of view */
-    f32 fogOfs;    /* 0x20: GUESS: is added to the fog of the ground */
-    f32 fogDist;   /* 0x24: GUESS: where it begins; it goes to the vector unit with fogOfs */
-    f32 fogRate;   /* 0x28: GUESS */
+    /* What is far away becomes transparent: from the depth alphaFogZ on, by alphaFogRate (of 128) for each unit of depth.
+       The depth is the one on the screen: it gets smaller with the distance. */
+    f32 alphaFogOfs;  /* 0x20: is added to alphaFogZ */
+    f32 alphaFogZ;    /* 0x24 */
+    f32 alphaFogRate; /* 0x28 */
     f32 clipDist;  /* 0x2C: how far the models of the scenery are seen */
     f32 clipDistST; /* 0x30: the same for those whose texture moves */
     cObjScroll *block[BLOCK_NUM_Z * BLOCK_NUM_X]; /* 0x34: the ground of each square */

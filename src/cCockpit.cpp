@@ -2,6 +2,7 @@
 #include "cCockpit.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
+#include "cADX.h"
 #include "cEffSys.h"
 #include "cEmGroupInfo.h"
 #include "cGame.h"
@@ -621,7 +622,7 @@ void cCockpit::setMsgVoice(s16 charaNo, s16 no)
 int cCockpit::playMsgVoice()
 {
     if (voiceChara != -1) {
-        if (Voice.isPlayingVoice(voiceChara, voiceNo) == COCKPIT_VOICE_END) {
+        if (Voice.isPlayingVoice(voiceChara, voiceNo) == cADX::CHANNEL_NONE) {
             setEndMsg(msgNo);
             voiceChara = -1;
             voiceNo = -1;

@@ -111,7 +111,6 @@ private:
 class cPadCheck
 {
 public:
-    /* GUESS: the names of the buttons in a battle, from what the player presses them for */
     enum PAD_BUTTON_MEANING
     {
         BUTTON_UP = 0,
@@ -121,7 +120,7 @@ public:
         BUTTON_OK = 4,
         BUTTON_CANCEL = 5,
         BUTTON_MENU_LEFT = 6, /* square */
-        BUTTON_SKIP = 7,      /* GUESS: ends a scene or a panel */
+        BUTTON_SKIP = 7,      /* start: ends a scene, a panel or the pause */
         BUTTON_ATTACK = 8,
         BUTTON_ATTACK_2 = 9,
         BUTTON_SPECIAL = 10,

@@ -267,7 +267,7 @@ void cEv000_Fog_In::Event_End()
     Game.get_pRoom()->get_pCockpit()->sendMsg(219, 0xffff, 0xffff);
     Game.get_pRoom()->get_pCockpit()->sendMsg(220, 0xffff, 0xffff);
     SndSE.setBankVolume(Game.get_pRoom()->get_stageBankNo(), 127);
-    g_rScr->fogOfs = 30.0f;
+    g_rScr->alphaFogOfs = 30.0f;
 }
 
 void cEv000_Fog_Out::Event_Init()
@@ -288,7 +288,7 @@ void cEv000_Fog_Out::Event_End()
     Game.get_pRoom()->get_pCockpit()->sendMsg(226, 0xffff, 0xffff);
     Global_EventFlag |= EVT_FOG_OUT;
     roomFlgOn(r000::FLAG_RESCUE_2);
-    g_rScr->fogOfs = 0.0f;
+    g_rScr->alphaFogOfs = 0.0f;
 }
 
 void cEv000_Ura_Gate::Event_End()

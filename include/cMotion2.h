@@ -173,7 +173,7 @@ public:
     int getMotionNo(MOTION_HALF half) { return motion[half].motionNo; }
     u32 getState(MOTION_HALF half) { return motion[half].state; }
     u32 getSeqFlag(MOTION_HALF half) { return motion[half].seqFlag; }
-    /* GUESS: the name; the frame that is shown now. */
+    /* The frame that is shown now. */
     f32 getFrame(MOTION_HALF half) { return motion[half].frame; }
     /* The number of the last frame. */
     u32 getFrameNum(MOTION_HALF half) { return motion[half].body.header->frameNum; }
@@ -205,7 +205,7 @@ public:
     cObj *obj;                           /* 0x1B0 */
     cParts *restParts;                   /* 0x1B4: the first part that the motion has no data for */
     u32 restPartsNum;                    /* 0x1B8 */
-    VEC waistPos;                        /* 0x1C0: GUESS: the place of part 9 or 14 in the first motion */
+    VEC waistPos;                        /* 0x1C0: where the first motion has part 9 or 14; the second one takes it for the waist */
     int isBlend;                         /* 0x1D0: the parts are mixed with the motion before */
 }; /* size 0x1E0 */
 

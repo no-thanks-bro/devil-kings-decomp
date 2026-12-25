@@ -19,7 +19,7 @@ public:
     virtual void release() = 0;
 
     void playSE(u32 no, int kind);
-    void playEffectID(u32 no, f32 *pos, s8 priority /* GUESS */, u32 kind);
+    void playEffectID(u32 no, f32 *pos, s8 priority, u32 kind);
     void hideEffectID(u32 no, u32 kind);
     void resumeEffectID(u32 no, u32 kind);
     void deleteEffectID(u32 no, u32 kind);

@@ -118,7 +118,7 @@ public:
     int state;                  /* 0x530: STATE */
     int step;                   /* 0x534: in the state */
     int field_0x538;            /* 0x538: only set to 0 */
-    u32 *scrTex[2];             /* 0x53C: textures of the stage */
+    u32 *scrTex[2];             /* 0x53C: the textures of the ground, then those of the models that stand on it */
     int resultFrameCnt;         /* 0x544 */
     int gameFrameCnt;           /* 0x548 */
     int gameTimerCnt;           /* 0x54C */

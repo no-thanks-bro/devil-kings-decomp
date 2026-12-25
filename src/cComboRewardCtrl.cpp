@@ -61,6 +61,13 @@ enum
     ITEM_TABLE_HEAL = 6,    /* set_NewItem(): in place of all but the fixed ones when the player is almost dead */
     RYUHA_ROULETTE = 5,       /* the skill that brings the roulette */
     ROULETTE_TIME = 180,
+    ROULETTE_STEP_START = 0,  /* rouletteStep */
+    ROULETTE_STEP_TURN = 1,   /* shows the item and the blank in turn, faster and faster */
+    ROULETTE_STEP_HIDE = 2,   /* draws the result and hides both */
+    ROULETTE_STEP_HIDDEN = 3,
+    ROULETTE_STEP_STOP = 4,
+    ROULETTE_STEP_SHOW = 5,   /* shows the result */
+    ROULETTE_STEP_OPEN = 6,   /* the items or the explosions */
     ROULETTE_ITEM_NUM = 4,    /* so many items jump out of it */
     ROULETTE_BOMB_NUM = 5     /* so many explosions come from the blank */
 };
@@ -457,12 +464,12 @@ void cComboRewardCtrl::move_Roulette()
         return;
     if (!Flg_ck(Sys.stopFlag, STOP_ENEMY)) {
         switch (rouletteStep) {
-        case 0:
+        case ROULETTE_STEP_START:
             rouletteTime = ROULETTE_TIME;
             rouletteInterval = 20;
             rouletteChangeTime = ROULETTE_TIME;
             rouletteStep++;
-        case 1:
+        case ROULETTE_STEP_TURN:
             if (rouletteTime == rouletteChangeTime) {
                 if (rouletteNo == ROULETTE_ITEM) {
                     rouletteNo = ROULETTE_BOMB;
@@ -485,7 +492,7 @@ void cComboRewardCtrl::move_Roulette()
             else
                 rouletteTime--;
             break;
-        case 2:
+        case ROULETTE_STEP_HIDE:
             if (GameRnd() % 100 < 50)
                 rouletteNo = ROULETTE_BOMB;
             else
@@ -494,27 +501,27 @@ void cComboRewardCtrl::move_Roulette()
             rouletteItem[ROULETTE_BOMB]->Hide();
             rouletteTime = 30;
             rouletteStep++;
-        case 3:
+        case ROULETTE_STEP_HIDDEN:
             if (rouletteTime == 0)
                 rouletteStep++;
             else
                 rouletteTime--;
             break;
-        case 4:
+        case ROULETTE_STEP_STOP:
             effect_sys.emi_set(EFF_ROULETTE_STOP, NULL, NULL, partsMat(rouletteItem[ROULETTE_ITEM]->getPartsPtr(0)),
                                rouletteItem[ROULETTE_ITEM], 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             SndSE.seReq3D(PlCtrl.get_pPl()->get_ryuhaBankNo2(RYUHA_ROULETTE), SE_ROULETTE_STOP, rouletteItem[ROULETTE_ITEM]->pos, 0, 0,
                           0, 0);
             rouletteTime = 50;
             rouletteStep++;
-        case 5:
+        case ROULETTE_STEP_SHOW:
             rouletteItem[rouletteNo]->Show();
             if (rouletteTime == 0)
                 rouletteStep++;
             else
                 rouletteTime--;
             break;
-        case 6:
+        case ROULETTE_STEP_OPEN:
             effect_sys.emi_set(EFF_ROULETTE_OPEN, NULL, NULL, partsMat(rouletteItem[ROULETTE_ITEM]->getPartsPtr(0)),
                                rouletteItem[ROULETTE_ITEM], 0, cEFF_SYSTEM::EFF_KIND_0, 0, 0);
             SndSE.seReq3D(PlCtrl.get_pPl()->get_ryuhaBankNo2(RYUHA_ROULETTE), SE_ROULETTE_OPEN, rouletteItem[ROULETTE_ITEM]->pos, 0, 0,

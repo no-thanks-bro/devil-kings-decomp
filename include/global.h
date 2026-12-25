@@ -5,7 +5,7 @@
 #include "libgraph.h"
 #include "vec.h"
 
-/* The flags that the program sets for itself, by the names of its flag editor. */
+/* The flags that the program sets for itself, by the names of its flag editor; 12, 13 and 15 have no name there. */
 enum SYS_FLAG
 {
     SYS_GAME = 0,
@@ -20,10 +20,10 @@ enum SYS_FLAG
     SYS_LOADING = 9,
     SYS_MOT_EVENT = 10,
     SYS_STAGE = 11,
-    SYS_EVENT_WAIT = 12, /* GUESS: an event begins or ends; 12, 13 and 15 have no name in the editor */
-    SYS_EVENT_PLAY = 13, /* GUESS: a scene runs */
+    SYS_EVENT_WAIT = 12, /* from the request of an event or a mission panel to its last frame: no pause now */
+    SYS_EVENT_PLAY = 13, /* a scene is shown */
     SYS_PAD_DISCONNECT = 14,
-    SYS_EVENT = 15,      /* GUESS: an event of the room holds its turn */
+    SYS_EVENT = 15,      /* RoomBase::check_Event() has begun an event of the room */
     SYS_SOFT_RESET_NG = 16,
     SYS_PAL = 17
 };
@@ -239,14 +239,14 @@ struct SYSTEM_WORK
     u32 oddField;            /* 0x0B4: which half of the picture the screen shows */
     u32 vsyncCount;          /* 0x0B8: Main_Get_Vsync() counts it, also in a pause */
     capGsDBuffDc dbuff;      /* 0x0C0 */
-    sceGsDispEnv plainDisp[4]; /* 0x580: GUESS: nothing reads them; each half of a picture alone: the first place, the second */
+    sceGsDispEnv plainDisp[4]; /* 0x580: GUESS: the name; nothing reads them. For VRAM_FRAME0, then VRAM_STENCIL, each with a second one 0x40 pages behind it */
     u8 field_0x620[4];       /* 0x620: not used by any function */
     capGsDispEnv *dispNow;   /* 0x624: of the picture that is drawn now */
     sceGsDrawEnv1 *draw1Now; /* 0x628 */
     sceGsDrawEnv2 *draw2Now; /* 0x62C */
     void *work;              /* 0x630: memory of the packets, from the default heap */
     void *workNow;           /* 0x634 */
-    u16 startRoomNo;         /* 0x638: GUESS: where the game begins; the developers could set it */
+    u16 startRoomNo;         /* 0x638: these two are what cGame begins with; nothing sets them */
     u16 startPlayerNo;       /* 0x63A */
     u8 field_0x63C[8];       /* 0x63C: not used by any function */
     u16 scratchNo;           /* 0x644: the half of the scratchpad that DrawOt fills next */
@@ -256,8 +256,8 @@ struct SYSTEM_WORK
     u8 bgGOld;               /* 0x649 */
     u8 bgBOld;               /* 0x64A */
     u32 ot[0x100];           /* 0x64C: chains of the packets, cleared by Main_draw_clear() */
-    u32 otFront[0x20];       /* 0xA4C */
-    u32 otBack[0x20];        /* 0xACC: GUESS: these two lie before and behind the picture */
+    u32 otFront[0x20];       /* 0xA4C: drawn last, with SYS_RECT_OUT only */
+    u32 otBack[0x20];        /* 0xACC: GUESS: the name; cleared, but never drawn */
     u32 mojiOt[2];           /* 0xB4C: the chains of the text for the developers, 1 is in front */
     u32 sysFlag[1];          /* 0xB54: SYS_FLAG */
     u32 sysFlagOld[1];       /* 0xB58: in the last frame */

@@ -84,8 +84,8 @@ public:
     enum
     {
         POLY_BASE = 0,
-        POLY_LIFE_FRAME_BG = 1,  /* GUESS: no picture uses this one, the next one and 18 to 23 */
-        POLY_SKILL_FRAME_BG = 2, /* GUESS */
+        POLY_LIFE_FRAME_BG = 1,  /* GUESS: the names of this one, the next one and 18 to 23; no picture uses them */
+        POLY_SKILL_FRAME_BG = 2,
         POLY_STOCK = 3,
         POLY_LIFE_BAR_L = 4,
         POLY_LIFE_BAR_R = 5,
@@ -101,7 +101,7 @@ public:
         POLY_SKILL_FRAME_L = 15,
         POLY_SKILL_FRAME_R = 16,
         POLY_SKILL_FRAME_C = 17,
-        POLY_LIFE_FRAME_BG_L = 18, /* GUESS, like the five behind it */
+        POLY_LIFE_FRAME_BG_L = 18,
         POLY_LIFE_FRAME_BG_R = 19,
         POLY_LIFE_FRAME_BG_C = 20,
         POLY_SKILL_FRAME_BG_L = 21,

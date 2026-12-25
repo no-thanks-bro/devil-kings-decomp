@@ -43,7 +43,7 @@ struct LISTENER
 {
     VEC pos;      /* 0x00 */
     VEC front;    /* 0x10 */
-    VEC velocity; /* 0x20: GUESS: always 0 */
+    VEC velocity; /* 0x20: always 0 (GUESS: the name) */
     VEC up;       /* 0x30 */
 
     void clear(const VEC &zero)

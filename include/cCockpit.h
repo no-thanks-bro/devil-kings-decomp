@@ -33,6 +33,18 @@ public:
     void initialize();
     void stop();
     void resume();
+    /* Some of the sounds for playSE(). */
+    enum
+    {
+        SE_START = 6,      /* "START" appears on a mission panel */
+        SE_PANEL_END = 8,  /* the mission panel goes */
+        SE_STOCK = 10,     /* one more super combo is ready */
+        SE_CURSOR = 24,    /* these three in the pause menu */
+        SE_OK = 26,
+        SE_CANCEL = 28,
+        SE_BLACK_OUT = 30,
+        SE_CHANGE = 32     /* another value of an option in the pause menu */
+    };
     void playSE(u32 no, int kind);
     /* pos: on the display. */
     void playEffect(u32 no, f32 *pos, u32 kind);

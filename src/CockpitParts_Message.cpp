@@ -2,6 +2,7 @@
 #include "cObj.h"
 #include "cScrSet.h"
 #include "AtariCtrl.h"
+#include "cADX.h"
 #include "cCockpit.h"
 #include "cEffSys.h"
 #include "cGame.h"
@@ -335,7 +336,7 @@ void cCockpit_CharactorMessage::act_PopMessage()
         int isTimeEnd = pageTime > msgInfo->page[pageNo].time ? 1 : 0;
         int isVoiceEnd = 1;
         if (!msgInfo->page[pageNo].isTimeSet && voiceChara != -1) {
-            if (isPlayingTalkVoice(voiceChara, voiceNo, voiceEffect) != COCKPIT_VOICE_END) {
+            if (isPlayingTalkVoice(voiceChara, voiceNo, voiceEffect) != cADX::CHANNEL_NONE) {
                 isVoiceEnd = 0;
             } else {
                 voiceChara = -1;

@@ -36,7 +36,7 @@ void cPl::seqFootEffect(u32 seq)
         plFootEffSet(CPL_JNT_TBL_FOOT_R, kind, group);
         plFootSEReq(1);
     }
-    if (floorFlag & FLOOR_DEEP_WATER) {
+    if (floorFlag & FLOOR_WAVES) {
         VEC effPos;
         f32 waterY = Game.get_pRoom()->getWaterY() + 1.0f;
 

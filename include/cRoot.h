@@ -36,7 +36,7 @@ struct RootHeader
     f32 version;          /* 0x04 */
     u8 pointNum;          /* 0x08 */
     u8 blockJumpNum;      /* 0x09 */
-    u16 linkNum;          /* 0x0A: GUESS: no function reads it */
+    u16 linkNum;          /* 0x0A: of all points together; no function reads it */
     BlockJump *blockJump; /* 0x0C: these three are offsets in the file */
     RootPoint *point;     /* 0x10 */
     RootLink *link;       /* 0x14 */

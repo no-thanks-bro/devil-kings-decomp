@@ -35,7 +35,7 @@ class cSetEff
 public:
     enum SEF_FLAG
     {
-        SEF_NOT_SET = 0x2,       /* GUESS: only its place is used */
+        SEF_NOT_SET = 0x2,       /* it never starts */
         SEF_TIMER_TOP = 0x100,   /* from here on the room says again and again when it starts, room_TimeEffect() */
         SEF_EVENT_TOP = 0x10000  /* from here on the room says if it starts, room_EventEffect() */
     };
@@ -74,7 +74,7 @@ public:
 
     u8 field_0x00[0xB0];                     /* 0x00: not used by any function */
     u16 effNum;                              /* 0x0B0 */
-    int field_0xb4[9];                       /* 0x0B4: GUESS: numbers of blocks; only set to -1 */
+    int field_0xb4[9];                       /* 0x0B4: GUESS: numbers of blocks, as in drawBlock; only set to -1 */
     int field_0xd8[9];                       /* 0x0D8: the same */
     SEF_BLOCK_DATA *blockData;               /* 0x0FC: of each block */
     SEF_EFF_DATA *effData;                   /* 0x100 */

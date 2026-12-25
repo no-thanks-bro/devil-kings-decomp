@@ -475,8 +475,8 @@ void cScrSet::scrMdlSysInit()
     uvU = 0.0f;
     uvV = 0.0f;
     farMdlDisp = 1;
-    fogRate = 1.4f;
-    clipDist = 350.0f;
+    alphaFogRate = 1.4f;
+    alphaFogZ = 350.0f;
 }
 
 void cScrSet::scrMdlSysRelease()
@@ -594,7 +594,7 @@ void cScrSet::scrMdlTagSetMdl(cScrSetMdl *mdl, int no, u64 attr)
         tags = mdl->cObj::GetPartsTagPointer(i);
         if (cOriginParts::GetSObjPrimMemory(parts, gPrimMemoryInfoSObj, &cOriginParts::m_numUseSObjPrimInfo, SOBJ_PRIM_SIZE, SOBJ_PRIM_MAX) == 1) {
             if (mdb.isWeightedModel() == 1 && mdb.isVertexColorModel() == 1) {
-                parts->SetPartsTagScrollObj(tags, 23);
+                parts->SetPartsTagScrollObj(tags, G_MATS_SCROLL_QWC);
                 switch (mdl->GetAlphaType()) {
                 case 0:
                     parts->CreateDmaDataScrObjW2(attr, &envTags[bufferNo][envNo], mdl->fogUse, 1);
@@ -616,10 +616,10 @@ void cScrSet::scrMdlTagSetMdl(cScrSetMdl *mdl, int no, u64 attr)
                 mats->wind[0] = windDir[0];
                 mats->wind[1] = windDir[1];
                 mats->wind[2] = windDir[2];
-                mats->fogRate = fogRate;
-                mats->clipDist = clipDist;
+                mats->alphaFogRate = alphaFogRate;
+                mats->alphaFogZ = alphaFogZ;
             } else {
-                parts->SetPartsTagScrollObj(tags, 23);
+                parts->SetPartsTagScrollObj(tags, G_MATS_SCROLL_QWC);
                 switch (mdl->GetAlphaType()) {
                 case 0:
                     parts->CreateDmaDataScrObj(attr, &envTags[bufferNo][envNo], mdl->fogUse, 1);
@@ -636,8 +636,8 @@ void cScrSet::scrMdlTagSetMdl(cScrSetMdl *mdl, int no, u64 attr)
                 else
                     parts->InitDMATag(tags, Vu1_sc_type0, Vu1_sc_type0_e, Vu1_sc_type1, Vu1_sc_type1_e, 0);
                 mats = (G_MATS_SCROLL *)(tags->matrix[bufferNo] + 1);
-                mats->fogRate = fogRate;
-                mats->clipDist = clipDist;
+                mats->alphaFogRate = alphaFogRate;
+                mats->alphaFogZ = alphaFogZ;
             }
             parts->PrepareTransScrollObj(mdl, mats);
             cOriginParts::SetDrawListScrObj(parts, sys->bufferNo);
@@ -667,7 +667,7 @@ void cScrSet::scrMdlTagSetMdlTest(cScrSetMdl *mdl, int no, u64 attr)
     tags = mdl->cObj::GetPartsTagPointer(0);
     if (cOriginParts::GetSObjPrimMemory(parts, gPrimMemoryInfoSObj, &cOriginParts::m_numUseSObjPrimInfo, SOBJ_PRIM_SIZE, SOBJ_PRIM_MAX) == 1) {
         if (mdb.isWeightedModel() == 1 && mdb.isVertexColorModel() == 1) {
-            parts->SetPartsTagScrollObj(tags, 23);
+            parts->SetPartsTagScrollObj(tags, G_MATS_SCROLL_QWC);
             switch (mdl->GetAlphaType()) {
             case 0:
                 parts->CreateDmaDataScrObjW2Test(attr, &envTags[bufferNo][envNo], mdl->fogUse, 1);
@@ -689,10 +689,10 @@ void cScrSet::scrMdlTagSetMdlTest(cScrSetMdl *mdl, int no, u64 attr)
             mats->wind[0] = windDir[0];
             mats->wind[1] = windDir[1];
             mats->wind[2] = windDir[2];
-            mats->fogRate = fogRate;
-            mats->clipDist = clipDist;
+            mats->alphaFogRate = alphaFogRate;
+            mats->alphaFogZ = alphaFogZ;
         } else {
-            parts->SetPartsTagScrollObj(tags, 23);
+            parts->SetPartsTagScrollObj(tags, G_MATS_SCROLL_QWC);
             switch (mdl->GetAlphaType()) {
             case 0:
                 parts->CreateDmaDataScrObjTest(attr, &envTags[bufferNo][envNo], mdl->fogUse, 1);
@@ -707,8 +707,8 @@ void cScrSet::scrMdlTagSetMdlTest(cScrSetMdl *mdl, int no, u64 attr)
             else
                 parts->InitDMATag(tags, Vu1_sc_type0, Vu1_sc_type0_e, Vu1_sc_type1, Vu1_sc_type1_e, 0);
             mats = (G_MATS_SCROLL *)(tags->matrix[bufferNo] + 1);
-            mats->fogRate = fogRate;
-            mats->clipDist = clipDist;
+            mats->alphaFogRate = alphaFogRate;
+            mats->alphaFogZ = alphaFogZ;
         }
         parts->PrepareTransScrollObj(mdl, mats);
         cOriginParts::SetDrawListScrObj(parts, sys->bufferNo);
@@ -734,7 +734,7 @@ void cScrSet::scrMdlTagSetMdlST(cScrSetMdl *mdl, int no, u64 attr, f32 u, f32 v)
         parts = mdl->GetOriginPartsPointer(i);
         tags = mdl->cObj::GetPartsTagPointer(i);
         if (cOriginParts::GetSObjPrimMemory(parts, gPrimMemoryInfoSObj, &cOriginParts::m_numUseSObjPrimInfo, SOBJ_PRIM_SIZE, SOBJ_PRIM_MAX) == 1) {
-            parts->SetPartsTagScrollObj(tags, 23);
+            parts->SetPartsTagScrollObj(tags, G_MATS_SCROLL_QWC);
             switch (mdl->GetAlphaType()) {
             case 0:
                 parts->CreateDmaDataScrObj(attr, &envTags[bufferNo][envNo], mdl->fogUse, 1);
@@ -751,11 +751,11 @@ void cScrSet::scrMdlTagSetMdlST(cScrSetMdl *mdl, int no, u64 attr, f32 u, f32 v)
                 parts->InitDMATag(tags, Vu1_sc_vc_type0, Vu1_sc_vc_type0_e, Vu1_sc_vc_type1, Vu1_sc_vc_type1_e, 0);
             mats = (G_MATS_SCROLL *)(tags->matrix[bufferNo] + 1);
             if (g_rScr->clipGame) {
-                mats->fogRate = fogRate;
-                mats->clipDist = clipDist;
+                mats->alphaFogRate = alphaFogRate;
+                mats->alphaFogZ = alphaFogZ;
             } else {
-                mats->fogRate = 0.0f;
-                mats->clipDist = 100000.0f;
+                mats->alphaFogRate = 0.0f;
+                mats->alphaFogZ = 100000.0f;
             }
             PrepareTransST(mdl, parts, tags, u, v);
             cOriginParts::SetDrawListScrObj(parts, sys->bufferNo);
@@ -779,7 +779,7 @@ void cScrSet::scrMdlTagSetMdlSTTest(cScrSetMdl *mdl, int no, u64 attr, f32 u, f3
     parts = mdl->GetOriginPartsPointer(0);
     tags = mdl->cObj::GetPartsTagPointer(0);
     if (cOriginParts::GetSObjPrimMemory(parts, gPrimMemoryInfoSObj, &cOriginParts::m_numUseSObjPrimInfo, SOBJ_PRIM_SIZE, SOBJ_PRIM_MAX) == 1) {
-        parts->SetPartsTagScrollObj(tags, 23);
+        parts->SetPartsTagScrollObj(tags, G_MATS_SCROLL_QWC);
         switch (mdl->GetAlphaType()) {
         case 0:
             parts->CreateDmaDataScrObjTest(attr, &envTags[bufferNo][envNo], mdl->fogUse, 1);
@@ -796,11 +796,11 @@ void cScrSet::scrMdlTagSetMdlSTTest(cScrSetMdl *mdl, int no, u64 attr, f32 u, f3
             parts->InitDMATag(tags, Vu1_sc_vc_type0, Vu1_sc_vc_type0_e, Vu1_sc_vc_type1, Vu1_sc_vc_type1_e, 0);
         mats = (G_MATS_SCROLL *)(tags->matrix[bufferNo] + 1);
         if (g_rScr->clipGame) {
-            mats->fogRate = fogRate;
-            mats->clipDist = clipDist;
+            mats->alphaFogRate = alphaFogRate;
+            mats->alphaFogZ = alphaFogZ;
         } else {
-            mats->fogRate = 0.0f;
-            mats->clipDist = 100000.0f;
+            mats->alphaFogRate = 0.0f;
+            mats->alphaFogZ = 100000.0f;
         }
         PrepareTransST(mdl, parts, tags, u, v);
         cOriginParts::SetDrawListScrObj(parts, sys->bufferNo);

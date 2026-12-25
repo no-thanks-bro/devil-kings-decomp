@@ -175,7 +175,7 @@ enum
     EFF_BE_DRAW = 0x4,
     EFF_BE_ANM = 0x8, /* the colour and the pictures move */
     EFF_BE_END = 0x10, /* it ends in the next frame */
-    EFF_BE_DISP = 0x6, /* GUESS: is drawn; eff_disp() takes it away */
+    EFF_BE_DISP = EFF_BE_MOVE | EFF_BE_DRAW, /* what eff_disp() switches on and off */
     EFF_BE_DIE = 0x12  /* set by dieCk() when dieTime is over */
 };
 
@@ -204,7 +204,7 @@ enum
     EFF_DRAW_6 = 6,                 /* handled like EFF_DRAW_BAND */
     EFF_DRAW_MODEL = 10,           /* cEFF_EFM */
     EFF_DRAW_THIN_LINE = 11,       /* cEFF_LINE */
-    EFF_DRAW_POLY3D_DIV = 12,      /* GUESS: in many parts; draws nothing */
+    EFF_DRAW_POLY3D_DIV = 12,      /* in many parts; it draws nothing any more */
     EFF_DRAW_LIGHT = 13,           /* cEFF_LIGHT */
     EFF_DRAW_BLUR = 14,            /* cEFF_BLUR */
     EFF_DRAW_POLY2D_SCREEN = 17,   /* the same as 1 and 2 with the picture itself as the texture */
@@ -300,7 +300,7 @@ public:
     cObj *obj;             /* 0x150 */
     MTX *parentMat;        /* 0x154: the effect goes with it */
     u8 tagReady;           /* 0x158: one bit for each picture: its packet is prepared */
-    u8 subGroup;           /* 0x159: GUESS: always 0 */
+    u8 subGroup;           /* 0x159: always 0 (GUESS: the name) */
     s16 life;              /* 0x15A: in frames, 0 to 999; 0 = without an end */
     /* 0x15C: virtual table */
     /* size 0x160 */

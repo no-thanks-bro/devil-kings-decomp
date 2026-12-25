@@ -61,7 +61,7 @@ int getMsgCodeParamNum(s16 code);
 /* A letter in the textures of the font. */
 struct FontCode
 {
-    u16 texNo;  /* 0x0: from bit 9 on the texture, bit 8 its palette; GUESS: the rest is not read */
+    u16 texNo;  /* 0x0: from bit 9 on the texture, bit 8 its palette; the rest is not read */
     u16 u;      /* 0x2 */
     u16 v;      /* 0x4 */
     u16 width;  /* 0x6 */
@@ -288,7 +288,7 @@ public:
     struct EXTERNAL_CHAR
     {
         VEC uv;
-        VEC rgba; /* GUESS: 0 everywhere, and no function reads it */
+        VEC rgba; /* no function reads it (GUESS: the name) */
     };
     struct POS
     {
@@ -364,7 +364,7 @@ public:
     f32 drawFloat(f32 value, f32 x, f32 y, f32 scaleX, f32 scaleY, f32 *rgba, u32 digits, bool isRight, u32 center);
     int setExternalChar(u32 no, f32 *uv, f32 *rgba);
     int isLoadComplete();
-    cLoadMsgDat *getMsgDat() { return &msgDat; } /* GUESS */
+    cLoadMsgDat *getMsgDat() { return &msgDat; }
 
     cMsgTagStack tagStack;       /* 0x000 */
     cLoadFontCode fontCode;      /* 0x060 */
@@ -372,7 +372,7 @@ public:
     cLoadMsgDat replaceDat;      /* 0x084: what stands in place of the codes from MSG_REPLACE_TOP on */
     cLoadAsciiTable asciiTable;  /* 0x098 */
     cLoadPack pack;              /* 0x0A8 */
-    int isPack;                  /* 0x0BC: GUESS: no function reads it */
+    int isPack;                  /* 0x0BC: loadMsgPack() was called; no function reads it */
     u32 texNo;                   /* 0x0C0 */
     u32 texNum;                  /* 0x0C4: textures of the font */
     int priority;                /* 0x0C8 */

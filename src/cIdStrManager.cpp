@@ -166,7 +166,7 @@ int cIdStrManager::RegistCharacter(f32 *xywh, f32 *uv, f32 *rgba, int no, int cl
         return 0;
     }
     poly->DrawZOff();
-    poly->SetZTest(2);
+    poly->SetZTest(cIdObject::Z_TEST_GEQUAL);
     poly->SetOTType(cIdObject::OT_TYPE_ID);
     poly->SetTexManager(&texture[no].texManager);
     poly->set_XYWH(xywh, rgba, NULL, texture[no].priority, center, blendType);
@@ -204,7 +204,7 @@ int cIdStrManager::RegistEventBG(f32 *xywh, f32 *uv, f32 *rgba, int no, int clut
         return 0;
     }
     poly->DrawZOn(0.0f);
-    poly->SetZTest(1);
+    poly->SetZTest(cIdObject::Z_TEST_ALWAYS);
     poly->SetOTType(cIdObject::OT_TYPE_GAME);
     poly->SetTexManager(&texture[no].texManager);
     poly->set_XYWH(xywh, rgba, NULL, texture[no].priority, center, cIdObject::BLEND_ALPHA);

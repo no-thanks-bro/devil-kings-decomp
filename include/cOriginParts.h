@@ -32,15 +32,18 @@ struct G_MATS_SCROLL
 {
     MTX worldScreen; /* 0x000: from the model to the screen */
     MTX worldClip;   /* 0x040: from the model to the box that is cut */
-    MTX lightDir;    /* 0x080: GUESS: the order of cWorldLight::LightMatSetScr(). PrepareTransScrollBlockST() puts the way of the texture here */
-    MTX lightColor;  /* 0x0C0: GUESS */
+    MTX lightDir;    /* 0x080: only used where the texture moves: PrepareTransScrollBlockST() puts its way here */
+    MTX lightColor;  /* 0x0C0: only the ambient colour, the last row, is used */
     MTX clipScreen;  /* 0x100: from the box that is cut to the screen */
     VEC wind;        /* 0x140: seen from the model */
-    f32 field_0x150; /* 0x150: never set; goes to the vector unit */
-    f32 fogRate;     /* 0x154: GUESS: the one of cScroll or of cScrSet */
-    f32 clipDist;    /* 0x158 */
+    f32 field_0x150; /* 0x150: never set, and not used by the vector unit */
+    f32 alphaFogRate; /* 0x154: these two are the ones of cScroll or of cScrSet */
+    f32 alphaFogZ;    /* 0x158 */
     /* size 0x160 or more */
 };
+
+/* So many quadwords are taken for a G_MATS_SCROLL and the tag in front of it. */
+enum { G_MATS_SCROLL_QWC = 23 };
 
 /* The registers of the GS for a part. dmaTag calls the strips and comes back to retTag. */
 struct PARTS_ENV_NC_TAGS
@@ -173,7 +176,7 @@ public:
     int getRefBoneNo(int);
     u8 getNumRefBone(int);
     u8 getNumRefBone();
-    u8 GetRefMeshNo() { return refMeshNo; } /* GUESS: a getter of this name */
+    u8 GetRefMeshNo() { return refMeshNo; }
     void PrepareRefBoneNo();
     void InitDMATag(PARTS_TAGS *, QWORD *, QWORD *, QWORD *, QWORD *, int);
     QWORD *CreateDmaPrimData(int, int, int);
@@ -293,10 +296,10 @@ public:
     int numStrip;               /* 0x170 */
     int numRefBone;             /* 0x174 */
     int managerNo;              /* 0x178: its place in cPartsManager::originParts */
-    int drawSwitch;             /* 0x17C: GUESS: 1 = it is drawn */
+    int drawSwitch;             /* 0x17C: 1 = it is drawn; 0 when there was no memory left for its strips */
     u8 refMeshNo;               /* 0x180: MDB_MESH_TBL::mesh, NO_REF_MESH */
     u8 inDrawList[2];           /* 0x181: for each of the two pictures */
-    u8 refBoneNo[33];           /* 0x183: the joints that move it. GUESS: how many there can be */
+    u8 refBoneNo[33];           /* 0x183: the joints that move it; at most 23 in the files (GUESS: the size) */
     int isWeighted;             /* 0x1A4 */
     u8 numRefWeight;            /* 0x1A8: how many joints can move a vertex */
     PRIM_MEMORY_INFO *primInfo; /* 0x1AC */

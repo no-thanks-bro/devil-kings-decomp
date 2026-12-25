@@ -28,16 +28,16 @@ struct LIGHT_CUT
     int field_0x08;
     u8 bgColor[4];  /* 0x0C */
     VEC ambient;    /* 0x10 */
-    u8 fogMax;      /* 0x20: GUESS */
+    u8 fogMax;      /* 0x20: 255 = there is no fog up to fogNear; with less everything lies deeper in it */
     u8 field_0x21[3]; /* 0 in every file */
     u8 fogColor[4]; /* 0x24 */
     f32 fogNear;    /* 0x28 */
     f32 fogFar;     /* 0x2C */
     int field_0x30; /* 0 in every file */
-    /* GUESS: a second fog; nothing reads it */
+    /* GUESS: a second fog; nothing reads it, and the files have its two distances the other way round than cWorldLight() */
     u8 fog2Color[4]; /* 0x34 */
-    f32 field_0x38;  /* in most files 7140; cWorldLight() sets -20 */
-    f32 field_0x3c;  /* in most files -20; cWorldLight() sets 7140 */
+    f32 fog2Near;    /* 0x38: in most files 7140; cWorldLight() sets -20 */
+    f32 fog2Far;     /* 0x3C: in most files -20; cWorldLight() sets 7140 */
 }; /* size 0x40 */
 
 /* The file of the lights of a room */
@@ -57,7 +57,8 @@ public:
     enum
     {
         CHR_MAX = 23,        /* characters with a light and an ambient colour of their own */
-        CHR_ITEM = 10,       /* GUESS: LightMatSetItem() uses its light */
+        CHR_ITEM = 10,       /* the items that lie on the ground */
+        CHR_MODEL = 15,      /* the models of the effects and the moving ones of the scenery */
         POINT_LIGHT_MAX = 2, /* SetPointLight() */
         LIGHT_NUM = 3
     };
@@ -65,7 +66,7 @@ public:
     /* a light of SetPointLight(); it lies in the first ones of the cut */
     struct POINT_LIGHT_SLOT
     {
-        int isUse;    /* 0x0: GUESS: nothing sets it */
+        int isUse;    /* 0x0: never set, so that a new light always takes the first place */
         int priority; /* 0x4 */
     };
 
@@ -78,8 +79,9 @@ public:
     /* Gives the number of the light. */
     int SetPointLight(int priority, f32 *pos, f32 range, f32 *color, f32 power);
     void KillPointLight(int no);
+    /* The matrices for a model at pos: the directions of the lights, and their colours with the ambient one. */
     void LightMatSet(MTX light, MTX color, MTX world, f32 *pos, f32 *ambient);
-    /* GUESS: the light and colour matrices of a model at pos. */
+    /* The same with the light and the ambient colour of the character no. */
     void LightMatSetPL(MTX light, MTX color, MTX world, f32 *pos, f32 *ambient, int no);
     /* For an item; no: 0 to 127, the light goes round it. */
     void LightMatSetItem(MTX light, MTX color, MTX world, f32 *pos, f32 *ambient, int no);
@@ -145,8 +147,8 @@ public:
     int fogOfsTime;                              /* 0x6D0 */
     int fogOfsCount;                             /* 0x6D4 */
     int field_0x6d8;                             /* 0x6D8: only set to 0 */
-    f32 fogA;                                    /* 0x6DC: GUESS: the vector unit makes the fog of a vertex from the two */
-    f32 fogB;                                    /* 0x6E0: GUESS */
+    f32 fogA;                                    /* 0x6DC: the fog of a vertex is fogA + fogB / its distance, */
+    f32 fogB;                                    /* 0x6E0: from 255 = none to 0 = only the colour of the fog */
     MTX scrColor;                                /* 0x6F0: of the scenery, PrepareWorldLightScr() makes it */
 }; /* size 0x730 */
 

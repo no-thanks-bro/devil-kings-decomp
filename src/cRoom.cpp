@@ -750,17 +750,17 @@ void cRoom::roomDataSet()
     WorldLight.LightLitSet(getDataExt("LIT", 0));
     for (int i = 0; i < 22; i++)
         WorldLight.LightLitSetPL(getDataExt("PLI", 0), i);
-    WorldLight.LightLitSetPL(getDataExt("PLI", 10), 10);
+    WorldLight.LightLitSetPL(getDataExt("PLI", cWorldLight::CHR_ITEM), cWorldLight::CHR_ITEM);
     WorldLight.Reset();
-    g_rScr->InitializeTest(getDataExt("SCD", 0), (u32)scrTex[0], no + FILE_SCR_COMMON_TOP);
+    g_rScr->InitializeTest(getDataExt("SCD", 0), (u32)scrTex[0], no + FILE_SCR_GROUND_TOP);
     afg = (f32 *)getDataExt("AFG", 0);
     cScroll *scroll = g_rScr;
     if (!afg) {
-        scroll->fogDist = 250.0f;
-        scroll->fogRate = 1.4f;
+        scroll->alphaFogZ = 250.0f;
+        scroll->alphaFogRate = 1.4f;
     } else {
-        scroll->fogDist = afg[0];
-        scroll->fogRate = afg[1];
+        scroll->alphaFogZ = afg[0];
+        scroll->alphaFogRate = afg[1];
     }
     for (int i = 0; i < 8; i++)
         g_rScr->clipTable[i] = (CLIP_TABLE *)getDataExt("CLP", i);
@@ -768,11 +768,11 @@ void cRoom::roomDataSet()
     afg = (f32 *)getDataExt("AFG", 0);
     cScrSet *scrSet = pScrSetWork;
     if (!afg) {
-        scrSet->clipDist = 350.0f;
-        scrSet->fogRate = 1.4f;
+        scrSet->alphaFogZ = 350.0f;
+        scrSet->alphaFogRate = 1.4f;
     } else {
-        scrSet->clipDist = afg[2];
-        scrSet->fogRate = afg[3];
+        scrSet->alphaFogZ = afg[2];
+        scrSet->alphaFogRate = afg[3];
     }
     cAD.cAtari_Init((u8 *)getDataExt("ATM", 0));
     filter_sys.init_game(getDataExt("FL", 0));

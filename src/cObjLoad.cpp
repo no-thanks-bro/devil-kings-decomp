@@ -137,8 +137,8 @@ int cObjLoad::mdbLoad(u32 fileNo)
 
 void cObjLoad::t32AllLoad()
 {
-    Game.get_pRoom()->scrTex[0] = (u32 *)FileReadAlloc(Game.get_pRoom()->get_scr_no() + FILE_SCR_COMMON_TOP, cMemory::HEAP_DEFAULT, NULL);
-    cVram_work.Mem2vram_addr_id(Game.get_pRoom()->get_scr_no() + FILE_SCR_COMMON_TOP, Game.get_pRoom()->scrTex[0], classVRAM::VRAM_SEND_1,
+    Game.get_pRoom()->scrTex[0] = (u32 *)FileReadAlloc(Game.get_pRoom()->get_scr_no() + FILE_SCR_GROUND_TOP, cMemory::HEAP_DEFAULT, NULL);
+    cVram_work.Mem2vram_addr_id(Game.get_pRoom()->get_scr_no() + FILE_SCR_GROUND_TOP, Game.get_pRoom()->scrTex[0], classVRAM::VRAM_SEND_1,
                                 VinfoSub[VRAM_SCR].texAddr, VinfoSub[VRAM_SCR].loadClutNo, VRAM_SCR, 0);
     Memory.freeHeap(Game.get_pRoom()->scrTex[0], cMemory::HEAP_DEFAULT, 0, SOURCE_FILE, 290);
     if (Game.get_pRoom()->get_scr_no() < 0x20)

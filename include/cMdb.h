@@ -101,7 +101,7 @@ struct MDB_STRIP
 /* The joints that move each strip. boneNo is counted from the start of the table. */
 struct MDB_MESH_TBL
 {
-    u32 num; /* GUESS */
+    u32 num; /* of the entries in mesh */
     struct
     {
         u32 boneNo;

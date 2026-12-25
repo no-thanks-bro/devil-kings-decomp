@@ -55,7 +55,7 @@ public:
     }
 
     vector<cIdObject *> drawList; /* 0x00: everything that is lent out but the characters, which cIdStrManager draws */
-    vector<cIdObject *> charList; /* 0x10: GUESS: nothing is ever put into it */
+    vector<cIdObject *> charList; /* 0x10: nothing is ever put into it */
     u32 gameBuffer[BUFFER_NUM][GAME_BUFFER_SIZE] __attribute__((aligned(128))); /* 0x80 */
     u32 *bufferTop[BUFFER_NUM];   /* 0x20080 */
     u32 *bufferNow[BUFFER_NUM];   /* 0x20088 */
