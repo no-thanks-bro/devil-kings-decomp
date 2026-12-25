@@ -472,6 +472,7 @@ void r00a::disp_ctrl()
     }
 }
 
+/* Every SE_INTERVAL frames the sound of the fire, near or far by the area of the player; elsewhere single fires near the camera. */
 void r00a::SEMove()
 {
     u32 frame = Sys.vsyncCount;

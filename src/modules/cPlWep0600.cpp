@@ -102,6 +102,7 @@ void cPlWep0600::attackPosScale(u32 no, VEC &pos, ATK_CK_WORK &work)
     }
 }
 
+/* Sets the attack points for the attack or motion of the moment. */
 void cPlWep0600::plWepCk()
 {
     attackNum = 1;

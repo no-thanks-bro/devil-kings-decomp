@@ -643,7 +643,7 @@ enum
 /* Calculates the effects of the three equipped items; a complete set of three has its own effect. */
 void cPlCtrl::setPlEquipData()
 {
-    u8 set[EQUIP_SET_MAX];
+    u8 set[EQUIP_SET_MAX]; /* for each set one bit per part */
     u16 i;
 
     equipBit[0] = equipBit[1] = 0;

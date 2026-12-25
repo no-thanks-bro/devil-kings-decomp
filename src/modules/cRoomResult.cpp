@@ -2254,7 +2254,7 @@ void cRoomResult::ss_w_prog_type08(SSWk *wk)
             return;
         if (wk->subStep == 0 && (pad.trg & (SCE_PADstart | SCE_PADRdown))) {
             wk->subStep = 1;
-            wk->timer /= 2;
+            wk->timer /= 2; /* a button makes the mark come sooner */
         }
         if (--wk->timer <= 0) {
             wk->step++;
@@ -3188,6 +3188,7 @@ void cRoomResult::SetupTresureDetail(u8 isRare, u8 no, u8 row)
                     return;
                 }
 
+                /* from VALUABLE_ITEM on it is a row of items: the first of three picks that is unlocked, else the start of the row */
                 u16 kind = TresureITEMData[row][i][TRESURE_NO];
 
                 kind -= VALUABLE_ITEM;

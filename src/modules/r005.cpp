@@ -267,7 +267,7 @@ void r005::UnitCtrl()
     }
 }
 
-/* no: one of SET_... */
+/* Makes the hidden units of an ambush appear, in the battle and on the map. no: one of SET_... */
 void r005::UnitSet(u32 no)
 {
     if (no >= SET_HIT_A && no < SET_ALL)

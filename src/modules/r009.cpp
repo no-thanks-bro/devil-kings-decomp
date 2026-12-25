@@ -422,6 +422,7 @@ void r009::r_Move()
         if (MSG_BEGUN(MSG_ENGUN_TOUTYAKU)) {
             pEmGroupInfo->unitDispSet(UNIT_ENGUN, 1);
             pEmGroupInfo->unitNaviMapDispSet(UNIT_ENGUN, 1, 1);
+            /* the second unit comes with a chance of 200 in 256 */
             if (GameRnd() < 200) {
                 pEmGroupInfo->unitDispSet(UNIT_ENGUN + 1, 1);
                 pEmGroupInfo->unitNaviMapDispSet(UNIT_ENGUN + 1, 1, 1);

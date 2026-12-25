@@ -342,6 +342,7 @@ void cTitle::move()
         poly[POLY_START]->SetRgba(startRgba);
         if (frame == TITLE_FRAME)
             Adx.fadeSetStream(Adx.getChannelByPurpose(cADX::PURPOSE_BGM), cADX::FADE_OUT, 180, -1.0f);
+        /* nobody has pressed start: the screen goes black, then the next movie */
         if (frame > TITLE_FRAME) {
             if (blackRgba[3] < 128.0f) {
                 blackRgba[3] += blackSpeed;

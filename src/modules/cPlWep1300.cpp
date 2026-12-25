@@ -220,6 +220,7 @@ void cPlWep1300::r0_move1()
     }
 }
 
+/* Without a mode it waits; as soon as one is set, R1_MODE takes over. */
 void cPlWep1300::move1_normal()
 {
     switch (rno2) {

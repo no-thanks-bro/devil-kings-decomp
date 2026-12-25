@@ -285,6 +285,7 @@ void r001::r001_check_eventB()
     }
 }
 
+/* The player comes to place C: a snowstorm for ten seconds, and after two seconds the ambush. */
 void r001::r001_check_eventC()
 {
     if (Flg_ck(Sys.roomFlag, FLAG_HIT_C)) {
@@ -311,6 +312,7 @@ void r001::r001_check_eventC()
     }
 }
 
+/* The same at place D, which has four hit objects. */
 void r001::r001_check_eventD()
 {
     if (Flg_ck(Sys.roomFlag, FLAG_HIT_D_0) || Flg_ck(Sys.roomFlag, FLAG_HIT_D_1) || Flg_ck(Sys.roomFlag, FLAG_HIT_D_2) ||

@@ -618,7 +618,8 @@ void r008::door_init()
     pScrSetWork->mdl[MDL_BOSS_WALL]->Forced_Hide_On();
 }
 
-/* Only the fire near the player burns; the parts of the castle that he cannot see are hidden. */
+/* Only the fire near the player burns; the parts of the castle that he cannot see are hidden. FLAG_HIT + i: he has come
+   to place i; FLAG_FIRE + i: its fire is the one that burns. */
 void r008::fire_eff_set_move()
 {
     int i;
@@ -767,6 +768,7 @@ void r008::fire_eff_set_move()
     }
 }
 
+/* Every SE_INTERVAL frames the sounds of the fire: near or far by the area of the player, and single fires near the camera. */
 void r008::SEMove()
 {
     u32 frame = Sys.vsyncCount;

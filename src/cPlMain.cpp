@@ -288,6 +288,7 @@ void cPl::Dm_ck()
         moveBasaraUpTimer();
     nowDamage = 0;
     u32 seq = motion.motion[MOTION_HALF_0].seqFlag;
+    /* on a horse only what happens to the horse counts */
     if (plFlag & PLFLG_UMA) {
         u32 state = *uma->getUmaState();
         if (state & cEm35::UMA_STATE_HUTTOBI_BEGIN)
@@ -323,6 +324,7 @@ void cPl::Dm_ck()
         guardCnt++;
         setDmCnt(5);
         if (!check_EmPl()) {
+            /* the first frames of a guard deflect the attack, later it is only blocked */
             if (guardTimer < hajikiTimeSub + 6) {
                 setDamageParamZmove();
                 setRno12(PL_RNO1_GUARDING, 0);
@@ -331,6 +333,7 @@ void cPl::Dm_ck()
             }
             return;
         } else {
+            /* the guard of the AI breaks at the 15th hit in a row, with this item of the player at the eighth */
             if ((dm.emflg & EMFLG_PL) && PlCtrl.ckPlEquipBit(PL_EQUIP_GUARD_BREAK) == 1) {
                 if (guardCnt < 8) {
                     setDamageParamZmove();
@@ -358,6 +361,7 @@ void cPl::Dm_ck()
         case cEmBase::EM_ATK_TYPE_TOSSHIN:
         case ATK_CK_WORK::ATK_TYPE_TAMA:
         case ATK_CK_WORK::ATK_TYPE_HINOTAMA:
+            /* as long as the player flinches from a hit, these attacks do nothing to him */
             if (!(dmStatus & PL_DMST_FLY) && (plStatus & PL_STATUS_DM))
                 return;
             break;
@@ -386,6 +390,7 @@ void cPl::Dm_ck()
     }
     if (dm.atk.kind == ATK_CK_WORK::ATK_KIND_SIBIRE && (equipFlag & PL_EQUIPFLG_NO_PIYO))
         return;
+    /* lying on the ground: only a super combo hits, and it throws the character up */
     if (dmStatus & (PL_DMST_DOWN | PL_DMST_OKI)) {
         if (dm.atk.type != CPL_ATK_TYPE_SP)
             return;
@@ -401,6 +406,7 @@ void cPl::Dm_ck()
     setDamageParamAngY();
     setDamageParamZmove();
     dmLast = dm;
+    /* the health it costs: from 100 to 8000, or 15000 with PL_EQUIPFLG_ONE_HIT */
     f32 defence = calcDefencePower();
     int damage = (int)dm.atk.power;
     if (plStatus & PL_STATUS_ATK_HAJIKARE) {
@@ -471,6 +477,7 @@ void cPl::Dm_ck()
         setDmCnt(40);
     }
     setHitSe();
+    /* being hit fills the gauge of the super combo too */
     int up = damage / 4;
     if (up < 12)
         up = 1;
@@ -548,6 +555,7 @@ void cPl::Dm_ck()
                 EmCtrl.dmEmTime = 1800;
                 EmCtrl.dmEmId = emId;
             }
+            /* the hit counts for the combo of the player */
             dmRepeat = 0;
             if (!(dm.atk.flag & ATK_CK_WORK::ATK_FLAG_NO_COMBO)) {
                 int add = 0;
@@ -606,6 +614,7 @@ void cPl::Dm_ck()
     }
     nowDamage = 1;
     if (emflg & EMFLG_DIE_EVENT) {
+        /* defeated */
         if (resurrectNum > 0) {
             resurrectNum--;
             plResurrect();
@@ -669,6 +678,7 @@ void cPl::Dm_ck()
     if ((plFlag & PLFLG_AIR) || ((seq & PL_SEQ_AIR) && !(dmStatus & PL_DMST_FLY_BOUND))) {
         fly_dm_moveY_set();
         plFlag |= PLFLG_AIR;
+        /* the flinch, by the kind of the attack: in the air, bouncing on the ground, standing */
         switch (dm.atk.kind) {
         case ATK_CK_WORK::ATK_KIND_WEAK:
         case ATK_CK_WORK::ATK_KIND_HAJIKI:
@@ -1789,6 +1799,7 @@ void cPl::setHitSe()
         pl = PlCtrl.pPl;
     } else if (dm.emflg & (EMFLG_EMPL | EMFLG_EMPL_WEP)) {
         pl = NULL;
+        /* looks for the attacker in the active groups */
         for (u32 i = 0; i < EmCtrl.actGroupNum; i++) {
             cEmGroupInfo::EM_GROUP_INFO *group = EmCtrl.actGroup[i];
             for (u32 j = 0; j < group->infoNum; j++) {
@@ -2741,6 +2752,7 @@ void cPl::eplSubMove()
             }
         }
     }
+    /* the next action of the list */
     if (emplActWait > 0)
         emplActWait--;
     if (emplActWait == 0) {
@@ -2862,6 +2874,7 @@ void cPl::eplSubMove()
     }
     if (isCancel == 1 && !(plFlag & PLFLG_PIYO))
         checkPadChangeAction(NULL);
+    /* who has no target or has to stay presses no button */
     if (emflg & EMFLG_FRIEND) {
         if ((!targetOn && !(emBaseFlg & EMBASEFLG_EVENT_ROOT)) || (emBaseFlg & EMBASEFLG_STAY)) {
             padTrg = 0;

@@ -1227,7 +1227,7 @@ void cStageSelect::cpu_battle_main()
     switch (moveStep) {
     case MOVE_STEP_START: /* the text: who attacks whom */
         moveStep++;
-        if (Rnd() < 51)
+        if (Rnd() < 51) /* one time in five */
             msgKind = MSG_CPU_COUNTER;
         else
             msgKind = 0;

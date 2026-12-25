@@ -401,7 +401,7 @@ void r007::fire_mekura(FIRE_CTRL_W *w)
             w->tbl = fireTbl[GameRnd() % 6];
             /* fall through */
         case FIRE_VOLLEY_AIM:
-            if (--w->wait > 100)
+            if (--w->wait > 100) /* 100 frames before the first shot it is decided whether one is aimed */
                 break;
             w->side = check_player_side();
             if (w->side == PL_SIDE_IN && !w->hit) {

@@ -707,6 +707,7 @@ void RoomBase::RoomBase_move()
         Flg_on(Sys.stopFlag, STOP_TIMER);
     }
     if (!Flg_ck(Sys.stopFlag, STOP_STAGE)) {
+        /* messages about the number of the defeated enemies: some numbers have one of their own, else one for every 25 */
         if (PlCtrl.pPl->emDieCounter != PlCtrl.pPl->preEmDieCounter) {
             int special = 0;
             if (PlCtrl.pPl->emDieCounter < 500) {

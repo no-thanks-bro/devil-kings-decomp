@@ -57,6 +57,7 @@ void cPlWep0300::r0_init()
     rno0 = PL_RNO0_MOVE;
 }
 
+/* Changes the tables of the attack points, not the point that it is called for. */
 void cPlWep0300::attackPosScale(u32, VEC &, ATK_CK_WORK &)
 {
     switch (attackPosScaleType) {

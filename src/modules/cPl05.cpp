@@ -337,6 +337,7 @@ void cPl05::r1_l2AttackBack()
     pl_to_normal();
 }
 
+/* An attack in the air; started on the way down, it lifts him a little. */
 void cPl05::r1_lAttackJump()
 {
     switch (rno2) {

@@ -130,6 +130,7 @@ void cPlWep1200::r0_move1()
     }
 }
 
+/* Larger attack points for the first light attack on foot and for the one in the air. */
 void cPlWep1200::attackPosScale(u32 no, VEC &pos, ATK_CK_WORK &work)
 {
     switch (attackPosScaleType) {

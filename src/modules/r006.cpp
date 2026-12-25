@@ -423,6 +423,7 @@ void r006::r_Move()
         /* every half minute */
         if (rageTime % 1800 == 0)
             Game.get_pRoom()->get_pCockpit()->sendMsg(MSG_RAGE + GameRnd() % 5, cCockpit::MSG_NONE, cCockpit::MSG_NONE);
+        /* twelve messages one after the other, 15 seconds apart, and all of them twice */
         if (talkWait > 0)
             talkWait--;
         if (!Game.get_pRoom()->get_pCockpit()->isMsgStacked(cCockpit::MSG_NONE) && talkWait == 0 && talkCount < 2) {
@@ -490,6 +491,7 @@ void r006::r_Move()
         if (MSG_BEGUN(MSG_ENGUN_TOUTYAKU)) {
             pEmGroupInfo->unitDispSet(UNIT_ENGUN, 1);
             pEmGroupInfo->unitNaviMapDispSet(UNIT_ENGUN, 1, 1);
+            /* each of the other four comes with a chance of 200 in 256 */
             if (GameRnd() < 200) {
                 pEmGroupInfo->unitDispSet(UNIT_ENGUN + 1, 1);
                 pEmGroupInfo->unitNaviMapDispSet(UNIT_ENGUN + 1, 1, 1);

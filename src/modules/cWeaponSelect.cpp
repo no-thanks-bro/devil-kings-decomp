@@ -1118,7 +1118,7 @@ leave_list:
         } else {
             switch (PickupPadData()) {
             case SCE_PADLup:
-                techNo -= 2;
+                techNo -= 2; /* the list has two columns; above the first line comes the end of the same column */
                 if (techNo < 0) {
                     if (techNo & 1) {
                         if ((Game.levelData[Game.selectPlayerNo][PL_LEVEL_MAX - 1].ryuhaNum - 1) & 1)
@@ -3553,6 +3553,7 @@ void cWeaponSelect::BG_Control()
     }
 }
 
+/* Moves a layer by one step. Returns 0 when it has reached its target. */
 int cWeaponSelect::BGmove_XY(BGWk *wk)
 {
     u8 rest = 2;

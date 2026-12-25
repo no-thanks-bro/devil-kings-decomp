@@ -59,6 +59,7 @@ void cPlWep0312::r0_init()
     rno0 = PL_RNO0_MOVE;
 }
 
+/* Changes the tables, as cPlWep0300 does. */
 void cPlWep0312::attackPosScale(u32, VEC &, ATK_CK_WORK &)
 {
     switch (attackPosScaleType) {

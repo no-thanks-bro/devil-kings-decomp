@@ -33,7 +33,7 @@ void cPl::moveXZ(VEC &speed, VEC &turn)
 
     f32 up = 5.0f; /* above the ground */
     f32 radius = kabe_r;
-    f32 angle[] = { 0.0f, PI / 6.0f, -PI / 6.0f };
+    f32 angle[] = { 0.0f, PI / 6.0f, -PI / 6.0f }; /* straight ahead and 30 degrees to both sides */
     VEC dir;
     VEC side;
     VEC from;
@@ -71,6 +71,7 @@ void cPl::moveXZ(VEC &speed, VEC &turn)
             cAD.getFlag(poly, 0, wallFlag);
             cAD.getKoten(poly, 0, hitPos);
             cAD.getHosen(poly, 0, normal);
+            /* along: the direction along the wall, the side to which he moves already */
             capVu0NormalizeW(along, dir);
             along[1] = normal[1] = 0.0f;
             sceVu0OuterProduct(cross, normal, along);
@@ -87,7 +88,7 @@ void cPl::moveXZ(VEC &speed, VEC &turn)
             capVu0AddVectorXYZ(to, to, along);
             cAD.HitCheck(hit, from, to, kind, 0, 0, NULL, NULL);
             if (hit) {
-                blocked = 1;
+                blocked = 1; /* a second wall */
             } else {
                 capVu0SubVectorXYZ(along, to, from);
                 capVu0NormalizeW(along, along);

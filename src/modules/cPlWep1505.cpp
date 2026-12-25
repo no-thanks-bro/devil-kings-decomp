@@ -271,6 +271,7 @@ void cPlWep1505::r1_typhoon()
         } else {
             copyVec(move, pos);
         }
+        /* 5.66 back again, with or without a wall: so it moves 1.415 in a frame */
         capVu0ScaleVector(back, dir, 5.66f);
         capVu0SubVectorXYZ(move, move, back);
         copyVec(start, move);

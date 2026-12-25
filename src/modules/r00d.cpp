@@ -642,6 +642,7 @@ void r00d::BgmReq(u16 no, u32 fadeOutTime, u32 fadeInTime)
     }
 }
 
+/* Every SE_INTERVAL frames the sound of the area where the player is. */
 void r00d::SEMove()
 {
     u32 frame = Sys.vsyncCount;

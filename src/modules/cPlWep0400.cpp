@@ -118,6 +118,7 @@ void cPlWep0400::attackPosScale(u32, VEC &, ATK_CK_WORK &)
     }
 }
 
+/* Sets the attack points for the attack or motion of the moment. */
 void cPlWep0400::plWepCk()
 {
     zanzouEffCallPartsNum = 1;
