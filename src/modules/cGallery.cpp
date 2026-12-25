@@ -1,4 +1,4 @@
-/* The gallery: the profiles of the characters with their illustrations and voices, the movies, the music, the stages. */
+/* The gallery: the profiles of the characters with their illustrations and voices, the movies, the music and the stages. */
 #include "cGallery.h"
 #include "cObj.h"
 #include "cScrSet.h"
@@ -21,7 +21,7 @@
 #include "main_sub.h"
 #include "pad.h"
 
-/* Numbers of files, sounds and textures */
+/* File, sound and texture numbers */
 enum
 {
     FILE_MENU_ID = 0x133,
@@ -45,7 +45,7 @@ enum
     BGM_GALLERY = 3
 };
 
-/* The places of the textures in grIdStrManager */
+/* The indices of the textures in grIdStrManager */
 enum
 {
     TEXTURE_SMALL = 6, /* the first one of the characters */
@@ -59,14 +59,14 @@ enum
     MUSIC_MAX = 35,
     STAGE_MAX = 13,
     VOICE_MAX = 20,
-    TITLE_TEX = 3,      /* the first texture with the titles of movies and music: in each 32, 16 below each other */
+    TITLE_TEX = 3,      /* the first texture with the titles of movies and music: each has 32, 16 below each other */
     TITLE_NONE = 30,    /* "???", in the second one: a title that is not known yet */
     NAME_NONE = 23,     /* "???" among the names of the characters */
     PAGE_LINES = 8,
-    PART_ILLUST_MAX = 2 /* partNo: behind it are the voices */
+    PART_ILLUST_MAX = 2 /* partNo: the voices come after the illustrations */
 };
 
-/* The characters, in the order of their names in the texture: LORD, but with Toshiie behind Kasuga */
+/* The characters in the order of their names in the texture: as in LORD, but with Toshiie after Kasuga */
 enum
 {
     CHARA_MASAMUNE = 0,
@@ -115,37 +115,37 @@ enum
     ALPHA_NONE = 0,
     ALPHA_START = 1,
     ALPHA_FADE = 2,
-    ALPHA_BACK = 3 /* as before */
+    ALPHA_BACK = 3 /* back to the start values */
 };
 
-/* The pictures of the menu */
+/* The images of the menu */
 enum
 {
     MENU_POLY_LINE = 6,     /* four of each, but only three are used */
-    MENU_POLY_LINE_ON = 10, /* bright: the chosen one */
+    MENU_POLY_LINE_ON = 10, /* lit: the selected one */
     MENU_POLY_LIGHT = 14,
     MENU_POLY_CURSOR = 18, /* only three; MPoly moves it */
     MENU_POLY_MAX = 21
 };
 
-/* The pictures that all lists have */
+/* The images that all lists have */
 enum
 {
     LIST_POLY_UP = 10,   /* arrows that light up for a moment; the two before are the dark ones */
     LIST_POLY_DOWN = 11,
-    LIST_POLY_RAIL = 12, /* on which the bar moves */
+    LIST_POLY_RAIL = 12, /* the rail on which the scroll bar moves */
     LIST_POLY_BAR = 13
 };
 
-/* The pictures of the profiles */
+/* The images of the profiles */
 enum
 {
-    PROFILE_POLY_FRAME_0 = 14, /* round the illustrations; _ON: lit, the cursor is there */
+    PROFILE_POLY_FRAME_0 = 14, /* frames of the illustrations; _ON: lit, for the one under the cursor */
     PROFILE_POLY_FRAME_1 = 15,
     PROFILE_POLY_FRAME_0_ON = 16,
     PROFILE_POLY_FRAME_1_ON = 17,
     PROFILE_POLY_ROW = 18, /* the names */
-    PROFILE_POLY_VOICE = 26, /* four pictures: the frame, the word, the dark arrows */
+    PROFILE_POLY_VOICE = 26, /* four images: the frame, the word, the dark arrows */
     PROFILE_POLY_VOICE_LEFT = 30, /* the arrows that light up */
     PROFILE_POLY_VOICE_RIGHT = 31,
     PROFILE_POLY_VOICE_NO_10 = 32,
@@ -153,18 +153,18 @@ enum
     PROFILE_POLY_EXTRA = 34, /* four frames */
     PROFILE_POLY_EXTRA_ON = 38, /* four of them, one for each illustration */
     PROFILE_POLY_VOICE_ON = 42,
-    PROFILE_POLY_SMALL_0 = 43, /* the illustrations, small, in the frames */
+    PROFILE_POLY_SMALL_0 = 43, /* the small illustrations in the frames */
     PROFILE_POLY_SMALL_1 = 44,
-    PROFILE_POLY_EXTRA_SMALL = 45, /* four pictures */
+    PROFILE_POLY_EXTRA_SMALL = 45, /* four images */
     PROFILE_POLY_CURSOR = 49,
-    PROFILE_POLY_ONE = 50, /* for who has only one illustration */
+    PROFILE_POLY_ONE = 50, /* for characters with only one illustration */
     PROFILE_POLY_ONE_ON = 51,
     PROFILE_POLY_ONE_SMALL = 52,
-    PROFILE_POLY_NORMAL = 34, /* so many without those of CHARA_EXTRA and the lit ones */
+    PROFILE_POLY_NORMAL = 34, /* the number of images without those of CHARA_EXTRA and the lit ones */
     PROFILE_POLY_MAX = 53
 };
 
-/* The pictures of the illustrations */
+/* The images of the illustrations */
 enum
 {
     ILLUST_POLY_GROUND = 0,
@@ -179,16 +179,16 @@ enum
     ILLUST_POLY_SQUARE = 10,
     ILLUST_POLY_WIDE_BACK = 12,
     ILLUST_POLY_WIDE = 13,
-    ILLUST_POLY_HIGH_BACK_2 = 15, /* behind the second one */
+    ILLUST_POLY_HIGH_BACK_2 = 15, /* behind the second illustration */
     ILLUST_POLY_SQUARE_BACK_2 = 16,
     ILLUST_POLY_WIDE_BACK_2 = 17,
     ILLUST_POLY_SLASH = 18, /* between the two numbers */
-    ILLUST_POLY_NUM = 19, /* how many there are */
-    ILLUST_POLY_NO = 20,  /* which one is shown */
+    ILLUST_POLY_NUM = 19, /* the number of illustrations */
+    ILLUST_POLY_NO = 20,  /* the number of the one that is shown */
     ILLUST_POLY_MAX = 21
 };
 
-/* CHARA_ILLUST_DATA::ILLUST::kind: its shape */
+/* CHARA_ILLUST_DATA::ILLUST::kind: the shape */
 enum
 {
     ILLUST_NONE = 0,
@@ -208,8 +208,8 @@ enum
     MUSIC_POLY_ROW = 14,
     MUSIC_POLY_NO_10 = 31,
     MUSIC_POLY_NO_1 = 39,
-    MUSIC_POLY_EFFECT = 47, /* a copy of each row that grows while its music plays */
-    MUSIC_POLY_EFFECT_NOW = MUSIC_POLY_EFFECT + 1, /* the one of the chosen row, which is larger */
+    MUSIC_POLY_EFFECT = 47, /* a copy of each row that grows while the music of the row plays */
+    MUSIC_POLY_EFFECT_NOW = MUSIC_POLY_EFFECT + 1, /* the copy of the selected row, which is larger */
     MUSIC_POLY_MAX = 55
 };
 
@@ -217,12 +217,12 @@ enum
 {
     STAGE_POLY_ROW = 14,
     STAGE_POLY_AREA = 22,
-    STAGE_POLY_TEXT = 31, /* from here on the screen with the text */
+    STAGE_POLY_TEXT = 31, /* the screen with the text starts here */
     STAGE_POLY_TITLE = 34,
     STAGE_POLY_MAX = 36
 };
 
-/* For change_pos(): goes on without an end */
+/* For change_pos(): moves on without an end */
 #define POS_NO_END -10000.0f
 
 struct CHARA_ILLUST_DATA
@@ -260,7 +260,7 @@ int chara_list[cGallery::CHARA_MAX] = {
     CHARA_HOUJO, CHARA_MOURI, CHARA_TOKUGAWA, CHARA_CHOSOGABE, CHARA_IMAGAWA, cGallery::CHARA_EXTRA
 };
 
-/* The illustrations of each character, by its number, as in the tables behind this one. The entries behind num are filled up with some texture. */
+/* The illustrations of each character, by its number, as in the tables below. The entries after num are filled up with some texture. */
 CHARA_ILLUST_DATA chara_Illust_tbl[cGallery::CHARA_MAX] = {
     { 2, { { ILLUST_HIGH, 0x32A }, { ILLUST_HIGH, 0x32B },
            { ILLUST_NONE, 0x328 }, { ILLUST_NONE, 0x328 } } },
@@ -314,7 +314,7 @@ int RealTime_Tex_tbl[cGallery::CHARA_MAX] = {
     0x315, 0x316, 0x317, 0x318, 0x319, 0x31A, 0x31B, 0x31C, 0x31D, 0x31E, 0x31F
 };
 
-/* How many voices of chara_Voice_No there are */
+/* The number of voices in chara_Voice_No */
 s8 chara_VoiceNum_tbl[cGallery::CHARA_MAX] = {
     20, 20, 20, 20, 20, 20, 20, 20, 20, 10, 20,
     10, 6, 10, 20, 10, 10, 10, 10, 10, 10, 0
@@ -449,7 +449,7 @@ CHARA_VOICE_DATA chara_Voice_No[cGallery::CHARA_MAX - 1][VOICE_MAX] = {
     }
 };
 
-/* The rows of the music, in the order of their titles in the textures: files of cADX */
+/* The rows of the music, in the order of their titles in the textures: file numbers of cADX */
 int music_tbl[MUSIC_MAX] = {
     4, 3, 2, 6, 30, 27, 37, 15, 33, 16, 18, 24,
     25, 11, 28, 14, 12, 13, 31, 17, 19, 20, 22, 23,
@@ -505,7 +505,7 @@ cGallery::~cGallery()
     release();
 }
 
-/* Returns 1 at the end. */
+/* Returns 1 when the gallery is finished. */
 int cGallery::execute()
 {
     int end = 0;
@@ -561,7 +561,7 @@ void cGallery::main()
     move();
 }
 
-/* The screen gets dark, then everything is given back; isEnd says when. */
+/* Fades to black, then releases everything; isEnd is set when that is finished. */
 void cGallery::release()
 {
     int isStopped;
@@ -632,7 +632,7 @@ void cGallery::release()
     }
 }
 
-/* Ends the gallery from outside, on whichever screen it is. */
+/* Ends the gallery from outside, whichever screen is shown. */
 void cGallery::toRelease()
 {
     if (!fadePoly->IsDraw())
@@ -672,7 +672,7 @@ void cGallery::move()
     }
 }
 
-/* The buttons of this frame. While a direction is held, it counts only every few frames. */
+/* Reads the buttons of this frame. While a direction is held, it counts only every few frames. */
 void cGallery::get_Joy()
 {
     pad = 0;
@@ -707,7 +707,7 @@ void cGallery::get_Joy()
         pad |= JOY_START;
 }
 
-/* A direction that is held counts again only after a pause. */
+/* A direction that is held counts again only after a delay. */
 void cGallery::set_JoyTime()
 {
     repeatTimer = JOY_REPEAT_TIME;
@@ -828,7 +828,7 @@ void cGallery::Gallery_Default()
         poly[i]->update();
 }
 
-/* The characters: a list with the text and the small illustrations beside it, then the illustrations on the full screen. */
+/* The characters: a list with the text and the small illustrations beside it, then the illustrations over the whole screen. */
 void cGallery::Gallery_Profile()
 {
     grIdStrManager->InitFrame();
@@ -838,7 +838,7 @@ void cGallery::Gallery_Profile()
         isBackFromIllust = 0;
         routine_2 = PROFILE_LOAD;
         /* fall through */
-    case PROFILE_LOAD: /* the pictures of the list */
+    case PROFILE_LOAD: /* loads the images of the list */
         cVram_work.initIDMap();
         texManager.clear();
         if (loadId.load(FILE_PROFILE_ID)) {
@@ -870,7 +870,7 @@ void cGallery::Gallery_Profile()
         set_BlackIn();
         routine_2 = PROFILE_LOAD_WAIT;
         /* fall through */
-    case PROFILE_LOAD_WAIT: /* gives the small pictures of the characters 20 frames to be loaded */
+    case PROFILE_LOAD_WAIT: /* allows 20 frames for loading the small illustrations of the characters */
         if (timer) {
             load_RealTimeTexture_2();
             timer--;
@@ -879,7 +879,7 @@ void cGallery::Gallery_Profile()
             routine_2 = PROFILE_START;
         }
         break;
-    case PROFILE_START: /* behind an illustration the cursor is in the frames at once */
+    case PROFILE_START: /* after an illustration the cursor goes to the frames at once */
         if (isBackFromIllust != 1)
             partNo = 0;
         voiceNo = 0;
@@ -1146,7 +1146,7 @@ void cGallery::Gallery_Profile()
         move_alpha(poly[partNo + PROFILE_POLY_EXTRA_ON], alphaSpeed);
         break;
     }
-    case PROFILE_TO_ILLUST: /* until it is dark */
+    case PROFILE_TO_ILLUST: /* until the screen is black */
         Draw_Infomation();
         if (move_BlackOut()) {
             for (u32 i = 0; i < PROFILE_POLY_MAX; i++)
@@ -1155,7 +1155,7 @@ void cGallery::Gallery_Profile()
             waitCount = 2;
         }
         break;
-    case PROFILE_UNLOAD: /* gives back the list: the illustrations need its place */
+    case PROFILE_UNLOAD: /* releases the list: the illustrations need its memory */
         if (waitCount) {
             waitCount--;
         } else if (loadManager.release()) {
@@ -1201,11 +1201,11 @@ void cGallery::Gallery_Profile()
             poly[ILLUST_POLY_LEFT_DARK]->DrawOn();
             poly[ILLUST_POLY_RIGHT_DARK]->DrawOn();
         }
-        if (cursor == CHARA_EXTRA) { /* the textures of the third and the fourth one */
+        if (cursor == CHARA_EXTRA) { /* the textures of the third and the fourth illustration */
             poly[illust[2].picture]->SetVramInfo(4);
             poly[illust[3].picture]->SetVramInfo(5);
         }
-        VEC uv; /* the digits 1 to 4 stand side by side */
+        VEC uv; /* the digits 1 to 4 are side by side */
         uv[0] = (illustNum - 1) * 0.078125f + 0.6875f;
         uv[1] = 0.0f;
         uv[2] = uv[0] + 0.078125f;
@@ -1219,7 +1219,7 @@ void cGallery::Gallery_Profile()
         if (move_BlackIn())
             routine_2 = PROFILE_ILLUST;
         break;
-    case PROFILE_ILLUST: { /* one illustration on the whole screen */
+    case PROFILE_ILLUST: { /* one illustration over the whole screen */
         if (arrowTimer >= 0) {
             if (arrowTimer == 0) {
                 if (poly[ILLUST_POLY_LEFT]->IsDraw())
@@ -1256,7 +1256,7 @@ void cGallery::Gallery_Profile()
         move_Illust();
         if (!isMoved && check_Joy(JOY_CANCEL)) {
             set_BlackOut();
-            /* these belong to the screen before and are off already */
+            /* these belong to the previous screen and are off already */
             poly[PROFILE_POLY_EXTRA_ON + 0]->DrawOff();
             poly[PROFILE_POLY_EXTRA_ON + 1]->DrawOff();
             poly[PROFILE_POLY_EXTRA_ON + 2]->DrawOff();
@@ -1267,7 +1267,7 @@ void cGallery::Gallery_Profile()
         }
         break;
     }
-    case PROFILE_ILLUST_END: /* until it is dark, then back to the list */
+    case PROFILE_ILLUST_END: /* until the screen is black, then back to the list */
         if (move_BlackOut()) {
             for (u32 i = 0; i < ILLUST_POLY_MAX; i++)
                 poly[i]->DrawOff();
@@ -1275,7 +1275,7 @@ void cGallery::Gallery_Profile()
             routine_2 = PROFILE_LOAD;
         }
         break;
-    case PROFILE_EXIT: /* until it is dark */
+    case PROFILE_EXIT: /* until the screen is black */
         Draw_Infomation();
         if (move_BlackOut()) {
             for (u32 i = 0; i < PROFILE_POLY_MAX; i++)
@@ -1284,7 +1284,7 @@ void cGallery::Gallery_Profile()
             waitCount = 2;
         }
         break;
-    case PROFILE_RELEASE: /* gives everything back; the menu follows */
+    case PROFILE_RELEASE: /* releases everything; the menu follows */
         if (waitCount) {
             waitCount--;
         } else if (loadManager.release()) {
@@ -1338,7 +1338,7 @@ void cGallery::Draw_RealTimeTexture(u32 row)
     }
 }
 
-/* Loads the small illustrations of all characters one after the other, while the screen is shown already. */
+/* Loads the small illustrations of all characters one after the other, while the screen is already shown. */
 void cGallery::load_RealTimeTexture_2()
 {
     switch (loadStep) {
@@ -1369,7 +1369,7 @@ void cGallery::load_RealTimeTexture_2()
     }
 }
 
-/* The faces near the cursor come first. */
+/* The order of loading: the characters nearest to the cursor first. */
 void cGallery::get_Realtime_TexNumber(s8 *order)
 {
     s8 distance[CHARA_MAX] = { 0, 1, 21, 2, 20, 3, 19, 4, 18, 5, 17, 6, 16, 7, 15, 8, 14, 9, 13, 10, 12, 11 };
@@ -1380,7 +1380,7 @@ void cGallery::get_Realtime_TexNumber(s8 *order)
     }
 }
 
-/* The illustration no comes in from the right, or with isLeft from the left. */
+/* The illustration no slides in from the right, or with isLeft from the left. */
 void cGallery::set_moveIllust(s8 no, u8 isLeft)
 {
     if (isIllustMove == 1)
@@ -1429,7 +1429,7 @@ void cGallery::move_Illust()
     }
 }
 
-/* Returns 1 when the picture has reached end. */
+/* Moves an image sideways. Returns 1 when it has reached end. */
 int cGallery::change_pos(u16 no, f32 speed, f32 end)
 {
     VEC xywh;
@@ -1474,7 +1474,7 @@ void cGallery::Draw_Illust(u16 no)
     poly[ILLUST_POLY_NO]->SetUV(uv);
 }
 
-/* Which pictures show the illustrations of the character. */
+/* Chooses the images that show the illustrations of the character. */
 void cGallery::set_Illust()
 {
     int i;
@@ -1547,7 +1547,7 @@ void cGallery::Gallery_Movie()
     case MOVIE_INIT:
         cursor = 0;
         /* fall through */
-    case MOVIE_RESTART: /* begins here again behind a movie */
+    case MOVIE_RESTART: /* starts here again after a movie */
         cVram_work.initIDMap();
         texManager.clear();
         if (loadId.load(FILE_MOVIE_ID)) {
@@ -1631,7 +1631,7 @@ void cGallery::Gallery_Movie()
         }
         break;
     }
-    case MOVIE_WAIT: /* a second later the music goes on */
+    case MOVIE_WAIT: /* a second later the music starts again */
         if (timer) {
             timer--;
         } else {
@@ -1639,7 +1639,7 @@ void cGallery::Gallery_Movie()
             routine_2 = MOVIE_RESTART;
         }
         break;
-    case MOVIE_EXIT: /* until it is dark, then the menu follows */
+    case MOVIE_EXIT: /* until the screen is black, then the menu follows */
         if (move_BlackOut()) {
             for (u32 i = 0; i < MOVIE_POLY_MAX; i++)
                 poly[i]->DrawOff();
@@ -1748,7 +1748,7 @@ void cGallery::Gallery_Music()
             set_JoyTime();
         }
         break;
-    case MUSIC_STOP: /* a piece was chosen: the old one ends first */
+    case MUSIC_STOP: /* a piece was selected: the old one ends first */
         if (stop_BGM(1) == 0) {
             timer = 30;
             routine_2 = MUSIC_WAIT;
@@ -1766,7 +1766,7 @@ void cGallery::Gallery_Music()
         start_BGM(bgmNo, 1);
         routine_2 = MUSIC_MAIN;
         break;
-    case MUSIC_EXIT: /* until it is dark, then the menu follows */
+    case MUSIC_EXIT: /* until the screen is black, then the menu follows */
         if (move_BlackOut()) {
             reset_effect_music();
             for (u32 i = 0; i < MUSIC_POLY_MAX; i++)
@@ -1780,7 +1780,7 @@ void cGallery::Gallery_Music()
         poly[i]->update();
 }
 
-/* All rows as they are in the file of the menu. */
+/* Puts the copies of all rows (MUSIC_POLY_EFFECT) back to their size in the menu file. */
 void cGallery::reset_effect_music()
 {
     VEC rgba = { 127.0f, 127.0f, 127.0f, 127.0f };
@@ -1802,7 +1802,7 @@ void cGallery::reset_effect_music()
     effectTimer = 0;
 }
 
-/* Moves the row whose music plays, if it is on the screen. */
+/* Moves the copy of the row whose music plays, if the row is on the screen. */
 void cGallery::effect_music()
 {
     VEC xywh; /* not used */
@@ -1817,7 +1817,7 @@ void cGallery::effect_music()
     }
 }
 
-/* The stages: a list, then a picture and a text of several pages. Nothing leads here, and the titles are still Japanese. */
+/* The stages: a list, then an image and a text of several pages. Nothing leads here, and the titles are still Japanese. */
 void cGallery::Gallery_Stage()
 {
     int isMoved = 0;
@@ -1900,14 +1900,14 @@ void cGallery::Gallery_Stage()
             set_JoyTime();
         }
         break;
-    case STAGE_TO_TEXT: /* until it is dark */
+    case STAGE_TO_TEXT: /* until the screen is black */
         if (move_BlackOut()) {
             routine_2 = STAGE_LOAD;
             isMsgLoaded = 1;
             Flg_on(Sys.sysFlag, SYS_SOFT_RESET_NG);
         }
         break;
-    case STAGE_LOAD: /* the picture of the stage */
+    case STAGE_LOAD: /* loads the image of the stage */
         if (load_RealTimeTexture(stage_tex_tbl[cursor], STAGE_POLY_TEXT, TEXTURE_STAGE, 6))
             routine_2 = STAGE_TEXT_INIT;
         break;
@@ -1970,7 +1970,7 @@ void cGallery::Gallery_Stage()
         }
         break;
     }
-    case STAGE_TEXT_END: /* until it is dark */
+    case STAGE_TEXT_END: /* until the screen is black */
         loadManager.RegistPoly(TEXTURE_STAGE, &stagePoly);
         msgManager.drawMsgID(0, 40.0f, 150.0f, 0.9f, 0.9f, NULL, 0, page * PAGE_LINES, page * PAGE_LINES + PAGE_LINES - 1);
         if (move_BlackOut()) {
@@ -1978,7 +1978,7 @@ void cGallery::Gallery_Stage()
             waitCount = 2;
         }
         break;
-    case STAGE_RELEASE: /* gives the picture and the text back; the list follows */
+    case STAGE_RELEASE: /* releases the image and the text; the list follows */
         if (waitCount) {
             waitCount--;
         } else if (loadManager.release()) {
@@ -1987,7 +1987,7 @@ void cGallery::Gallery_Stage()
             routine_2 = STAGE_START;
         }
         break;
-    case STAGE_EXIT: /* until it is dark, then the menu follows */
+    case STAGE_EXIT: /* until the screen is black, then the menu follows */
         if (move_BlackOut()) {
             for (u32 i = 0; i < STAGE_POLY_MAX; i++)
                 poly[i]->DrawOff();
@@ -2000,7 +2000,7 @@ void cGallery::Gallery_Stage()
         poly[i]->update();
 }
 
-/* Loads the picture of a stage; returns 1 when it is there and stagePoly shows it. */
+/* Loads the image of a stage; returns 1 when it is loaded and stagePoly shows it. */
 int cGallery::load_RealTimeTexture(u32 fileNo, u32 polyId, u32 no, int priority)
 {
     switch (loadStep) {
@@ -2021,14 +2021,14 @@ int cGallery::load_RealTimeTexture(u32 fileNo, u32 polyId, u32 no, int priority)
     return 0;
 }
 
-/* An arrow lights up for a moment. */
+/* Lights an arrow up for a moment. */
 void cGallery::Ya_On(u32 no)
 {
     poly[no]->DrawOn();
     arrowTimer = 9;
 }
 
-/* Shows the number of the chosen voice. */
+/* Shows the number of the selected voice. */
 void cGallery::set_Prof_Voice()
 {
     VEC uv10;
@@ -2191,7 +2191,7 @@ void cGallery::set_Prof_Extra()
     poly[PROFILE_POLY_EXTRA + 3]->DrawOn();
 }
 
-/* Shows the rows round the cursor. The same in the next three. */
+/* Shows the rows around the cursor. The next three functions do the same for their lists. */
 void cGallery::change_Draw_Profile()
 {
     VEC uv;
@@ -2342,7 +2342,7 @@ void cGallery::change_Draw_Stage()
     poly[LIST_POLY_BAR]->set_XYWH(xywh, NULL, NULL, -1, -1, -1);
 }
 
-/* Puts the bar beside a list or a text to this row or page. */
+/* Moves the scroll bar of a list or a text to this row or page. */
 void cGallery::set_BarPos(u32 no, f32 pos)
 {
     VEC xywh;
@@ -2352,7 +2352,7 @@ void cGallery::set_BarPos(u32 no, f32 pos)
     poly[no]->set_XYWH(xywh, NULL, NULL, -1, -1, -1);
 }
 
-/* Which rows of a list with max rows stand on the screen: num of them, the first one is before in front of the cursor. */
+/* Which rows of a list with max rows are on the screen: num of them; the first one is before rows above the cursor. */
 void cGallery::get_Stat(s8 cursor, s8 *rows, s8 before, s8 num, s8 max)
 {
     s8 row = cursor - before;
@@ -2373,7 +2373,7 @@ void cGallery::start_BGM(u32 no, u32 fadeInTime)
         Adx.changeStream(cADX::PURPOSE_BGM, no, 1, fadeInTime, 0, 100, 100.0f, 0.0f);
 }
 
-/* Returns 1 when nothing plays. */
+/* Fades out the music over time frames. Returns 1 when nothing is playing. */
 int cGallery::stop_BGM(u32 time)
 {
     cADX::ADXT_CHANNEL channel = Adx.getChannelByPurpose(cADX::PURPOSE_BGM);
@@ -2384,7 +2384,7 @@ int cGallery::stop_BGM(u32 time)
     return 0;
 }
 
-/* The screen begins to get dark; move_BlackOut() returns 1 when it is. */
+/* Starts to fade to black; move_BlackOut() returns 1 when the screen is black. */
 void cGallery::set_BlackOut()
 {
     fadeRgba[0] = 0.0f;
@@ -2415,7 +2415,7 @@ void cGallery::reset_BlackOut()
         fadePoly->DrawOff();
 }
 
-/* The screen begins to get bright; move_BlackIn() returns 1 when it is. */
+/* Starts to fade in; move_BlackIn() returns 1 when that is finished. */
 void cGallery::set_BlackIn()
 {
     fadeRgba[0] = 0.0f;
@@ -2481,7 +2481,7 @@ void cGallery::Msg_Init(u32 no)
         pageLast--;
 }
 
-/* The picture gets narrow and high, then it folds up. Returns 1 at the end. */
+/* The image gets narrower and higher, then it is squeezed flat. Returns 1 at the end. */
 int cGallery::move_Polygon(u32 no)
 {
     VEC xywh;
@@ -2523,7 +2523,7 @@ int cGallery::move_Polygon(u32 no)
     return 0;
 }
 
-/* The picture gets brighter and darker by turns. */
+/* Makes an image brighter and darker in turn. */
 void cGallery::move_alpha(cIdPoly4FT *poly, f32 &speed)
 {
     VEC rgba;
@@ -2544,7 +2544,7 @@ void cGallery::move_alpha(cIdPoly4FT *poly, f32 &speed)
     poly->SetRgba(rgba);
 }
 
-/* Ends the voice at once, fadeout_Voice() lets it fade. Both return 1 when no voice was heard. */
+/* Stops the voice at once; fadeout_Voice() fades it out. Both return 1 when no voice was playing. */
 int cGallery::stop_Voice()
 {
     cADX::ADXT_CHANNEL channel = Adx.getChannelByPurpose(cADX::PURPOSE_EVENT);
@@ -2584,7 +2584,7 @@ void cGallery::set_PolyAlpha()
     alphaStep = ALPHA_START;
 }
 
-/* The picture grows and fades, twice. Returns 0 when nothing moves. */
+/* The image grows and fades, twice. Returns 0 when nothing moves. */
 int cGallery::move_PolyAlpha(u32 no)
 {
     VEC xywh;
@@ -2630,12 +2630,12 @@ int cGallery::move_PolyAlpha(u32 no)
     return 1;
 }
 
-/* The picture grows and fades, again and again: the row whose music plays. */
+/* The image grows and fades, again and again: for the row whose music plays. */
 int cGallery::move_PolyAlpha2(u32 no)
 {
     VEC xywh;
     VEC rgba;
-    f32 pos[ROW_MAX][2] = { /* x and y of the rows, as in the file of the menu */
+    f32 pos[ROW_MAX][2] = { /* x and y of the rows, as in the menu file */
         { 320.0f, 87.0f }, { 324.0f, 130.0f }, { 320.0f, 169.0f }, { 320.0f, 208.0f },
         { 320.0f, 247.0f }, { 320.0f, 286.0f }, { 320.0f, 324.0f }, { 320.0f, 363.0f }
     };
@@ -2669,7 +2669,8 @@ int cGallery::move_PolyAlpha2(u32 no)
     return 0;
 }
 
-/* Returns 1 when the profile may be seen: a player's after a war with him, another's after the battle against him. */
+/* Returns 1 when the profile is unlocked: for a playable character after winning a war with him, for the others after winning the battle
+   against them. */
 int cGallery::check_LockProfile(s8 no)
 {
     int stage;
@@ -2723,7 +2724,7 @@ int cGallery::check_LockProfile(s8 no)
 }
 
 /* While a button is held, the cursor waits at last, the row at the end of the list in this direction (-1 = none).
-   Returns 1 when it may move. */
+   Returns 1 when the cursor may move. */
 int cGallery::check_CursolStop(s8 last)
 {
     if (repeatNum == 2) {
@@ -2744,7 +2745,7 @@ int cGallery::check_CursolStop(s8 last)
     return cursorTimer == 0;
 }
 
-/* Which character a row shows. */
+/* The character that a row shows. */
 int cGallery::get_CharaId(u32 row)
 {
     return chara_list[row];
@@ -2757,7 +2758,7 @@ int cGallery::Gallery_CheckClearStage(u32 no)
     return 0;
 }
 
-/* Whether the music of this row was heard. */
+/* 1 = the music of this row is unlocked. */
 int cGallery::CheckMusicGallery(u32 no)
 {
     if (no >= 0x33)
@@ -2769,7 +2770,7 @@ int cGallery::CheckMusicGallery(u32 no)
     return 0;
 }
 
-/* Whether a war was won with anybody; the name says with everybody. */
+/* 1 = a war was won with any character; the name of the function says with everyone. */
 int cGallery::CheckClearEveryone()
 {
     for (s16 i = 0; i < ENDING_KIND_MAX; i++) {
@@ -2781,7 +2782,7 @@ int cGallery::CheckClearEveryone()
     return 0;
 }
 
-/* Whether a war was won with this LORD. */
+/* 1 = a war was won with this LORD. */
 int cGallery::CheckClearPL(u32 no)
 {
     for (s16 i = 0; i < ENDING_KIND_MAX; i++) {

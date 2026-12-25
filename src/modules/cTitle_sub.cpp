@@ -1,2 +1,2 @@
-/* Belongs to the title. Nothing of it is in the game but the literal of the C++ library. */
+/* Belongs to the title screen. Only the string literal of the C++ library is left of it in the game. */
 #include <new>

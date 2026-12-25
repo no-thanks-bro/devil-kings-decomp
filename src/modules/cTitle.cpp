@@ -1,4 +1,4 @@
-/* The title and its menu, and the movies that run while nobody presses a button. */
+/* The title screen and its menu, and the movies that run while no button is pressed. */
 #include "cTitle.h"
 #include "cObj.h"
 #include "cScrSet.h"
@@ -16,7 +16,7 @@
 #include "main_sub.h"
 #include "pad.h"
 
-/* Numbers of files and sounds */
+/* File and sound numbers */
 enum
 {
     FILE_TITLE_ID = 0x11D,
@@ -36,16 +36,16 @@ enum
 enum
 {
     DEMO_NUM = 3,
-    TITLE_SOUND_FRAME = 100, /* of MOVIE_TITLE_1: the title appears with a sound */
-    TITLE_FRAME = 1380 /* then it gets dark and the movies begin again */
+    TITLE_SOUND_FRAME = 100, /* of MOVIE_TITLE_1: the title appears, with a sound */
+    TITLE_FRAME = 1380 /* then the screen fades to black and the movies start again */
 };
 
-/* A number that begins again at the other end */
+/* A number that wraps around at both ends */
 #define LOOP(no, max) ((no) < 0 ? (max) : (no) > (max) ? 0 : (no))
 
 extern MovePolygon MPoly; /* of cGallery */
 
-/* The movies that run in front of the title, in turn */
+/* The movies that run before the title, in turn */
 int Syu_Movie[DEMO_NUM] = { MOVIE_OPENING, MOVIE_ANIME, MOVIE_PLAY };
 
 cTitle::cTitle()
@@ -79,7 +79,7 @@ int cTitle::execute()
     return end;
 }
 
-/* The pictures of the file stand in the order of POLY. */
+/* The images in the file are in the order of POLY. */
 #define POLY_SET(no) \
     poly[no]->setParent(NULL); \
     poly[no]->SetTexManager(&texManager); \
@@ -228,12 +228,12 @@ void cTitle::release()
     texManager.release();
 }
 
-/* What the player sees: movies, the title, the menu. The parts of the stroke lie side by side and move together. */
+/* What the player sees: movies, the title, the menu. The parts of the brush stroke lie side by side and move together. */
 void cTitle::move()
 {
     VEC xywh;
     int status;
-    int end; /* 1 = the white over the title is gone; in the menu: something was chosen */
+    int end; /* 1 = the white over the title has faded; in the menu: an item was selected */
 
     switch (moveStep) {
     case MOVE_DEMO_REQ:

@@ -30,15 +30,15 @@ SSMoveData mc_BG_speed_data[] = {
     { 0.0f, 0.0f, 12.0f, 4.0f, -0.0f, -0.0f }
 };
 
-/* Where the texts stand: SSWk::kind of type 52 */
+/* Positions of the texts: SSWk::kind of type 52 */
 SSLetterData mc_letter_pos_data[] = {
     { 55.0f, 130.0f, 1.0f, 1.0f, 0 },
     { 188.0f, 300.0f, 1.0f, 1.0f, 0 },
     { 370.0f, 360.0f, 1.0f, 1.0f, 0 }
 };
 
-/* Where the numbers stand: SSWk::kind of type 51. Older than the member pri: the last value of each row is the number of its pictures
-   and lies in pri, polyNum is 0. No part of the screen is a number. */
+/* Positions of the numbers: SSWk::kind of type 51. Older than the member pri: the last value of each row is the number of images
+   and is stored in pri, polyNum is 0. No part of the screen is a number. */
 SSNumberData mc_numerical_pos_data[] = {
     { 226.0f, 385.0f, 1.0f, 1.0f, 0, true, 2, 0x20, 2 },
     { 260.0f, 385.0f, 1.0f, 1.0f, 0, true, 2, 0x20, 2 },

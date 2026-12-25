@@ -1,4 +1,4 @@
-/* The options: the settings, the buttons of the pad, and the question whether all is to be as at the beginning. */
+/* The options: the settings, the assignment of the buttons, and the question whether to restore the defaults. */
 #include "cOption.h"
 #include "cObj.h"
 #include "cScrSet.h"
@@ -24,7 +24,7 @@
     msgManager.drawMsgID((msg)->msgNo, (msg)->x, (msg)->y, (msg)->scaleX, (msg)->scaleY, (msg)->rgba, cIdObject::CENTER_Y, 0,  \
                          cMsgManager::LINE_ALL)
 
-/* Numbers of files, sounds and textures */
+/* File, sound and texture numbers */
 enum
 {
     FILE_OPTION_ID = 0x131,
@@ -33,19 +33,19 @@ enum
     FILE_OPTION_FONT = 0x4CE,
     FILE_OPTION_ASCII = 0x4CF,
     FILE_OPTION_TEX = 0x4D0,
-    TEX_SAMPLE_OPTION = 0x18E,     /* pictures of the two finished screens in Japanese; they are in the file, */
+    TEX_SAMPLE_OPTION = 0x18E,     /* images of the two finished screens in Japanese; they are in the file, */
     TEX_SAMPLE_KEY_CONFIG = 0x2D3, /* but the game does not show them */
     BGM_OPTION = 3,
     SE_CHANGE = 0x1A
 };
 
-/* The pictures of the file, behind those of cIdPolyOption_Common and cIdPolyOption_Select */
+/* The images in the file, after those of cIdPolyOption_Common and cIdPolyOption_Select */
 enum
 {
     POLY_OPTION_HELP = 28,
     POLY_OPTION_OK = 29,
     POLY_OPTION_BACK = 30,
-    POLY_BGM_BAR = 31, /* one block of a bar that is lit, one that is not */
+    POLY_BGM_BAR = 31, /* one lit and one unlit block of a bar */
     POLY_SE_BAR = 41,
     POLY_TITLE_OPTION = 51,
     POLY_TITLE_KEY_CONFIG = 52,
@@ -77,15 +77,15 @@ struct BLOCK_BAR_POS
 
 struct CURSOR_BLINK
 {
-    f32 min;      /* 0x00: where it turns */
+    f32 min;      /* 0x00: where it reverses */
     f32 maxCheck; /* 0x04 */
     f32 max;      /* 0x08 */
     f32 minCheck; /* 0x0C */
-    f32 add;      /* 0x10: in a frame */
+    f32 add;      /* 0x10: per frame */
     f32 unused;   /* 0x14 */
 };
 
-/* What a line of the buttons sets. */
+/* What a line of the button screen sets. */
 struct KEY_CONFIG
 {
     cPadCheck::PAD_BUTTON_MEANING meaning;
@@ -100,7 +100,7 @@ enum
     BAR_MAX = 3
 };
 
-/* The places in f_OptionMsg: the lines that are always there, then the answers, dark and bright. */
+/* The indices in f_OptionMsg: the lines that are always there, then the values, dark and lit. */
 enum
 {
     OPTION_MSG_VIB_ON = 11,
@@ -124,7 +124,7 @@ enum
     OPTION_MSG_MAX = 29
 };
 
-/* The places in f_ConfirmMsg */
+/* The indices in f_ConfirmMsg */
 enum
 {
     CONFIRM_MSG_YES = 0,
@@ -169,7 +169,7 @@ static OPTION_MSG_POS f_OptionMsg[OPTION_MSG_MAX] = {
     { 18, 270.0f, 247.0f, 1.0f, 1.0f, { 192.0f, 192.0f, 192.0f, 128.0f } },
 };
 
-/* The stripe of cIdPolyOption_Select for each line: a line is left free in front of the last one */
+/* The highlight bar of cIdPolyOption_Select for each line: a line is left free before the last one */
 int f_SelectPosTable2_option[cOption::OPTION_MAX] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11 };
 /* Music, sounds, voices */
 static BLOCK_BAR_POS f_BlockBarPos[BAR_MAX] = {
@@ -219,7 +219,7 @@ static KEY_CONFIG f_KeyConfig[cIdPolyOption_KeyConfig::BUTTON_MAX] = {
     { cPadCheck::BUTTON_CAMERA, 1 },
 };
 
-/* The music and the voices fade out. */
+/* Fades out the music and the voices. */
 static inline void fadeOutStream()
 {
     cADX::ADXT_CHANNEL bgmChannel = Adx.getChannelByPurpose(cADX::PURPOSE_BGM);
@@ -275,7 +275,7 @@ int cOption::execute()
 
     commonMove();
     grIdStrManager->InitFrame();
-    /* a step that ends at once jumps back here, so that the next one begins in the same frame */
+    /* a state that ends at once jumps back here, so that the next one starts in the same frame */
 top:
     switch (ctrl->getAction()) {
     case cActionCtrl::ACTION_START:
@@ -326,7 +326,7 @@ top:
         confirmPoly.fadePoly->SetPriority(1);
         confirmPoly.fadePoly->SetAlpha(fadeAlpha);
         confirmPoly.fadePoly->DrawOn();
-        if (action.getFrame() >= 2.0f) { /* it stays dark for two frames */
+        if (action.getFrame() >= 2.0f) { /* the screen stays dark for two frames */
             isEnd = 1;
             release();
             Flg_off(Sys.sysFlag, SYS_SOFT_RESET_NG);
@@ -398,7 +398,7 @@ void cOption::init()
     Adx.changeStream(cADX::PURPOSE_BGM, BGM_OPTION, 0, 0, 0, 100, 100.0f, 0.0f);
 }
 
-/* Gives the pictures of the file to the groups. */
+/* Assigns the images of the file to the groups. */
 void cOption::setIDPoly()
 {
     u32 i;
@@ -446,7 +446,7 @@ void cOption::release()
     commonRelease();
 }
 
-/* The options appear out of the dark. */
+/* Fades the options in. */
 int cOption::move_Fade()
 {
     f32 rate = (f_FadeTime - action.getFrame()) / f_FadeTime;
@@ -462,7 +462,7 @@ int cOption::move_Fade()
     return 0;
 }
 
-/* The screen gets dark with what is on it: fadeEndAction. */
+/* Fades to black with the screen that is shown: fadeEndAction. */
 int cOption::move_Fade_end()
 {
     cActionCtrl *ctrl = &action;
@@ -615,7 +615,7 @@ void cOption::_draw_Option()
     DRAW_OPTION_MSG(off);
 }
 
-/* Up and down choose a line, left and right change it at once; cross opens the lines that have a screen of their own. */
+/* Up and down select a line, left and right change its value at once; cross opens the lines that lead to another screen. */
 int cOption::move_Option()
 {
     cActionCtrl *ctrl = &action;
@@ -784,7 +784,7 @@ void cOption::update_KeyConfig()
     }
 }
 
-/* The screen with the buttons. */
+/* The screen for the assignment of the buttons. */
 void cOption::init_KeyConfig()
 {
     commonPoly.resume();
@@ -808,7 +808,7 @@ void cOption::_draw_KeyConfig()
         DRAW_OPTION_MSG(&f_KeyConfigMsg[i]);
 }
 
-/* The button that the player presses goes to the line under the cursor, so only start leads back. */
+/* The button that is pressed is assigned to the line under the cursor, so only start leads back. */
 int cOption::move_KeyConfig()
 {
     cActionCtrl *ctrl = &action;
@@ -888,7 +888,7 @@ int cOption::move_KeyConfig()
     return 0;
 }
 
-/* The question, with "No" chosen. */
+/* Shows the question, with "No" selected. */
 void cOption::init_Confirm()
 {
     commonPoly.resume();
