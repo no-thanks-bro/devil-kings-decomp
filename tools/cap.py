@@ -13,7 +13,7 @@ import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LIMIT = 6000                    # long answers were the largest part of what a session had to carry along
+LIMIT = 6000                    # characters: what a person still reads
 TAIL = 1200
 
 

@@ -8,8 +8,7 @@
 # Prints "progress: ..." (from the build), "store: ..." (how many results were taken from it) and, last, "VERIFY PASS - files: <n> of 81 identical, ..."
 # (which names the files of config/not_rebuilt.txt) or "VERIFY FAIL - <why>".
 # The whole check runs in build/tree/, a copy of this checkout made at the start (tools/tree.py: every file
-# compared by content), so an edit during the check does not mix two states. tools/land.sh checks its snapshot of the
-# lane in the same way, in a checkout of its own (build/land/).
+# compared by content), so an edit during the check does not mix two states.
 # The expected hashes are config/checksums.sha1, written once from the disc by
 # tools/extract.py. Neither that file nor this script is ever changed to make a check pass.
 set -u
@@ -30,7 +29,7 @@ if [ "${1:-}" != --inside ]; then
     fail "the check did not come to its end (exit $rc)"
 fi
 
-case "$(pwd -P)" in /work/build/tree|/work/build/land/build/tree) ;; *) fail "--inside is only for this script itself and tools/land.sh" ;; esac
+case "$(pwd -P)" in /work/build/tree) ;; *) fail "--inside is only for this script itself" ;; esac
 rm -f build/store_count; export STORE_COUNT="$PWD/build/store_count"
 t0=$EPOCHREALTIME; t1=$t0; took=""
 lap() { local t=$EPOCHREALTIME; took="$took $1 $(( (${t/./} - ${t1/./}) / 100000 ))"; t1=$t; }     # in tenths of a second

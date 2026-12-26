@@ -18,10 +18,7 @@ SLUS_*
 __pycache__/
 *.pyc
 
-# Further working copies and scratch space
-/.lanes/
+# Scratch space
 /scratch/
 *.log
-.claude/settings.local.json
-.claude/worktrees/
 Thumbs.db

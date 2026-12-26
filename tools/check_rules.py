@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Mechanical rules for src/ and include/ (tools/verify.sh runs this; protected file).
+"""Mechanical rules for src/ and include/ (tools/verify.sh runs this).
 
     python3 tools/check_rules.py [--list]
 
-FAIL (nothing lands):
+FAIL:
   - asm. `asm` stands only
       in include/include_asm.h (the macros for functions that are not written yet);
       in include/vu0*.h, inside an `inline` function;
@@ -22,9 +22,9 @@ FAIL (nothing lands):
     Everywhere only instructions of the vector unit and the 128-bit ones, which the compiler cannot
     produce, with the moves to and from them (lq, sq, mfc1, mtc1) and a pointer moved on by quadwords; in the functions of the list also the
     few of a loop (LOOP). No addresses, symbols, directives or .word / .byte / .incbin;
-  - words of the working process (agent, batch, lane, parked, queue, scores in %) and notes about a comparison with
+  - notes about the work on a function (scores in %) and about a comparison with
     the game's code ("next idea", "ours", "not tried", "the game stores", names of registers): the code
-    must read as if only the game existed, so that no clean-up is needed at the end;
+    must read as if only the game existed;
   - addresses of the original kept as comments in bulk (dumps) and very large data arrays
     (game data belongs to the disc, not into the repo);
   - an invented function without its mark. The linker took out functions that nobody used, but not their literals; what stands in
@@ -103,8 +103,8 @@ WHOLE = {
     # as capVu0UnitRotMatrixZ
     "capVu0UnitRotMatrixY": ("src/caplib.cpp", "0b1ad2d6fbe452955a61898c152909f44f284c4c"),
 }
-PROCESS = re.compile(r"\b(sub-?agents?|batch(es)? ?\d+|lane[ /]?\d+|parked|mis-?match(es)?|"
-                     r"claude|opus|best \d+(\.\d+)?%|\d+(\.\d+)?% match|"
+PROCESS = re.compile(r"\b(mis-?match(es)?|"
+                     r"best \d+(\.\d+)?%|\d+(\.\d+)?% match|"
                      # a source text compared with the game's code
                      r"next idea|ours|(not|never|already|also) tried|the game stores|(order|regs?|registers?|flow|code) only|permut(er|e\.py)|"
                      r"m2c|gcse|decomp(iled?|ilation|iler)?|un-?matched|\d+ of \d+ instructions?|instructions?,? \d+ in the game|"

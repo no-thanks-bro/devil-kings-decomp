@@ -33,7 +33,7 @@ The libraries of Sony and CRI and the runtime library of the compiler are not pa
 
 ## Names
 
-Nearly all names of functions, classes, files and global variables are the game's own, from its symbol tables. They keep the spelling of its programmers
+Nearly all names of functions, classes and global variables, and most names of files, are the game's own, from its symbol tables. They keep the spelling of its programmers
 (`ss_w_transcation`, `Reserch_ClearStageNum`, `cPartsMangager`) and their many Japanese words, which
 [names.md](names.md) explains. The game does not have the names of members, constants, parameters and local variables: they were chosen for this source, by
 what the code does with them. `field_0x...` is a member whose use is not known, or that nothing uses.
@@ -53,7 +53,7 @@ the names of its headers, in the order in which they were included.
 - `INCLUDE_ASM(name);`: a function that is left out; the build puts the game's own code there. No source uses it now, as every function is written. The tools keep it
   for anyone who wants to write a function or a file anew from the assembly.
 
-`python3 tools/check_rules.py --list` shows every `FAKE` and `GUESS`.
+`python3 tools/check_rules.py --list` shows every `FAKE` and `GUESS`. Assembly inside the C++ code has no mark: [assembly.md](assembly.md) names every place.
 
 ## Tables in `config/`
 

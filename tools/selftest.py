@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Checks the tools that decide what counts, and those around them: cc.py, try.py, wall.py, variants.py, sisters.py, nearest.py, bakeoff.py,
-progress.py, check_rules.py, check_headers.py, deadstrip.py, tree.py, store.py, split.py, permute.py, land.sh. About ten real functions are turned back into assembly
+progress.py, check_rules.py, check_headers.py, deadstrip.py, tree.py, store.py, split.py, permute.py. About ten real functions are turned back into assembly
 source, go through the `selftest` profile and must match; then each is broken on purpose and the class must be right.
 
     tools/dk.sh python3 tools/selftest.py [-v]          ends with SELFTEST OK (about a minute)
@@ -138,36 +138,9 @@ def main():
     saving()
     splitting()
     build()
-    landing()
     print("%d checks, %d failed, %.1f s" % (sum(COUNT), COUNT[1], time.time() - t0))
     print("SELFTEST FAILED" if COUNT[1] else "SELFTEST OK")
     return 1 if COUNT[1] else 0
-
-
-def landing():
-    """tools/land.sh in a repository of its own: what begins with '-' is no message, and nothing is landed."""
-    repo = os.path.join(WORK, "landing")
-    os.makedirs(os.path.join(repo, "tools"))
-    shutil.copy(os.path.join(ROOT, "tools", "land.sh"), os.path.join(repo, "tools"))
-    env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@localhost", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@localhost",
-               GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_SYSTEM="/dev/null")
-
-    def sh(*cmd, cwd=repo):
-        p = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, stdin=subprocess.DEVNULL)
-        return p.returncode, p.stdout + p.stderr
-    for cmd in (("init", "-q", "-b", "main"), ("add", "-A"), ("commit", "-q", "-m", "one"), ("worktree", "add", "-q", "-b", "lane/1", "lane")):
-        sh("git", *cmd)
-    lane = os.path.join(repo, "lane")
-    put(lane, "new.txt", "work\n")
-    before = sh("git", "log", "--all", "--format=%H")
-    for args in (["--help"], ["-h"], ["--mian", "text"], ["- text"]):
-        rc, out = sh("bash", "tools/land.sh", *args, cwd=lane)
-        check("land.sh %s: the description, nothing landed" % args[0], rc == 1 and "snapshot taken: " not in out and "Land this lane's work" in out
-              and out.strip().split("\n")[-1].startswith("RESULT: NOT LANDED"), (rc, out[-300:]))
-    rc, out = sh("bash", "tools/land.sh", "--main", "--help", "tools/land.sh")
-    check("land.sh --main --help: nothing landed", rc == 1 and "RESULT: NOT LANDED" in out and sh("git", "log", "--all", "--format=%H") == before, out[-300:])
-    rc, out = sh("bash", "tools/land.sh", "a message", cwd=lane)      # there is no container here, so it stops at the check
-    check("land.sh with a message begins to land", rc == 1 and "snapshot taken" in out, (rc, out[-300:]))
 
 
 def put(root, name, text, like=None):
@@ -977,7 +950,7 @@ class Functions:
         o = [go(n)[1] for n in (2, 3, 4)]
         check("attempt log: best so far", "run 4, best" in o[2] and "in run 1" in o[2] and "STALLED" not in o[2], o[2])
         o = go(5)[1]
-        check("attempt log: STALLED after 4 runs without a better score", re.search(r"^STALLED: change the approach or park "
+        check("attempt log: STALLED after 4 runs without a better score", re.search(r"^STALLED: try another approach "
               r"\(best \d+\.\d% in run 1\)", o, re.M), o)
         write("log.s", HEAD + s)
         c, o = self.cli(p, "-f", ref)
@@ -1286,9 +1259,6 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
         n, m = P.count(c, done)[0], P.count(v, done)[0]
         check("progress.py: a function of the vector list counts apart only", len(v) == 1 and [a + b for a, b in zip(n, m)] == P.count(rows, done)[0]
               and P.apart(m).startswith("apart: 1 / 1 "), (n, m))
-        import progress_svg as S
-        check("progress_svg.py: reads both lines of progress.py", S.parse(P.line(n)) == list(n) and S.parse_apart(P.apart(m)) == [m[2], m[3], m[0], m[1]],
-              (P.line(n), P.apart(m)))
 
     def not_compared(self, P, rows, one):
         """A static function that config/symbols.csv does not name is an error that says which line to add."""
@@ -1529,7 +1499,7 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
         check("check_rules.py: the list", not got, got)
         # notes about the work in a comment
         for c in ("Next idea: the value in a variable of its own", "the game stores the kind first, ours after it", "not tried: a loop", "97.3%, order only",
-                  "91 %, 116 of 116", "p gets $s2", "the game has 42 instructions here", "the permuter finds nothing", "parked"):
+                  "91 %, 116 of 116", "p gets $s2", "the game has 42 instructions here", "the permuter finds nothing"):
             check("check_rules.py: the comment `%s`" % c, R.PROCESS.search("/* %s */" % c))
         for c in ("The polygon that was hit the last time is tried first.", "the game has no else here", "50% of the damage", "20%, 40% and 60% of the life", "The game loads the next room.",
                   "in the order of the buttons only", "colours, hours and yours", "FAKE: the compiler makes one address of the three",

@@ -16,9 +16,6 @@ time, about half a second), those of the disc by their hash. A changed file gets
 the container's clock, or a later one if the clock was set back since the last build, so ninja sees every
 change, also one back to an older version. Files that are gone are removed. When the programs of the container itself are others,
 everything is built anew. One command at a time works in the tree; the next one waits.
-
-build/land/ is a second checkout with a build/ and a tree of its own: tools/land.sh checks there what it lands, so the
-two never wait for each other.
 """
 import concurrent.futures as cf
 import fcntl
@@ -192,7 +189,7 @@ def run(cmd, clean=False):
     lock()
     tools, stamp = container(), os.path.join(tree, '.container')
     if clean or read(stamp) not in (None, tools):           # ninja cannot see that the container is another one
-        for e in [e for d in ('build', 'asm') for e in os.scandir(os.path.join(ROOT, d)) if e.name != 'land']:
+        for e in [e for d in ('build', 'asm') for e in os.scandir(os.path.join(ROOT, d))]:
             shutil.rmtree(e.path) if e.is_dir(follow_symlinks=False) else os.remove(e.path)
     sync(ROOT, tree)
     put(stamp, tools)

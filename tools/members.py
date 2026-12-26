@@ -20,7 +20,6 @@ How a use finds its class: the compiler says it. Every use gets a name of its ow
 compiler complains that `class cEnemy' has no member of that name; the declarations say which base of cEnemy has it. What stands
 behind a use that is not known yet comes in the next round (a->field_0x10->field_0x20). Uses that no compilation
 sees (code taken out by #if, a macro that nobody uses) are named at the end (LOOK), never changed.
-Parked functions (process/parked/) are compiled in the place of their INCLUDE_ASM line.
 Comments: `Class::field_0x10`, and field_0x10 alone when everything around it means the same member.
 """
 import argparse
@@ -50,7 +49,6 @@ SHARED = "/cache/members.pkl"        # the last index of any working copy: a new
 NOTE = re.compile(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'', re.S)
 CLASS = re.compile(r"(?:^|[\s>])(class|struct|union)\s+(?:\w+::)*(\w+)?\s*(?::([^{;(]*))?$")
 ATTR = re.compile(r"\b__attribute__\s*\(\(.*?\)\)", re.S)
-PARKED = "process/parked/"
 Decl = collections.namedtuple("Decl", "path owner name pos stmt")
 Use = collections.namedtuple("Use", "path pos name owner")
 
@@ -66,7 +64,7 @@ def blank(t, directives=False):
 
 def files():
     out = []
-    for d, exts in (("include", ("h", "hpp", "inc")), ("src", ("c", "cpp", "h", "hpp", "inc")), (PARKED, ("cpp",))):
+    for d, exts in (("include", ("h", "hpp", "inc")), ("src", ("c", "cpp", "h", "hpp", "inc"))):
         for e in exts:
             out += glob.glob(os.path.join(ROOT, d, "**", "*." + e), recursive=True)
     return sorted(os.path.relpath(p, ROOT).replace(os.sep, "/") for p in out)
@@ -92,8 +90,7 @@ class Types:
         self.by = collections.defaultdict(list)       # class -> [paths]
         self.renamed = set()     # {((path, class), old name)}: declared under a new name already
         for p, t in texts.items():
-            if not p.startswith(PARKED) or "{" in t:
-                self.scan(p, t)
+            self.scan(p, t)
         for cls, old, new in renamed:
             self.renamed |= {(k, old) for k in self.keys(cls) if old not in self.decls[k] and new in self.decls[k]}
 
@@ -291,24 +288,6 @@ def is_init(t, a, b):
     return bool(re.search(r"\)\s*(?:const\s*)?:(?!:)[^;{}?]*$", t[s + 1:a])) and bool(re.search(r"[:,]\s*$", t[s + 1:a]))
 
 
-def parked_places(texts):
-    """{parked file: (source, start, end)}: the INCLUDE_ASM line that the function stands for."""
-    out = {}
-    for p in texts:
-        if not p.startswith(PARKED):
-            continue
-        unit, func = p[len(PARKED):-4].split("/", 1) if "/" in p[len(PARKED):] else ("", "")
-        src = next((s for s in ("src/%s.cpp" % unit, "src/modules/%s.cpp" % unit) if s in texts), None)
-        f = re.escape(func)                              # the mangled name, the plain one, or Class_method
-        ways = [f, f + r"__\w+"]
-        if "_" in func:
-            ways.append(r"%s__\d+%s\w*" % tuple(reversed(func.rsplit("_", 1))))
-        m = src and next(filter(None, (re.search(r"^[ \t]*INCLUDE_ASM\(\s*%s\s*\)\s*;?" % x, texts[src], re.M) for x in ways)), None)
-        if m:
-            out[p] = (src, m.start(), m.end())
-    return out
-
-
 def resolve(texts, types, pattern, known=None, say=True):
     """[Use] for every use of a member whose name fits the pattern, and the uses nobody could resolve [(path, pos, name)]."""
     rx = re.compile(r"\b(?:%s)\b" % pattern)
@@ -338,7 +317,6 @@ def resolve(texts, types, pattern, known=None, say=True):
             occ.append((p, a, m.group(), bare))
     if not occ:
         return sorted(uses), [], {}
-    parked = parked_places(texts)
     un = units()
     prof = next(iter(un.values()))
     d = os.path.join(ROOT, "tools", "compilers", prof["path"], "lib", "gcc-lib", "ee", "2.95.3")
@@ -350,14 +328,6 @@ def resolve(texts, types, pattern, known=None, say=True):
         marks[o[0]].append(n)
     votes = collections.defaultdict(set)
     jobs = {(s, c, f): (s, c, f, d, cc1) for s, c, f in un}
-    extra = {}                     # a source with a parked function in it, under a name of its own
-    for p, (src, _, _) in parked.items():
-        name = "src/" + re.sub(r"\W", "_", p) + ".cpp"
-        extra[name] = p
-        for s, c, f in un:         # none: a source that the build does not have yet
-            if s == src:
-                jobs[name, c, f] = (name, c, f, d, cc1)
-                break
     nobody, logs = set(), {}
 
     def tagged(p, left):
@@ -380,21 +350,11 @@ def resolve(texts, types, pattern, known=None, say=True):
         """The jobs that see one of these files; a header may be seen by all."""
         if any(p.startswith("include/") for p in where):
             return dict(jobs)
-        return {k: v for k, v in jobs.items() if k[0] in where or extra.get(k[0]) in where}
+        return {k: v for k, v in jobs.items() if k[0] in where}
     run = of({o[0] for o in occ})
-    heads = {p: set(re.findall(r'#include\s+"([^"]+)"', t)) for p, t in texts.items()}
     for turn in range(12):
         for p in texts:
-            if not p.startswith(PARKED):
-                put(p, tagged(p, left))
-        for name, p in extra.items():
-            src, a, b = parked[p]
-            need = "".join('#include "%s"\n' % h for h in re.findall(r"\b(\w+\.h)\b", " ".join(NOTE.findall(texts[p])))
-                           if "include/" + h in texts and h not in heads[src])
-            t = texts[src]
-            i = [m.end() for m in re.finditer(r'^#include[^\n]*\n', t[:a], re.M)]
-            i = i[-1] if i else 0
-            put(name, t[:i] + need + t[i:a] + tagged(p, left) + t[b:])
+            put(p, tagged(p, left))
         new = 0
         with cf.ThreadPoolExecutor(int(os.environ.get("MEMBERS_JOBS", "10"))) as ex:
             for src, got, bare, log in ex.map(compiled, run.values()):
@@ -413,14 +373,13 @@ def resolve(texts, types, pattern, known=None, say=True):
     for n, (p, a, name, bare) in enumerate(occ):
         ks = set()
         for c in votes[n]:
-            here = extra_src(p, parked)
             if c.endswith("::{anonymous}"):
                 o = c[:-len("::{anonymous}")].split("::")[-1]
                 ks |= {k for k in types.decls if k[1].startswith(o + "::") and name in types.decls[k]}
             elif c == "{anonymous}":
-                ks |= {k for k in types.decls if k[0] == here and k[1].startswith("?") and name in types.decls[k]}
+                ks |= {k for k in types.decls if k[0] == p and k[1].startswith("?") and name in types.decls[k]}
             else:
-                k = types.owner(c, name, here) or types.owner(c.split("::")[-1], name, here)
+                k = types.owner(c, name, p) or types.owner(c.split("::")[-1], name, p)
                 if k:
                     ks.add(k)
         if len(ks) == 1:
@@ -428,10 +387,6 @@ def resolve(texts, types, pattern, known=None, say=True):
         else:
             lost.append((p, a, name, sorted("%s:%s" % k for k in ks) or sorted(votes[n])))
     return sorted(uses), lost, logs
-
-
-def extra_src(p, parked):
-    return parked[p][0] if p in parked else p
 
 
 def chunks(t):

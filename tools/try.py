@@ -420,7 +420,7 @@ def log_run(ref, name, texthash, key, score, match, extra=None):
         note = "run %d, best %.1f%% in run %d" % (n, best["s"], best["r"])
     stalled = ""
     if not match and not best["m"] and len(runs) - best["r"] >= STALL:
-        stalled = "STALLED: change the approach or park (best %.1f%% in run %d)" % (best["s"], best["r"])
+        stalled = "STALLED: try another approach (best %.1f%% in run %d)" % (best["s"], best["r"])
     return note, stalled
 
 

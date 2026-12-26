@@ -15,8 +15,8 @@ C++ (`tools/compiler_samples/`). All 67 come out exactly. To repeat the comparis
 "Comes out" means here: compiled to exactly the instructions of the game. Each choice rests on functions that come out under it and do not under the
 other one, with the same source.
 
-Only build 1.36 was tried on this game. It was chosen because it had come out far ahead of the other public builds in our decompilation of *Resident Evil 4*, a
-PS2 game built with the same compiler family. `bash tools/get_compilers.sh --candidates` fetches those builds; the head of `tools/bakeoff.py` says how to compare them.
+Only build 1.36 was tried on this game. `bash tools/get_compilers.sh --candidates` fetches seven other public builds; the head of
+`tools/bakeoff.py` says how to compare them.
 
 ## `-O2`, not `-O3`: 67 against 52
 
@@ -56,7 +56,7 @@ Is there a way to write the source that gives it? `SetClipDistEvent` was tried i
 variable, and a static member change nothing or make it worse. It does come out when the variable is a class or a struct with one member, an array of one element, or is read through
 a reference, or when every store goes through an inline function that takes a reference. For the game this would have to hold for every variable concerned, of
 different kinds (a semaphore number, pointers to two structures, static members of a class) in different files. One rule in the compiler is the simpler explanation, so
-the game was most likely built with a slightly different build, which is not among the public ones known to us.
+the game was most likely built with a slightly different build.
 
 ### 2. One constant of two widths: 2 functions
 

@@ -21,7 +21,6 @@ build of its own, and all share one store of finished results.
 | `modbuild.py`, `mkrel.py` | the modules: link, and write the `.rel` file |
 | `check_files.py`, `progress.py`, `check_rules.py` | hashes of the 81 files; every function against the original; rules for the source |
 | `check_headers.py` | all headers against the game: sizes, places of the members, virtual tables, inline functions and their order; with names of headers only these |
-| `progress_svg.py` | the progress display in `README.md` |
 | `selftest.py`, `test_image.py`, `test_cppforms.py` | tests of the tools themselves |
 
 ## Look something up

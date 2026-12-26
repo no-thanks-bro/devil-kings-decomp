@@ -40,7 +40,7 @@ MEMORY=3g               # raise SETUP with it
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 common="$(cd "$ROOT" && cd "$(git rev-parse --git-common-dir)" && pwd -P)"
 MAIN="$(dirname "$common")"
-if [ "$ROOT" = "$MAIN" ]; then ID=main; else ID="lane-$(basename "$ROOT")"; fi
+if [ "$ROOT" = "$MAIN" ]; then ID=main; else ID="tree-$(basename "$ROOT")"; fi
 NAME="$PREFIX-$ID"
 host() { if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else printf '%s\n' "$1"; fi; }
 
@@ -114,7 +114,7 @@ esac
 
 WD=/work
 cwd="$(pwd -P)"
-case "$cwd/" in "$ROOT"/*) [ "${cwd#"$ROOT"/.lanes}" = "$cwd" ] && WD="/work${cwd#"$ROOT"}" ;; esac
+case "$cwd/" in "$ROOT"/*) WD="/work${cwd#"$ROOT"}" ;; esac
 rc=0
 docker exec ${STDIN[@]+"${STDIN[@]}"} -e DK_NAME="$NAME" -w "$WD" "$NAME" timeout -k 5 "${DK_TIMEOUT:-900}" "$@" || rc=$?
 [ $rc -ne 124 ] || echo "dk.sh: stopped after ${DK_TIMEOUT:-900} seconds (DK_TIMEOUT)" >&2

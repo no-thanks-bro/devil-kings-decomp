@@ -3,7 +3,7 @@
 
     python3 tools/late_loads.py        makes the copy when it is not there (configure.py and cc.py do it too)
 
-Build 1.36 is the closest compiler that can be had, but it is not the one of the game. These two rules
+Build 1.36 is the only one that was tried on this game, and it is not exactly the one of the game. These two rules
 do not show in the game's code; docs/compiler.md names the functions that prove it. The copy has five bytes changed for them; nothing else is different.
 
 1. Late loads (fixed_scalar_and_varying_struct_p in GCC's alias.c): a store to a member through a pointer cannot

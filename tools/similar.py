@@ -2,8 +2,8 @@
 """Nearest neighbours of a function by its sequence of opcodes, over every image.
 
   similar.py FUNC [-n 5]      the most similar distinct functions (FUNC: name, address of main, r001:0x100),
-                              finished ones marked with '*', and with '+' those that match in another working copy
-                              and are not landed yet; --done-only lists only these two
+                              finished ones marked with '*', and with '+' those that match only
+                              in another working copy; --done-only lists only these two
   similar.py FUNC --text      the source text of the nearest one that is finished or matches in another working copy
   similar.py --clusters [-n 20] [--min 0.85]   groups of siblings, largest gain first
                               (gain = bytes that follow from the largest member once it is matched)
